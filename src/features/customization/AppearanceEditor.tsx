@@ -239,9 +239,9 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
-          <Text accessibilityRole="header" style={styles.title}>Customize resident</Text>
+          <Text accessibilityRole="header" style={styles.title}>Wardrobe</Text>
           <Text style={styles.description}>
-            {premium ? 'Choose a look. Outfits are complete sets.' : 'Choose a look for this resident.'}
+            {premium ? 'Swipe to browse each row.' : 'Choose a look for this resident.'}
           </Text>
         </View>
         <View style={styles.headerActions}>
@@ -250,9 +250,6 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance" onPress={() => onDraftChange(randomizeCharacterAppearance(manifest, appearance))} style={styles.closeButton}>
             <Text style={styles.closeText}>Randomize</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close customization" onPress={onCancel} style={styles.closeButton}>
-            <Text style={styles.closeText}>Close</Text>
           </Pressable>
         </View>
       </View>
@@ -397,14 +394,14 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
 }
 
 const styles = StyleSheet.create({
-  container: { maxHeight: '78%', backgroundColor: palette.surfaceRaised, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12 },
+  container: { maxHeight: '90%', backgroundColor: palette.surfaceRaised, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12 },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, paddingBottom: 12 },
   headerCopy: { flex: 1, gap: 4 },
-  title: { color: palette.text, fontSize: 19, fontWeight: '800' },
+  title: { color: palette.text, fontSize: 22, fontWeight: '800' },
   description: { color: palette.textMuted, fontSize: 12, lineHeight: 17 },
   headerActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, maxWidth: 190 },
   closeButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 7, borderRadius: radii.control, borderWidth: 1, borderColor: palette.border },
-  closeText: { color: palette.textSecondary, fontSize: 11, fontWeight: '700' },
+  closeText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
   scroll: { flexShrink: 1 },
   content: { paddingBottom: 8, gap: 14 },
   group: { gap: 7 },
@@ -416,13 +413,13 @@ const styles = StyleSheet.create({
   thumbnail: { width: 44, height: 46, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbnailCanvas: { width: 44, height: 46 },
   thumbnailPlaceholder: { color: '#8DA39C', fontSize: 23, fontWeight: '700' },
-  choiceText: { color: palette.textSecondary, fontSize: 10, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
+  choiceText: { color: palette.textSecondary, fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
   choiceTextSelected: { color: palette.accentText },
   emptyText: { color: '#A9B6B2', fontSize: 12, fontStyle: 'italic' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, paddingTop: 12 },
   cancelButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: palette.border },
   cancelText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
-  confirmButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.accent },
+  confirmButton: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.mint },
   disabledButton: { opacity: 0.45 },
   confirmText: { color: palette.canvas, fontSize: 13, fontWeight: '800' },
 });

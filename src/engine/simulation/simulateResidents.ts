@@ -1,3 +1,4 @@
+import { chooseVisit, spotKey } from './townLife';
 import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
 import type { NavigationGrid } from '../pathfinding/navigationGrid';
 import { findPath } from '../pathfinding/navigationGrid';
@@ -95,14 +96,39 @@ export function simulateResidents(
   let randomState = state.randomState;
   let pathRequestsRemaining = MAX_PATH_REQUESTS_PER_STEP;
 
-  const residents = state.residents.map((resident) => {
-    const result = stepResident(context, resident, deltaMs, randomState, pathRequestsRemaining);
+  const elapsed = (state.elapsed ?? 0) + deltaMs;
+  const reserved = new Set<number>();
+  if (context.life) {
+    for (const { position, behavior } of state.residents) {
+      reserved.add(spotKey(behavior.kind === 'walking' ? behavior.destination : position));
+    }
+  }
+  const residents = state.residents.map((resident, index) => {
+    const result = stepResident(context, resident, deltaMs, randomState, pathRequestsRemaining, index, elapsed, reserved);
     randomState = result.randomState;
     pathRequestsRemaining -= result.pathRequestsUsed;
     return result.resident;
   });
 
-  return { randomState, residents };
+  if (!context.life) return { randomState, residents };
+  // Check only at conversational cadence. Early arrivals wait for company.
+  if (Math.floor(elapsed / 500) !== Math.floor((state.elapsed ?? 0) / 500)) {
+    const { groups } = context.life;
+    residents.forEach((resident, index) => {
+      const { behavior, position } = resident;
+      if (behavior.kind !== 'idle' || !behavior.meeting) return;
+      const friend = residents.find(other => other.id !== resident.id
+        && groups.get(other.id) === groups.get(resident.id)
+        && other.behavior.kind === 'idle' && other.behavior.meeting
+        && distanceSquared(position, other.position) <= 48 ** 2);
+      residents[index] = {
+        ...resident,
+        direction: friend ? directionFor(friend.position.x - position.x, friend.position.y - position.y, resident.direction) : 'south',
+        behavior: { ...behavior, activity: friend ? 'chat' : 'wait' },
+      };
+    });
+  }
+  return { randomState, residents, elapsed };
 }
 
 /** Relocate one Resident and cancel its existing route without consuming randomness. */
@@ -120,7 +146,9 @@ export function relocateResident(
   residents[index] = {
     ...resident,
     position,
-    behavior: { kind: 'idle', remainingMs: resident.behaviorProfile.minimumIdleMs },
+    behavior: state.elapsed === undefined
+      ? { kind: 'idle', remainingMs: resident.behaviorProfile.minimumIdleMs }
+      : { kind: 'idle', remainingMs: 2200, activity: 'wave' },
   };
 
   return { ...state, residents };
@@ -132,6 +160,9 @@ function stepResident(
   deltaMs: number,
   initialRandomState: number,
   pathRequestsRemaining: number,
+  index: number,
+  elapsed: number,
+  reserved: Set<number>,
 ): ResidentStepResult {
   if (resident.behavior.kind === 'walking') {
     return advanceWalkingResident(context, resident, resident.behavior, deltaMs, initialRandomState, pathRequestsRemaining);
@@ -140,7 +171,7 @@ function stepResident(
   const remainingMs = Math.max(0, resident.behavior.remainingMs - deltaMs);
   if (remainingMs > 0) {
     return {
-      resident: { ...resident, behavior: { kind: 'idle', remainingMs } },
+      resident: { ...resident, behavior: { ...resident.behavior, remainingMs } },
       randomState: initialRandomState,
       pathRequestsUsed: 0,
     };
@@ -148,15 +179,16 @@ function stepResident(
 
   if (pathRequestsRemaining <= 0 || context.walkableDestinations.length === 0) {
     return {
-      resident: { ...resident, behavior: { kind: 'idle', remainingMs: 0 } },
+      resident: { ...resident, behavior: { ...resident.behavior, remainingMs: 0 } },
       randomState: initialRandomState,
       pathRequestsUsed: 0,
     };
   }
 
-  let random = nextRandom(initialRandomState);
+  const random = nextRandom(initialRandomState);
   const destinationIndex = Math.floor(random.value * context.walkableDestinations.length);
-  const destination = context.walkableDestinations[destinationIndex];
+  const visit = context.life && chooseVisit(context.life, resident.id, index, elapsed, random.value, reserved, resident.behavior.requested);
+  const destination = visit?.destination ?? context.walkableDestinations[destinationIndex];
   const idleRemainderMs = Math.max(0, deltaMs - resident.behavior.remainingMs);
   if (!destination || sameCell(context.navigationGrid, resident.position, destination)) {
     const idle = createIdleBehavior(resident.behaviorProfile, random.state);
@@ -179,6 +211,7 @@ function stepResident(
 
   const walking: ResidentBehavior = {
     kind: 'walking',
+    ...(visit && { visit }),
     destination,
     path: completePathFromCurrentCell(context.navigationGrid, resident.position, path),
     waypointIndex: 0,
@@ -267,6 +300,16 @@ function advanceWalkingResident(
   }
 
   if (behavior.waypointIndex >= behavior.path.length) {
+    if (behavior.visit) {
+      const { activity, duration, direction: facing } = behavior.visit;
+      return {
+        resident: {
+          ...resident, position, direction: facing,
+          behavior: { kind: 'idle', remainingMs: duration, activity: activity === 'chat' ? 'wait' : activity, meeting: activity === 'chat' },
+        },
+        randomState, pathRequestsUsed,
+      };
+    }
     const idle = createIdleBehavior(resident.behaviorProfile, randomState);
     return {
       resident: { ...resident, position, direction, behavior: idle.behavior },

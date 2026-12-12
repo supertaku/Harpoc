@@ -11,6 +11,11 @@ import {
 } from '../../../src/assets/customization/characterCatalog';
 
 describe('getAppearanceLayerOptions', () => {
+  it('keeps wardrobe names short and distinguishes hair variants', () => {
+    expect(assetLabel('character.body.adult-tone-08')).toBe('Tone 08');
+    expect(assetLabel('character.hair.style-04.variant-02')).toBe('Cut 04 B');
+    expect(assetLabel('character.outfit.full.style-12')).toBe('Outfit 12');
+  });
   it('gives one-word palette IDs visible labels', () => {
     expect(assetLabel('rose')).toBe('Rose');
   });

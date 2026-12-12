@@ -1,3 +1,5 @@
+import { walkableTileCenter } from '../interaction/residentInteraction';
+import type { Activity } from '../simulation/townLife';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Atlas,
@@ -115,6 +117,8 @@ interface TileSprite {
 }
 
 interface ResidentAnimationSnapshot extends ResidentPositionUpdate {
+  readonly activity?: Activity;
+  readonly remaining?: number;
   readonly direction: Direction;
   readonly animationState: ResidentAnimationState;
   readonly elapsedMs: number;
@@ -200,7 +204,7 @@ function AnimatedEnvironmentSprite({
 
   if (!exactTextureLoaded || !texture.image) return null;
   const frameIndex = environmentAnimationFrameIndex(
-    elapsedMs,
+    elapsedMs + rectangle.x * 13,
     animation.frameDurationMs,
     animation.frames.length,
     reduceMotion,
@@ -331,7 +335,7 @@ function makeSpriteAtSize(
   const sprite = makeSprite(image, source, x, y, 1, key);
   if (!sprite) return null;
   const resized = (
-    <Group origin={{ x, y }} transform={[{ scaleX: width / source.width }, { scaleY: height / source.height }]}>
+    <Group key={key} origin={{ x, y }} transform={[{ scaleX: width / source.width }, { scaleY: height / source.height }]}>
       {sprite}
     </Group>
   );
@@ -443,9 +447,9 @@ function addResolvedAppearanceTextures(
 function visibleBounds(camera: CameraState, viewport: CameraViewport, map: WorldMap): RenderBounds {
   const topLeft = screenToWorld({ x: 0, y: 0 }, camera);
   const bottomRight = screenToWorld({ x: viewport.width, y: viewport.height }, camera);
-  // A viewport-sized prefetch margin keeps edges populated between culling refreshes.
-  const marginX = viewport.width / camera.zoom;
-  const marginY = viewport.height / camera.zoom;
+  // A small prefetch margin keeps edges populated between culling refreshes.
+  const marginX = 96 / camera.zoom + 32;
+  const marginY = 96 / camera.zoom + 48;
   return {
     left: Math.max(map.bounds.x, Math.min(topLeft.x, bottomRight.x) - marginX),
     top: Math.max(map.bounds.y, Math.min(topLeft.y, bottomRight.y) - marginY),
@@ -576,6 +580,8 @@ function animationSnapshotForResident(
     id: resident.id,
     position: resident.position,
     direction: resident.direction,
+    activity: resident.behavior.kind === 'idle' ? resident.behavior.activity : undefined,
+    remaining: resident.behavior.kind === 'idle' ? resident.behavior.remainingMs : undefined,
     animationState: animationStateForResident(resident),
     elapsedMs,
   };
@@ -596,6 +602,7 @@ function residentNodes(
   badgeFont: ReturnType<typeof Skia.Font>,
   animationSnapshot: ResidentAnimationSnapshot | undefined,
   animationContext: ResidentAnimationRenderContext,
+  lifted: boolean,
 ): ReactNode[] {
   const selectedComposition = characterLayers(appearance);
   const staticBody = selectedComposition.body;
@@ -633,7 +640,10 @@ function residentNodes(
   );
   const body = orderedLayers.find(({ layer }) => layer === 'body')?.definition ?? staticBody;
   const bodyFrame = assetFrame(body);
-  const anchor = resident.position;
+  const activity = animationSnapshot?.activity;
+  const time = animationSnapshot?.elapsedMs ?? 0;
+  const bounce = activity === 'wave' || activity === 'pick' ? Math.abs(Math.sin(time / 140)) * 3 : 0;
+  const anchor = { x: resident.position.x, y: resident.position.y - (lifted ? 14 : bounce) };
   const visibleBody = placeAsset(body, anchor, 1);
   const badgeLabel = resident.badgeLabel.trim();
   const showBadge = badgeLabel.length > 0 && resident.interactionEffect === 'focused';
@@ -645,7 +655,7 @@ function residentNodes(
     <Circle
       key={`resident-shadow-${resident.id}`}
       cx={anchor.x}
-      cy={anchor.y + 2}
+      cy={resident.position.y + 1}
       r={bodyFrame.width * 0.45}
       color="rgba(20,30,28,0.22)"
     />,
@@ -685,6 +695,21 @@ function residentNodes(
     if (sprite) nodes.push(sprite);
   });
 
+  if (activity && !showBadge && (animationSnapshot?.remaining ?? 0) > 600) {
+    const y = visibleBody.y - 5 + Math.round(Math.sin(time / 350));
+    const x = anchor.x;
+    const key = 'mood-' + resident.id;
+    if (activity === 'chat') {
+      nodes.push(<RoundedRect key={key} x={x-7} y={y-4} width={14} height={8} r={3} color={palette.badge} />);
+      for (let i = -1; i <= 1; i++) {
+        nodes.push(<Circle key={key+i} cx={x+4*i} cy={y} r={1} color={palette.canvas} />);
+      }
+    } else {
+      const mark = { snack: 'Yum', shop: '+1', pick: '+1', wait: '...', wish: '*', picnic: 'Yum', read: '...', tend: '+', rest: 'Zz', wave: '!' }[activity];
+      nodes.push(<RoundedRect key={key} x={x-9} y={y-5} width={18} height={10} r={4} color={palette.badge} />,
+        <Text key={key+'-mark'} x={x-badgeFont.measureText(mark).width/2} y={y+2} font={badgeFont} text={mark} color={palette.canvas} />);
+    }
+  }
   if (showBadge) {
     nodes.push(
       <RoundedRect
@@ -732,6 +757,8 @@ export interface CommunityMapRendererProps {
   readonly residents: readonly ResidentRenderData[];
   readonly camera: SharedValue<CameraState>;
   readonly viewport: CameraViewport;
+  readonly groups?: ReadonlyMap<ResidentId, number>;
+  readonly visitRequest?: { id: ResidentId; destination: number };
   readonly simulationActive?: boolean;
   readonly reduceMotion?: boolean;
   readonly initialResidentPositions?: ReadonlyMap<ResidentId, Vector2>;
@@ -770,6 +797,8 @@ export function CommunityMapRenderer({
   residents,
   camera,
   viewport,
+  groups,
+  visitRequest,
   simulationActive = true,
   reduceMotion = false,
   initialResidentPositions,
@@ -901,8 +930,19 @@ export function CommunityMapRenderer({
     residents
       .filter(({ interactionEffect }) => interactionEffect === 'focused')
       .map(({ id }) => id),
+    groups,
   ));
   const simulationState = useRef<ResidentSimulationState>(simulation.state);
+  useEffect(() => {
+    if (!visitRequest || !simulation.context.life || reduceMotion) return;
+    const state = simulationState.current;
+    simulationState.current = {
+      ...state,
+      residents: state.residents.map(r => r.id === visitRequest.id
+        ? { ...r, behavior: { kind: 'idle', remainingMs: 0, requested: visitRequest.destination } }
+        : r),
+    };
+  }, [visitRequest, simulation, reduceMotion]);
   const lastAppliedPositionCommandId = useRef<number | null>(null);
   const lastAppliedSummonRequestId = useRef<number | null>(null);
   const animationElapsedMs = useRef(0);
@@ -979,12 +1019,12 @@ export function CommunityMapRenderer({
     if (!simulationActive || simulation.state.residents.length === 0) return undefined;
 
     let previousFrame: number | null = null;
-    let lastPublishedAt = 0;
+
     let frameRequest = 0;
     const tick = (timestamp: number) => {
       if (previousFrame === null) {
         previousFrame = timestamp;
-        lastPublishedAt = timestamp;
+
         onResidentPositionsChange?.(
           simulationState.current.residents.map(({ id, position }) => ({ id, position })),
         );
@@ -993,6 +1033,10 @@ export function CommunityMapRenderer({
           Math.max(0, timestamp - previousFrame),
           MAX_SIMULATION_DELTA_MS,
         );
+        if (elapsedMs < RESIDENT_RENDER_INTERVAL_MS) {
+          frameRequest = requestAnimationFrame(tick);
+          return;
+        }
         previousFrame = timestamp;
         simulationState.current = simulateResidents(
           simulation.context,
@@ -1000,15 +1044,11 @@ export function CommunityMapRenderer({
           elapsedMs,
         );
         animationElapsedMs.current += elapsedMs;
-
-        if (timestamp - lastPublishedAt >= RESIDENT_RENDER_INTERVAL_MS) {
-          const snapshots = simulationState.current.residents.map((resident) =>
-            animationSnapshotForResident(resident, animationElapsedMs.current),
-          );
-          setResidentSnapshots(snapshots);
-          onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
-          lastPublishedAt = timestamp;
-        }
+        const snapshots = simulationState.current.residents.map((resident) =>
+          animationSnapshotForResident(resident, animationElapsedMs.current),
+        );
+        setResidentSnapshots(snapshots);
+        onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
       }
 
       frameRequest = requestAnimationFrame(tick);
@@ -1046,6 +1086,14 @@ export function CommunityMapRenderer({
     () => visibleMapPlan.tileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
     [visibleMapPlan.tileLayers, map, bounds, textures],
   );
+  // Keep static sprite elements stable while residents change depth around them.
+  const scenery = useMemo(() => {
+    const nodes = new Map<number, ReactNode>();
+    for (const command of visibleMapPlan.worldCommands) {
+      if (command.kind === 'object') nodes.set(command.object.id, objectNode(command, textures));
+    }
+    return nodes;
+  }, [visibleMapPlan, textures]);
   const worldNodes = useMemo<ReactNode[]>(
     () => {
       const nodes: ReactNode[] = [];
@@ -1056,9 +1104,8 @@ export function CommunityMapRenderer({
             ? ENVIRONMENT_ANIMATIONS[animationId]
             : undefined;
           if (packId === 'limezu'
-            && map.id === 'interior.shared-home'
-            && command.object.className === ENVIRONMENT_ANIMATION_OBJECT_CLASS
-            && command.object.geometry.kind === 'rectangle'
+            && (command.object.className === ENVIRONMENT_ANIMATION_OBJECT_CLASS || command.object.geometry.kind === 'tile')
+            && command.object.geometry.kind !== 'point'
             && environmentAnimation) {
             nodes.push(
               <AnimatedEnvironmentSprite
@@ -1075,7 +1122,7 @@ export function CommunityMapRenderer({
             );
             continue;
           }
-          const node = objectNode(command, textures);
+          const node = scenery.get(command.object.id);
           if (node) nodes.push(node);
           continue;
         }
@@ -1088,12 +1135,27 @@ export function CommunityMapRenderer({
           badgeFont,
           animationSnapshotById.get(command.resident.id),
           animationRenderContext,
+          residentDragPreview?.id === command.resident.id,
         ));
       }
       return nodes;
     },
-    [animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
+    [scenery, residentDragPreview, animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
   );
+  const laneMarks = useMemo(() => {
+    const streets = map.layers.find(l => l.name === 'Market streets');
+    if (streets?.kind !== 'tile') return null;
+    const lines: ReactNode[] = [];
+    for (let row = 0; row < streets.rows; row++) {
+      if (!streets.cells[row * streets.columns] || streets.cells[(row - 1) * streets.columns]) continue;
+      for (let column = 0; column < streets.columns; column += 2) {
+        lines.push(<Rect key={row + '-' + column} x={column * map.tileSize.x} y={(row + 1) * map.tileSize.y}
+          width={13} height={1} color="#eedbb0" />);
+      }
+    }
+    return lines;
+  }, [map]);
+  const landing = residentDragPreview && walkableTileCenter(simulation.context.navigationGrid, residentDragPreview.position);
   const foregroundTileNodes = useMemo<ReactNode[]>(
     () => visibleMapPlan.foregroundTileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
     [visibleMapPlan.foregroundTileLayers, map, bounds, textures],
@@ -1131,7 +1193,12 @@ export function CommunityMapRenderer({
       <Canvas style={{ width: map.bounds.width, height: map.bounds.height }}>
         <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color={palette.mapGrass} />
         {tileNodes}
+        {laneMarks}
         {worldNodes}
+        {residentDragPreview && (
+          <RoundedRect x={(landing ?? residentDragPreview.position).x - 8} y={(landing ?? residentDragPreview.position).y - 8}
+            width={16} height={16} r={4} style="stroke" strokeWidth={2} color={landing ? palette.mint : palette.destructive} />
+        )}
         {foregroundTileNodes}
         {foregroundNodes}
       </Canvas>

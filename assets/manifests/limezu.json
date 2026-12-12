@@ -25191,6 +25191,24 @@
       }
     },
     {
+      "id": "environment.fountain.sheet",
+      "category": "environment",
+      "texturePath": "town/fountain-sheet.png",
+      "dimensions": {
+        "width": 256,
+        "height": 48
+      }
+    },
+    {
+      "id": "environment.pigeon.sheet",
+      "category": "environment",
+      "texturePath": "town/pigeon-sheet.png",
+      "dimensions": {
+        "width": 96,
+        "height": 16
+      }
+    },
+    {
       "id": "furniture.bed.double.blue",
       "category": "furniture",
       "texturePath": "interior/furniture/bed-double-blue.png",
@@ -25233,6 +25251,84 @@
       "id": "furniture.seat.lounge.warm",
       "category": "furniture",
       "texturePath": "interior/furniture/lounge-seat.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.town.books",
+      "category": "furniture",
+      "texturePath": "town/books.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.town.clockcase",
+      "category": "furniture",
+      "texturePath": "town/clockcase.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.town.desk",
+      "category": "furniture",
+      "texturePath": "town/desk.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.town.fern",
+      "category": "furniture",
+      "texturePath": "town/fern.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.town.lights",
+      "category": "furniture",
+      "texturePath": "town/lights.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.town.tea",
+      "category": "furniture",
+      "texturePath": "town/tea.png",
       "dimensions": {
         "width": 32,
         "height": 32
@@ -25292,6 +25388,305 @@
       "anchor": {
         "x": 16,
         "y": 64
+      }
+    },
+    {
+      "id": "prop.town.apple",
+      "category": "prop",
+      "texturePath": "town/apple.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bakery",
+      "category": "prop",
+      "texturePath": "town/bakery.png",
+      "dimensions": {
+        "width": 80,
+        "height": 128
+      },
+      "anchor": {
+        "x": 40,
+        "y": 128
+      }
+    },
+    {
+      "id": "prop.town.blossom",
+      "category": "prop",
+      "texturePath": "town/blossom.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.blue",
+      "category": "prop",
+      "texturePath": "town/blue.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.busstop",
+      "category": "prop",
+      "texturePath": "town/busstop.png",
+      "dimensions": {
+        "width": 80,
+        "height": 48
+      },
+      "anchor": {
+        "x": 40,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.car",
+      "category": "prop",
+      "texturePath": "town/car.png",
+      "dimensions": {
+        "width": 80,
+        "height": 48
+      },
+      "anchor": {
+        "x": 40,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.clock",
+      "category": "prop",
+      "texturePath": "town/clock.png",
+      "dimensions": {
+        "width": 128,
+        "height": 240
+      },
+      "anchor": {
+        "x": 64,
+        "y": 240
+      }
+    },
+    {
+      "id": "prop.town.elm",
+      "category": "prop",
+      "texturePath": "town/elm.png",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.flowers",
+      "category": "prop",
+      "texturePath": "town/flowers.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.fries",
+      "category": "prop",
+      "texturePath": "town/fries.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.fruit",
+      "category": "prop",
+      "texturePath": "town/fruit.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.lemonade",
+      "category": "prop",
+      "texturePath": "town/lemonade.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.market",
+      "category": "prop",
+      "texturePath": "town/market.png",
+      "dimensions": {
+        "width": 112,
+        "height": 144
+      },
+      "anchor": {
+        "x": 56,
+        "y": 144
+      }
+    },
+    {
+      "id": "prop.town.menu",
+      "category": "prop",
+      "texturePath": "town/menu.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.picnic",
+      "category": "prop",
+      "texturePath": "town/picnic.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.pine",
+      "category": "prop",
+      "texturePath": "town/pine.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.pot",
+      "category": "prop",
+      "texturePath": "town/pot.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.roses",
+      "category": "prop",
+      "texturePath": "town/roses.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.shop",
+      "category": "prop",
+      "texturePath": "town/shop.png",
+      "dimensions": {
+        "width": 112,
+        "height": 144
+      },
+      "anchor": {
+        "x": 56,
+        "y": 144
+      }
+    },
+    {
+      "id": "prop.town.sign",
+      "category": "prop",
+      "texturePath": "town/sign.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.sweets",
+      "category": "prop",
+      "texturePath": "town/sweets.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.taxi",
+      "category": "prop",
+      "texturePath": "town/taxi.png",
+      "dimensions": {
+        "width": 80,
+        "height": 48
+      },
+      "anchor": {
+        "x": 40,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.truck",
+      "category": "prop",
+      "texturePath": "town/truck.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
       }
     },
     {

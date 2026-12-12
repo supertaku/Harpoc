@@ -1,7 +1,7 @@
 /** Semantic UI tokens derived from the Premium neighborhood artwork and baseline captures. */
 export const palette = {
-  canvas: '#111923',
-  surface: '#18242B',
+  canvas: '#142B30',
+  surface: '#19343A',
   surfaceRaised: '#19252D',
   surfaceInteractive: '#202F34',
   surfaceInteractiveDeep: '#202F36',
@@ -11,7 +11,7 @@ export const palette = {
   textMuted: '#AFC3BA',
   textSubtle: '#BCC7C4',
   textPlaceholder: '#92A39F',
-  mint: '#8ECDB5',
+  mint: '#AFEDBC',
   mintSoft: '#A8D1BF',
   border: '#59726F',
   borderStrong: '#425955',
@@ -27,7 +27,7 @@ export const palette = {
   destructive: '#E08074',
   mapWindow: '#618B63',
   mapGrass: '#79A96D',
-  badge: '#F5EBCF',
+  badge: '#FFF0CD',
   badgeText: '#263C3A',
   hint: 'rgba(242,234,212,0.92)',
   hintText: '#15201A',

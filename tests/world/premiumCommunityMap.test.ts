@@ -42,17 +42,17 @@ function isWalkable(grid: ReturnType<typeof createNavigationGrid>, point: { x: n
 describe('premium community Tiled map', () => {
   const map = loadTiledMap(premiumCommunityFixture);
 
-  it('loads the finite 30 by 48 neighborhood with ordered terrain layers', () => {
+  it('loads the finite 44 by 60 neighborhood with ordered terrain layers', () => {
     expect(map).toMatchObject({
       id: 'premium-community',
-      columns: 30,
-      rows: 48,
+      columns: 44,
+      rows: 60,
       tileSize: { x: 16, y: 16 },
-      bounds: { x: 0, y: 0, width: 480, height: 768 },
+      bounds: { x: 0, y: 0, width: 704, height: 960 },
     });
     expect(map.layers.map(({ name }) => name)).toEqual([
       'Ground',
-      'Outer road loop',
+      'Market streets',
       'Sidewalks and approaches',
       'Central plaza',
       'Zones and navigation',
@@ -75,16 +75,16 @@ describe('premium community Tiled map', () => {
       'prop.streetlamp.city',
     ]));
 
-    const roads = tileLayer(map, 'Outer road loop');
-    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(296);
+    const roads = tileLayer(map, 'Market streets');
+    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(176);
 
     const crossings = objectLayer(map, 'Pedestrian crossings').objects;
     expect(crossings.filter(({ className }) => className === 'crossing')).toHaveLength(4);
     expect(crossings[0]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: true } });
-    expect(crossings[2]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: false } });
+    expect(crossings[2]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: true } });
   });
 
-  it('keeps entrances reachable, return spawn IDs stable, and collision sparse', () => {
+  it('keeps entrances reachable, return spawn IDs stable, and traffic lanes blocked', () => {
     const zones = objectLayer(map, 'Zones and navigation');
     const communitySpawn = zones.objects.find(({ name }) => name === 'Plaza center spawn');
     if (!communitySpawn || communitySpawn.geometry.kind !== 'point') {
@@ -93,8 +93,8 @@ describe('premium community Tiled map', () => {
 
     const grid = createNavigationGrid(map);
     const blockedCount = grid.blocked.filter(Boolean).length;
-    expect(blockedCount).toBeGreaterThan(0);
-    expect(blockedCount).toBeLessThan(map.columns * map.rows / 10);
+    expect(blockedCount).toBeGreaterThan(600);
+    expect(blockedCount).toBeLessThan(map.columns * map.rows / 2);
 
     const entrances = zones.objects.filter(({ className }) => className === 'entrance');
     const spawns = zones.objects.filter(({ className }) => className === 'spawn');
@@ -117,10 +117,10 @@ describe('premium community Tiled map', () => {
 
     expect(position).not.toBeNull();
     if (!position) return;
-    expect(position.x).toBeGreaterThanOrEqual(144);
-    expect(position.x).toBeLessThan(336);
-    expect(position.y).toBeGreaterThanOrEqual(320);
-    expect(position.y).toBeLessThan(464);
+    expect(position.x).toBeGreaterThanOrEqual(240);
+    expect(position.x).toBeLessThan(464);
+    expect(position.y).toBeGreaterThanOrEqual(448);
+    expect(position.y).toBeLessThan(576);
     expect(isWalkable(grid, position)).toBe(true);
   });
 });

@@ -1,3 +1,4 @@
+import { townPlaces } from './townLife';
 import type { ResidentId, Vector2 } from '../../contracts/world';
 import type { WorldMap } from '../../contracts/world-map';
 import { createNavigationGrid } from '../pathfinding/navigationGrid';
@@ -48,8 +49,11 @@ export function createCommunityResidentSimulation(
   seed: number,
   initialPositions: ReadonlyMap<ResidentId, Vector2> = new Map(),
   priorityResidentIds: readonly ResidentId[] = [],
+  groups: ReadonlyMap<ResidentId, number> = new Map(),
 ): CommunityResidentSimulation {
-  const context = createResidentSimulationContext(createNavigationGrid(map));
+  const navigation = createResidentSimulationContext(createNavigationGrid(map));
+  const places = townPlaces(map, navigation.walkableDestinations);
+  const context = places.length ? { ...navigation, life: { places, groups } } : navigation;
   const spawn = communitySpawnPoint(map);
   const nearbyWalkable = context.walkableDestinations
     .map((position, index) => ({ position, index, distance: distanceSquared(position, spawn) }))
@@ -99,7 +103,13 @@ export function createCommunityResidentSimulation(
 
   const residents = nearbyWalkable.length === 0
     ? []
-    : residentIds.map((id) => ({ id, position: positionByResident.get(id)!, direction: 'south' as const }));
+    : residentIds.map((id, i) => ({
+      id, position: positionByResident.get(id)!, direction: 'south' as const,
+      behaviorProfile: places.length ? {
+        walkingSpeedPixelsPerSecond: 26 + (i % 5) * 4,
+        minimumIdleMs: 900, maximumIdleMs: 3200,
+      } : undefined,
+    }));
 
   return {
     context,

@@ -2,6 +2,15 @@
 
 This report preserves issue-scoped Phase 1 evidence and the latest Phase 2 integration verification. Focused counts overlap and are not additive to the full Jest run. Phase 2 verification was run on 2026-12-12; Android exports are JavaScript/Hermes bundles, not APKs or native builds.
 
+## Market square evaluation — 2026-12-12
+
+- The isolated normal fixture uses 36 fictional residents. Rebuild on the provisioned Windows workstation with HARPOC_EVALUATION_FIXTURE set to normal and run npm run android:evaluation. Copy the resulting release APK from android/app/build/outputs/apk/release/app-release.apk to apks/Harpoc-Market-Square-Evaluation-arm64.apk for local evaluation. The APK embeds restricted art and stays Git-ignored.
+- The 52,714,146-byte APK has SHA-256 E7BD09D2F81408B9B27D57AA8BEBD0C9FD92D946574896802A5699119B775202. Android build tools verified the debug signing certificate, com.harpoc.app.uievaluation package, arm64-v8a ABI, and disabled backup. Production signing and native vault security remain unverified.
+- TypeScript and all asset validators passed (126 placeholder, 126 alternate, 124 premium definitions). Jest passed 40 suites and 287 tests with one Windows symlink skip. New coverage includes walkability to every activity spot, meeting reservations and arrival, interruption by relocation, destination selection and wardrobe labels.
+- USB device 2311DRK48G ran Android 16. Across iterations, screenshots confirmed the plaza, overview, keyboard-open filtered search, hold-to-view fictional sample, wardrobe, furnished room and interaction with the books. An overview-to-summon test exposed stale camera translation. After correcting the zoom calculation, the delivered APK centered the summoned resident and accepted a drag to the west bench. Local evidence under .tmp includes before.png, overview-final.png, lookup-final.png, wardrobe.png, summon-fixed.png, drop.png and market-square.mp4.
+- On the delivered APK, one cold activity start reported 430 ms via am start -W. Five seconds later, a 12-second unattended plaza sample after resetting [Android gfxinfo](https://developer.android.com/tools/dumpsys) recorded 1,418 UI frames, 36 janky (2.54%), median 5 ms, p90 8 ms, p95 9 ms and p99 11 ms. A subsequent meminfo snapshot reported 287,188 KB total PSS. These are Android window timings and process memory. They do not measure first fully rendered town, actual Skia animation FPS or battery life. Simulation publication is capped at 30 Hz.
+- No physical multi-touch, screen-reader, sustained power or new dense-fixture device run was completed. This exercise used no real credentials.
+
 ## Engineering review remediation — 2026-12-12
 
 | Check | Result | Scope and limit |

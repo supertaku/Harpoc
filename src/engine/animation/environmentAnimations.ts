@@ -10,6 +10,16 @@ export interface EnvironmentAnimationDefinition {
 export const ENVIRONMENT_ANIMATION_OBJECT_CLASS = 'environment-animation';
 
 export const ENVIRONMENT_ANIMATIONS: Readonly<Record<string, EnvironmentAnimationDefinition>> = {
+  'environment.pigeon': {
+    assetId: 'environment.pigeon.sheet',
+    frames: [0, 0, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 5].map(i => ({ x: i * 16, y: 0, width: 16, height: 16 })),
+    frameDurationMs: 175,
+  },
+  'environment.fountain': {
+    assetId: 'environment.fountain.sheet',
+    frames: Array.from({ length: 8 }, (_, i) => ({ x: i * 32, y: 0, width: 32, height: 48 })),
+    frameDurationMs: 130,
+  },
   'environment.wall-candle': {
     assetId: 'environment.candle.wall.sheet',
     frames: [

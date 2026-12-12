@@ -91,7 +91,7 @@ function distanceSquared(left: Vector2, right: Vector2): number {
   return dx * dx + dy * dy;
 }
 
-function walkableTileCenter(grid: NavigationGrid, point: Vector2): Vector2 | null {
+export function walkableTileCenter(grid: NavigationGrid, point: Vector2): Vector2 | null {
   'worklet';
   if (!isFinitePoint(point) || grid.tileSize.x <= 0 || grid.tileSize.y <= 0) return null;
   const column = Math.floor((point.x - grid.origin.x) / grid.tileSize.x);

@@ -89,7 +89,7 @@ describe('shared home Tiled map', () => {
     expect(walls.cells[11 * map.columns + 7]).toBeNull();
 
     const furnishings = objectLayer(map, 'Depth-sorted furnishings');
-    expect(furnishings.objects.filter(({ geometry }) => geometry.kind === 'tile')).toHaveLength(5);
+    expect(furnishings.objects.filter(({ geometry }) => geometry.kind === 'tile')).toHaveLength(12);
     expect(namedObject(map, 'Blue double bed').geometry).toMatchObject({
       kind: 'tile',
       assetId: 'furniture.bed.double.blue',
@@ -165,10 +165,10 @@ describe('shared home Tiled map', () => {
     expect(plan.worldCommands.map((command) => command.kind === 'resident'
       ? 'resident'
       : command.object.name)).toEqual([
-      'Wall candle',
+      'Wall candle', 'lights', 'books', 'books', 'desk',
       'Blue double bed',
       'Potted plant',
-      'resident',
+      'clockcase', 'resident', 'fern', 'tea',
       'Lounge seat',
       'Blue floor lamp',
       'Wood entry door',

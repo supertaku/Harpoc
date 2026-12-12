@@ -1,3 +1,4 @@
+import type { Activity, Visit, TownLife } from './townLife';
 import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
 import type { NavigationGrid } from '../pathfinding/navigationGrid';
 
@@ -22,9 +23,16 @@ export interface ResidentSimulationInput {
 }
 
 export type ResidentBehavior =
-  | { readonly kind: 'idle'; readonly remainingMs: number }
+  | {
+      readonly kind: 'idle';
+      readonly remainingMs: number;
+      readonly activity?: Activity;
+      readonly requested?: number;
+      readonly meeting?: boolean;
+    }
   | {
       readonly kind: 'walking';
+      readonly visit?: Visit;
       readonly destination: Vector2;
       readonly path: readonly Vector2[];
       readonly waypointIndex: number;
@@ -41,6 +49,7 @@ export interface SimulatedResident {
 
 /** Reusable, nonsecret navigation inputs built once for a simulation world. */
 export interface ResidentSimulationContext {
+  readonly life?: TownLife;
   readonly navigationGrid: NavigationGrid;
   /** Walkable tile centers in stable row-major order. */
   readonly walkableDestinations: readonly Vector2[];
@@ -48,6 +57,7 @@ export interface ResidentSimulationContext {
 
 /** Pure in-memory simulation snapshot; randomState makes replay deterministic. */
 export interface ResidentSimulationState {
+  readonly elapsed?: number;
   readonly randomState: number;
   readonly residents: readonly SimulatedResident[];
 }

@@ -11,174 +11,18 @@
       "width": 14,
       "height": 12,
       "data": [
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+        1,1,1,1,1,1,1,1,1,1,1,1,1,1
       ],
       "opacity": 1,
       "visible": true,
@@ -192,174 +36,18 @@
       "width": 14,
       "height": 12,
       "data": [
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2,
-        0,
-        2,
-        2,
-        2,
-        2,
-        2,
-        2
+        2,2,2,2,2,2,2,2,2,2,2,2,2,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
+        2,2,2,2,2,2,2,0,2,2,2,2,2,2
       ],
       "opacity": 1,
       "visible": true,
@@ -477,6 +165,167 @@
               "name": "animationId",
               "type": "string",
               "value": "environment.wall-candle"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "books",
+          "class": "furniture",
+          "x": 88,
+          "y": 48,
+          "rotation": 0,
+          "gid": 8,
+          "width": 16,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "books"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "books",
+          "class": "furniture",
+          "x": 104,
+          "y": 48,
+          "rotation": 0,
+          "gid": 8,
+          "width": 16,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "books"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "lights",
+          "class": "furniture",
+          "x": 144,
+          "y": 32,
+          "rotation": 0,
+          "gid": 9,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "lights"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "desk",
+          "class": "furniture",
+          "x": 144,
+          "y": 64,
+          "rotation": 0,
+          "gid": 11,
+          "width": 32,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "desk"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "fern",
+          "class": "furniture",
+          "x": 32,
+          "y": 112,
+          "rotation": 0,
+          "gid": 12,
+          "width": 32,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "fern"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "tea",
+          "class": "furniture",
+          "x": 96,
+          "y": 112,
+          "rotation": 0,
+          "gid": 13,
+          "width": 32,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "tea"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "clockcase",
+          "class": "furniture",
+          "x": 200,
+          "y": 80,
+          "rotation": 0,
+          "gid": 10,
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "clockcase"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
             }
           ]
         }
@@ -689,12 +538,144 @@
               "value": false
             }
           ]
+        },
+        {
+          "id": 16,
+          "name": "books base",
+          "class": "collision",
+          "x": 80,
+          "y": 32,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "books base",
+          "class": "collision",
+          "x": 96,
+          "y": 32,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "desk base",
+          "class": "collision",
+          "x": 128,
+          "y": 48,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "fern base",
+          "class": "collision",
+          "x": 16,
+          "y": 96,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "tea base",
+          "class": "collision",
+          "x": 80,
+          "y": 96,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "clockcase base",
+          "class": "collision",
+          "x": 192,
+          "y": 64,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 15,
+  "nextobjectid": 28,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",
@@ -786,6 +767,132 @@
               "name": "assetId",
               "type": "string",
               "value": "furniture.lamp.floor.blue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 8,
+      "objectalignment": "bottom",
+      "name": "books",
+      "tilewidth": 16,
+      "tileheight": 32,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.books"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 9,
+      "objectalignment": "bottom",
+      "name": "lights",
+      "tilewidth": 32,
+      "tileheight": 16,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.lights"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 10,
+      "objectalignment": "bottom",
+      "name": "clockcase",
+      "tilewidth": 16,
+      "tileheight": 48,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.clockcase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 11,
+      "objectalignment": "bottom",
+      "name": "desk",
+      "tilewidth": 32,
+      "tileheight": 32,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.desk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 12,
+      "objectalignment": "bottom",
+      "name": "fern",
+      "tilewidth": 32,
+      "tileheight": 32,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.fern"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 13,
+      "objectalignment": "bottom",
+      "name": "tea",
+      "tilewidth": 32,
+      "tileheight": 32,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.tea"
             }
           ]
         }
