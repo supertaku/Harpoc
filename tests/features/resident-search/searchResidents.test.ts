@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import type { SearchableResident } from '../../../src/features/resident-search/searchResidents';
 import { searchResidents } from '../../../src/features/resident-search/searchResidents';
+import { createEvaluationResidents } from '../../../src/features/evaluation/evaluationFixtures';
 
 const residents: readonly SearchableResident[] = [
   { id: 'demo-resident-mail', serviceName: 'Acme Mail', accountLabel: 'Personal' },
@@ -10,6 +11,55 @@ const residents: readonly SearchableResident[] = [
 ];
 
 describe('fictional Resident search', () => {
+  it('does not treat one-character substitutions as matches in normal or dense fixtures', () => {
+    const normal = createEvaluationResidents('normal', { x: 0, y: 0 });
+    const dense = createEvaluationResidents('dense', { x: 0, y: 0 });
+    const searchable = (residents: typeof normal): SearchableResident[] => residents.map(({ id, serviceName, accountLabel }) => ({
+      id,
+      serviceName,
+      accountLabel,
+    }));
+
+    expect(searchResidents(searchable(normal), 'z')).toEqual([]);
+    expect(searchResidents(searchable(dense), 'z')).toEqual([]);
+  });
+
+  it('keeps literal numeric substring matches without fuzzy-matching other numbers', () => {
+    const normal = createEvaluationResidents('normal', { x: 0, y: 0 });
+    const dense = createEvaluationResidents('dense', { x: 0, y: 0 });
+    const searchable = (residents: typeof normal): SearchableResident[] => residents.map(({ id, serviceName, accountLabel }) => ({
+      id,
+      serviceName,
+      accountLabel,
+    }));
+    const normalMatches = searchResidents(searchable(normal), '1');
+    const denseMatches = searchResidents(searchable(dense), '1');
+
+    expect(normalMatches).toHaveLength(10);
+    expect(normalMatches[0]?.id).toBe('evaluation-normal-resident-001');
+    expect(normalMatches[normalMatches.length - 1]?.id).toBe('evaluation-normal-resident-010');
+    expect(denseMatches).toHaveLength(40);
+    expect(denseMatches[0]?.id).toBe('evaluation-dense-resident-001');
+    expect(denseMatches[10]?.id).toBe('evaluation-dense-resident-091');
+    expect(denseMatches[denseMatches.length - 1]?.id).toBe('evaluation-dense-resident-120');
+  });
+
+  it('does not fuzzy-match numeric query tokens but keeps exact and substring hits', () => {
+    const candidates: readonly SearchableResident[] = [
+      { id: 'numeric-100', serviceName: 'Example 100', accountLabel: 'Primary' },
+      { id: 'numeric-101', serviceName: 'Example 101', accountLabel: 'Other' },
+      { id: 'numeric-1000', serviceName: 'Example 1000', accountLabel: 'Archive' },
+      { id: 'gmail-one', serviceName: 'Mail Suite', accountLabel: 'Gmail 1' },
+      { id: 'gmail-two', serviceName: 'Mail Suite', accountLabel: 'Gmail 2' },
+    ];
+
+    expect(searchResidents(candidates, '100').map(({ id }) => id)).toEqual([
+      'numeric-100',
+      'numeric-1000',
+    ]);
+    expect(searchResidents(candidates, 'gmail 1').map(({ id }) => id)).toEqual(['gmail-one']);
+  });
+
   it('matches service and account labels case-insensitively, including exact and substring matches', () => {
     expect(searchResidents(residents, 'ACME MAIL').map(({ id }) => id)).toEqual([
       'demo-resident-mail',

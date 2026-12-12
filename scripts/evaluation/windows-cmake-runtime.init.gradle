@@ -1,0 +1,66 @@
+def evaluationCmakeLinkerFlag = "-DCMAKE_SHARED_LINKER_FLAGS=-lc++_shared"
+def evaluationCmakeLinkerVariable = "-DCMAKE_SHARED_LINKER_FLAGS="
+def evaluationCmakeObjectPathLimit = "-DCMAKE_OBJECT_PATH_MAX=240"
+def evaluationCmakeObjectPathVariable = "-DCMAKE_OBJECT_PATH_MAX="
+
+def addEvaluationCmakeStagingDirectory = { project ->
+    def androidExtension = project.extensions.findByName("android")
+    def cmakeOptions = androidExtension?.externalNativeBuild?.cmake
+    if (cmakeOptions == null) {
+        return
+    }
+
+    def shortProjectName = project.path.replace(":", "_")
+    def workspaceRoot = project.rootProject.projectDir.parentFile
+    def configuredStagingRoot = System.getenv("HARPOC_CMAKE_STAGING_ROOT")
+    def stagingRoot = configuredStagingRoot
+        ? new File(configuredStagingRoot)
+        : new File(workspaceRoot, ".tmp/p3b")
+    cmakeOptions.buildStagingDirectory = new File(stagingRoot, shortProjectName)
+}
+
+def addEvaluationCmakeLinkerFlag = { project ->
+    def androidExtension = project.extensions.findByName("android")
+    def cmakeOptions = androidExtension?.defaultConfig?.externalNativeBuild?.cmake
+    if (cmakeOptions == null) {
+        return
+    }
+
+    def arguments = cmakeOptions.arguments
+    if (arguments == null) {
+        return
+    }
+
+    def existingFlagIndex = arguments.findIndexOf {
+        it.startsWith(evaluationCmakeLinkerVariable)
+    }
+    if (existingFlagIndex < 0) {
+        arguments.add(evaluationCmakeLinkerFlag)
+    } else if (!arguments[existingFlagIndex].contains("-lc++_shared")) {
+        arguments[existingFlagIndex] = "${arguments[existingFlagIndex]} -lc++_shared"
+    }
+
+    def existingObjectPathIndex = arguments.findIndexOf {
+        it.startsWith(evaluationCmakeObjectPathVariable)
+    }
+    if (existingObjectPathIndex < 0) {
+        arguments.add(evaluationCmakeObjectPathLimit)
+    } else if (arguments[existingObjectPathIndex] != evaluationCmakeObjectPathLimit) {
+        arguments[existingObjectPathIndex] = evaluationCmakeObjectPathLimit
+    }
+}
+
+gradle.beforeProject { project ->
+    // Windows Ninja may shorten clang++.exe to CLANG_~1.EXE and omit libc++_shared from
+    // CMake's generated shared-library link command. This eval-only flag explicitly links it.
+    project.pluginManager.withPlugin("com.android.application") {
+        addEvaluationCmakeStagingDirectory(project)
+        addEvaluationCmakeLinkerFlag(project)
+    }
+    project.pluginManager.withPlugin("com.android.library") {
+        // Shorten only CMake's persistent staging tree. Android's regular library build output
+        // stays under its module so Expo autolinking can write generated inline modules there.
+        addEvaluationCmakeStagingDirectory(project)
+        addEvaluationCmakeLinkerFlag(project)
+    }
+}

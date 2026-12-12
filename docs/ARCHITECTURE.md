@@ -6,7 +6,7 @@ Status: visual prototype foundation and M1–M5 slices are implemented, with a f
 
 The app uses Expo SDK `~58.1.2`, React Native `0.88.2`, React `19.3.0`, Expo Router `~58.0.35`, React Native Skia `2.14.0`, Gesture Handler `~3.3.0`, Reanimated `4.7.1`, and TypeScript `~6.0.3`. See `package.json` and `app.json` for the complete versions and native configuration.
 
-The Expo Router screen in `app/index.tsx` loads the checked-in Tiled community map, selects either the `placeholder` or `alternate` built-in provider, and composes the scene with Skia. Gesture Handler and Reanimated provide camera pan and pinch. Fictional residents move through the simulation and can be selected or dragged. A search overlay matches only their in-memory display labels and requests that an existing resident move to an available plaza tile. The app has no authorized vault account data.
+The Expo Router screen in `app/index.tsx` loads a checked-in Tiled community map, selects the `placeholder` or `alternate` built-in provider, and selects the optional local LimeZu provider when its private assets are prepared. Skia composes the scene; Gesture Handler and Reanimated provide camera pan and pinch. Fictional residents move through the simulation and can be selected or dragged. A search overlay matches only their in-memory display labels and requests that an existing resident move to an available plaza tile. The app has no authorized vault account data.
 
 ## Asset flow
 
@@ -28,7 +28,7 @@ When those modules are added, the world renderer and simulation should receive d
 
 ## Platform and security state
 
-Expo SQLite is configured with `useSQLCipher: true` in `app.json`, and SecureStore and Local Authentication packages are installed. Configuration and installed packages do not prove that SQLCipher is present in a native binary or that key access is protected. No native build or runtime verification has been completed. Real credential writes must remain disabled until those checks pass; see [SECURITY_DESIGN.md](SECURITY_DESIGN.md) and [ADR 0001](adr/0001-fail-closed-vault-feasibility.md).
+The Phase 3 evaluation profile has produced an isolated Android APK and authorized-phone UI captures, as recorded in [Phase 3 implementation status](phase3/IMPLEMENTATION_STATUS.md). The local generated `android/` directory is ignored by Git and identifies as evaluation-only; default Android builds fail closed, and there is no evaluation iOS profile. This evidence does not verify production-native configuration or security. Expo SQLite is configured with `useSQLCipher: true` in `app.json`, and SecureStore and Local Authentication packages are installed, but configuration and installed packages do not prove SQLCipher is present in a native binary or that key access is protected. Real credential writes must remain disabled until those checks pass; see [SECURITY_DESIGN.md](SECURITY_DESIGN.md) and [ADR 0001](adr/0001-fail-closed-vault-feasibility.md).
 
 ## Planned persistence boundary
 

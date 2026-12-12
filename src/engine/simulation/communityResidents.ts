@@ -37,16 +37,17 @@ export function communitySpawnPoint(map: WorldMap): Vector2 {
 }
 
 /**
- * Seed fictional Residents on unique walkable tile centers nearest the Tiled
- * spawn marker. If the map has fewer walkable cells than Residents, cells are
- * reused in stable nearest-first order; a map with no walkable cells yields an
- * empty simulation rather than placing Residents inside blocked geometry.
+ * Seed fictional Residents on walkable tile centers. Small groups start near
+ * the Tiled spawn marker; larger groups without requested positions are spread
+ * across the map interior. A map with no walkable cells yields an empty
+ * simulation rather than placing Residents inside blocked geometry.
  */
 export function createCommunityResidentSimulation(
   map: WorldMap,
   residentIds: readonly ResidentId[],
   seed: number,
   initialPositions: ReadonlyMap<ResidentId, Vector2> = new Map(),
+  priorityResidentIds: readonly ResidentId[] = [],
 ): CommunityResidentSimulation {
   const context = createResidentSimulationContext(createNavigationGrid(map));
   const spawn = communitySpawnPoint(map);
@@ -54,16 +55,51 @@ export function createCommunityResidentSimulation(
     .map((position, index) => ({ position, index, distance: distanceSquared(position, spawn) }))
     .sort((left, right) => left.distance - right.distance || left.index - right.index)
     .map(({ position }) => position);
+  const edgeMarginX = map.tileSize.x * 3;
+  const edgeMarginY = map.tileSize.y * 3;
+  const interiorWalkable = context.walkableDestinations
+    .map((position, index) => ({ position, index, distance: distanceSquared(position, spawn) }))
+    .filter(({ position }) => (
+      position.x >= map.bounds.x + edgeMarginX
+      && position.x <= map.bounds.x + map.bounds.width - edgeMarginX
+      && position.y >= map.bounds.y + edgeMarginY
+      && position.y <= map.bounds.y + map.bounds.height - edgeMarginY
+    ))
+    .sort((left, right) => left.distance - right.distance || left.index - right.index)
+    .map(({ position }) => position);
+  const spreadInitialResidents = residentIds.length >= 10
+    && initialPositions.size === 0
+    && interiorWalkable.length >= residentIds.length;
+  const defaultPositions = spreadInitialResidents ? interiorWalkable : nearbyWalkable;
+  const positionByResident = new Map<ResidentId, Vector2>();
+  const occupiedTiles = new Set<string>();
+  const residentIndex = new Map(residentIds.map((id, index) => [id, index] as const));
+  const knownResidents = new Set(residentIds);
+  const orderedResidentIds = [
+    ...new Set([
+      ...priorityResidentIds.filter((id) => knownResidents.has(id)),
+      ...residentIds,
+    ]),
+  ];
+
+  if (nearbyWalkable.length > 0) {
+    orderedResidentIds.forEach((id) => {
+      const index = residentIndex.get(id) ?? 0;
+      const requestedPosition = initialPositions.get(id);
+      const target = requestedPosition
+        ?? (spreadInitialResidents
+          ? defaultPositions[Math.floor(index * (defaultPositions.length - 1) / Math.max(1, residentIds.length - 1))]!
+          : nearbyWalkable[index % nearbyWalkable.length]!);
+      const position = nearestWalkablePosition(nearbyWalkable, target, occupiedTiles)
+        ?? nearestWalkablePosition(nearbyWalkable, target)!;
+      occupiedTiles.add(tileKey(position));
+      positionByResident.set(id, position);
+    });
+  }
 
   const residents = nearbyWalkable.length === 0
     ? []
-    : residentIds.map((id, index) => {
-      const requestedPosition = initialPositions.get(id);
-      const position = requestedPosition
-        ? nearestWalkablePosition(nearbyWalkable, requestedPosition)
-        : nearbyWalkable[index % nearbyWalkable.length]!;
-      return { id, position, direction: 'south' as const };
-    });
+    : residentIds.map((id) => ({ id, position: positionByResident.get(id)!, direction: 'south' as const }));
 
   return {
     context,
@@ -71,10 +107,15 @@ export function createCommunityResidentSimulation(
   };
 }
 
-function nearestWalkablePosition(positions: readonly Vector2[], target: Vector2): Vector2 {
-  let nearest = positions[0]!;
-  let nearestDistance = distanceSquared(nearest, target);
-  for (const position of positions.slice(1)) {
+function nearestWalkablePosition(
+  positions: readonly Vector2[],
+  target: Vector2,
+  occupiedTiles: ReadonlySet<string> = new Set(),
+): Vector2 | undefined {
+  let nearest: Vector2 | undefined;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  for (const position of positions) {
+    if (occupiedTiles.has(tileKey(position))) continue;
     const distance = distanceSquared(position, target);
     if (distance < nearestDistance) {
       nearest = position;
@@ -82,6 +123,10 @@ function nearestWalkablePosition(positions: readonly Vector2[], target: Vector2)
     }
   }
   return nearest;
+}
+
+function tileKey(position: Vector2): string {
+  return `${position.x},${position.y}`;
 }
 
 function distanceSquared(left: Vector2, right: Vector2): number {

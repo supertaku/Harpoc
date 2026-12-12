@@ -461,9 +461,9 @@ function clearGeneratedDirectory(directory) {
   }
 }
 
-function writeEmptyRuntimeState(projectRoot) {
+function writeEmptyRuntimeState(projectRoot, clearGenerated = true) {
   const generatedRoot = ensureDirectoryNoLinks(projectRoot, OUTPUT_DIRECTORY);
-  clearGeneratedDirectory(generatedRoot);
+  if (clearGenerated) clearGeneratedDirectory(generatedRoot);
   writeFileAtomically(projectRoot, MANIFEST_PATH, `${JSON.stringify(EMPTY_MANIFEST, null, 2)}\n`);
   writeFileAtomically(projectRoot, GENERATED_MODULE_PATH, emptyRuntimeModule());
   writeFileAtomically(projectRoot, REPORT_PATH, `${JSON.stringify({ schemaVersion: 1, packId: 'limezu', ready: false, assets: [] }, null, 2)}\n`);
@@ -580,11 +580,25 @@ function commitPreparedAssets(projectRoot, writes) {
 }
 
 async function preparePremium(projectRoot, options, mode) {
-  writeEmptyRuntimeState(projectRoot);
   const selection = loadSelection(projectRoot);
-  const hasSources = fs.existsSync(path.join(projectRoot, options['asset-source-root'] ?? selection.sourceDirectory));
+  const sourceDirectory = options['asset-source-root'] ?? selection.sourceDirectory;
+  const hasSources = fs.existsSync(path.join(projectRoot, sourceDirectory));
+  if (mode === 'auto') {
+    try {
+      const existing = await validatePreparedPack(projectRoot, options);
+      if (existing.ready || !hasSources) {
+        return existing.ready
+          ? { ready: true, message: `Premium pack is already prepared (${existing.assetCount} definitions).` }
+          : { ready: false, message: 'Premium pack is unavailable; placeholder providers remain active.' };
+      }
+    } catch {
+      // Rebuild from private sources when the existing generated state is incomplete or stale.
+    }
+  }
+
   const shouldPreparePremium = mode === 'premium' || (mode === 'auto' && selection.assets.length > 0 && hasSources);
   if (!shouldPreparePremium) {
+    writeEmptyRuntimeState(projectRoot, mode === 'placeholder');
     return { ready: false, message: 'Premium pack unavailable; placeholder providers remain active.' };
   }
   if (mode !== 'premium' && mode !== 'auto') throw new Error(`Unsupported prepare mode ${JSON.stringify(mode)}.`);
@@ -623,7 +637,7 @@ async function validatePreparedPack(projectRoot, options) {
       throw new Error('Disabled premium state must have an empty manifest and generated source table.');
     }
     const outputRoot = resolveDirectoryUnderRoot(projectRoot, OUTPUT_DIRECTORY, 'generated premium output');
-    if (listGeneratedFiles(outputRoot).length > 0) throw new Error('Disabled premium state contains generated texture files.');
+    listGeneratedFiles(outputRoot);
     const disabledReport = JSON.parse(fs.readFileSync(resolveExistingFile(projectRoot, REPORT_PATH, 'processing report'), 'utf8'));
     if (disabledReport.schemaVersion !== 1 || disabledReport.packId !== 'limezu'
       || disabledReport.ready !== false || !Array.isArray(disabledReport.assets) || disabledReport.assets.length > 0) {

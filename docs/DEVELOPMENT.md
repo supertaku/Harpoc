@@ -1,0 +1,30 @@
+# Development commands
+
+Run project commands from the repository root. The maintained npm commands prepare the optional asset registry through lifecycle hooks; direct `npx expo ...` commands do not.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test
+npm run validate:assets
+npm run validate:premium-assets
+```
+
+`npm test` runs `pretest`, which invokes Premium preparation in `auto` mode before Jest. With private LimeZu files absent, it creates a valid disabled optional-provider state and runs against the development packs. With a valid prepared local pack, `auto` validates and reuses it without rewriting the ignored Premium PNGs. `validate:premium-assets` checks whichever ready or disabled state was prepared. Premium source artwork under `Harpoc Assets/` and generated runtime images under `assets/generated/premium/` remain local and ignored.
+
+## Native profiles
+
+The local generated `android/` directory uses the evaluation application ID, app name, deep-link scheme, and disabled-backup configuration; Git ignores this directory. `npm run android` checks for the known evaluation identity first and stops before invoking Expo; this guard does not prove an arbitrary native project has production identity, and it does not regenerate, overwrite, or switch a project. Use the dedicated `npm run android:evaluation` command for the isolated Android APK. It validates the existing evaluation identity, uses the workspace JDK 17 and Android SDK on Windows, and selects Premium automatically only when private sources are available.
+
+Run a production Android command only from a separately verified production native project; do not infer production readiness merely because the evaluation marker is absent, and do not switch this prepared native project in place. There is no isolated evaluation iOS profile; when `HARPOC_BUILD_PROFILE=evaluation` is set, `npm run ios` fails closed. A production iOS build requires its own correctly configured native project and Apple toolchain.
+
+## Asset workflow
+
+```sh
+npm run prepare:premium-assets -- --mode=auto
+npm run validate:assets
+npm run validate:premium-assets
+```
+
+Use `--mode=premium` only when validating an explicit fresh preparation from the private source files; it regenerates the ignored Premium outputs. Prefer `auto` for normal tests and evaluation builds so an already-valid prepared pack stays untouched. `--mode=placeholder` deliberately disables Premium. Never run `npx expo` directly if the generated registry may be stale; use the npm wrapper or prepare the intended mode first.

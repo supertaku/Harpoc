@@ -5,7 +5,6 @@ import {
   getCharacterBodyOptions,
   getHairOptions,
   randomizeCharacterAppearance,
-  resetCharacterAppearance,
 } from '../../src/assets/customization/characterCatalog';
 import { resolveAppearance } from '../../src/assets/customization/resolveAppearance';
 import type { AnimationDirection, AssetManifest, AssetRectangle } from '../../src/assets/types';
@@ -152,26 +151,6 @@ describe('premium character catalog', () => {
       'character.eye.adult-01',
     ]);
     expect(getHairOptions(manifest, 'adult').map(({ id }) => id)).toEqual(['character.hair.adult-01']);
-  });
-
-  it('resets to a safe full outfit while preserving the resident appearance identity', () => {
-    const manifest = premiumManifest();
-    const reset = resetCharacterAppearance(manifest, {
-      ...currentAppearance,
-      bodyAssetId: 'character.body.adult-02',
-      eyeAssetId: 'character.eye.child-01',
-      outfitAssetId: 'character.outfit.adult-02',
-    });
-
-    expect(reset).toMatchObject({
-      id: 'resident-appearance',
-      bodyAssetId: 'character.body.adult-01',
-      eyeAssetId: 'character.eye.adult-01',
-      outfitAssetId: 'character.outfit.adult-01',
-      hairAssetIds: [],
-      accessoryAssetIds: [],
-      paletteSelections: {},
-    });
   });
 
   it('randomizes only compatible premium parts and resolves as one complete character', () => {

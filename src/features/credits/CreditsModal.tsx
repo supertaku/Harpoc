@@ -1,4 +1,6 @@
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { openCreditsLink } from './openCreditsLink';
+import { palette, radii } from '../../ui/theme';
 
 export interface CreditsModalProps {
   readonly visible: boolean;
@@ -27,14 +29,28 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
             <Pressable
               accessibilityRole="link"
               accessibilityLabel="Open the Modern Exteriors pack page"
-              onPress={() => { void Linking.openURL('https://limezu.itch.io/modernexteriors'); }}
+              onPress={() => {
+                void openCreditsLink(
+                  'https://limezu.itch.io/modernexteriors',
+                  'Modern Exteriors',
+                  (url) => Linking.openURL(url),
+                  (message) => Alert.alert('Unable to open link', message),
+                );
+              }}
             >
               <Text style={styles.link}>Modern Exteriors · LimeZu</Text>
             </Pressable>
             <Pressable
               accessibilityRole="link"
               accessibilityLabel="Open the Modern Interiors pack page"
-              onPress={() => { void Linking.openURL('https://limezu.itch.io/moderninteriors'); }}
+              onPress={() => {
+                void openCreditsLink(
+                  'https://limezu.itch.io/moderninteriors',
+                  'Modern Interiors',
+                  (url) => Linking.openURL(url),
+                  (message) => Alert.alert('Unable to open link', message),
+                );
+              }}
             >
               <Text style={styles.link}>Modern Interiors · LimeZu</Text>
             </Pressable>
@@ -55,12 +71,12 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: 'rgba(7, 12, 17, 0.82)' },
-  card: { width: '100%', maxWidth: 480, maxHeight: '80%', alignSelf: 'center', padding: 22, borderRadius: 20, borderWidth: 1, borderColor: '#59726F', backgroundColor: '#18242B' },
-  title: { color: '#F3F0E8', fontSize: 20, fontWeight: '700' },
+  card: { width: '100%', maxWidth: 480, maxHeight: '80%', alignSelf: 'center', padding: 22, borderRadius: radii.card, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface },
+  title: { color: palette.text, fontSize: 20, fontWeight: '700' },
   content: { marginTop: 16 },
-  creator: { color: '#8ECDB5', fontSize: 14, fontWeight: '800' },
-  copy: { marginTop: 10, color: '#C8D4CF', fontSize: 13, lineHeight: 20 },
-  link: { marginTop: 8, color: '#8ECDB5', fontSize: 13, lineHeight: 20, textDecorationLine: 'underline' },
-  closeButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderRadius: 14, backgroundColor: '#29383D' },
-  closeText: { color: '#F3F0E8', fontSize: 13, fontWeight: '700' },
+  creator: { color: palette.mint, fontSize: 14, fontWeight: '800' },
+  copy: { marginTop: 10, color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
+  link: { marginTop: 8, color: palette.mint, fontSize: 13, lineHeight: 20, textDecorationLine: 'underline' },
+  closeButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderRadius: radii.control, backgroundColor: palette.surfacePressed },
+  closeText: { color: palette.text, fontSize: 13, fontWeight: '700' },
 });

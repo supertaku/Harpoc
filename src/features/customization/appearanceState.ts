@@ -11,3 +11,21 @@ export function updateAppearanceForResident(
   next.set(residentId, appearance);
   return next;
 }
+
+/** Choose a confirmed user appearance before a provider-specific fixture default. */
+export function selectResidentAppearance(
+  confirmedAppearances: ReadonlyMap<ResidentId, Appearance>,
+  fixtureDefaults: ReadonlyMap<ResidentId, Appearance>,
+  residentId: ResidentId,
+  fallback: Appearance,
+): Appearance {
+  return confirmedAppearances.get(residentId) ?? fixtureDefaults.get(residentId) ?? fallback;
+}
+
+/** Reset an uncommitted draft to the selected provider's baseline. */
+export function resetAppearanceDraft(
+  current: Appearance,
+  baseline: Appearance,
+): Appearance {
+  return { ...baseline, id: current.id };
+}

@@ -1,0 +1,50 @@
+/** Semantic UI tokens derived from the Premium neighborhood artwork and baseline captures. */
+export const palette = {
+  canvas: '#111923',
+  surface: '#18242B',
+  surfaceRaised: '#19252D',
+  surfaceInteractive: '#202F34',
+  surfaceInteractiveDeep: '#202F36',
+  surfacePressed: '#29383D',
+  text: '#F3F0E8',
+  textSecondary: '#C8D4CF',
+  textMuted: '#AFC3BA',
+  textSubtle: '#BCC7C4',
+  textPlaceholder: '#92A39F',
+  mint: '#8ECDB5',
+  mintSoft: '#A8D1BF',
+  border: '#59726F',
+  borderStrong: '#425955',
+  borderInteractive: '#536B67',
+  selected: '#E5B96F',
+  accent: '#DCA95D',
+  accentText: '#F1C87D',
+  selectedSurface: 'rgba(229,185,111,0.12)',
+  selectedSurfaceStrong: 'rgba(229,185,111,0.16)',
+  disabled: '#84938F',
+  success: '#90C8A5',
+  warning: '#F1C87D',
+  destructive: '#E08074',
+  mapWindow: '#618B63',
+  mapGrass: '#79A96D',
+  badge: '#F5EBCF',
+  badgeText: '#263C3A',
+  hint: 'rgba(242,234,212,0.92)',
+  hintText: '#15201A',
+} as const;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+} as const;
+
+export const radii = {
+  control: 12,
+  pill: 16,
+  card: 20,
+  capsule: 999,
+} as const;

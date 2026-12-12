@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, useWindowDimensions, View, Text, TextInput, ScrollView, StyleSheet, Pressable, Modal, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, AppState, KeyboardAvoidingView, View, Text, TextInput, ScrollView, StyleSheet, Pressable, Modal, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Constants from 'expo-constants';
 import communityMapJson from '../assets/maps/community.json';
 import premiumCommunityMapJson from '../assets/maps/premium-community.json';
 import sharedHomeMapJson from '../assets/maps/interiors/shared-home.json';
@@ -18,7 +19,16 @@ import { alternateAssetProvider, limezuAssetProvider, placeholderAssetProvider }
 import type { Appearance } from '../src/contracts/appearance';
 import type { AssetManifest, AssetProvider } from '../src/assets/types';
 import { AppearanceEditor } from '../src/features/customization/AppearanceEditor';
-import { updateAppearanceForResident } from '../src/features/customization/appearanceState';
+import {
+  selectResidentAppearance,
+  updateAppearanceForResident,
+} from '../src/features/customization/appearanceState';
+import { randomizeCharacterAppearance } from '../src/assets/customization/characterCatalog';
+import {
+  createEvaluationRandom,
+  createEvaluationResidents,
+  isEvaluationFixtureId,
+} from '../src/features/evaluation/evaluationFixtures';
 import { loadTiledMap } from '../src/engine/world/tiledMapLoader';
 import { CreditsModal } from '../src/features/credits/CreditsModal';
 import { sceneDestinationForEntrance, sceneEntranceAtPoint, sceneSpawnPoint } from '../src/engine/world/sceneNavigation';
@@ -63,6 +73,7 @@ import {
   type CommunityGestureOwner,
 } from '../src/engine/interaction/communityGestureOwnership';
 import type { AssetDefinition } from '../src/assets/types';
+import { palette, radii, spacing } from '../src/ui/theme';
 
 const COMMUNITY_MAP = loadTiledMap(communityMapJson);
 const PREMIUM_COMMUNITY_MAP = loadTiledMap(premiumCommunityMapJson);
@@ -75,10 +86,10 @@ const PROVIDERS: Readonly<Partial<Record<AssetPackId, AssetProvider>>> = {
 const AVAILABLE_PACKS: readonly AssetPackId[] = limezuAssetProvider
   ? ['placeholder', 'alternate', 'limezu']
   : ['placeholder', 'alternate'];
-const MIN_ZOOM = 2.5;
-// 320×640 map pixels at 4 screen-layout-pixels/map-pixel = 1280×2560.
-// That spans about 3.2× a 400px-wide by 3× an 850px-tall phone viewport.
-const INITIAL_ZOOM = 4;
+const MIN_ZOOM = 0.75;
+// At 1:1 map scale, residents stay legible while most of the neighborhood fits
+// in the initial view. Pinch gestures range from 0.75× to 5.25×.
+const INITIAL_ZOOM = 1;
 const MAX_ZOOM = 5.25;
 const FOCUS_DURATION_MS = 350;
 const DEFAULT_APPEARANCE: Appearance = {
@@ -101,7 +112,7 @@ const PREMIUM_DEFAULT_APPEARANCE: Appearance = {
 };
 
 const RESIDENT_SPAWN = communitySpawnPoint(COMMUNITY_MAP);
-const DEMO_RESIDENTS: readonly ResidentDisplayData[] = [
+const BASELINE_DEMO_RESIDENTS: readonly ResidentDisplayData[] = [
   {
     id: 'demo-resident-mail',
     accountId: 'demo-account-mail',
@@ -132,6 +143,11 @@ const DEMO_RESIDENTS: readonly ResidentDisplayData[] = [
     direction: 'south',
   },
 ];
+const evaluationFixtureValue = Constants.expoConfig?.extra?.harpocEvaluation?.fixture;
+const evaluationFixture = isEvaluationFixtureId(evaluationFixtureValue) ? evaluationFixtureValue : undefined;
+const DEMO_RESIDENTS: readonly ResidentDisplayData[] = evaluationFixture
+  ? createEvaluationResidents(evaluationFixture, RESIDENT_SPAWN)
+  : BASELINE_DEMO_RESIDENTS;
 
 function clampAxisOnUI(
   translation: number,
@@ -162,7 +178,6 @@ function clampCameraOnUI(camera: CameraState, bounds: WorldBounds, viewport: Cam
 }
 
 export default function CommunityPreview() {
-  const { width: windowWidth } = useWindowDimensions();
   const [packId, setPackId] = useState<AssetPackId>(limezuAssetProvider ? 'limezu' : 'placeholder');
   const [activeSceneId, setActiveSceneId] = useState<'community' | 'interior.shared-home'>('community');
   const [homeResidentId, setHomeResidentId] = useState<ResidentId | null>(null);
@@ -173,6 +188,7 @@ export default function CommunityPreview() {
   const [creditsVisible, setCreditsVisible] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loadedPackId, setLoadedPackId] = useState<AssetPackId | null>(null);
+  const [assetPackLoadError, setAssetPackLoadError] = useState<string | null>(null);
   const [viewport, setViewport] = useState<CameraViewport>({ width: 0, height: 0 });
   const [simulationActive, setSimulationActive] = useState(
     () => AppState.currentState === null || AppState.currentState === 'active',
@@ -193,13 +209,16 @@ export default function CommunityPreview() {
   const [summonMessage, setSummonMessage] = useState<string | null>(null);
   const [residentToFocusAfterSummon, setResidentToFocusAfterSummon] = useState<ResidentFocusRequest | null>(null);
   const [residentAppearances, setResidentAppearances] = useState<ReadonlyMap<ResidentId, Appearance>>(() => new Map());
+  const [fixtureAppearanceDefaults, setFixtureAppearanceDefaults] = useState<ReadonlyMap<ResidentId, Appearance>>(() => new Map());
   const [activeManifest, setActiveManifest] = useState<AssetManifest | null>(null);
   const [appearanceEditorVisible, setAppearanceEditorVisible] = useState(false);
   const [editingResidentId, setEditingResidentId] = useState<ResidentId | null>(null);
   const [draftAppearance, setDraftAppearance] = useState<Appearance | null>(null);
-  const residentPositionsRef = useRef(new Map(
-    DEMO_RESIDENTS.map((resident) => [resident.id, resident.position] as const),
-  ));
+  const initialResidentPositionMap = useMemo(
+    () => new Map(DEMO_RESIDENTS.map((resident) => [resident.id, resident.position] as const)),
+    [],
+  );
+  const residentPositionsRef = useRef(initialResidentPositionMap);
   const pendingResidentCommandRef = useRef(residentCommandLifecycle.pending);
   const residentCommandSequenceRef = useRef(0);
   const lastAnnouncedResidentIdRef = useRef<ResidentId | null>(null);
@@ -347,18 +366,27 @@ export default function CommunityPreview() {
     () => sceneResidents.map((resident) => {
       const appearance = appearanceEditorVisible && resident.id === editingResidentId && draftAppearance
         ? draftAppearance
-        : residentAppearances.get(resident.id) ?? (packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE);
+        : selectResidentAppearance(
+          residentAppearances,
+          fixtureAppearanceDefaults,
+          resident.id,
+          packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE,
+        );
       const position = residentPositionsRef.current.get(resident.id)
         ?? initialResidentPositions.get(resident.id)
         ?? resident.position;
       return projectResidentForRenderer({ ...resident, position }, appearance, resident.id === selectedResidentId);
     }),
-    [appearanceEditorVisible, draftAppearance, editingResidentId, initialResidentPositions, packId, residentAppearances, sceneResidents, selectedResidentId],
+    [appearanceEditorVisible, draftAppearance, editingResidentId, fixtureAppearanceDefaults, initialResidentPositions, packId, residentAppearances, sceneResidents, selectedResidentId],
   );
   const mapWidth = activeMap.bounds.width;
   const mapHeight = activeMap.bounds.height;
   const selectedResident = DEMO_RESIDENTS.find((resident) => resident.id === selectedResidentId);
-  const canSearchResidents = isResidentSearchAvailable({
+  const appearanceResetBaseline = editingResidentId
+    ? fixtureAppearanceDefaults.get(editingResidentId)
+      ?? (packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE)
+    : packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE;
+  const canSearchResidents = DEMO_RESIDENTS.length > 0 && isResidentSearchAvailable({
     packReady: loadedPackId === packId,
     viewport,
     appearanceEditorVisible,
@@ -370,7 +398,9 @@ export default function CommunityPreview() {
     && activeManifest !== null
     && loadedPackId === packId;
   const canVisitSharedHome = packId === 'limezu' && loadedPackId === packId;
-  const homeButtonDisabled = activeSceneId === 'interior.shared-home' ? !homeResidentId : !canVisitSharedHome;
+  const homeButtonDisabled = activeSceneId === 'interior.shared-home'
+    ? !homeResidentId
+    : !canVisitSharedHome || DEMO_RESIDENTS.length === 0;
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -399,11 +429,17 @@ export default function CommunityPreview() {
     let active = true;
     setLoadedPackId(null);
     setActiveManifest(null);
+    setAssetPackLoadError(null);
     if (!provider) return () => { active = false; };
     void registry.selectProvider(provider).then(() => {
       if (active) {
         setActiveManifest(registry.getActiveManifest());
         setLoadedPackId(packId);
+      }
+    }).catch(() => {
+      if (active) {
+        const packName = packId === 'limezu' ? 'Premium' : packId === 'alternate' ? 'Alternate' : 'Basic';
+        setAssetPackLoadError(`${packName} artwork could not be loaded. Use Switch asset pack to try another pack.`);
       }
     });
     return () => {
@@ -412,11 +448,34 @@ export default function CommunityPreview() {
   }, [packId, provider, registry]);
 
   useEffect(() => {
+    if (!evaluationFixture || !activeManifest) {
+      setFixtureAppearanceDefaults(new Map());
+      return;
+    }
+    const baseAppearance = packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE;
+    const appearanceByFixtureId = new Map<string, Appearance>();
+    const appearances = new Map<ResidentId, Appearance>();
+    DEMO_RESIDENTS.forEach((resident) => {
+      let appearance = appearanceByFixtureId.get(resident.appearanceId);
+      if (!appearance) {
+        appearance = randomizeCharacterAppearance(
+          activeManifest,
+          { ...baseAppearance, id: resident.appearanceId },
+          createEvaluationRandom(resident.appearanceId),
+        );
+        appearanceByFixtureId.set(resident.appearanceId, appearance);
+      }
+      appearances.set(resident.id, appearance);
+    });
+    setFixtureAppearanceDefaults(appearances);
+  }, [activeManifest, packId]);
+
+  useEffect(() => {
     if (!selectedResidentId || lastAnnouncedResidentIdRef.current === selectedResidentId) return;
     const resident = DEMO_RESIDENTS.find((candidate) => candidate.id === selectedResidentId);
     if (!resident) return;
     lastAnnouncedResidentIdRef.current = selectedResidentId;
-    AccessibilityInfo.announceForAccessibility(`${resident.serviceName} selected`);
+    AccessibilityInfo.announceForAccessibility(`${resident.serviceName}, ${resident.accountLabel}, selected`);
   }, [selectedResidentId]);
 
   useEffect(() => {
@@ -507,9 +566,11 @@ export default function CommunityPreview() {
   }, [activeMap, activeSceneId, camera, focusTranslationX, focusTranslationY, homeResidentId, initialResidentPositions, packId, reduceMotion, selectResident, viewport]);
 
   const enterSharedHome = useCallback((
-    residentId = selectedResidentId ?? DEMO_RESIDENTS[0]!.id,
+    requestedResidentId?: ResidentId,
     returnSpawnId = 'north-home-return',
   ) => {
+    const residentId = requestedResidentId ?? selectedResidentId ?? DEMO_RESIDENTS[0]?.id;
+    if (!residentId) return;
     const resident = DEMO_RESIDENTS.find((candidate) => candidate.id === residentId);
     const spawn = sceneSpawnPoint(SHARED_HOME_MAP, 'front-door');
     if (!resident || !spawn) return;
@@ -634,12 +695,16 @@ export default function CommunityPreview() {
 
   const openAppearanceEditor = useCallback(() => {
     if (!selectedResidentId || !activeManifest || loadedPackId !== packId) return;
-    const appearance = residentAppearances.get(selectedResidentId)
-      ?? (packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE);
+    const appearance = selectResidentAppearance(
+      residentAppearances,
+      fixtureAppearanceDefaults,
+      selectedResidentId,
+      packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE,
+    );
     setEditingResidentId(selectedResidentId);
     setDraftAppearance(appearance);
     setAppearanceEditorVisible(true);
-  }, [activeManifest, loadedPackId, packId, residentAppearances, selectedResidentId]);
+  }, [activeManifest, fixtureAppearanceDefaults, loadedPackId, packId, residentAppearances, selectedResidentId]);
 
   const confirmAppearance = useCallback(() => {
     if (!editingResidentId || !draftAppearance) return;
@@ -863,93 +928,8 @@ export default function CommunityPreview() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>HARPOC · COMMUNITY</Text>
-          <Text style={styles.title}>Your digital neighborhood</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Switch asset pack. Current pack: ${packId}.`}
-            onPress={cycleAssetPack}
-            style={styles.demoPill}
-          >
-            <Text style={styles.demoLabel}>{packId === 'limezu' ? 'LIMEZU' : packId.toUpperCase()} · DEMO</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Credits and licenses"
-            onPress={() => setCreditsVisible(true)}
-            style={styles.creditsButton}
-          >
-            <Text style={styles.creditsButtonText}>Credits</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={styles.residentShortcuts}>
-        <View style={styles.shortcutRow}>
-          {DEMO_RESIDENTS.map((resident) => {
-            const selected = selectedResidentId === resident.id;
-            return (
-              <Pressable
-                key={resident.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Focus ${resident.serviceName} resident in the community`}
-                accessibilityState={{ selected }}
-                onPress={() => focusResident(resident.id)}
-                style={[styles.focusPill, selected && styles.focusPillActive]}
-              >
-                <Text style={[styles.focusLabel, selected && styles.focusLabelActive]} numberOfLines={1}>
-                  {resident.serviceName}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={styles.selectionActions}>
-          <Text style={styles.selectedResidentText}>
-            {selectedResident ? `Selected · ${selectedResident.serviceName}` : 'Select a resident'}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Search fictional residents"
-            accessibilityState={{ disabled: !canSearchResidents }}
-            disabled={!canSearchResidents}
-            onPress={openResidentSearch}
-            style={[styles.searchButton, !canSearchResidents && styles.searchButtonDisabled]}
-          >
-            <Text style={styles.searchButtonText}>Search</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={selectedResident
-              ? `Customize ${selectedResident.serviceName} resident appearance`
-              : 'Customize resident appearance'}
-            accessibilityState={{ disabled: !canCustomizeSelectedResident }}
-            disabled={!canCustomizeSelectedResident}
-            onPress={openAppearanceEditor}
-            style={[styles.customizeButton, !canCustomizeSelectedResident && styles.customizeButtonDisabled]}
-          >
-            <Text style={styles.customizeButtonText}>Customize</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={activeSceneId === 'interior.shared-home'
-              ? 'Return to the community'
-              : canVisitSharedHome ? 'Visit the shared home' : 'Visit the shared home, premium pack required'}
-            disabled={homeButtonDisabled}
-            onPress={() => activeSceneId === 'interior.shared-home' ? returnToCommunity() : enterSharedHome()}
-            style={[styles.sceneButton, homeButtonDisabled && styles.sceneButtonDisabled]}
-          >
-            <Text style={styles.sceneButtonText}>{activeSceneId === 'interior.shared-home' ? 'Outside' : 'Home'}</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={[styles.worldWindow, { marginHorizontal: Math.max(12, (windowWidth - 600) / 2) }]} onLayout={onWorldLayout}>
+    <View style={styles.screen}>
+      <View style={styles.worldWindow} onLayout={onWorldLayout}>
         <GestureDetector gesture={cameraGesture}>
           <View style={styles.worldTouchArea} accessibilityLabel={activeSceneId === 'interior.shared-home' ? 'Interactive shared home interior' : 'Interactive community preview'}>
             <Animated.View
@@ -982,23 +962,85 @@ export default function CommunityPreview() {
             </Animated.View>
           </View>
         </GestureDetector>
-        <View pointerEvents="none" style={styles.mapHint}>
-          <Text style={styles.mapHintText}>{activeSceneId === 'interior.shared-home'
-            ? 'Tap the doorway or Outside to return · drag to explore · pinch to zoom'
-            : canVisitSharedHome
-              ? 'Tap a doorway or Home to visit · tap a name to focus · pinch to zoom'
-              : packId === 'limezu'
-                ? 'Loading the Premium pack to visit the furnished home · tap a name to focus · pinch to zoom'
-                : limezuAssetProvider
-                  ? 'Switch to the Premium pack to visit the furnished home · tap a name to focus · pinch to zoom'
-                  : 'Furnished home unavailable without local Premium assets · tap a name to focus · pinch to zoom'}</Text>
+      </View>
+      {evaluationFixture === 'empty' && (
+        <View pointerEvents="none" style={styles.emptyCommunityNotice}>
+          <Text accessibilityRole="header" style={styles.emptyCommunityTitle}>A quiet neighborhood</Text>
+          <Text style={styles.emptyCommunityText}>No residents in this scene.</Text>
         </View>
-      </View>
-
-      <View style={styles.footer}>
-        <View style={styles.footerDot} />
-        <Text style={styles.footerText}>Prototype only. Real credential storage is disabled.</Text>
-      </View>
+      )}
+      <SafeAreaView pointerEvents="box-none" style={styles.overlay}>
+        <View pointerEvents="box-none" style={styles.topOverlay}>
+          <View pointerEvents="box-none" style={styles.header}>
+            <Text style={styles.title} numberOfLines={1}>Neighborhood</Text>
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Switch asset pack. Current pack: ${packId}.`}
+                onPress={cycleAssetPack}
+                style={styles.demoPill}
+              >
+                <Text style={styles.demoLabel}>{packId === 'limezu' ? 'LimeZu' : packId === 'alternate' ? 'Alternate' : 'Basic'}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Credits and licenses"
+                onPress={() => setCreditsVisible(true)}
+                style={styles.creditsButton}
+              >
+                <Text style={styles.creditsButtonText}>Credits</Text>
+              </Pressable>
+            </View>
+          </View>
+          {assetPackLoadError && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.assetPackLoadError}>
+              {assetPackLoadError}
+            </Text>
+          )}
+        </View>
+        <View pointerEvents="none" style={styles.overlaySpacer} />
+        <View pointerEvents="box-none" style={styles.bottomOverlay}>
+          {selectedResident && (
+            <View style={styles.selectedResidentCard}>
+              <Text style={styles.selectedResidentText} numberOfLines={1}>{selectedResident.serviceName}</Text>
+              <Text style={styles.selectedResidentAccount} numberOfLines={1}>{selectedResident.accountLabel}</Text>
+            </View>
+          )}
+          <View pointerEvents="box-none" style={styles.selectionActions}>
+          {DEMO_RESIDENTS.length > 0 && <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Search residents"
+            accessibilityState={{ disabled: !canSearchResidents }}
+            disabled={!canSearchResidents}
+            onPress={openResidentSearch}
+            style={[styles.searchButton, !canSearchResidents && styles.searchButtonDisabled]}
+          >
+            <Text style={styles.searchButtonText}>Find</Text>
+          </Pressable>}
+          {canCustomizeSelectedResident && <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={selectedResident
+              ? `Customize ${selectedResident.serviceName}, ${selectedResident.accountLabel}, resident appearance`
+              : 'Customize resident appearance'}
+            onPress={openAppearanceEditor}
+            style={styles.customizeButton}
+          >
+            <Text style={styles.customizeButtonText}>Style</Text>
+          </Pressable>}
+          {(activeSceneId === 'interior.shared-home' || (canVisitSharedHome && DEMO_RESIDENTS.length > 0)) && <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={activeSceneId === 'interior.shared-home'
+              ? 'Return to the community'
+              : canVisitSharedHome ? 'Visit the shared home' : 'Visit the shared home, premium pack required'}
+            disabled={homeButtonDisabled}
+            onPress={() => activeSceneId === 'interior.shared-home' ? returnToCommunity() : enterSharedHome()}
+            style={[styles.sceneButton, homeButtonDisabled && styles.sceneButtonDisabled]}
+          >
+            <Text style={styles.sceneButtonText}>{activeSceneId === 'interior.shared-home' ? 'Outside' : 'Home'}</Text>
+          </Pressable>}
+          </View>
+        </View>
+      </SafeAreaView>
 
       <Modal
         visible={appearanceEditorVisible}
@@ -1016,6 +1058,7 @@ export default function CommunityPreview() {
             <AppearanceEditor
               manifest={activeManifest}
               appearance={draftAppearance}
+              resetAppearance={appearanceResetBaseline}
               reduceMotion={reduceMotion}
               paused={!simulationActive}
               onDraftChange={(appearance) => setDraftAppearance(appearance)}
@@ -1032,6 +1075,7 @@ export default function CommunityPreview() {
         animationType={reduceMotion ? 'none' : 'fade'}
         onRequestClose={closeResidentSearch}
       >
+        <KeyboardAvoidingView style={styles.searchKeyboardAvoider} behavior="padding">
         <View style={styles.searchModal} accessibilityViewIsModal>
           <Pressable
             accessible={false}
@@ -1043,7 +1087,6 @@ export default function CommunityPreview() {
             <View style={styles.searchHeading}>
               <View style={styles.searchHeadingText}>
                 <Text style={styles.searchTitle}>Find a resident</Text>
-                <Text style={styles.searchDescription}>Search fictional service and account labels.</Text>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -1056,22 +1099,37 @@ export default function CommunityPreview() {
                 <Text style={styles.searchCloseText}>Close</Text>
               </Pressable>
             </View>
-            <TextInput
-              accessibilityLabel="Search fictional residents by service or account label"
-              accessibilityHint="Results are limited to fictional residents in this demo."
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!summonPending}
-              onChangeText={(query) => {
-                setResidentSearchQuery(query);
-                setSummonMessage(null);
-              }}
-              placeholder="Service or account label"
-              placeholderTextColor="#92A39F"
-              returnKeyType="search"
-              style={styles.searchInput}
-              value={residentSearchQuery}
-            />
+            <View style={styles.searchInputRow}>
+              <TextInput
+                accessibilityLabel="Search by service or account label"
+                accessibilityHint="Type part of a name."
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!summonPending}
+                onChangeText={(query) => {
+                  setResidentSearchQuery(query);
+                  setSummonMessage(null);
+                }}
+                placeholder="Service or account label"
+                placeholderTextColor={palette.textPlaceholder}
+                returnKeyType="search"
+                style={styles.searchInput}
+                value={residentSearchQuery}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear resident search"
+                accessibilityState={{ disabled: residentSearchQuery.length === 0 || summonPending }}
+                disabled={residentSearchQuery.length === 0 || summonPending}
+                onPress={() => {
+                  setResidentSearchQuery('');
+                  setSummonMessage(null);
+                }}
+                style={[styles.clearSearchButton, (residentSearchQuery.length === 0 || summonPending) && styles.searchButtonDisabled]}
+              >
+                <Text style={styles.clearSearchText}>Clear</Text>
+              </Pressable>
+            </View>
             <Text style={styles.searchResultsTitle}>Results</Text>
             <ScrollView style={styles.searchResults} keyboardShouldPersistTaps="handled">
               {summonMessage && (
@@ -1080,10 +1138,10 @@ export default function CommunityPreview() {
                 </Text>
               )}
               {residentSearchQuery.trim().length === 0 ? (
-                <Text style={styles.searchEmptyState}>Type a service or account label to search.</Text>
+                <Text style={styles.searchEmptyState}>Start typing to find a match.</Text>
               ) : residentSearchResults.length === 0 ? (
                 <Text accessibilityLiveRegion="polite" style={styles.searchEmptyState}>
-                  No fictional residents match that search.
+                  No residents found.
                 </Text>
               ) : residentSearchResults.map((resident) => {
                 const selected = selectedResidentId === resident.id;
@@ -1110,65 +1168,66 @@ export default function CommunityPreview() {
             )}
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
       <CreditsModal visible={creditsVisible} reduceMotion={reduceMotion} onClose={() => setCreditsVisible(false)} />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#111923' },
-  header: { paddingHorizontal: 22, paddingBottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  residentShortcuts: { paddingHorizontal: 16, paddingBottom: 10, gap: 5 },
-  shortcutRow: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
-  selectionActions: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  selectedResidentText: { flex: 1, color: '#AFC3BA', fontSize: 10, fontWeight: '600' },
-  searchButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderColor: '#8ECDB5', borderRadius: 16 },
+  screen: { flex: 1, backgroundColor: palette.canvas },
+  overlay: { ...StyleSheet.absoluteFill, flex: 1 },
+  topOverlay: { paddingTop: 4, paddingHorizontal: spacing.md },
+  header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  assetPackLoadError: { marginTop: spacing.xs, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radii.control, color: palette.text, backgroundColor: 'rgba(17,25,35,0.92)', fontSize: 13, lineHeight: 19 },
+  overlaySpacer: { flex: 1 },
+  bottomOverlay: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm },
+  selectionActions: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
+  selectedResidentCard: { alignSelf: 'flex-start', maxWidth: '80%', paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(89,114,111,0.75)', borderRadius: radii.control, backgroundColor: 'rgba(17,25,35,0.86)' },
+  selectedResidentText: { color: palette.text, fontSize: 12, fontWeight: '700' },
+  selectedResidentAccount: { marginTop: 2, color: palette.textMuted, fontSize: 10 },
+  searchButton: { minHeight: 48, minWidth: 56, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: palette.mint, borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.9)' },
   searchButtonDisabled: { opacity: 0.45 },
-  searchButtonText: { color: '#D7E9E1', fontSize: 11, fontWeight: '800' },
-  customizeButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: '#DCA95D' },
-  customizeButtonDisabled: { opacity: 0.45 },
-  customizeButtonText: { color: '#1D2727', fontSize: 11, fontWeight: '800' },
-  focusPill: { flex: 1, alignItems: 'center', borderWidth: 1, borderColor: '#59726F', borderRadius: 16, paddingHorizontal: 8, paddingVertical: 7 },
-  focusPillActive: { borderColor: '#E5B96F', backgroundColor: 'rgba(229,185,111,0.12)' },
-  focusLabel: { color: '#C8D4CF', fontSize: 10, fontWeight: '700' },
-  focusLabelActive: { color: '#F1C87D' },
-  eyebrow: { color: '#8ECDB5', fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-  title: { color: '#F3F0E8', fontSize: 23, fontWeight: '700', marginTop: 5 },
-  demoPill: { borderWidth: 1, borderColor: '#E5B96F', borderRadius: 20, paddingHorizontal: 11, paddingVertical: 7 },
-  demoLabel: { color: '#F1C87D', fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
-  creditsButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: '#59726F', borderRadius: 16 },
-  creditsButtonText: { color: '#D7E9E1', fontSize: 10, fontWeight: '700' },
-  sceneButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: '#8ECDB5', borderRadius: 14 },
+  searchButtonText: { color: palette.mint, fontSize: 12, fontWeight: '800' },
+  customizeButton: { minHeight: 48, minWidth: 58, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: palette.accent, borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.9)' },
+  customizeButtonText: { color: palette.accentText, fontSize: 12, fontWeight: '800' },
+  title: { color: palette.text, fontSize: 17, fontWeight: '700', maxWidth: 190, paddingHorizontal: 12, paddingVertical: 9, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(89,114,111,0.7)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
+  demoPill: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
+  demoLabel: { color: palette.textSecondary, fontSize: 11, fontWeight: '700' },
+  creditsButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
+  creditsButtonText: { color: palette.text, fontSize: 10, fontWeight: '700' },
+  sceneButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: palette.mint, borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.9)' },
   sceneButtonDisabled: { opacity: 0.55 },
-  sceneButtonText: { color: '#D7E9E1', fontSize: 10, fontWeight: '700' },
-  worldWindow: { flex: 1, marginBottom: 12, overflow: 'hidden', borderRadius: 18, backgroundColor: '#618B63' },
+  sceneButtonText: { color: palette.mint, fontSize: 12, fontWeight: '800' },
+  worldWindow: { ...StyleSheet.absoluteFill, overflow: 'hidden', backgroundColor: palette.mapWindow },
   worldTouchArea: { flex: 1, overflow: 'hidden' },
   mapSurface: { position: 'absolute', top: 0, left: 0 },
-  mapHint: { position: 'absolute', left: 14, right: 14, bottom: 14, alignItems: 'center' },
-  mapHintText: { color: '#15201A', backgroundColor: 'rgba(242,234,212,0.92)', overflow: 'hidden', borderRadius: 16, paddingHorizontal: 13, paddingVertical: 8, fontSize: 12, fontWeight: '700' },
-  footer: { minHeight: 48, paddingHorizontal: 20, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  footerDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#E5B96F' },
-  footerText: { color: '#BCC7C4', fontSize: 12 },
+  emptyCommunityNotice: { position: 'absolute', top: '46%', left: 24, right: 24, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radii.control, backgroundColor: 'rgba(17,25,35,0.88)' },
+  emptyCommunityTitle: { color: palette.text, fontSize: 15, fontWeight: '700' },
+  emptyCommunityText: { marginTop: 4, color: palette.textSubtle, fontSize: 12, textAlign: 'center' },
   customizationModal: { flex: 1, justifyContent: 'flex-end' },
+  searchKeyboardAvoider: { flex: 1 },
   searchModal: { flex: 1, justifyContent: 'center', padding: 20 },
-  searchCard: { width: '100%', maxWidth: 520, maxHeight: '85%', alignSelf: 'center', padding: 20, borderRadius: 20, backgroundColor: '#18242B', borderWidth: 1, borderColor: '#59726F' },
+  searchCard: { width: '100%', maxWidth: 520, maxHeight: '85%', alignSelf: 'center', padding: 20, borderRadius: radii.card, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
   searchHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
   searchHeadingText: { flex: 1, gap: 4 },
-  searchTitle: { color: '#F3F0E8', fontSize: 20, fontWeight: '700' },
-  searchDescription: { color: '#AFC3BA', fontSize: 12 },
-  searchCloseButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 14, backgroundColor: '#29383D' },
-  searchCloseText: { color: '#F3F0E8', fontSize: 12, fontWeight: '700' },
-  searchInput: { minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: '#59726F', borderRadius: 14, color: '#F3F0E8', backgroundColor: '#111923', fontSize: 15 },
-  searchResultsTitle: { marginTop: 18, marginBottom: 8, color: '#8ECDB5', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
-  searchResults: { maxHeight: 280, flexGrow: 0 },
-  searchEmptyState: { paddingVertical: 14, color: '#AFC3BA', fontSize: 13, lineHeight: 19 },
-  searchResult: { minHeight: 52, justifyContent: 'center', marginBottom: 8, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: '#425955', borderRadius: 14, backgroundColor: '#202F34' },
-  searchResultSelected: { borderColor: '#E5B96F', backgroundColor: 'rgba(229,185,111,0.12)' },
-  searchResultService: { color: '#F3F0E8', fontSize: 14, fontWeight: '700' },
-  searchResultAccount: { marginTop: 3, color: '#AFC3BA', fontSize: 12 },
-  summonMessage: { marginBottom: 10, color: '#F1C87D', fontSize: 13, fontWeight: '700' },
-  summonPending: { marginTop: 10, color: '#AFC3BA', fontSize: 12 },
+  searchTitle: { color: palette.text, fontSize: 20, fontWeight: '700' },
+  searchCloseButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radii.control, backgroundColor: palette.surfacePressed },
+  searchCloseText: { color: palette.text, fontSize: 12, fontWeight: '700' },
+  searchInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: palette.border, borderRadius: radii.control, color: palette.text, backgroundColor: palette.canvas, fontSize: 15 },
+  searchInputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  clearSearchButton: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radii.control },
+  clearSearchText: { color: palette.textSecondary, fontSize: 12, fontWeight: '700' },
+  searchResultsTitle: { marginTop: spacing.md, marginBottom: spacing.sm, color: palette.mint, fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  searchResults: { height: 160, flexGrow: 0 },
+  searchEmptyState: { paddingVertical: 14, color: palette.textMuted, fontSize: 13, lineHeight: 19 },
+  searchResult: { minHeight: 52, justifyContent: 'center', marginBottom: 8, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.control, backgroundColor: palette.surfaceInteractive },
+  searchResultSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurface },
+  searchResultService: { color: palette.text, fontSize: 14, fontWeight: '700' },
+  searchResultAccount: { marginTop: 3, color: palette.textMuted, fontSize: 12 },
+  summonMessage: { marginBottom: 10, color: palette.warning, fontSize: 13, fontWeight: '700' },
+  summonPending: { marginTop: 10, color: palette.textMuted, fontSize: 12 },
   modalScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8, 14, 18, 0.62)' },
 });

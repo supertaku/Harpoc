@@ -4,6 +4,7 @@ import {
   Canvas,
   Circle,
   FilterMode,
+  FontStyle,
   Group,
   ImageShader,
   Paint,
@@ -42,6 +43,7 @@ import { createCommunityResidentSimulation } from '../simulation/communityReside
 import { MAX_SIMULATION_DELTA_MS, relocateResident, simulateResidents } from '../simulation/simulateResidents';
 import { summonResidentToPlaza } from '../simulation/summonPosition';
 import type { ResidentSimulationState, SimulatedResident } from '../simulation/types';
+import { palette } from '../../ui/theme';
 import {
   areResidentAnimationSheetsLoaded,
   createAnimationTextureSheetCatalog,
@@ -633,7 +635,11 @@ function residentNodes(
   const bodyFrame = assetFrame(body);
   const anchor = resident.position;
   const visibleBody = placeAsset(body, anchor, 1);
-  const measuredLabel = badgeFont.measureText(resident.badgeLabel);
+  const badgeLabel = resident.badgeLabel.trim();
+  const showBadge = badgeLabel.length > 0 && resident.interactionEffect === 'focused';
+  const measuredLabel = showBadge
+    ? badgeFont.measureText(badgeLabel)
+    : { x: 0, y: 0, width: 0, height: 0 };
   const decorations = residentDecorationLayout(visibleBody, measuredLabel, resident.interactionEffect === 'focused');
   const nodes: ReactNode[] = [
     <Circle
@@ -652,7 +658,7 @@ function residentNodes(
         cx={decorations.focusedHalo.cx}
         cy={decorations.focusedHalo.cy}
         r={decorations.focusedHalo.radius}
-        color="#F1C87D"
+      color={palette.accentText}
         style="stroke"
         strokeWidth={1.25}
       />,
@@ -679,25 +685,27 @@ function residentNodes(
     if (sprite) nodes.push(sprite);
   });
 
-  nodes.push(
-    <RoundedRect
-      key={`resident-badge-${resident.id}`}
-      x={decorations.badge.x}
-      y={decorations.badge.y}
-      width={decorations.badge.width}
-      height={decorations.badge.height}
-      r={decorations.badge.height / 2}
-      color="#F5EBCF"
-    />,
-    <Text
-      key={`resident-badge-label-${resident.id}`}
-      x={decorations.badge.textX}
-      y={decorations.badge.textY}
-      text={resident.badgeLabel}
-      font={badgeFont}
-      color="#263C3A"
-    />,
-  );
+  if (showBadge) {
+    nodes.push(
+      <RoundedRect
+        key={`resident-badge-${resident.id}`}
+        x={decorations.badge.x}
+        y={decorations.badge.y}
+        width={decorations.badge.width}
+        height={decorations.badge.height}
+        r={decorations.badge.height / 2}
+        color={palette.badge}
+      />,
+      <Text
+        key={`resident-badge-label-${resident.id}`}
+        x={decorations.badge.textX}
+        y={decorations.badge.textY}
+        text={badgeLabel}
+        font={badgeFont}
+        color={palette.badgeText}
+      />,
+    );
+  }
   return nodes;
 }
 
@@ -890,6 +898,9 @@ export function CommunityMapRenderer({
     residents.map(({ id }) => id),
     0x48415250,
     initialResidentPositions,
+    residents
+      .filter(({ interactionEffect }) => interactionEffect === 'focused')
+      .map(({ id }) => id),
   ));
   const simulationState = useRef<ResidentSimulationState>(simulation.state);
   const lastAppliedPositionCommandId = useRef<number | null>(null);
@@ -898,7 +909,10 @@ export function CommunityMapRenderer({
   const [residentSnapshots, setResidentSnapshots] = useState<readonly ResidentAnimationSnapshot[]>(
     () => simulation.state.residents.map((resident) => animationSnapshotForResident(resident, 0)),
   );
-  const badgeFont = useMemo(() => Skia.Font(undefined, 7), []);
+  const badgeFont = useMemo(() => {
+    const systemTypeface = Skia.FontMgr.System().matchFamilyStyle('sans-serif', FontStyle.Normal);
+    return Skia.Font(systemTypeface, 6);
+  }, []);
   const lastCameraSync = useSharedValue(0);
   const syncCamera = useCallback((next: CameraState) => setRenderCamera(next), []);
 
@@ -1115,7 +1129,7 @@ export function CommunityMapRenderer({
         />
       ))}
       <Canvas style={{ width: map.bounds.width, height: map.bounds.height }}>
-        <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color="#79a96d" />
+        <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color={palette.mapGrass} />
         {tileNodes}
         {worldNodes}
         {foregroundTileNodes}

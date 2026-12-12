@@ -34,6 +34,11 @@ function compatibleBodyTypes(manifest: AssetManifest): ReadonlySet<string> {
     .filter((bodyType): bodyType is string => bodyType !== undefined));
 }
 
+function isGeneratedFrameAsset(manifest: AssetManifest, asset: AssetDefinition): boolean {
+  return (manifest.pack.id === 'placeholder' || manifest.pack.id === 'alternate')
+    && asset.id.startsWith('character.animation.');
+}
+
 /** Return catalog bodies for which the active manifest declares a safe core outfit. */
 export function getCharacterBodyOptions(manifest: AssetManifest): readonly AssetDefinition[] {
   const compatibleTypes = compatibleBodyTypes(manifest);
@@ -41,6 +46,7 @@ export function getCharacterBodyOptions(manifest: AssetManifest): readonly Asset
   const variantIds = new Set(manifest.assets.flatMap((asset) => Object.values(asset.paletteVariants ?? {})));
   return manifest.assets.filter((asset) =>
     isCharacterBodyDefinition(asset)
+    && !isGeneratedFrameAsset(manifest, asset)
     && !variantIds.has(asset.id)
     && (exactCombinationIds.has(asset.id) || compatibleTypes.has(asset.bodyType ?? ''))
     && safeCombinationForBody(manifest, asset) !== undefined);
@@ -56,6 +62,7 @@ export function getAppearanceLayerOptions(
   return manifest.assets.filter((asset) => {
     if (
       asset.category !== 'character'
+      || isGeneratedFrameAsset(manifest, asset)
       || variantIds.has(asset.id)
       || layerFor(asset) !== layer
     ) return false;
@@ -70,6 +77,7 @@ export function getHairOptions(manifest: AssetManifest, bodyType: string | undef
     const layer = layerFor(asset);
     if (
       asset.category !== 'character'
+      || isGeneratedFrameAsset(manifest, asset)
       || variantIds.has(asset.id)
       || !layer
       || !(optionalHairLayers.has(layer) || layer.startsWith('hair-'))
@@ -136,23 +144,6 @@ function mapCoreLayerToAppearance(
     case 'pants': return { ...appearance, pantsAssetId: assetId };
     case 'footwear': return { ...appearance, footwearAssetId: assetId };
   }
-}
-
-/** Reset supported choices to the first compatible combination without changing the Appearance identity. */
-export function resetCharacterAppearance(manifest: AssetManifest, current: Appearance): Appearance {
-  const body = getCharacterBodyOptions(manifest)[0];
-  if (!body) return current;
-  let result: Appearance = {
-    ...current,
-    bodyAssetId: body.id,
-    hairAssetIds: [],
-    accessoryAssetIds: [],
-    paletteSelections: {},
-  };
-  for (const layer of characterCoreLayers(body)) {
-    result = mapCoreLayerToAppearance(result, layer, getDefaultCharacterPartAssetId(manifest, body, layer));
-  }
-  return result;
 }
 
 function pick<T>(values: readonly T[], random: () => number): T | undefined {

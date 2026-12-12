@@ -1,0 +1,263 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const androidDirectory = path.join(projectRoot, "android");
+const assetPipeline = path.join(projectRoot, "scripts", "assets", "limezu-assets.mjs");
+const expoCli = path.join(projectRoot, "node_modules", "expo", "bin", "cli");
+const expoHome = path.join(projectRoot, ".tmp", "phase3", "expo-home");
+const evaluationConfig = {
+  name: "Harpoc Evaluation",
+  scheme: "harpoc-evaluation",
+  package: "com.harpoc.app.uievaluation",
+};
+
+mkdirSync(expoHome, { recursive: true });
+
+const buildEnv = {
+  ...process.env,
+  HARPOC_BUILD_PROFILE: "evaluation",
+  EXPO_NO_DOTENV: "1",
+  EXPO_NO_TELEMETRY: "1",
+  __UNSAFE_EXPO_HOME_DIRECTORY: expoHome,
+};
+if (process.platform === "win32") {
+  const bundledJavaHome = path.join(
+    projectRoot,
+    ".tmp",
+    "phase3",
+    "toolchain",
+    "java",
+    "jdk-17.0.21.1+2",
+  );
+  const bundledJava = path.join(bundledJavaHome, "bin", "java.exe");
+  if (!existsSync(bundledJava)) {
+    throw new Error(`Evaluation build requires the provisioned JDK 17 at ${bundledJavaHome}.`);
+  }
+  // The normal and elevated Windows shells may inherit different system Java versions.
+  buildEnv.JAVA_HOME = bundledJavaHome;
+  buildEnv.PATH = [
+    path.join(bundledJavaHome, "bin"),
+    path.dirname(process.execPath),
+    buildEnv.PATH ?? "",
+  ].join(path.delimiter);
+
+  const bundledAndroidSdk = path.join(projectRoot, ".tmp", "phase3", "toolchain", "sdk");
+  if (!existsSync(path.join(bundledAndroidSdk, "platform-tools", "adb.exe"))) {
+    throw new Error(`Evaluation build requires the provisioned Android SDK at ${bundledAndroidSdk}.`);
+  }
+  buildEnv.ANDROID_HOME = bundledAndroidSdk;
+  buildEnv.ANDROID_SDK_ROOT = bundledAndroidSdk;
+}
+const shortGradleHome = path.join(projectRoot, ".tmp", "g");
+if (process.platform === "win32" && existsSync(shortGradleHome)) {
+  // Keep Gradle's transformed Prefab headers below Windows MAX_PATH on this workspace.
+  buildEnv.GRADLE_USER_HOME = shortGradleHome;
+}
+
+function runNode(args, { captureOutput = false } = {}) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: projectRoot,
+    encoding: captureOutput ? "utf8" : undefined,
+    env: buildEnv,
+    maxBuffer: 1024 * 1024,
+    stdio: captureOutput ? ["ignore", "pipe", "inherit"] : "inherit",
+  });
+
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
+  }
+
+  return captureOutput ? result.stdout : undefined;
+}
+
+function validateEvaluationConfig(config) {
+  const failures = [];
+  if (config.name !== evaluationConfig.name) failures.push("identifiable app name");
+  if (config.scheme !== evaluationConfig.scheme) failures.push("isolated deep-link scheme");
+  if (config.android?.package !== evaluationConfig.package) {
+    failures.push("isolated Android application ID");
+  }
+  if (config.android?.allowBackup !== false) failures.push("disabled Android backup");
+
+  const fixture = config.extra?.harpocEvaluation?.fixture;
+  if (!["empty", "small", "normal", "dense"].includes(fixture)) {
+    failures.push("evaluation-only fixture selection");
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`Evaluation build config is missing: ${failures.join(", ")}.`);
+  }
+}
+
+function nativeProjectProblem() {
+  const gradlePath = path.join(androidDirectory, "app", "build.gradle");
+  const manifestPath = path.join(androidDirectory, "app", "src", "main", "AndroidManifest.xml");
+  const stringsPath = path.join(androidDirectory, "app", "src", "main", "res", "values", "strings.xml");
+  const settingsPath = path.join(androidDirectory, "settings.gradle");
+
+  for (const filePath of [gradlePath, manifestPath, stringsPath, settingsPath]) {
+    if (!existsSync(filePath)) {
+      return `existing android/ project is missing ${path.relative(projectRoot, filePath)}`;
+    }
+  }
+
+  const gradle = readFileSync(gradlePath, "utf8");
+  const manifest = readFileSync(manifestPath, "utf8");
+  const strings = readFileSync(stringsPath, "utf8");
+  const settings = readFileSync(settingsPath, "utf8");
+
+  if (!/namespace\s+['"]com\.harpoc\.app\.uievaluation['"]/.test(gradle)) {
+    return "existing android/ namespace does not match the evaluation profile";
+  }
+  if (!/applicationId\s+['"]com\.harpoc\.app\.uievaluation['"]/.test(gradle)) {
+    return "existing android/ application ID does not match the evaluation profile";
+  }
+  if (!/android:allowBackup="false"/.test(manifest)) {
+    return "existing android/ manifest does not disable backup";
+  }
+  if (!/<string\s+name="app_name">Harpoc Evaluation<\/string>/.test(strings)) {
+    return "existing android/ app label does not identify the evaluation build";
+  }
+  if (!/android:scheme="harpoc-evaluation"/.test(manifest)) {
+    return "existing android/ deep-link scheme does not match the evaluation profile";
+  }
+  if (!/rootProject\.name\s*=\s*['"]Harpoc Evaluation['"]/.test(settings)) {
+    return "existing android/ project name does not identify the evaluation build";
+  }
+
+  return undefined;
+}
+
+function ensureEvaluationNativeProject() {
+  if (existsSync(androidDirectory)) {
+    const problem = nativeProjectProblem();
+    if (problem) {
+      throw new Error(
+        `${problem}. Refusing to prebuild over an existing native project. Use a fresh isolated checkout for the evaluation profile.`,
+      );
+    }
+    return;
+  }
+
+  runNode([expoCli, "prebuild", "--platform", "android", "--no-install"]);
+
+  const problem = nativeProjectProblem();
+  if (problem) {
+    throw new Error(`Expo prebuild did not produce a safe evaluation project: ${problem}.`);
+  }
+}
+
+function createShortCmakeStagingDrive() {
+  const windowsRoot = process.env.SystemRoot || "C:\\Windows";
+  const substExecutable = path.join(windowsRoot, "System32", "subst.exe");
+  if (!existsSync(substExecutable)) {
+    throw new Error("Windows subst.exe is required to keep evaluation CMake paths below MAX_PATH.");
+  }
+
+  for (const letter of ["R", "Z", "Y", "X", "V", "U", "T", "S", "Q", "P", "O", "N", "M", "L", "K", "J", "I", "H", "G", "F", "E", "D"]) {
+    const drive = `${letter}:`;
+    if (existsSync(`${drive}\\`)) continue;
+
+    const mapping = spawnSync(substExecutable, [drive, projectRoot], {
+      encoding: "utf8",
+      env: buildEnv,
+      windowsHide: true,
+    });
+    if (mapping.error) throw mapping.error;
+    if (mapping.status !== 0) {
+      const details = (mapping.stderr || mapping.stdout || "").trim();
+      throw new Error(`Could not create temporary ${drive} mapping for evaluation CMake output.${details ? ` ${details}` : ""}`);
+    }
+
+    // A fresh staging root avoids reusing Ninja metadata from before a Gradle cache move.
+    buildEnv.HARPOC_CMAKE_STAGING_ROOT = path.win32.join(`${drive}\\`, ".tmp", "p4");
+    if (buildEnv.GRADLE_USER_HOME) {
+      const relativeGradleUserHome = path.relative(projectRoot, path.resolve(buildEnv.GRADLE_USER_HOME));
+      const isWithinWorkspace = relativeGradleUserHome === "" ||
+        (!path.isAbsolute(relativeGradleUserHome) &&
+          relativeGradleUserHome !== ".." &&
+          !relativeGradleUserHome.startsWith(`..${path.sep}`));
+      if (isWithinWorkspace) {
+        buildEnv.GRADLE_USER_HOME = path.win32.join(`${drive}\\`, relativeGradleUserHome);
+      }
+    }
+
+    return () => {
+      const unmapping = spawnSync(substExecutable, [drive, "/D"], {
+        encoding: "utf8",
+        env: buildEnv,
+        windowsHide: true,
+      });
+      if (unmapping.error) throw unmapping.error;
+      if (unmapping.status !== 0) {
+        const details = (unmapping.stderr || unmapping.stdout || "").trim();
+        throw new Error(`Could not remove temporary ${drive} mapping after the evaluation build.${details ? ` ${details}` : ""}`);
+      }
+    };
+  }
+
+  throw new Error("No free Windows drive letter is available for short evaluation CMake paths.");
+}
+
+function runGradleReleaseBuild() {
+  const initScript = path.join("..", "scripts", "evaluation", "windows-cmake-runtime.init.gradle");
+  const gradleArgs = [];
+  let releaseShortDrive;
+  if (process.platform === "win32") {
+    releaseShortDrive = createShortCmakeStagingDrive();
+    // Keep Ninja from racing while creating CMake object directories in this Windows toolchain.
+    gradleArgs.push("--max-workers=1");
+    // The authorized evaluation phone is arm64; avoid compiling unused emulator ABIs.
+    gradleArgs.push("-PreactNativeArchitectures=arm64-v8a");
+    gradleArgs.push("--no-daemon");
+    gradleArgs.push("--init-script", initScript);
+  }
+  gradleArgs.push(":app:assembleRelease");
+
+  const command = process.platform === "win32" ? process.env.ComSpec || "cmd.exe" : "./gradlew";
+  const args =
+    process.platform === "win32"
+      ? ["/d", "/c", `gradlew.bat ${gradleArgs.join(" ")}`]
+      : gradleArgs;
+  try {
+    const result = spawnSync(command, args, {
+      cwd: androidDirectory,
+      env: buildEnv,
+      stdio: "inherit",
+    });
+
+    if (result.error) {
+      throw result.error;
+    }
+    if (result.status !== 0) {
+      throw new Error(`Gradle release build exited with status ${result.status ?? "unknown"}.`);
+    }
+  } finally {
+    releaseShortDrive?.();
+  }
+}
+
+const configOutput = runNode([expoCli, "config", "--json"], { captureOutput: true });
+const evaluationConfigOutput = JSON.parse(configOutput);
+validateEvaluationConfig(evaluationConfigOutput);
+console.log(`Building evaluation fixture: ${evaluationConfigOutput.extra.harpocEvaluation.fixture}`);
+ensureEvaluationNativeProject();
+
+// Auto mode reuses a validated prepared pack and safely disables Premium when
+// private sources are absent, instead of rewriting this checkout's ignored PNGs.
+runNode(["--experimental-strip-types", assetPipeline, "prepare", "--mode=auto"]);
+runNode(["--experimental-strip-types", assetPipeline, "validate"]);
+runGradleReleaseBuild();
+
+const apkPath = path.join(androidDirectory, "app", "build", "outputs", "apk", "release", "app-release.apk");
+if (!existsSync(apkPath)) {
+  throw new Error(`Gradle completed without producing ${path.relative(projectRoot, apkPath)}.`);
+}
+
+console.log(`Built isolated evaluation APK: ${path.relative(projectRoot, apkPath)}`);

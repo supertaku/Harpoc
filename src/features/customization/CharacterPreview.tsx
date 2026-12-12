@@ -11,6 +11,7 @@ import { resolveResidentAnimationFrames } from '../../engine/animation/residentA
 import { applyMatchingAnimationLayers } from '../../engine/renderer/appearanceAnimation';
 import type { ResidentAnimationState } from '../../engine/animation/playback';
 import { appearancePreviewCache, appearancePreviewSpriteKey } from './appearancePreviewCache';
+import { palette, radii } from '../../ui/theme';
 
 const DIRECTIONS: readonly { readonly direction: AnimationDirection; readonly label: string }[] = [
   { direction: 'south', label: 'Front' },
@@ -184,16 +185,16 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 10, borderWidth: 1, borderColor: '#425B56', borderRadius: 17, backgroundColor: '#202F36' },
-  title: { color: '#A8D1BF', fontSize: 12, fontWeight: '800' },
-  stage: { minHeight: 152, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: 12, backgroundColor: '#18272B' },
+  card: { gap: 8, padding: 10, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.card, backgroundColor: palette.surfaceInteractiveDeep },
+  title: { color: palette.mintSoft, fontSize: 12, fontWeight: '800' },
+  stage: { minHeight: 152, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: radii.control, backgroundColor: palette.surface },
   canvas: { width: 160, height: 152 },
   emptyText: { color: '#A9B6B2', fontSize: 12 },
   controls: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
-  control: { minWidth: 62, minHeight: 36, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: '#536B67', borderRadius: 12, backgroundColor: '#19252D' },
+  control: { minWidth: 62, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.control, backgroundColor: palette.surfaceRaised },
   stateControl: { minWidth: 78 },
-  controlSelected: { borderColor: '#E5B96F', backgroundColor: 'rgba(229,185,111,0.16)' },
-  controlText: { color: '#D2DDD8', fontSize: 10, fontWeight: '700' },
-  controlTextSelected: { color: '#F1C87D' },
+  controlSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
+  controlText: { color: palette.textSecondary, fontSize: 10, fontWeight: '700' },
+  controlTextSelected: { color: palette.accentText },
   motionNote: { color: '#A9B6B2', fontSize: 10, textAlign: 'center' },
 });

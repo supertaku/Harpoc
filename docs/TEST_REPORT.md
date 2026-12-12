@@ -2,6 +2,17 @@
 
 This report preserves issue-scoped Phase 1 evidence and the latest Phase 2 integration verification. Focused counts overlap and are not additive to the full Jest run. Phase 2 verification was run on 2026-12-12; Android exports are JavaScript/Hermes bundles, not APKs or native builds.
 
+## Engineering review remediation — 2026-12-12
+
+| Check | Result | Scope and limit |
+| --- | --- | --- |
+| Full Jest | PASS: 39 suites, 283 passed, 1 skipped (284 total) | The Windows symlink fixture was skipped because the environment returned `EPERM`. Asset-pipeline tests cover no-art lifecycle, partial/missing source preservation, and valid prepared-pack reuse. |
+| TypeScript | PASS: `npm run typecheck` | Runs `tsc --noEmit`. |
+| Asset validation | PASS | 126 `placeholder`, 126 `alternate`, and 93 Premium definitions. Premium outputs remain private and ignored. |
+| No-art preparation | PASS: 2 suites, 5 tests | Disposable checkout verifies maintained npm test behavior without private source artwork. |
+| Evaluation APK | PASS: `npm run android:evaluation` | Built `android/app/build/outputs/apk/release/app-release.apk` (52,606,588 bytes). `aapt` confirmed evaluation package, label, and `arm64-v8a`; backup is disabled. This is not a production build. |
+| Device smoke | PASS: installed, launched, captured | Unlocked phone showed the neighborhood and Find overlay; query `z` returned no residents. Local screenshots are Git-ignored under `.tmp/phase3/evidence/engineering-review/`. Gesture, accessibility, performance, vault security, and production signing checks remain outstanding. |
+
 ## Latest Phase 2 integration verification
 
 The test engineer completed these checks after the P2-M15 wall-candle addition on 2026-12-12.

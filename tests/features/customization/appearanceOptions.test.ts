@@ -1,10 +1,78 @@
 import { describe, expect, it } from '@jest/globals';
-import { placeholderAssetProvider } from '../../../src/assets/providers/builtInAssetProviders';
+import type { Appearance } from '../../../src/contracts/appearance';
+import { limezuAssetProvider, placeholderAssetProvider } from '../../../src/assets/providers/builtInAssetProviders';
 import type { AssetManifest } from '../../../src/assets/types';
 import { validateAssetManifest } from '../../../src/assets/validation/manifest';
-import { getAppearanceLayerOptions } from '../../../src/assets/customization/characterCatalog';
+import { assetLabel } from '../../../src/features/customization/appearanceLabels';
+import {
+  getAppearanceLayerOptions,
+  getCharacterBodyOptions,
+  randomizeCharacterAppearance,
+} from '../../../src/assets/customization/characterCatalog';
 
 describe('getAppearanceLayerOptions', () => {
+  it('gives one-word palette IDs visible labels', () => {
+    expect(assetLabel('rose')).toBe('Rose');
+  });
+
+  it('keeps generated animation frame textures out of development pack choices and randomization', async () => {
+    const manifest = await placeholderAssetProvider.loadManifest();
+    const initial: Appearance = {
+      id: 'animation-options-test',
+      bodyAssetId: 'character.body.standard',
+      topAssetId: 'character.top.casual',
+      pantsAssetId: 'character.pants.jeans',
+      footwearAssetId: 'character.footwear.sneakers',
+    };
+
+    expect(getCharacterBodyOptions(manifest).map(({ id }) => id)).toEqual([
+      'character.body.standard',
+      'character.body.round',
+    ]);
+    expect(getAppearanceLayerOptions(manifest, 'top', 'standard', true).map(({ id }) => id)).toEqual([
+      'character.top.casual',
+      'character.top.sweater',
+    ]);
+    expect(getAppearanceLayerOptions(manifest, 'pants', 'standard', true).map(({ id }) => id)).toEqual([
+      'character.pants.jeans',
+      'character.pants.shorts',
+    ]);
+    expect(getAppearanceLayerOptions(manifest, 'footwear', 'standard', true).map(({ id }) => id)).toEqual([
+      'character.footwear.sneakers',
+      'character.footwear.boots',
+    ]);
+    expect(randomizeCharacterAppearance(manifest, initial, () => 0)).toEqual(expect.objectContaining({
+      bodyAssetId: 'character.body.standard',
+      topAssetId: 'character.top.casual',
+      pantsAssetId: 'character.pants.jeans',
+      footwearAssetId: 'character.footwear.sneakers',
+    }));
+  });
+
+  if (limezuAssetProvider) {
+    const premiumProvider = limezuAssetProvider;
+    it('keeps the Premium catalog option membership unchanged', async () => {
+      const manifest = await premiumProvider.loadManifest();
+
+      expect(getCharacterBodyOptions(manifest).map(({ id }) => id)).toEqual([
+        'character.body.adult-tone-01',
+        'character.body.adult-tone-02',
+        'character.body.adult-tone-03',
+        'character.body.adult-tone-04',
+        'character.body.adult-tone-05',
+        'character.body.adult-tone-06',
+        'character.body.adult-tone-07',
+        'character.body.adult-tone-08',
+        'character.body.adult-tone-09',
+      ]);
+      expect(getAppearanceLayerOptions(manifest, 'outfit', 'adult', true).map(({ id }) => id)).toHaveLength(24);
+    });
+  } else {
+    it('keeps the optional Premium provider absent when private sources are not prepared', () => {
+      expect(limezuAssetProvider).toBeUndefined();
+    });
+  }
+
   it('requires declared body compatibility for core outfit options while allowing undeclared optional compatibility', async () => {
     const source = await placeholderAssetProvider.loadManifest();
     const undeclaredTop = {

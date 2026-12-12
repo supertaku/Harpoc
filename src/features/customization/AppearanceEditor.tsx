@@ -10,20 +10,21 @@ import {
   getDefaultCharacterPartAssetId,
   getHairOptions,
   randomizeCharacterAppearance,
-  resetCharacterAppearance,
 } from '../../assets/customization/characterCatalog';
 import { textureSourceFor } from '../../assets/textureSources';
 import { MAX_TEXTURE_DECODED_RGBA_BYTES } from '../../assets/validation/manifest';
 import { appearancePreviewCache } from './appearancePreviewCache';
+import { assetLabel } from './appearanceLabels';
+import { resetAppearanceDraft } from './appearanceState';
 import { CharacterPreview } from './CharacterPreview';
-
-export { getAppearanceLayerOptions };
+import { palette, radii } from '../../ui/theme';
 
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
 
 export interface AppearanceEditorProps {
   readonly manifest: AssetManifest;
   readonly appearance: Appearance;
+  readonly resetAppearance: Appearance;
   readonly onDraftChange: (appearance: Appearance) => void;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
@@ -48,11 +49,6 @@ interface ChoiceGroupProps {
 
 function optionChoices(assets: readonly AssetDefinition[]): readonly Choice[] {
   return assets.map((asset) => ({ id: asset.id, label: assetLabel(asset.id), asset }));
-}
-
-function assetLabel(id: string): string {
-  const words = id.split('.').slice(2).filter((part) => part !== 'palette');
-  return words.map((word) => `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`).join(' ');
 }
 
 function updatePalette(appearance: Appearance, assetId: string, palette: string | null): Appearance {
@@ -180,7 +176,7 @@ function PaletteGroup({
   return (
     <View style={styles.group}>
       <Text accessibilityRole="header" style={styles.groupTitle}>{title}</Text>
-      <View style={styles.choiceList}>
+      <View style={styles.paletteChoiceList}>
         {['default', ...palettes].map((palette) => {
           const selected = palette === 'default' ? selectedPalette === undefined : selectedPalette === palette;
           const label = palette === 'default' ? 'Default' : assetLabel(palette);
@@ -202,7 +198,7 @@ function PaletteGroup({
   );
 }
 
-export function AppearanceEditor({ manifest, appearance, onDraftChange, onConfirm, onCancel, reduceMotion = false, paused = false }: AppearanceEditorProps) {
+export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraftChange, onConfirm, onCancel, reduceMotion = false, paused = false }: AppearanceEditorProps) {
   const bodies = useMemo(() => getCharacterBodyOptions(manifest), [manifest]);
   const selectedBody = bodies.find((asset) => asset.id === appearance.bodyAssetId) ?? bodies[0];
   const bodyType = selectedBody?.bodyType;
@@ -245,13 +241,11 @@ export function AppearanceEditor({ manifest, appearance, onDraftChange, onConfir
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>Customize resident</Text>
           <Text style={styles.description}>
-            {premium
-              ? 'Adult character parts include idle and walk art. Outfits are complete sets; changes stay in memory.'
-              : 'Preview changes on the community resident. Changes stay in memory.'}
+            {premium ? 'Choose a look. Outfits are complete sets.' : 'Choose a look for this resident.'}
           </Text>
         </View>
         <View style={styles.headerActions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance" onPress={() => onDraftChange(resetCharacterAppearance(manifest, appearance))} style={styles.closeButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance" onPress={() => onDraftChange(resetAppearanceDraft(appearance, resetAppearance))} style={styles.closeButton}>
             <Text style={styles.closeText}>Reset</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance" onPress={() => onDraftChange(randomizeCharacterAppearance(manifest, appearance))} style={styles.closeButton}>
@@ -389,7 +383,7 @@ export function AppearanceEditor({ manifest, appearance, onDraftChange, onConfir
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Save appearance in memory"
+          accessibilityLabel="Apply appearance"
           accessibilityState={{ disabled: !requiredSlotsAvailable }}
           disabled={!requiredSlotsAvailable}
           onPress={onConfirm}
@@ -403,31 +397,32 @@ export function AppearanceEditor({ manifest, appearance, onDraftChange, onConfir
 }
 
 const styles = StyleSheet.create({
-  container: { maxHeight: '78%', backgroundColor: '#19252D', borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12 },
+  container: { maxHeight: '78%', backgroundColor: palette.surfaceRaised, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12 },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, paddingBottom: 12 },
   headerCopy: { flex: 1, gap: 4 },
-  title: { color: '#F3F0E8', fontSize: 19, fontWeight: '800' },
-  description: { color: '#B9C7C3', fontSize: 12, lineHeight: 17 },
+  title: { color: palette.text, fontSize: 19, fontWeight: '800' },
+  description: { color: palette.textMuted, fontSize: 12, lineHeight: 17 },
   headerActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, maxWidth: 190 },
-  closeButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 7, borderRadius: 14, borderWidth: 1, borderColor: '#59726F' },
-  closeText: { color: '#D8E1DC', fontSize: 11, fontWeight: '700' },
+  closeButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 7, borderRadius: radii.control, borderWidth: 1, borderColor: palette.border },
+  closeText: { color: palette.textSecondary, fontSize: 11, fontWeight: '700' },
   scroll: { flexShrink: 1 },
   content: { paddingBottom: 8, gap: 14 },
   group: { gap: 7 },
-  groupTitle: { color: '#A8D1BF', fontSize: 12, fontWeight: '800' },
+  groupTitle: { color: palette.mintSoft, fontSize: 12, fontWeight: '800' },
   choiceList: { flexDirection: 'row', gap: 8 },
-  choice: { width: 74, minHeight: 78, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#536B67', borderRadius: 15, paddingHorizontal: 5, paddingVertical: 6, backgroundColor: '#202F36' },
-  choiceSelected: { borderColor: '#E5B96F', backgroundColor: 'rgba(229,185,111,0.16)' },
+  paletteChoiceList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choice: { width: 74, minHeight: 78, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.pill, paddingHorizontal: 5, paddingVertical: 6, backgroundColor: palette.surfaceInteractiveDeep },
+  choiceSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
   thumbnail: { width: 44, height: 46, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbnailCanvas: { width: 44, height: 46 },
   thumbnailPlaceholder: { color: '#8DA39C', fontSize: 23, fontWeight: '700' },
-  choiceText: { color: '#D2DDD8', fontSize: 10, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
-  choiceTextSelected: { color: '#F1C87D' },
+  choiceText: { color: palette.textSecondary, fontSize: 10, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
+  choiceTextSelected: { color: palette.accentText },
   emptyText: { color: '#A9B6B2', fontSize: 12, fontStyle: 'italic' },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, paddingTop: 12 },
-  cancelButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, borderWidth: 1, borderColor: '#59726F' },
-  cancelText: { color: '#D8E1DC', fontSize: 13, fontWeight: '700' },
-  confirmButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 18, backgroundColor: '#DCA95D' },
+  cancelButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: palette.border },
+  cancelText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
+  confirmButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.accent },
   disabledButton: { opacity: 0.45 },
-  confirmText: { color: '#1D2727', fontSize: 13, fontWeight: '800' },
+  confirmText: { color: palette.canvas, fontSize: 13, fontWeight: '800' },
 });

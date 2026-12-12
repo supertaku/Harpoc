@@ -61,8 +61,11 @@ function matchRank(query: string, resident: SearchableResident): number | null {
   if (labels.some((label) => label === query)) return 0;
   if (labels.some((label) => label.startsWith(query))) return 1;
   if (labels.some((label) => label.includes(query))) return 2;
+  const queryTokens = query.split(' ');
+  if (queryTokens.some((token) => token.length < 2 || /^\d+$/.test(token))) return null;
+  if (query.length < 3) return null;
 
-  const queryWords = query.split(' ');
+  const queryWords = queryTokens;
   const labelWords = labels.flatMap((label) => label.split(' '));
   const isFuzzyMatch = labels.some((label) => isOneTypoAway(query, label))
     || (queryWords.length === 1 && labelWords.some((word) => isOneTypoAway(query, word)));

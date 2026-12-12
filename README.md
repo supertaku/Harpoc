@@ -12,9 +12,9 @@ Harpoc is an offline-first password manager concept that presents service accoun
 - An in-memory character studio with an assembled directional idle/walk preview, reduced-motion support, and adult skin, eyes, hair, full-outfit, and selected accessory options. Appearance persistence is not implemented.
 - M9 is partial: the demo searches fictional residents by display-safe labels and summons an existing resident to a map-derived plaza tile. It does not search authorized vault account metadata, open accounts, or retrieve credentials. Full M9 depends on M6/M7.
 - No vault, account or credential management, database schema, private image/GIF import, or family/SSO features. Real credential persistence remains disabled pending native encrypted-storage and protected-key verification.
-- No native Android/iOS build or device runtime has been verified; the Android JavaScript/Hermes bundle is not an APK.
+- A standalone Android evaluation APK has been built, installed, and launched on the authorized test phone. This review's unlocked captures confirmed the neighborhood, Find overlay, and zero results for a one-letter `z` query. The local generated `android/` directory is ignored by Git and evaluation-only; this is not a production Android build, and iOS evaluation builds are unsupported.
 
-See [implementation status](docs/IMPLEMENTATION_STATUS.md), the [Phase 2 status](docs/phase2/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md), and [known limitations](docs/KNOWN_LIMITATIONS.md).
+See [implementation status](docs/IMPLEMENTATION_STATUS.md), the [Phase 3 status](docs/phase3/IMPLEMENTATION_STATUS.md), the [Phase 2 status](docs/phase2/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md), and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
 ## Development
 
@@ -29,20 +29,20 @@ npm run validate:assets
 
 When the private LimeZu sources are present and Premium mode has been prepared, also run `npm run validate:premium-assets`.
 
-`npm run android` and `npm run ios` require the corresponding native toolchains. The inspected environment did not have Android SDK/Java or iOS build tools. An Android JavaScript/Hermes bundle was exported, but no APK or device runtime was produced.
+See [development commands and build profiles](docs/DEVELOPMENT.md) before running native builds. In this checkout, use `npm run android:evaluation` for the isolated Android evaluation APK; default Android and evaluation iOS commands fail closed on the evaluation-only native identity.
 
 ## Asset development
 
-`placeholder` and synthetic `alternate` contain generated development artwork. The local LimeZu integration uses a selected 16×16 subset from the supplied Exteriors and Interiors files: 93 semantic definitions backed by 92 unique processed PNGs. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; this workspace has no Git metadata, so tracked-file state has not been verified.
+`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 93 semantic definitions backed by 92 unique processed PNGs. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
 
-`npm start`, `npm run android`, `npm run ios`, and the Android export scripts prepare assets through npm lifecycle hooks. To build explicit variants:
+To build explicit JavaScript exports:
 
 ```sh
 npm run export:android:placeholder -- --output-dir .tmp/phase2/export-placeholder
 npm run export:android:premium -- --output-dir .tmp/phase2/export-premium
 ```
 
-`auto` mode chooses the premium pack when the private source directory is available and generates a disabled premium registry otherwise. Premium mode fails when required source files are absent. Direct `npx expo ...` commands bypass npm lifecycle hooks; `npm test` does not prepare assets. For a no-art checkout, run `npm run prepare:premium-assets -- --mode=placeholder` before standalone Jest or direct Expo/Metro commands if a previous generated premium registry may remain. Do not publish selected artwork or a public source archive until the catalog distribution terms are clarified.
+`auto` mode chooses the premium pack when the private source directory is available and generates a disabled premium registry otherwise. Premium mode fails when required source files are absent. Direct `npx expo ...` commands bypass npm lifecycle hooks; the standard npm `start`, `android`, `ios`, export, and `test` flows prepare assets automatically. Do not publish selected artwork or a public source archive until the catalog distribution terms are clarified.
 
 The manifest contract and integration limits are documented in [ASSET_MANIFEST_SPEC.md](docs/ASSET_MANIFEST_SPEC.md) and [PREMIUM_ASSET_INTEGRATION.md](docs/PREMIUM_ASSET_INTEGRATION.md). The app-accessible credits list LimeZu and the official Exteriors/Interiors pages.
 

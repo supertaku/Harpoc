@@ -86,6 +86,71 @@ describe('community resident spawn seeding', () => {
     })).toBe(true);
   });
 
+  it('spreads larger initial communities across the walkable map', () => {
+    const ids = Array.from({ length: 10 }, (_, index) => `resident-${index}` as ResidentId);
+    const simulation = createCommunityResidentSimulation(mapWithLayers(30, 48), ids, 2026);
+    const positions = simulation.state.residents.map(({ position }) => position);
+    const xCoordinates = positions.map(({ x }) => x);
+    const yCoordinates = positions.map(({ y }) => y);
+
+    expect(new Set(positions.map(({ x, y }) => `${x},${y}`)).size).toBe(ids.length);
+    expect(Math.max(...xCoordinates) - Math.min(...xCoordinates)).toBeGreaterThan(40);
+    expect(Math.max(...yCoordinates) - Math.min(...yCoordinates)).toBeGreaterThan(40);
+    expect(positions.every(({ x, y }) => x >= 30 && x <= 270 && y >= 30 && y <= 450)).toBe(true);
+  });
+
+  it('reassigns 120 prior Premium positions to unique walkable tiles after switching to a smaller map', () => {
+    const ids = Array.from({ length: 120 }, (_, index) => `evaluation-resident-${String(index + 1).padStart(3, '0')}` as ResidentId);
+    const premiumMap = mapWithLayers(30, 48);
+    const basicMap = mapWithLayers(20, 40);
+    const premium = createCommunityResidentSimulation(premiumMap, ids, 2026);
+    const priorPositions = new Map(premium.state.residents.map(({ id, position }) => [id, position] as const));
+
+    const remapped = createCommunityResidentSimulation(basicMap, ids, 2026, priorPositions);
+    const positions = remapped.state.residents.map(({ position }) => position);
+
+    expect(remapped.state.residents).toHaveLength(120);
+    expect(new Set(positions.map(({ x, y }) => `${x},${y}`)).size).toBe(120);
+    expect(positions.every(({ x, y }) => x >= 0 && x < 200 && y >= 0 && y < 400)).toBe(true);
+    expect(positions.every(({ x, y }) => {
+      const column = Math.floor(x / 10);
+      const row = Math.floor(y / 10);
+      return remapped.context.navigationGrid.blocked[row * 20 + column] === false;
+    })).toBe(true);
+  });
+
+  it('preserves unique same-map positions and gives a scene return Resident priority on a colliding tile', () => {
+    const map = mapWithLayers(4, 4);
+    const ids: readonly ResidentId[] = ['resident-one', 'return-resident'];
+    const priorPositions = new Map<ResidentId, { x: number; y: number }>([
+      ['resident-one', { x: 15, y: 15 }],
+      ['return-resident', { x: 25, y: 25 }],
+    ]);
+    const sameMap = createCommunityResidentSimulation(map, ids, 2026, priorPositions);
+
+    expect(sameMap.state.residents.map(({ position }) => position)).toEqual([
+      { x: 15, y: 15 },
+      { x: 25, y: 25 },
+    ]);
+
+    const collidingPositions = new Map<ResidentId, { x: number; y: number }>([
+      ['resident-one', { x: 15, y: 15 }],
+      ['return-resident', { x: 15, y: 15 }],
+    ]);
+    const remapped = createCommunityResidentSimulation(
+      map,
+      ids,
+      2026,
+      collidingPositions,
+      ['return-resident'],
+    );
+    const positionsById = new Map(remapped.state.residents.map(({ id, position }) => [id, position] as const));
+
+    expect(positionsById.get('return-resident')).toEqual({ x: 15, y: 15 });
+    expect(positionsById.get('resident-one')).not.toEqual({ x: 15, y: 15 });
+    expect(new Set(remapped.state.residents.map(({ position }) => `${position.x},${position.y}`)).size).toBe(2);
+  });
+
   it('returns no residents when every map cell is blocked', () => {
     const blockedMap = mapWithLayers(2, 2, [objectLayer([
       worldObject(1, 'collision', { kind: 'rectangle', x: 0, y: 0, width: 20, height: 20 }),
