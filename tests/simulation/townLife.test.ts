@@ -13,10 +13,22 @@ const life = context.life!;
 
 describe('market square', () => {
   it('routes from the plaza to every designated stopping point', () => {
-    expect(life.places.length).toBeGreaterThan(20);
+    expect(life.places.length).toBeGreaterThan(90);
+    // Flood once from the plaza, including every possible spawn and drop tile.
+    const grid = context.navigationGrid;
+    const spawn = communitySpawnPoint(map);
+    const cell = (p: { x: number; y: number }) => Math.floor(p.y / 16) * grid.columns + Math.floor(p.x / 16);
+    const reachable = new Set([cell(spawn)]);
+    for (const index of reachable) {
+      for (const next of [index - 1, index + 1, index - grid.columns, index + grid.columns]) {
+        if (grid.blocked[next] === false && Math.abs(next % grid.columns - index % grid.columns) <= 1) reachable.add(next);
+      }
+    }
+    expect(reachable.size).toBe(context.walkableDestinations.length);
+    expect(findPath(grid, spawn, { x: 200, y: 2408 })).not.toBeNull();
     for (const place of life.places) {
       for (const spot of place.spots) {
-        expect(findPath(context.navigationGrid, communitySpawnPoint(map), spot)).not.toBeNull();
+        expect(reachable.has(cell(spot))).toBe(true);
       }
     }
   });
@@ -26,7 +38,7 @@ describe('market square', () => {
     const visits = members.map((id, i) => chooseVisit(life, id, i, 2000, i / 4, reserved));
     expect(reserved.size).toBe(4);
     expect(visits.every(v => v?.activity === 'chat')).toBe(true);
-    const cartId = destinationAt(map, { x: 352, y: 395 });
+    const cartId = destinationAt(map, { x: 960, y: 1003 });
     const cart = life.places.find(p => p.object.id === cartId);
     expect(cart?.activity).toBe('shop');
     expect(chooseVisit(life, 'a', 0, 2000, 0, reserved, cart!.object.id)?.activity).toBe('shop');

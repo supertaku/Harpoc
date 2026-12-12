@@ -82,10 +82,18 @@ function ChoiceTile({
   useEffect(() => {
     if (!cachedImage && loadedImage && withinDecodeLimit) appearancePreviewCache.set(cacheKey, loadedImage);
   }, [cacheKey, cachedImage, loadedImage, withinDecodeLimit]);
-  const frame = asset?.animationFrames?.idle?.south?.[0] ?? asset?.frame ?? (asset
+  const sourceFrame = asset?.animationFrames?.idle?.south?.[0] ?? asset?.frame ?? (asset
     ? { x: 0, y: 0, width: asset.dimensions.width, height: asset.dimensions.height }
     : undefined);
-  const scale = frame ? Math.min(34 / frame.width, 42 / frame.height) : 1;
+  // Each premium part lives inside a whole character frame. Crop transparent padding
+  // so the differences between eye colors and outfits remain visible on a phone.
+  const part = providerId === 'limezu' ? asset?.id.split('.')[1] : null;
+  const frame = sourceFrame && sourceFrame.height === 32 && part === 'eyes'
+    ? { x: sourceFrame.x + 4, y: sourceFrame.y + 17, width: 8, height: 8 }
+    : sourceFrame && sourceFrame.height === 32 && (part === 'hair' || part === 'outfit')
+      ? { ...sourceFrame, y: sourceFrame.y + (part === 'hair' ? 8 : 16), height: 16 }
+      : sourceFrame;
+  const scale = frame ? Math.min(40 / frame.width, 44 / frame.height) : 1;
   const left = frame ? (44 - frame.width * scale) / 2 : 0;
   const top = frame ? (46 - frame.height * scale) / 2 : 0;
 
@@ -111,7 +119,7 @@ function ChoiceTile({
           <Text style={styles.thumbnailPlaceholder}>{choice.id ? '•' : '—'}</Text>
         )}
       </View>
-      <Text numberOfLines={2} style={[styles.choiceText, selected && styles.choiceTextSelected]}>{choice.label}</Text>
+      {(!choice.asset || providerId !== 'limezu') && <Text numberOfLines={2} style={[styles.choiceText, selected && styles.choiceTextSelected]}>{choice.label}</Text>}
     </Pressable>
   );
 }
@@ -240,16 +248,13 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
       <View style={styles.header}>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>Wardrobe</Text>
-          <Text style={styles.description}>
-            {premium ? 'Swipe to browse each row.' : 'Choose a look for this resident.'}
-          </Text>
         </View>
         <View style={styles.headerActions}>
           <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance" onPress={() => onDraftChange(resetAppearanceDraft(appearance, resetAppearance))} style={styles.closeButton}>
             <Text style={styles.closeText}>Reset</Text>
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance" onPress={() => onDraftChange(randomizeCharacterAppearance(manifest, appearance))} style={styles.closeButton}>
-            <Text style={styles.closeText}>Randomize</Text>
+            <Text style={styles.closeText}>Shuffle</Text>
           </Pressable>
         </View>
       </View>
@@ -398,7 +403,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, paddingBottom: 12 },
   headerCopy: { flex: 1, gap: 4 },
   title: { color: palette.text, fontSize: 22, fontWeight: '800' },
-  description: { color: palette.textMuted, fontSize: 12, lineHeight: 17 },
   headerActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, maxWidth: 190 },
   closeButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 7, borderRadius: radii.control, borderWidth: 1, borderColor: palette.border },
   closeText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
@@ -408,7 +412,7 @@ const styles = StyleSheet.create({
   groupTitle: { color: palette.mintSoft, fontSize: 12, fontWeight: '800' },
   choiceList: { flexDirection: 'row', gap: 8 },
   paletteChoiceList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { width: 74, minHeight: 78, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.pill, paddingHorizontal: 5, paddingVertical: 6, backgroundColor: palette.surfaceInteractiveDeep },
+  choice: { width: 68, minHeight: 66, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.pill, paddingHorizontal: 5, paddingVertical: 6, backgroundColor: palette.surfaceInteractiveDeep },
   choiceSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
   thumbnail: { width: 44, height: 46, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbnailCanvas: { width: 44, height: 46 },

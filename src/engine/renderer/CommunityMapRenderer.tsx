@@ -1,14 +1,17 @@
+import { townOverview } from './townOverview';
 import { walkableTileCenter } from '../interaction/residentInteraction';
 import type { Activity } from '../simulation/townLife';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Atlas,
   Canvas,
   Circle,
+  Oval,
   FilterMode,
   FontStyle,
   Group,
   ImageShader,
+  Image,
   Paint,
   Rect,
   RoundedRect,
@@ -40,7 +43,7 @@ import type { CameraState, CameraViewport, TileTransform, WorldMap, WorldTileLay
 import type { ResidentRenderData } from '../../contracts/resident-rendering';
 import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
 import { screenToWorld } from '../camera/geometry';
-import { runOnJS, useAnimatedReaction, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useDerivedValue, runOnJS, useAnimatedReaction, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { createCommunityResidentSimulation } from '../simulation/communityResidents';
 import { MAX_SIMULATION_DELTA_MS, relocateResident, simulateResidents } from '../simulation/simulateResidents';
 import { summonResidentToPlaza } from '../simulation/summonPosition';
@@ -85,7 +88,7 @@ import {
 export type AssetPackId = 'placeholder' | 'alternate' | 'limezu';
 
 const textureCache = new TextureCache<SkImage>(
-  16,
+  256,
   MAX_TEXTURE_CACHE_BYTES,
   (image) => image.width() * image.height() * 4,
 );
@@ -172,7 +175,7 @@ interface AnimatedEnvironmentSpriteProps {
   readonly reduceMotion: boolean;
 }
 
-function AnimatedEnvironmentSprite({
+const AnimatedEnvironmentSprite = memo(function AnimatedEnvironmentSprite({
   animation,
   rectangle,
   registry,
@@ -220,7 +223,7 @@ function AnimatedEnvironmentSprite({
       sampling={PIXEL_SAMPLING}
     />
   );
-}
+});
 
 interface AnimationTextureSheetLoaderProps {
   readonly sheet: AnimationTextureSheet;
@@ -228,7 +231,7 @@ interface AnimationTextureSheetLoaderProps {
 }
 
 /** One image hook per unique pack-relative animation sheet, not per frame ID. */
-function AnimationTextureSheetLoader({ sheet, onLoaded }: AnimationTextureSheetLoaderProps) {
+const AnimationTextureSheetLoader = memo(function AnimationTextureSheetLoader({ sheet, onLoaded }: AnimationTextureSheetLoaderProps) {
   const cachedImage = textureCache.get(sheet.cacheKey);
   const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
   const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
@@ -244,7 +247,7 @@ function AnimationTextureSheetLoader({ sheet, onLoaded }: AnimationTextureSheetL
   }, [cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
 
   return null;
-}
+});
 
 interface MapTextureSheetLoaderProps {
   readonly sheet: MapTextureSheet;
@@ -253,7 +256,7 @@ interface MapTextureSheetLoaderProps {
 }
 
 /** Load one unique map-referenced texture path and keep its active image in the parent. */
-function MapTextureSheetLoader({ sheet, activeImage, onLoaded }: MapTextureSheetLoaderProps) {
+const MapTextureSheetLoader = memo(function MapTextureSheetLoader({ sheet, activeImage, onLoaded }: MapTextureSheetLoaderProps) {
   const cachedImage = activeImage ?? textureCache.get(sheet.cacheKey);
   const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
   const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
@@ -271,7 +274,7 @@ function MapTextureSheetLoader({ sheet, activeImage, onLoaded }: MapTextureSheet
   }, [activeImage, cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
 
   return null;
-}
+});
 
 interface ResidentAppearanceTextureLoaderProps {
   readonly sheet: ResidentAppearanceTextureSheet;
@@ -280,7 +283,7 @@ interface ResidentAppearanceTextureLoaderProps {
 }
 
 /** Load one selected appearance texture per unique pack-relative path. */
-function ResidentAppearanceTextureLoader({ sheet, activeImage, onLoaded }: ResidentAppearanceTextureLoaderProps) {
+const ResidentAppearanceTextureLoader = memo(function ResidentAppearanceTextureLoader({ sheet, activeImage, onLoaded }: ResidentAppearanceTextureLoaderProps) {
   const cachedImage = activeImage ?? textureCache.get(sheet.cacheKey);
   const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
   const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
@@ -298,7 +301,7 @@ function ResidentAppearanceTextureLoader({ sheet, activeImage, onLoaded }: Resid
   }, [activeImage, cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
 
   return null;
-}
+});
 
 function makeSprite(
   image: SkImage | null,
@@ -448,8 +451,8 @@ function visibleBounds(camera: CameraState, viewport: CameraViewport, map: World
   const topLeft = screenToWorld({ x: 0, y: 0 }, camera);
   const bottomRight = screenToWorld({ x: viewport.width, y: viewport.height }, camera);
   // A small prefetch margin keeps edges populated between culling refreshes.
-  const marginX = 96 / camera.zoom + 32;
-  const marginY = 96 / camera.zoom + 48;
+  const marginX = 76 / camera.zoom + 20;
+  const marginY = 76 / camera.zoom + 40;
   return {
     left: Math.max(map.bounds.x, Math.min(topLeft.x, bottomRight.x) - marginX),
     top: Math.max(map.bounds.y, Math.min(topLeft.y, bottomRight.y) - marginY),
@@ -603,6 +606,8 @@ function residentNodes(
   animationSnapshot: ResidentAnimationSnapshot | undefined,
   animationContext: ResidentAnimationRenderContext,
   lifted: boolean,
+  emotes: SkImage | null,
+  focusedLabels: ReactNode[],
 ): ReactNode[] {
   const selectedComposition = characterLayers(appearance);
   const staticBody = selectedComposition.body;
@@ -642,7 +647,7 @@ function residentNodes(
   const bodyFrame = assetFrame(body);
   const activity = animationSnapshot?.activity;
   const time = animationSnapshot?.elapsedMs ?? 0;
-  const bounce = activity === 'wave' || activity === 'pick' ? Math.abs(Math.sin(time / 140)) * 3 : 0;
+  const bounce = activity === 'wave' || activity === 'pick' || activity === 'play' || activity === 'dance' ? Math.abs(Math.sin(time / 140)) * 3 : 0;
   const anchor = { x: resident.position.x, y: resident.position.y - (lifted ? 14 : bounce) };
   const visibleBody = placeAsset(body, anchor, 1);
   const badgeLabel = resident.badgeLabel.trim();
@@ -652,12 +657,13 @@ function residentNodes(
     : { x: 0, y: 0, width: 0, height: 0 };
   const decorations = residentDecorationLayout(visibleBody, measuredLabel, resident.interactionEffect === 'focused');
   const nodes: ReactNode[] = [
-    <Circle
+    <Oval
       key={`resident-shadow-${resident.id}`}
-      cx={anchor.x}
-      cy={resident.position.y + 1}
-      r={bodyFrame.width * 0.45}
-      color="rgba(20,30,28,0.22)"
+      x={anchor.x - bodyFrame.width * 0.45}
+      y={resident.position.y - 2}
+      width={bodyFrame.width * 0.9}
+      height={5}
+      color="rgba(20,30,28,0.24)"
     />,
   ];
 
@@ -668,7 +674,7 @@ function residentNodes(
         cx={decorations.focusedHalo.cx}
         cy={decorations.focusedHalo.cy}
         r={decorations.focusedHalo.radius}
-      color={palette.accentText}
+        color={palette.accentText}
         style="stroke"
         strokeWidth={1.25}
       />,
@@ -695,23 +701,24 @@ function residentNodes(
     if (sprite) nodes.push(sprite);
   });
 
-  if (activity && !showBadge && (animationSnapshot?.remaining ?? 0) > 600) {
+  const remaining = animationSnapshot?.remaining ?? 0;
+  if (activity && !showBadge && remaining > 600 && (activity === 'chat' || remaining < 3600)) {
     const y = visibleBody.y - 5 + Math.round(Math.sin(time / 350));
     const x = anchor.x;
     const key = 'mood-' + resident.id;
-    if (activity === 'chat') {
+    if (activity !== 'chat' && emotes) {
+      const frame = { dance: 6, play: 3, mail: 3, snack: 0, shop: 10, pick: 0, wait: 2, wish: 9,
+        picnic: 0, read: 2, tend: 0, rest: 5, wave: 3 }[activity];
+      nodes.push(makeSprite(emotes, { x: frame * 16, y: 0, width: 16, height: 16 }, x - 6, y - 7, 0.75, key));
+    } else if (activity === 'chat') {
       nodes.push(<RoundedRect key={key} x={x-7} y={y-4} width={14} height={8} r={3} color={palette.badge} />);
       for (let i = -1; i <= 1; i++) {
         nodes.push(<Circle key={key+i} cx={x+4*i} cy={y} r={1} color={palette.canvas} />);
       }
-    } else {
-      const mark = { snack: 'Yum', shop: '+1', pick: '+1', wait: '...', wish: '*', picnic: 'Yum', read: '...', tend: '+', rest: 'Zz', wave: '!' }[activity];
-      nodes.push(<RoundedRect key={key} x={x-9} y={y-5} width={18} height={10} r={4} color={palette.badge} />,
-        <Text key={key+'-mark'} x={x-badgeFont.measureText(mark).width/2} y={y+2} font={badgeFont} text={mark} color={palette.canvas} />);
     }
   }
   if (showBadge) {
-    nodes.push(
+    focusedLabels.push(
       <RoundedRect
         key={`resident-badge-${resident.id}`}
         x={decorations.badge.x}
@@ -810,6 +817,7 @@ export function CommunityMapRenderer({
   onResidentPositionsChange,
 }: CommunityMapRendererProps) {
   const baseTextures = useTextures(registry, packId);
+  const emotes = useAssetTexture(registry, packId, 'environment.emotes.sheet');
   const baseTexturePaths = useMemo(
     () => new Set([...baseTextures.values()].flatMap(({ definition }) => definition ? [definition.texturePath] : [])),
     [baseTextures],
@@ -953,7 +961,12 @@ export function CommunityMapRenderer({
     const systemTypeface = Skia.FontMgr.System().matchFamilyStyle('sans-serif', FontStyle.Normal);
     return Skia.Font(systemTypeface, 6);
   }, []);
-  const lastCameraSync = useSharedValue(0);
+  const worldTransform = useDerivedValue(() => [
+    { translateX: camera.value.translation.x },
+    { translateY: camera.value.translation.y },
+    { scale: camera.value.zoom },
+  ]);
+  const lastCameraSync = useSharedValue<CameraState | null>(null);
   const syncCamera = useCallback((next: CameraState) => setRenderCamera(next), []);
 
   useEffect(() => {
@@ -965,9 +978,12 @@ export function CommunityMapRenderer({
   useAnimatedReaction(
     () => camera.value,
     (next) => {
-      const now = Date.now();
-      if (now - lastCameraSync.value < 75) return;
-      lastCameraSync.value = now;
+      const last = lastCameraSync.value;
+      // Cull in buffered steps. A jump always publishes, including its last frame.
+      if (last && Math.abs(next.zoom / last.zoom - 1) < 0.035
+        && Math.abs(next.translation.x - last.translation.x) < 48
+        && Math.abs(next.translation.y - last.translation.y) < 48) return;
+      lastCameraSync.value = next;
       runOnJS(syncCamera)(next);
     },
     [camera, lastCameraSync, syncCamera],
@@ -985,7 +1001,7 @@ export function CommunityMapRenderer({
       animationSnapshotForResident(resident, animationElapsedMs.current),
     );
     setResidentSnapshots(snapshots);
-    onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+    onResidentPositionsChange?.(snapshots);
     onResidentPositionCommandApplied?.(residentPositionCommand);
   }, [onResidentPositionCommandApplied, onResidentPositionsChange, residentPositionCommand]);
 
@@ -1005,7 +1021,7 @@ export function CommunityMapRenderer({
         animationSnapshotForResident(resident, animationElapsedMs.current),
       );
       setResidentSnapshots(snapshots);
-      onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+      onResidentPositionsChange?.(snapshots);
     }
 
     onResidentSummonRequestApplied?.({
@@ -1048,7 +1064,7 @@ export function CommunityMapRenderer({
           animationSnapshotForResident(resident, animationElapsedMs.current),
         );
         setResidentSnapshots(snapshots);
-        onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+        onResidentPositionsChange?.(snapshots);
       }
 
       frameRequest = requestAnimationFrame(tick);
@@ -1063,24 +1079,42 @@ export function CommunityMapRenderer({
     [residentSnapshots],
   );
   const renderResidents = useMemo(() => {
-    const positions = new Map(residentSnapshots.map(({ id, position }) => [id, position] as const));
     return residents.map((resident) => {
       const previewPosition = residentDragPreview?.id === resident.id
         ? residentDragPreview.position
         : undefined;
-      const position = previewPosition ?? positions.get(resident.id) ?? resident.position;
+      const position = previewPosition ?? animationSnapshotById.get(resident.id)?.position ?? resident.position;
       return position === resident.position ? resident : { ...resident, position };
     });
-  }, [residentDragPreview, residents, residentSnapshots]);
+  }, [residentDragPreview, residents, animationSnapshotById]);
+  const distant = map.id === 'premium-community' && renderCamera.zoom < 0.45;
+  // A renderer is keyed by scene and pack. Retain its small overview across visits.
+  const [preview, setPreview] = useState<SkImage | null>(null);
+  useEffect(() => {
+    if (!distant || preview || mapTextureCatalog.requests.some(r => !mapTextures.get(r.requestedId)?.image)) return;
+    setPreview(townOverview(map, mapTextures));
+  }, [distant, map, mapTextureCatalog, mapTextures, preview]);
+  const overview = distant ? preview : null;
   const bounds = useMemo(() => visibleBounds(renderCamera, viewport, map), [renderCamera, viewport, map]);
 
   const visibleMapPlan = useMemo(
-    () => createSceneDrawPlan(map.layers, [], bounds),
-    [map.layers, bounds],
+    () => createSceneDrawPlan(distant ? [] : map.layers, [], bounds),
+    [map.layers, bounds, distant],
   );
   const dynamicPlan = useMemo(
-    () => createSceneDrawPlan(map.layers.filter((layer) => layer.kind === 'object'), renderResidents, bounds),
-    [map.layers, renderResidents, bounds],
+    () => {
+      const people = createSceneDrawPlan([], renderResidents, bounds).worldCommands;
+      const scenery = visibleMapPlan.worldCommands;
+      const worldCommands: DepthDrawCommand[] = [];
+      let index = 0;
+      for (const person of people) {
+        while (index < scenery.length && scenery[index]!.baseY <= person.baseY) worldCommands.push(scenery[index++]!);
+        worldCommands.push(person);
+      }
+      while (index < scenery.length) worldCommands.push(scenery[index++]!);
+      return { worldCommands, foregroundObjects: visibleMapPlan.foregroundObjects };
+    },
+    [visibleMapPlan, renderResidents, bounds],
   );
   const tileNodes = useMemo<ReactNode[]>(
     () => visibleMapPlan.tileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
@@ -1097,6 +1131,8 @@ export function CommunityMapRenderer({
   const worldNodes = useMemo<ReactNode[]>(
     () => {
       const nodes: ReactNode[] = [];
+      // Keep the selected name readable above neighboring conversations.
+      const focusedLabels: ReactNode[] = [];
       for (const command of dynamicPlan.worldCommands) {
         if (command.kind === 'object') {
           const animationId = command.object.properties.animationId;
@@ -1126,6 +1162,12 @@ export function CommunityMapRenderer({
           if (node) nodes.push(node);
           continue;
         }
+        if (distant) {
+          const { id, position, interactionEffect } = command.resident;
+          nodes.push(<Circle key={id} cx={position.x} cy={position.y} r={interactionEffect === 'focused' ? 16 : 8}
+            color={interactionEffect === 'focused' ? palette.selected : palette.badge} />);
+          continue;
+        }
         const appearance = appearanceResolutions.get(command.resident.id);
         if (!appearance) continue;
         nodes.push(...residentNodes(
@@ -1136,25 +1178,34 @@ export function CommunityMapRenderer({
           animationSnapshotById.get(command.resident.id),
           animationRenderContext,
           residentDragPreview?.id === command.resident.id,
+          packId === 'limezu' ? emotes.image : null,
+          focusedLabels,
         ));
       }
+      nodes.push(...focusedLabels);
       return nodes;
     },
-    [scenery, residentDragPreview, animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
+    [distant, emotes.image, scenery, residentDragPreview, animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
   );
   const laneMarks = useMemo(() => {
     const streets = map.layers.find(l => l.name === 'Market streets');
     if (streets?.kind !== 'tile') return null;
     const lines: ReactNode[] = [];
-    for (let row = 0; row < streets.rows; row++) {
-      if (!streets.cells[row * streets.columns] || streets.cells[(row - 1) * streets.columns]) continue;
-      for (let column = 0; column < streets.columns; column += 2) {
-        lines.push(<Rect key={row + '-' + column} x={column * map.tileSize.x} y={(row + 1) * map.tileSize.y}
-          width={13} height={1} color="#eedbb0" />);
+    if (distant) return null;
+    const firstX = Math.max(0, Math.floor(bounds.left / 16));
+    const firstY = Math.max(0, Math.floor(bounds.top / 16));
+    for (let row = firstY; row < Math.min(streets.rows, bounds.bottom / 16); row++) {
+      for (let col = firstX; col < Math.min(streets.columns, bounds.right / 16); col++) {
+        const i = row * streets.columns + col;
+        if (!streets.cells[i]) continue;
+        const horizontal = !streets.cells[i - streets.columns] && streets.cells[i + streets.columns];
+        const vertical = col > 0 && !streets.cells[i - 1] && streets.cells[i + 1];
+        if (horizontal && col % 2 === 0) lines.push(<Rect key={'h'+i} x={col*16} y={row*16+16} width={13} height={1} color="#eedbb0" />);
+        if (vertical && row % 2 === 0) lines.push(<Rect key={'v'+i} x={col*16+16} y={row*16} width={1} height={13} color="#eedbb0" />);
       }
     }
     return lines;
-  }, [map]);
+  }, [map, bounds, distant]);
   const landing = residentDragPreview && walkableTileCenter(simulation.context.navigationGrid, residentDragPreview.position);
   const foregroundTileNodes = useMemo<ReactNode[]>(
     () => visibleMapPlan.foregroundTileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
@@ -1190,17 +1241,20 @@ export function CommunityMapRenderer({
           onLoaded={onAnimationSheetLoaded}
         />
       ))}
-      <Canvas style={{ width: map.bounds.width, height: map.bounds.height }}>
-        <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color={palette.mapGrass} />
-        {tileNodes}
-        {laneMarks}
-        {worldNodes}
-        {residentDragPreview && (
-          <RoundedRect x={(landing ?? residentDragPreview.position).x - 8} y={(landing ?? residentDragPreview.position).y - 8}
-            width={16} height={16} r={4} style="stroke" strokeWidth={2} color={landing ? palette.mint : palette.destructive} />
-        )}
-        {foregroundTileNodes}
-        {foregroundNodes}
+      <Canvas style={{ width: viewport.width, height: viewport.height }}>
+        <Group transform={worldTransform}>
+          <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color={palette.mapGrass} />
+          {overview && <Image image={overview} x={0} y={0} width={map.bounds.width} height={map.bounds.height} fit="fill" sampling={PIXEL_SAMPLING} />}
+          {tileNodes}
+          {laneMarks}
+          {worldNodes}
+          {residentDragPreview && (
+            <RoundedRect x={(landing ?? residentDragPreview.position).x - 8} y={(landing ?? residentDragPreview.position).y - 8}
+              width={16} height={16} r={4} style="stroke" strokeWidth={2} color={landing ? palette.mint : palette.destructive} />
+          )}
+          {foregroundTileNodes}
+          {foregroundNodes}
+        </Group>
       </Canvas>
     </>
   );

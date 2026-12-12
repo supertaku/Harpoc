@@ -26565,6 +26565,2088 @@
         "x": 16,
         "y": 32
       }
+    },
+    {
+      "id": "building.town.hospital",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_Hospital_1.png",
+      "outputAlias": "town/hospital.png",
+      "dimensions": {
+        "width": 432,
+        "height": 336
+      },
+      "anchor": {
+        "x": 216,
+        "y": 336
+      }
+    },
+    {
+      "id": "building.town.hotel",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_Hotel_1.png",
+      "outputAlias": "town/hotel.png",
+      "dimensions": {
+        "width": 272,
+        "height": 368
+      },
+      "anchor": {
+        "x": 136,
+        "y": 368
+      }
+    },
+    {
+      "id": "building.town.school",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_1.png",
+      "outputAlias": "town/school.png",
+      "dimensions": {
+        "width": 384,
+        "height": 368
+      },
+      "anchor": {
+        "x": 192,
+        "y": 368
+      }
+    },
+    {
+      "id": "building.town.office",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/16_Office_Singles_16x16/ME_Singles_Office_16x16_Example_1.png",
+      "outputAlias": "town/office.png",
+      "dimensions": {
+        "width": 192,
+        "height": 304
+      },
+      "anchor": {
+        "x": 96,
+        "y": 304
+      }
+    },
+    {
+      "id": "building.town.glasshouse",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Large_Greenhouse_Example.png",
+      "outputAlias": "town/glasshouse.png",
+      "dimensions": {
+        "width": 128,
+        "height": 112
+      },
+      "anchor": {
+        "x": 64,
+        "y": 112
+      }
+    },
+    {
+      "id": "building.town.firehall",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/18_Fire_Station_Singles_16x16/ME_Singles_Fire_Station_16x16_Building.png",
+      "outputAlias": "town/firehall.png",
+      "dimensions": {
+        "width": 256,
+        "height": 240
+      },
+      "anchor": {
+        "x": 128,
+        "y": 240
+      }
+    },
+    {
+      "id": "building.town.beacon",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Example_Lighthouse.png",
+      "outputAlias": "town/beacon.png",
+      "dimensions": {
+        "width": 112,
+        "height": 256
+      },
+      "anchor": {
+        "x": 56,
+        "y": 256
+      }
+    },
+    {
+      "id": "building.town.post",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/22_Post_Office_Singles_16x16/22_Post_Office_16x16_Building_1.png",
+      "outputAlias": "town/post.png",
+      "dimensions": {
+        "width": 128,
+        "height": 208
+      },
+      "anchor": {
+        "x": 64,
+        "y": 208
+      }
+    },
+    {
+      "id": "building.town.farm",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Country_House_16x16.png",
+      "outputAlias": "town/farm.png",
+      "dimensions": {
+        "width": 288,
+        "height": 256
+      },
+      "anchor": {
+        "x": 144,
+        "y": 256
+      }
+    },
+    {
+      "id": "building.town.terrace",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Terraced_House_1_16x16.png",
+      "outputAlias": "town/terrace.png",
+      "dimensions": {
+        "width": 192,
+        "height": 240
+      },
+      "anchor": {
+        "x": 96,
+        "y": 240
+      }
+    },
+    {
+      "id": "building.town.slate",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Terraced_House_3_16x16.png",
+      "outputAlias": "town/slate.png",
+      "dimensions": {
+        "width": 192,
+        "height": 256
+      },
+      "anchor": {
+        "x": 96,
+        "y": 256
+      }
+    },
+    {
+      "id": "building.town.coffee",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Kiosk_Coffee_Cup_Example.png",
+      "outputAlias": "town/coffee.png",
+      "dimensions": {
+        "width": 96,
+        "height": 144
+      },
+      "anchor": {
+        "x": 48,
+        "y": 144
+      }
+    },
+    {
+      "id": "building.town.gelato",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Kiosk_Icecream_Example.png",
+      "outputAlias": "town/gelato.png",
+      "dimensions": {
+        "width": 112,
+        "height": 192
+      },
+      "anchor": {
+        "x": 56,
+        "y": 192
+      }
+    },
+    {
+      "id": "building.town.flats",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/4_Generic_Building_Singles_16x16/ME_Singles_Generic_Building_16x16_Condo_4_38.png",
+      "outputAlias": "town/flats.png",
+      "dimensions": {
+        "width": 256,
+        "height": 288
+      },
+      "anchor": {
+        "x": 128,
+        "y": 288
+      }
+    },
+    {
+      "id": "building.town.hardware",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/4_Generic_Building_Singles_16x16/ME_Singles_Generic_Building_16x16_Hardware_Store_Example.png",
+      "outputAlias": "town/hardware.png",
+      "dimensions": {
+        "width": 128,
+        "height": 144
+      },
+      "anchor": {
+        "x": 64,
+        "y": 144
+      }
+    },
+    {
+      "id": "building.town.treehouse",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Tree_House_1.png",
+      "outputAlias": "town/treehouse.png",
+      "dimensions": {
+        "width": 144,
+        "height": 176
+      },
+      "anchor": {
+        "x": 72,
+        "y": 176
+      }
+    },
+    {
+      "id": "building.town.villa",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_1.png",
+      "outputAlias": "town/villa.png",
+      "dimensions": {
+        "width": 144,
+        "height": 208
+      },
+      "anchor": {
+        "x": 72,
+        "y": 208
+      }
+    },
+    {
+      "id": "building.town.sky",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_4.png",
+      "outputAlias": "town/sky.png",
+      "dimensions": {
+        "width": 144,
+        "height": 208
+      },
+      "anchor": {
+        "x": 72,
+        "y": 208
+      }
+    },
+    {
+      "id": "building.town.red",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_5.png",
+      "outputAlias": "town/red.png",
+      "dimensions": {
+        "width": 144,
+        "height": 208
+      },
+      "anchor": {
+        "x": 72,
+        "y": 208
+      }
+    },
+    {
+      "id": "building.town.mall",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/9_Shopping_Center_and_Markets_Singles_16x16/ME_Singles_Shopping_Center_and_Markets_16x16_Mall_1.png",
+      "outputAlias": "town/mall.png",
+      "dimensions": {
+        "width": 288,
+        "height": 192
+      },
+      "anchor": {
+        "x": 144,
+        "y": 192
+      }
+    },
+    {
+      "id": "building.town.cabin",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Mobile_House_Big_5.png",
+      "outputAlias": "town/cabin.png",
+      "dimensions": {
+        "width": 160,
+        "height": 128
+      },
+      "anchor": {
+        "x": 80,
+        "y": 128
+      }
+    },
+    {
+      "id": "building.town.bungalow",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Mobile_House_Medium_6.png",
+      "outputAlias": "town/bungalow.png",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      },
+      "anchor": {
+        "x": 64,
+        "y": 128
+      }
+    },
+    {
+      "id": "building.town.camper",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Mobile_House_Small_1.png",
+      "outputAlias": "town/camper.png",
+      "dimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "anchor": {
+        "x": 48,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.bus",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Bus_Right_1.png",
+      "outputAlias": "town/bus.png",
+      "dimensions": {
+        "width": 112,
+        "height": 64
+      },
+      "anchor": {
+        "x": 56,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.ambulance",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Ambulance_Right_1.png",
+      "outputAlias": "town/ambulance.png",
+      "dimensions": {
+        "width": 128,
+        "height": 80
+      },
+      "anchor": {
+        "x": 64,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.van",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Camper_Left_1.png",
+      "outputAlias": "town/van.png",
+      "dimensions": {
+        "width": 96,
+        "height": 64
+      },
+      "anchor": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.ice",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Ice_Cream_Truck_1.png",
+      "outputAlias": "town/ice.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.pizza",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Pizza_Tuk_Tuk_1.png",
+      "outputAlias": "town/pizza.png",
+      "dimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "anchor": {
+        "x": 48,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.tacos",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Tacos_Truck_1.png",
+      "outputAlias": "town/tacos.png",
+      "dimensions": {
+        "width": 112,
+        "height": 80
+      },
+      "anchor": {
+        "x": 56,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.board",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Signboard_1.png",
+      "outputAlias": "town/board.png",
+      "dimensions": {
+        "width": 112,
+        "height": 64
+      },
+      "anchor": {
+        "x": 56,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.trail",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Sign_1.png",
+      "outputAlias": "town/trail.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.tent",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tent_1.png",
+      "outputAlias": "town/tent.png",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.canvas",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tent_2.png",
+      "outputAlias": "town/canvas.png",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.grill",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Barbecue_2.png",
+      "outputAlias": "town/grill.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.table",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Benched_Table_2.png",
+      "outputAlias": "town/table.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.log",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Cut_Wood_Bench_1.png",
+      "outputAlias": "town/log.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.chair",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Chair_2.png",
+      "outputAlias": "town/chair.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.chestnut",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tree_125.png",
+      "outputAlias": "town/chestnut.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.pear",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tree_114.png",
+      "outputAlias": "town/pear.png",
+      "dimensions": {
+        "width": 64,
+        "height": 80
+      },
+      "anchor": {
+        "x": 32,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.spruce",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tree_199.png",
+      "outputAlias": "town/spruce.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.oakwide",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Tree_3.png",
+      "outputAlias": "town/oakwide.png",
+      "dimensions": {
+        "width": 80,
+        "height": 64
+      },
+      "anchor": {
+        "x": 40,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.soccer",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Soccer_Court_2.png",
+      "outputAlias": "town/soccer.png",
+      "dimensions": {
+        "width": 192,
+        "height": 288
+      },
+      "anchor": {
+        "x": 96,
+        "y": 288
+      }
+    },
+    {
+      "id": "prop.town.hoops",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Basketball_Court_7.png",
+      "outputAlias": "town/hoops.png",
+      "dimensions": {
+        "width": 208,
+        "height": 256
+      },
+      "anchor": {
+        "x": 104,
+        "y": 256
+      }
+    },
+    {
+      "id": "prop.town.ball",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Soccer_Ball_1.png",
+      "outputAlias": "town/ball.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.basketball",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Basketball_Ball_1.png",
+      "outputAlias": "town/basketball.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.stadium",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Stadium_Light_1.png",
+      "outputAlias": "town/stadium.png",
+      "dimensions": {
+        "width": 32,
+        "height": 80
+      },
+      "anchor": {
+        "x": 16,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.stands",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Stands_1.png",
+      "outputAlias": "town/stands.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.tube",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_13.png",
+      "outputAlias": "town/tube.png",
+      "dimensions": {
+        "width": 96,
+        "height": 64
+      },
+      "anchor": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.slide",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_12.png",
+      "outputAlias": "town/slide.png",
+      "dimensions": {
+        "width": 80,
+        "height": 80
+      },
+      "anchor": {
+        "x": 40,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.flowercart",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Big_Wood_Cart_Full_2.png",
+      "outputAlias": "town/flowercart.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.hedge",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Bush_15.png",
+      "outputAlias": "town/hedge.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.hedgegreen",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Bush_14.png",
+      "outputAlias": "town/hedgegreen.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.topiary",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Bush_9.png",
+      "outputAlias": "town/topiary.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bush",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Bush_23.png",
+      "outputAlias": "town/bush.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.yellow",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Big_Yellow_Flower_Vase.png",
+      "outputAlias": "town/yellow.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.watering",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Green_Watering_Can_Left_Empty.png",
+      "outputAlias": "town/watering.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.wagon",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Small_Wood_Cart_Full_2.png",
+      "outputAlias": "town/wagon.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.seedlings",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Wood_Box_Full_2.png",
+      "outputAlias": "town/seedlings.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.hydrant",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Hydrant_1.png",
+      "outputAlias": "town/hydrant.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.engine",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/18_Fire_Station_Singles_16x16/ME_Singles_Fire_Station_16x16_Fire_Truck_Right.png",
+      "outputAlias": "town/engine.png",
+      "dimensions": {
+        "width": 144,
+        "height": 80
+      },
+      "anchor": {
+        "x": 72,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.seats",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/20_Subway_and_Train_Station_Singles_16x16/ME_Singles_Subway_and_Train_Station_16x16_Three_Seats_Green_Bench_Frontal_2.png",
+      "outputAlias": "town/seats.png",
+      "dimensions": {
+        "width": 48,
+        "height": 16
+      },
+      "anchor": {
+        "x": 24,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.palm",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Palm_Tree.png",
+      "outputAlias": "town/palm.png",
+      "dimensions": {
+        "width": 64,
+        "height": 80
+      },
+      "anchor": {
+        "x": 32,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.umbrella",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Blue_Beach_Umbrella_Opened.png",
+      "outputAlias": "town/umbrella.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.lime",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Green_Beach_Umbrella_Opened.png",
+      "outputAlias": "town/lime.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.sun",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Yellow_Beach_Umbrella_Opened.png",
+      "outputAlias": "town/sun.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.castle",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Sand_Castle_Blue_Flag_Vers_1.png",
+      "outputAlias": "town/castle.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.shell",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Ice_White_Shell_2_Vers_2.png",
+      "outputAlias": "town/shell.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.bucket",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Small_Blue_Bucket_Sand.png",
+      "outputAlias": "town/bucket.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.ballbeach",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Ball.png",
+      "outputAlias": "town/ballbeach.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.rock",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Medium_Sea_Rock_2_Vers_2.png",
+      "outputAlias": "town/rock.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.beachgate",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Beach_Sign.png",
+      "outputAlias": "town/beachgate.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.deck",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Example_Big_Stage_1.png",
+      "outputAlias": "town/deck.png",
+      "dimensions": {
+        "width": 192,
+        "height": 96
+      },
+      "anchor": {
+        "x": 96,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.pole",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Direction_Pole_Small.png",
+      "outputAlias": "town/pole.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.amp",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Music_Box.png",
+      "outputAlias": "town/amp.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bluebox",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/22_Post_Office_Singles_16x16/22_Post_Office_16x16_Blue_Mailbox_2_Side_1.png",
+      "outputAlias": "town/bluebox.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.mailbox",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/22_Post_Office_Singles_16x16/22_Post_Office_16x16_Red_Mailbox_1_Side_2.png",
+      "outputAlias": "town/mailbox.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.poster",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Billboard_4.png",
+      "outputAlias": "town/poster.png",
+      "dimensions": {
+        "width": 80,
+        "height": 96
+      },
+      "anchor": {
+        "x": 40,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.candy",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Candies_Cart_2.png",
+      "outputAlias": "town/candy.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.boxes",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Brick_5.png",
+      "outputAlias": "town/boxes.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.planter",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Flower_Bush_1.png",
+      "outputAlias": "town/planter.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.petunia",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Flower_Bush_2.png",
+      "outputAlias": "town/petunia.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.white",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Flower_Bush_3.png",
+      "outputAlias": "town/white.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.phone",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Phone_Booth_1.png",
+      "outputAlias": "town/phone.png",
+      "dimensions": {
+        "width": 48,
+        "height": 80
+      },
+      "anchor": {
+        "x": 24,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.bin",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Small_Empty_Trash_Can.png",
+      "outputAlias": "town/bin.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.citylight",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Street_Lamp_5.png",
+      "outputAlias": "town/citylight.png",
+      "dimensions": {
+        "width": 16,
+        "height": 64
+      },
+      "anchor": {
+        "x": 8,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.signal",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Traffic_Lights_Colours_Mod_2.png",
+      "outputAlias": "town/signal.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.cone",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Traffic_Barrier_1.png",
+      "outputAlias": "town/cone.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.seeds",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Hanging_Flowers_10.png",
+      "outputAlias": "town/seeds.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.goods",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/6_Garage_Sales_Singles_16x16/ME_Singles_Garage_Sales_16x16_Table_3.png",
+      "outputAlias": "town/goods.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.sale",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Picnic_7.png",
+      "outputAlias": "town/sale.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.mat",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Picnic_4.png",
+      "outputAlias": "town/mat.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.playhouse",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Toy_House_3.png",
+      "outputAlias": "town/playhouse.png",
+      "dimensions": {
+        "width": 64,
+        "height": 80
+      },
+      "anchor": {
+        "x": 32,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.sandbox",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Toy_Sand_Box_1.png",
+      "outputAlias": "town/sandbox.png",
+      "dimensions": {
+        "width": 64,
+        "height": 32
+      },
+      "anchor": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.orchid",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Flowers_7.png",
+      "outputAlias": "town/orchid.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.grasstuft",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Shrub_3.png",
+      "outputAlias": "town/grasstuft.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.petals",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Flowers_4.png",
+      "outputAlias": "town/petals.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.news",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_EV_Charging_Station_1.png",
+      "outputAlias": "town/news.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.posterblue",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Billboard_5.png",
+      "outputAlias": "town/posterblue.png",
+      "dimensions": {
+        "width": 80,
+        "height": 96
+      },
+      "anchor": {
+        "x": 40,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.kiosk",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Lemonade_Stand_1.png",
+      "outputAlias": "town/kiosk.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.stump",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Stomp_1.png",
+      "outputAlias": "town/stump.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.clover",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Props_5.png",
+      "outputAlias": "town/clover.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.reed",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Small_Sprout_2_Vers_1.png",
+      "outputAlias": "town/reed.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bud",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Flowers_1.png",
+      "outputAlias": "town/bud.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.pale",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/20_Subway_and_Train_Station_Singles_16x16/ME_Singles_Subway_and_Train_Station_16x16_White_Tile_5.png",
+      "outputAlias": "town/pale.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.clay",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_21.png",
+      "outputAlias": "town/clay.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.shallows",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Props_Water_4.png",
+      "outputAlias": "town/shallows.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.water",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Props_Water_3.png",
+      "outputAlias": "town/water.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.sand",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_16x16.png",
+      "sourceRect": {
+        "x": 144,
+        "y": 32,
+        "width": 16,
+        "height": 16
+      },
+      "outputAlias": "town/sand.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.surf",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_16x16.png",
+      "sourceRect": {
+        "x": 144,
+        "y": 48,
+        "width": 16,
+        "height": 16
+      },
+      "outputAlias": "town/surf.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.pier",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_16x16.png",
+      "sourceRect": {
+        "x": 240,
+        "y": 368,
+        "width": 16,
+        "height": 16
+      },
+      "outputAlias": "town/pier.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.mill.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Additional_Houses_Wind_Mill_16x16.png",
+      "outputAlias": "town/mill.png",
+      "dimensions": {
+        "width": 256,
+        "height": 128
+      },
+      "anchor": {
+        "x": 128,
+        "y": 128
+      }
+    },
+    {
+      "id": "environment.dj.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Beach_Concert_DJ_16x16.png",
+      "outputAlias": "town/dj.png",
+      "dimensions": {
+        "width": 576,
+        "height": 48
+      },
+      "anchor": {
+        "x": 288,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.gull.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Beach_Seagull_Idle_Left_16x16.png",
+      "outputAlias": "town/gull.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.buoy.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Beach_Water_Buoy_1_16x16.png",
+      "outputAlias": "town/buoy.png",
+      "dimensions": {
+        "width": 256,
+        "height": 32
+      },
+      "anchor": {
+        "x": 128,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.boat.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Boat_1_left_1_16x16.png",
+      "outputAlias": "town/boat.png",
+      "dimensions": {
+        "width": 512,
+        "height": 32
+      },
+      "anchor": {
+        "x": 256,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.fire.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Campfire_16x16.png",
+      "outputAlias": "town/fire.png",
+      "dimensions": {
+        "width": 96,
+        "height": 32
+      },
+      "anchor": {
+        "x": 48,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.laundry.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Clothes_Hanging_1_16x16.png",
+      "outputAlias": "town/laundry.png",
+      "dimensions": {
+        "width": 384,
+        "height": 48
+      },
+      "anchor": {
+        "x": 192,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.crab.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Crabs_16x16.png",
+      "outputAlias": "town/crab.png",
+      "dimensions": {
+        "width": 320,
+        "height": 64
+      },
+      "anchor": {
+        "x": 160,
+        "y": 64
+      }
+    },
+    {
+      "id": "environment.crow.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Crow_idle_Left_16x16.png",
+      "outputAlias": "town/crow.png",
+      "dimensions": {
+        "width": 192,
+        "height": 16
+      },
+      "anchor": {
+        "x": 96,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.fishing.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Fishing_Boat_left_16x16.png",
+      "outputAlias": "town/fishing.png",
+      "dimensions": {
+        "width": 640,
+        "height": 32
+      },
+      "anchor": {
+        "x": 320,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.spring.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Garden_Fountain_1_16x16.png",
+      "outputAlias": "town/spring.png",
+      "dimensions": {
+        "width": 192,
+        "height": 48
+      },
+      "anchor": {
+        "x": 96,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.swing.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Park_Swing_1.png",
+      "outputAlias": "town/swing.png",
+      "dimensions": {
+        "width": 384,
+        "height": 32
+      },
+      "anchor": {
+        "x": 192,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.flag.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/School_Flag_1_16x16.png",
+      "outputAlias": "town/flag.png",
+      "dimensions": {
+        "width": 384,
+        "height": 144
+      },
+      "anchor": {
+        "x": 192,
+        "y": 144
+      }
+    },
+    {
+      "id": "environment.pony.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Spring_Swing_1.png",
+      "outputAlias": "town/pony.png",
+      "dimensions": {
+        "width": 256,
+        "height": 32
+      },
+      "anchor": {
+        "x": 128,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.guitar.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Subway_Busker_1_16x16.png",
+      "outputAlias": "town/guitar.png",
+      "dimensions": {
+        "width": 384,
+        "height": 32
+      },
+      "anchor": {
+        "x": 192,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.violin.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Subway_Busker_2_16x16.png",
+      "outputAlias": "town/violin.png",
+      "dimensions": {
+        "width": 384,
+        "height": 32
+      },
+      "anchor": {
+        "x": 192,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.emotes.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "4_User_Interface_Elements/UI_16x16.png",
+      "outputAlias": "town/emotes.png",
+      "dimensions": {
+        "width": 192,
+        "height": 16
+      },
+      "sourceRect": {
+        "x": 96,
+        "y": 10,
+        "width": 192,
+        "height": 16
+      }
+    },
+    {
+      "id": "furniture.town.stove",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_109.png",
+      "outputAlias": "town/stove.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.town.vanity",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_26.png",
+      "outputAlias": "town/vanity.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.town.broom",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_104.png",
+      "outputAlias": "town/broom.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.town.cupboard",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_38.png",
+      "outputAlias": "town/cupboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.town.tulips",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_64.png",
+      "outputAlias": "town/tulips.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.cat.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_cat.png",
+      "outputAlias": "town/cat.png",
+      "dimensions": {
+        "width": 576,
+        "height": 16
+      }
+    },
+    {
+      "id": "environment.aquarium.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_fishtank_orange.png",
+      "outputAlias": "town/aquarium.png",
+      "dimensions": {
+        "width": 256,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.verge.north",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_2.png",
+      "outputAlias": "terrain/verge-north.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.verge.east",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_4.png",
+      "outputAlias": "terrain/verge-east.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.verge.west",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_8.png",
+      "outputAlias": "terrain/verge-west.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.verge.south",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_6.png",
+      "outputAlias": "terrain/verge-south.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
     }
   ],
   "animations": [

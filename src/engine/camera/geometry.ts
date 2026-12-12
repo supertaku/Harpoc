@@ -1,6 +1,11 @@
 import type { CameraState, CameraViewport, WorldBounds } from '../../contracts/world-map';
 import type { Vector2 } from '../../contracts/world';
 
+/** Fit the destination across the shorter screen axis, staying in the detailed renderer. */
+export function districtZoom(viewport: CameraViewport, spanInTiles: number): number {
+  return clampZoom(Math.min(viewport.width, viewport.height) / (spanInTiles * 16), 0.72, 1.55);
+}
+
 /** Convert a Tiled map point to screen layout pixels. */
 export function worldToScreen(worldPoint: Vector2, camera: CameraState): Vector2 {
   return {

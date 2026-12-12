@@ -90,7 +90,7 @@ function objectCommand(layer: WorldObjectLayer, object: WorldObject): DepthDrawC
     kind: 'object',
     layer,
     object,
-    baseY: geometry.y + geometry.height,
+    baseY: object.className === 'ground-detail' || object.className === 'crossing' ? -1 : geometry.y + geometry.height,
     sourceLayerOrder: layer.order,
     sourceItemOrder: object.order,
     stableId: `object-${layer.id}-${object.id}`,

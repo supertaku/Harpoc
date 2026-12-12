@@ -61,20 +61,18 @@ export function createCommunityResidentSimulation(
     .map(({ position }) => position);
   const edgeMarginX = map.tileSize.x * 3;
   const edgeMarginY = map.tileSize.y * 3;
-  const interiorWalkable = context.walkableDestinations
-    .map((position, index) => ({ position, index, distance: distanceSquared(position, spawn) }))
-    .filter(({ position }) => (
+  const interiorWalkable = nearbyWalkable
+    .filter(position => (
       position.x >= map.bounds.x + edgeMarginX
       && position.x <= map.bounds.x + map.bounds.width - edgeMarginX
       && position.y >= map.bounds.y + edgeMarginY
       && position.y <= map.bounds.y + map.bounds.height - edgeMarginY
-    ))
-    .sort((left, right) => left.distance - right.distance || left.index - right.index)
-    .map(({ position }) => position);
+    ));
   const spreadInitialResidents = residentIds.length >= 10
     && initialPositions.size === 0
     && interiorWalkable.length >= residentIds.length;
   const defaultPositions = spreadInitialResidents ? interiorWalkable : nearbyWalkable;
+  const available = new Map(nearbyWalkable.map(p => [tileKey(p), p]));
   const positionByResident = new Map<ResidentId, Vector2>();
   const occupiedTiles = new Set<string>();
   const residentIndex = new Map(residentIds.map((id, index) => [id, index] as const));
@@ -94,8 +92,10 @@ export function createCommunityResidentSimulation(
         ?? (spreadInitialResidents
           ? defaultPositions[Math.floor(index * (defaultPositions.length - 1) / Math.max(1, residentIds.length - 1))]!
           : nearbyWalkable[index % nearbyWalkable.length]!);
-      const position = nearestWalkablePosition(nearbyWalkable, target, occupiedTiles)
+      const position = available.get(tileKey(target))
+        ?? nearestWalkablePosition(nearbyWalkable, target, occupiedTiles)
         ?? nearestWalkablePosition(nearbyWalkable, target)!;
+      available.delete(tileKey(position));
       occupiedTiles.add(tileKey(position));
       positionByResident.set(id, position);
     });

@@ -1,14 +1,41 @@
 import { describe, expect, it } from '@jest/globals';
+import { visibleDistrict } from '../../src/engine/world/townDistricts';
 import {
   centerOnWorldPoint,
   clampCamera,
   clampZoom,
+  districtZoom,
   screenToWorld,
   worldToScreen,
   zoomAtPoint,
 } from '../../src/engine/camera/geometry';
 
 describe('camera geometry', () => {
+  it.each([[60, 22, 1], [102, 20, 2], [100, 64, 5]])(
+    'labels the destination at tile %i, %i on a tall screen',
+    (x, y, expected) => {
+      const viewport = { width: 407, height: 904 };
+      const camera = clampCamera(centerOnWorldPoint({ x: x * 16, y: y * 16 },
+        { translation: { x: 0, y: 0 }, zoom: districtZoom(viewport, 34) }, viewport),
+      { x: 0, y: 0, width: 1920, height: 2640 }, viewport);
+      expect(visibleDistrict(camera, viewport)).toBe(expected);
+    },
+  );
+
+  it('frames West Pier from the lighthouse to the moored boats above the action bar', () => {
+    const viewport = { width: 407, height: 904 };
+    const zoom = districtZoom(viewport, 23);
+    const camera = clampCamera(centerOnWorldPoint({ x: 176, y: 2240 },
+      { translation: { x: 0, y: 0 }, zoom }, viewport),
+    { x: 0, y: 0, width: 1920, height: 2640 }, viewport);
+    const lighthouse = worldToScreen({ x: 32, y: 2048 }, camera);
+    const boat = worldToScreen({ x: 320, y: 2432 }, camera);
+    expect(lighthouse.x).toBeGreaterThan(0);
+    expect(lighthouse.y).toBeGreaterThan(90);
+    expect(boat.x).toBeLessThan(viewport.width);
+    expect(boat.y).toBeLessThan(viewport.height - 200);
+  });
+
   it('round-trips points between world and screen coordinates', () => {
     const camera = { translation: { x: 25, y: 110 }, zoom: 2 };
     const worldPoint = { x: 13, y: -4 };

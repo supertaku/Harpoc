@@ -94,7 +94,7 @@ export function simulateResidents(
   if (!Number.isFinite(elapsedMs) || elapsedMs <= 0 || state.residents.length === 0) return state;
   const deltaMs = Math.min(elapsedMs, MAX_SIMULATION_DELTA_MS);
   let randomState = state.randomState;
-  let pathRequestsRemaining = MAX_PATH_REQUESTS_PER_STEP;
+  let pathRequestsRemaining = context.navigationGrid.columns > 100 ? 1 : MAX_PATH_REQUESTS_PER_STEP;
 
   const elapsed = (state.elapsed ?? 0) + deltaMs;
   const reserved = new Set<number>();
@@ -187,7 +187,7 @@ function stepResident(
 
   const random = nextRandom(initialRandomState);
   const destinationIndex = Math.floor(random.value * context.walkableDestinations.length);
-  const visit = context.life && chooseVisit(context.life, resident.id, index, elapsed, random.value, reserved, resident.behavior.requested);
+  const visit = context.life && chooseVisit(context.life, resident.id, index, elapsed, random.value, reserved, resident.behavior.requested, resident.position);
   const destination = visit?.destination ?? context.walkableDestinations[destinationIndex];
   const idleRemainderMs = Math.max(0, deltaMs - resident.behavior.remainingMs);
   if (!destination || sameCell(context.navigationGrid, resident.position, destination)) {

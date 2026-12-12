@@ -42,13 +42,13 @@ function isWalkable(grid: ReturnType<typeof createNavigationGrid>, point: { x: n
 describe('premium community Tiled map', () => {
   const map = loadTiledMap(premiumCommunityFixture);
 
-  it('loads the finite 44 by 60 neighborhood with ordered terrain layers', () => {
+  it('loads the finite 120 by 165 neighborhood with ordered terrain layers', () => {
     expect(map).toMatchObject({
       id: 'premium-community',
-      columns: 44,
-      rows: 60,
+      columns: 120,
+      rows: 165,
       tileSize: { x: 16, y: 16 },
-      bounds: { x: 0, y: 0, width: 704, height: 960 },
+      bounds: { x: 0, y: 0, width: 1920, height: 2640 },
     });
     expect(map.layers.map(({ name }) => name)).toEqual([
       'Ground',
@@ -61,7 +61,7 @@ describe('premium community Tiled map', () => {
     ]);
   });
 
-  it('uses the selected semantic neighborhood assets and marks four crossings', () => {
+  it('uses the selected semantic neighborhood assets and connects perpendicular streets', () => {
     expect([...mapAssetIds(map)]).toEqual(expect.arrayContaining([
       'terrain.grass.default',
       'terrain.path.stone',
@@ -76,12 +76,12 @@ describe('premium community Tiled map', () => {
     ]));
 
     const roads = tileLayer(map, 'Market streets');
-    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(176);
+    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(1464);
 
     const crossings = objectLayer(map, 'Pedestrian crossings').objects;
-    expect(crossings.filter(({ className }) => className === 'crossing')).toHaveLength(4);
+    expect(crossings.filter(({ className }) => className === 'crossing')).toHaveLength(60);
     expect(crossings[0]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: true } });
-    expect(crossings[2]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: true } });
+    expect(crossings[32]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: false } });
   });
 
   it('keeps entrances reachable, return spawn IDs stable, and traffic lanes blocked', () => {
@@ -100,6 +100,18 @@ describe('premium community Tiled map', () => {
     const spawns = zones.objects.filter(({ className }) => className === 'spawn');
     const spawnIds = new Set(spawns.map(({ properties }) => properties.spawnId));
     expect(entrances).toHaveLength(2);
+    const streets = tileLayer(map, 'Market streets');
+    const crossings = objectLayer(map, 'Pedestrian crossings').objects;
+    const safe = new Set<number>();
+    for (const { geometry: g } of crossings) {
+      if (g.kind !== 'tile') throw new Error('Missing crossing sprite');
+      const index = g.y / 16 * grid.columns + g.x / 16;
+      for (const offset of [0, 1, grid.columns, grid.columns + 1]) {
+        expect(grid.blocked[index + offset]).toBe(false);
+        safe.add(index + offset);
+      }
+    }
+    expect(streets.cells.every((cell, i) => !cell || grid.blocked[i] || safe.has(i))).toBe(true);
 
     for (const entrance of entrances) {
       if (entrance.geometry.kind !== 'point') throw new Error('Expected a point entrance.');
@@ -117,10 +129,10 @@ describe('premium community Tiled map', () => {
 
     expect(position).not.toBeNull();
     if (!position) return;
-    expect(position.x).toBeGreaterThanOrEqual(240);
-    expect(position.x).toBeLessThan(464);
-    expect(position.y).toBeGreaterThanOrEqual(448);
-    expect(position.y).toBeLessThan(576);
+    expect(position.x).toBeGreaterThanOrEqual(848);
+    expect(position.x).toBeLessThan(1072);
+    expect(position.y).toBeGreaterThanOrEqual(1056);
+    expect(position.y).toBeLessThan(1184);
     expect(isWalkable(grid, position)).toBe(true);
   });
 });

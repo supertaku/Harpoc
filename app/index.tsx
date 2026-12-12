@@ -1,11 +1,12 @@
+import { Artwork, DistrictLabel, DistrictMap, Magnifier, Portrait } from '../src/ui/TownControls';
+import { visibleDistrict } from '../src/engine/world/townDistricts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, KeyboardAvoidingView, View, Text, TextInput, ScrollView, StyleSheet, Pressable, Modal, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, AppState, KeyboardAvoidingView, View, Text, TextInput, FlatList, StyleSheet, Pressable, Modal, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, {
+import {
   cancelAnimation,
   runOnJS,
   useAnimatedReaction,
-  useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -43,7 +44,7 @@ import {
   type ResidentSummonResult,
 } from '../src/engine/renderer/CommunityMapRenderer';
 import { projectResidentForRenderer } from '../src/engine/renderer/residentProjection';
-import { centerOnWorldPoint, clampCamera, screenToWorld } from '../src/engine/camera/geometry';
+import { centerOnWorldPoint, clampCamera, districtZoom, screenToWorld } from '../src/engine/camera/geometry';
 import type { CameraState, CameraViewport, WorldBounds } from '../src/contracts/world-map';
 import type { ResidentDisplayData, ResidentId, Vector2 } from '../src/contracts/world';
 import { communitySpawnPoint } from '../src/engine/simulation/communityResidents';
@@ -197,6 +198,8 @@ export default function CommunityPreview() {
     () => new Map(),
   );
   const [visitRequest, setVisitRequest] = useState<{ id: ResidentId; destination: number }>();
+  const [district, setDistrict] = useState(4);
+  const jump = useRef<(Vector2 & { span?: number }) | null>(null);
   const [overview, setOverview] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [creditsVisible, setCreditsVisible] = useState(false);
@@ -394,8 +397,18 @@ export default function CommunityPreview() {
     }),
     [appearanceEditorVisible, draftAppearance, editingResidentId, fixtureAppearanceDefaults, initialResidentPositions, packId, residentAppearances, sceneResidents, selectedResidentId],
   );
-  const mapWidth = activeMap.bounds.width;
-  const mapHeight = activeMap.bounds.height;
+  const mapBounds = activeMap.bounds;
+  const isTown = activeMap.id === 'premium-community';
+  useAnimatedReaction(
+    () => visibleDistrict(camera.value, viewport),
+    (index, previous) => {
+      if (index !== previous) runOnJS(setDistrict)(index);
+    },
+    [camera, viewport],
+  );
+  const portrait = (id: ResidentId) => packId === 'limezu' && activeManifest
+    ? <Portrait manifest={activeManifest} appearance={selectResidentAppearance(residentAppearances, fixtureAppearanceDefaults, id, PREMIUM_DEFAULT_APPEARANCE)} />
+    : null;
   const selectedResident = DEMO_RESIDENTS.find((resident) => resident.id === selectedResidentId);
   const appearanceResetBaseline = editingResidentId
     ? fixtureAppearanceDefaults.get(editingResidentId)
@@ -468,20 +481,16 @@ export default function CommunityPreview() {
       return;
     }
     const baseAppearance = packId === 'limezu' ? PREMIUM_DEFAULT_APPEARANCE : DEFAULT_APPEARANCE;
-    const appearanceByFixtureId = new Map<string, Appearance>();
     const appearances = new Map<ResidentId, Appearance>();
-    DEMO_RESIDENTS.forEach((resident) => {
-      let appearance = appearanceByFixtureId.get(resident.appearanceId);
-      if (!appearance) {
-        appearance = randomizeCharacterAppearance(
-          activeManifest,
-          { ...baseAppearance, id: resident.appearanceId },
-          createEvaluationRandom(resident.appearanceId),
-        );
-        if (appearanceByFixtureId.size % 4 !== 0) appearance = { ...appearance, accessoryAssetIds: [] };
-        appearanceByFixtureId.set(resident.appearanceId, appearance);
-      }
-      appearances.set(resident.id, appearance);
+    DEMO_RESIDENTS.forEach((resident, index) => {
+      // Preserve the original first sixteen defaults, then vary later outfits.
+      const seed = index < 16 ? resident.appearanceId : resident.id;
+      const appearance = randomizeCharacterAppearance(
+        activeManifest,
+        { ...baseAppearance, id: resident.appearanceId },
+        createEvaluationRandom(seed),
+      );
+      appearances.set(resident.id, index % 4 ? { ...appearance, accessoryAssetIds: [] } : appearance);
     });
     setFixtureAppearanceDefaults(appearances);
   }, [activeManifest, packId]);
@@ -505,18 +514,21 @@ export default function CommunityPreview() {
     const overviewZoom = Math.min(fitWidth, viewport.height / activeMap.bounds.height);
     const zoom = activeSceneId === 'interior.shared-home'
       ? Math.min(3, fitWidth)
-      : overview ? overviewZoom : INITIAL_ZOOM;
+      : overview ? overviewZoom
+      : isTown && !jump.current ? districtZoom(viewport, 21)
+      : jump.current?.span ? districtZoom(viewport, jump.current.span) : INITIAL_ZOOM;
     const centered = centerOnWorldPoint(
-      spawn ?? communitySpawnPoint(activeMap),
+      jump.current ?? spawn ?? communitySpawnPoint(activeMap),
       { zoom, translation: { x: 0, y: 0 } },
       viewport,
     );
+    jump.current = null;
     const bounded = clampCamera(centered, activeMap.bounds, viewport);
     camera.value = bounded;
     pinchStartCamera.value = bounded;
     focusTranslationX.value = bounded.translation.x;
     focusTranslationY.value = bounded.translation.y;
-  }, [activeMap, activeSceneId, camera, focusTranslationX, focusTranslationY, overview, pinchStartCamera, viewport]);
+  }, [activeMap, activeSceneId, camera, focusTranslationX, focusTranslationY, isTown, overview, pinchStartCamera, viewport]);
 
   useAnimatedReaction(
     () => ({ x: focusTranslationX.value, y: focusTranslationY.value }),
@@ -607,6 +619,7 @@ export default function CommunityPreview() {
     setInitialResidentPositions(positions);
     setHomeResidentId(residentId);
     setHomeReturnSpawnId(returnSpawnId);
+    setOverview(false);
     setActiveSceneId('interior.shared-home');
     setSelectedResidentId(residentId);
   }, [selectedResidentId]);
@@ -617,6 +630,7 @@ export default function CommunityPreview() {
     const spawn = sceneSpawnPoint(communityMap, spawnId) ?? communitySpawnPoint(communityMap);
     const positions = new Map(residentPositionsRef.current);
     if (residentId) positions.set(residentId, spawn);
+    jump.current = spawn;
     residentPositionsRef.current = positions;
     setInitialResidentPositions(positions);
     setHomeResidentId(null);
@@ -648,6 +662,7 @@ export default function CommunityPreview() {
   }, [activeMap, activeSceneId, camera, enterSharedHome, interactionState, reduceMotion, selectedResidentId, returnToCommunity]);
 
   const cycleAssetPack = useCallback(() => {
+    setOverview(false);
     const currentIndex = AVAILABLE_PACKS.indexOf(packId);
     const nextPack = AVAILABLE_PACKS[(currentIndex + 1) % AVAILABLE_PACKS.length]!;
     const nextCommunityMap = nextPack === 'limezu' ? PREMIUM_COMMUNITY_MAP : COMMUNITY_MAP;
@@ -725,7 +740,7 @@ export default function CommunityPreview() {
     pendingResidentCommandRef.current = next.pending;
     setResidentCommandLifecycle((lifecycle) => startResidentCommand(lifecycle, start));
     setSummonPending(true);
-    setSummonMessage('Moving resident to the Central plaza…');
+    setSummonMessage(null);
   }, [activeSceneId, homeResidentId, homeReturnSpawnId, nextResidentCommandId, packId, summonPending]);
 
   const cancelAppearanceEditor = useCallback(() => {
@@ -911,7 +926,7 @@ export default function CommunityPreview() {
               x: current.translation.x + event.changeX,
               y: current.translation.y + event.changeY,
             },
-          }, activeMap.bounds, viewport);
+          }, mapBounds, viewport);
           camera.value = next;
           focusTranslationX.value = next.translation.x;
           focusTranslationY.value = next.translation.y;
@@ -919,7 +934,7 @@ export default function CommunityPreview() {
           moveResidentDragAtPoint({ x: event.x, y: event.y });
         }
       }),
-    [activeMap, camera, cancelPointerSequence, cancelResidentDragForPinch, clearResidentDragPreview, dragPreviewOnUI, focusTranslationX, focusTranslationY, gestureOwner, gestureSequenceFinalized, handleMapTap, interactionState, moveResidentDragAtPoint, pointerMoved, pointerStart, residentDragActivated, residentTargetsOnUI, selectResidentFromGesture, setResidentDragActiveFromGesture, finishActivatedResidentDrag, viewport],
+    [mapBounds, camera, cancelPointerSequence, cancelResidentDragForPinch, clearResidentDragPreview, dragPreviewOnUI, focusTranslationX, focusTranslationY, gestureOwner, gestureSequenceFinalized, handleMapTap, interactionState, moveResidentDragAtPoint, pointerMoved, pointerStart, residentDragActivated, residentTargetsOnUI, selectResidentFromGesture, setResidentDragActiveFromGesture, finishActivatedResidentDrag, viewport],
   );
   const pinch = useMemo(
     () => Gesture.Pinch()
@@ -946,23 +961,14 @@ export default function CommunityPreview() {
             x: event.focalX - pinchStartWorld.value.x * zoom,
             y: event.focalY - pinchStartWorld.value.y * zoom,
           },
-        }, activeMap.bounds, viewport);
+        }, mapBounds, viewport);
         camera.value = next;
         focusTranslationX.value = next.translation.x;
         focusTranslationY.value = next.translation.y;
       }),
-    [activeMap, camera, focusTranslationX, focusTranslationY, gestureOwner, pinchStartCamera, pinchStartWorld, viewport],
+    [mapBounds, camera, focusTranslationX, focusTranslationY, gestureOwner, pinchStartCamera, pinchStartWorld, viewport],
   );
   const cameraGesture = useMemo(() => Gesture.Simultaneous(pan, pinch), [pan, pinch]);
-  const cameraStyle = useAnimatedStyle(() => ({
-    transformOrigin: 'top left',
-    transform: [
-      { translateX: camera.value.translation.x },
-      { translateY: camera.value.translation.y },
-      { scale: camera.value.zoom },
-    ],
-  }));
-
   const onWorldLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setViewport((current) => current.width === width && current.height === height ? current : { width, height });
@@ -973,39 +979,33 @@ export default function CommunityPreview() {
       <View style={styles.worldWindow} onLayout={onWorldLayout}>
         <GestureDetector gesture={cameraGesture}>
           <View style={styles.worldTouchArea} accessibilityLabel={activeSceneId === 'interior.shared-home' ? 'Interactive shared home interior' : 'Interactive community preview'}>
-            <Animated.View
-              style={[
-                styles.mapSurface,
-                { width: mapWidth, height: mapHeight },
-                cameraStyle,
-              ]}
-            >
-              {loadedPackId === packId && viewport.width > 0 && viewport.height > 0 && (
-                <CommunityMapRenderer
-                  key={`${packId}:${activeMap.id}`}
-                  map={activeMap}
-                  registry={registry}
-                  packId={packId}
-                  groups={activeSceneId === 'community' ? groups : undefined}
-                  visitRequest={visitRequest}
-                  residents={renderResidents}
-                  camera={camera}
-                  viewport={viewport}
-                  simulationActive={simulationActive && !residentDragActive && !reduceMotion && !residentSearchVisible && !creditsVisible && !appearanceEditorVisible}
-                  reduceMotion={reduceMotion}
-                  initialResidentPositions={initialResidentPositions}
-                  residentDragPreview={residentDragPreview}
-                  residentPositionCommand={residentPositionCommand}
-                  residentSummonRequest={residentSummonRequest}
-                  onResidentPositionCommandApplied={onResidentPositionCommandApplied}
-                  onResidentSummonRequestApplied={onResidentSummonRequestApplied}
-                  onResidentPositionsChange={onResidentPositionsChange}
-                />
-              )}
-            </Animated.View>
+            {loadedPackId === packId && viewport.width > 0 && viewport.height > 0 && (
+              <CommunityMapRenderer
+                key={`${packId}:${activeMap.id}`}
+                map={activeMap}
+                registry={registry}
+                packId={packId}
+                groups={activeSceneId === 'community' ? groups : undefined}
+                visitRequest={visitRequest}
+                residents={renderResidents}
+                camera={camera}
+                viewport={viewport}
+                simulationActive={simulationActive && !overview && !residentDragActive && !reduceMotion && !residentSearchVisible && !creditsVisible && !appearanceEditorVisible}
+                reduceMotion={reduceMotion}
+                initialResidentPositions={initialResidentPositions}
+                residentDragPreview={residentDragPreview}
+                residentPositionCommand={residentPositionCommand}
+                residentSummonRequest={residentSummonRequest}
+                onResidentPositionCommandApplied={onResidentPositionCommandApplied}
+                onResidentSummonRequestApplied={onResidentSummonRequestApplied}
+                onResidentPositionsChange={onResidentPositionsChange}
+              />
+            )}
           </View>
         </GestureDetector>
       </View>
+      {isTown && overview && <DistrictMap viewport={viewport} width={mapBounds.width} height={mapBounds.height}
+        onJump={(point, span) => { jump.current = { ...point, span }; setOverview(false); }} />}
       {evaluationFixture === 'empty' && (
         <View pointerEvents="none" style={styles.emptyCommunityNotice}>
           <Text accessibilityRole="header" style={styles.emptyCommunityTitle}>A quiet neighborhood</Text>
@@ -1018,7 +1018,8 @@ export default function CommunityPreview() {
             {!menuOpen && (activeSceneId === 'community' ? (
               <Pressable accessibilityRole="button" accessibilityLabel={overview ? 'Zoom to plaza' : 'Show town overview'}
                 onPress={() => setOverview(value => !value)}>
-                <Text style={styles.title}>{overview ? 'Plaza  +' : 'Harpoc  −'}</Text>
+                {isTown ? <DistrictLabel index={district} overview={overview} /> :
+                  <Text style={styles.title}>{overview ? 'Plaza +' : 'Map'}</Text>}
               </Pressable>
             ) : <Text style={styles.title}>Shared home</Text>)}
             <View style={styles.headerActions}>
@@ -1056,12 +1057,10 @@ export default function CommunityPreview() {
         <View pointerEvents="box-none" style={styles.bottomOverlay}>
           {selectedResident && !residentDragActive && (
             <View style={styles.selectedResidentCard}>
+              {portrait(selectedResident.id)}
               <View style={styles.selectionCopy}>
-              <Text style={styles.selectedResidentText} numberOfLines={1}>{selectedResident.serviceName}</Text>
-              <Text style={styles.selectedResidentAccount} numberOfLines={1}>{selectedResident.accountLabel}</Text>
-              {packId === 'limezu' && !reduceMotion && <Text style={styles.tip}>
-                {activeSceneId === 'community' ? 'Drag or tap a stall, apple tree or bench' : 'Tap the books or tea table'}
-              </Text>}
+                <Text style={styles.selectedResidentText} numberOfLines={1}>{selectedResident.serviceName}</Text>
+                <Text style={styles.selectedResidentAccount} numberOfLines={1}>{selectedResident.accountLabel}</Text>
               </View>
               {evaluationFixture && simulationActive && <DemoPassword key={selectedResident.id} index={demoIndex.get(selectedResident.id)!} />}
             </View>
@@ -1075,7 +1074,7 @@ export default function CommunityPreview() {
             onPress={openResidentSearch}
             style={[styles.searchButton, !canSearchResidents && styles.searchButtonDisabled]}
           >
-            <Text style={styles.searchButtonText}>{selectedResident ? 'Find' : 'Find account'}</Text>
+            <Magnifier /><Text style={styles.searchButtonText}>{selectedResident ? 'Find' : 'Find account'}</Text>
           </Pressable>}
           {canCustomizeSelectedResident && <Pressable
             accessibilityRole="button"
@@ -1096,6 +1095,7 @@ export default function CommunityPreview() {
             onPress={() => activeSceneId === 'interior.shared-home' ? returnToCommunity() : enterSharedHome()}
             style={[styles.sceneButton, homeButtonDisabled && styles.sceneButtonDisabled]}
           >
+            <Artwork id={activeSceneId === 'interior.shared-home' ? 'prop.town.apple' : 'prop.town.playhouse'} size={26} />
             <Text style={styles.sceneButtonText}>{activeSceneId === 'interior.shared-home' ? 'Outside' : 'Home'}</Text>
           </Pressable>}
           </View>
@@ -1156,7 +1156,7 @@ export default function CommunityPreview() {
                 onPress={closeResidentSearch}
                 style={[styles.searchCloseButton, summonPending && styles.searchButtonDisabled]}
               >
-                <Text style={styles.searchCloseText}>Close</Text>
+                <Text style={styles.searchCloseText}>×</Text>
               </Pressable>
             </View>
             <View style={styles.searchInputRow}>
@@ -1171,13 +1171,13 @@ export default function CommunityPreview() {
                   setResidentSearchQuery(query);
                   setSummonMessage(null);
                 }}
-                placeholder="Service or account label"
+                placeholder="Search accounts"
                 placeholderTextColor={palette.textPlaceholder}
                 returnKeyType="search"
                 style={styles.searchInput}
                 value={residentSearchQuery}
               />
-              <Pressable
+              {residentSearchQuery.length > 0 && <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear resident search"
                 accessibilityState={{ disabled: residentSearchQuery.length === 0 || summonPending }}
@@ -1189,20 +1189,13 @@ export default function CommunityPreview() {
                 style={[styles.clearSearchButton, (residentSearchQuery.length === 0 || summonPending) && styles.searchButtonDisabled]}
               >
                 <Text style={styles.clearSearchText}>Clear</Text>
-              </Pressable>
+              </Pressable>}
             </View>
-            <Text style={styles.searchResultsTitle}>Tap a name to summon</Text>
-            <ScrollView style={styles.searchResults} keyboardShouldPersistTaps="handled">
-              {summonMessage && (
-                <Text accessibilityLiveRegion="polite" style={styles.summonMessage}>
-                  {summonMessage}
-                </Text>
-              )}
-              {residentSearchResults.length === 0 ? (
-                <Text accessibilityLiveRegion="polite" style={styles.searchEmptyState}>
-                  No residents found.
-                </Text>
-              ) : residentSearchResults.map((resident) => {
+            <FlatList style={styles.searchResults} keyboardShouldPersistTaps="handled" initialNumToRender={7}
+              windowSize={3} data={residentSearchResults} keyExtractor={item => item.id}
+              ListHeaderComponent={summonMessage ? <Text accessibilityLiveRegion="polite" style={styles.summonMessage}>{summonMessage}</Text> : undefined}
+              ListEmptyComponent={<Text accessibilityLiveRegion="polite" style={styles.searchEmptyState}>No matches</Text>}
+              renderItem={({ item: resident }) => {
                 const selected = selectedResidentId === resident.id;
                 return (
                   <View key={resident.id} style={styles.resultRow}>
@@ -1214,17 +1207,19 @@ export default function CommunityPreview() {
                     onPress={() => summonResident(resident.id)}
                     style={[styles.searchResult, selected && styles.searchResultSelected, summonPending && styles.searchButtonDisabled]}
                   >
-                    <Text style={styles.searchResultService}>{resident.serviceName}</Text>
-                    <Text style={styles.searchResultAccount}>{resident.accountLabel}</Text>
+                    {portrait(resident.id)}
+                    <View style={styles.selectionCopy}>
+                      <Text style={styles.searchResultService}>{resident.serviceName}</Text>
+                      <Text style={styles.searchResultAccount}>{resident.accountLabel}</Text>
+                    </View>
                   </Pressable>
                   {evaluationFixture && simulationActive && <DemoPassword index={demoIndex.get(resident.id)!} />}
                   </View>
                 );
-              })}
-            </ScrollView>
+              }} />
             {summonPending && (
               <Text accessibilityLiveRegion="polite" style={styles.summonPending}>
-                Moving resident. Please wait.
+                Summoning…
               </Text>
             )}
           </View>
@@ -1245,13 +1240,12 @@ const styles = StyleSheet.create({
   assetPackLoadError: { marginTop: spacing.xs, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radii.control, color: palette.text, backgroundColor: 'rgba(17,25,35,0.92)', fontSize: 13, lineHeight: 19 },
   overlaySpacer: { flex: 1 },
   bottomOverlay: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm },
-  selectionActions: { padding: 7, borderRadius: 24, backgroundColor: palette.canvas, alignSelf: 'center', width: '100%', maxWidth: 460, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
+  selectionActions: { padding: 6, borderWidth: 1, borderBottomWidth: 3, borderColor: palette.borderStrong, borderRadius: 24, backgroundColor: palette.canvas, alignSelf: 'center', width: '100%', maxWidth: 390, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm },
   selectionCopy: { flex: 1 },
   selectedResidentCard: { flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(89,114,111,0.75)', borderRadius: radii.control, backgroundColor: palette.canvas },
-  tip: { color: palette.mint, marginTop: 5, fontSize: 12 },
   selectedResidentText: { color: palette.text, fontSize: 16, fontWeight: '700' },
   selectedResidentAccount: { marginTop: 2, color: palette.textMuted, fontSize: 14 },
-  searchButton: { flex: 1, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: palette.mint },
+  searchButton: { flex: 1, flexDirection: 'row', borderBottomWidth: 3, borderBottomColor: palette.mintSoft, minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: palette.mint },
   searchButtonDisabled: { opacity: 0.45 },
   searchButtonText: { color: palette.canvas, fontSize: 16, fontWeight: '800' },
   customizeButton: { minHeight: 48, minWidth: 58, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 7, borderWidth: 1, borderColor: palette.accent, borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.9)' },
@@ -1259,36 +1253,34 @@ const styles = StyleSheet.create({
   title: { color: palette.canvas, fontSize: 20, fontWeight: '900', letterSpacing: -0.6, paddingHorizontal: 16, paddingVertical: 9, overflow: 'hidden', borderRadius: 16, backgroundColor: palette.badge },
   menuText: { color: palette.text, fontWeight: '900', fontSize: 16, letterSpacing: 1 },
   demoPill: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
-  demoLabel: { color: palette.textSecondary, fontSize: 11, fontWeight: '700' },
+  demoLabel: { color: palette.textSecondary, fontSize: 14, fontWeight: '700' },
   creditsButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
-  creditsButtonText: { color: palette.text, fontSize: 10, fontWeight: '700' },
-  sceneButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1, borderColor: palette.mint, borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.9)' },
+  creditsButtonText: { color: palette.text, fontSize: 14, fontWeight: '700' },
+  sceneButton: { minHeight: 50, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, backgroundColor: palette.surfacePressed },
   sceneButtonDisabled: { opacity: 0.55 },
   sceneButtonText: { color: palette.text, fontSize: 14, fontWeight: '800' },
   worldWindow: { ...StyleSheet.absoluteFill, overflow: 'hidden', backgroundColor: palette.canvas },
   worldTouchArea: { flex: 1, overflow: 'hidden' },
-  mapSurface: { position: 'absolute', top: 0, left: 0 },
   emptyCommunityNotice: { position: 'absolute', top: '46%', left: 24, right: 24, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radii.control, backgroundColor: 'rgba(17,25,35,0.88)' },
   emptyCommunityTitle: { color: palette.text, fontSize: 15, fontWeight: '700' },
   emptyCommunityText: { marginTop: 4, color: palette.textSubtle, fontSize: 12, textAlign: 'center' },
   customizationModal: { flex: 1, justifyContent: 'flex-end' },
   searchKeyboardAvoider: { flex: 1 },
-  searchModal: { flex: 1, justifyContent: 'center', padding: 12 },
-  searchCard: { width: '100%', maxWidth: 520, maxHeight: '94%', alignSelf: 'center', padding: 16, borderRadius: radii.card, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
+  searchModal: { flex: 1, justifyContent: 'center', padding: 10 },
+  searchCard: { width: '100%', maxWidth: 520, maxHeight: '92%', alignSelf: 'center', padding: 16, borderRadius: radii.card, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
   searchHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
   searchHeadingText: { flex: 1, gap: 4 },
-  searchTitle: { color: palette.text, fontSize: 20, fontWeight: '700' },
+  searchTitle: { color: palette.badge, fontSize: 23, fontWeight: '700' },
   searchCloseButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radii.control, backgroundColor: palette.surfacePressed },
-  searchCloseText: { color: palette.text, fontSize: 12, fontWeight: '700' },
+  searchCloseText: { color: palette.text, fontSize: 23, fontWeight: '700' },
   searchInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: palette.border, borderRadius: radii.control, color: palette.text, backgroundColor: palette.canvas, fontSize: 15 },
   searchInputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   clearSearchButton: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radii.control },
   clearSearchText: { color: palette.textSecondary, fontSize: 12, fontWeight: '700' },
-  searchResultsTitle: { marginTop: spacing.md, marginBottom: spacing.sm, color: palette.mint, fontSize: 13, fontWeight: '700' },
-  searchResults: { height: 300, flexGrow: 0 },
+  searchResults: { marginTop: 12, maxHeight: 410, flexShrink: 1 },
   searchEmptyState: { paddingVertical: 14, color: palette.textMuted, fontSize: 13, lineHeight: 19 },
-  resultRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  searchResult: { flex: 1, minHeight: 56, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.control, backgroundColor: palette.surfaceInteractive },
+  resultRow: { borderBottomWidth: 1, borderColor: palette.surfacePressed, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 3 },
+  searchResult: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingHorizontal: 6, paddingVertical: 6, borderLeftWidth: 2, borderColor: 'transparent' },
   searchResultSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurface },
   searchResultService: { color: palette.text, fontSize: 14, fontWeight: '700' },
   searchResultAccount: { marginTop: 3, color: palette.textMuted, fontSize: 12 },

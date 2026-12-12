@@ -71,8 +71,13 @@ export function chooseSummonPosition(
   let selected: Vector2 | null = null;
   let selectedDistance = Number.POSITIVE_INFINITY;
 
-  for (let row = 0; row < navigationGrid.rows; row += 1) {
-    for (let column = 0; column < navigationGrid.columns; column += 1) {
+  const { origin, tileSize } = navigationGrid;
+  const firstRow = Math.max(0, Math.floor((rectangle.y - origin.y) / tileSize.y));
+  const firstColumn = Math.max(0, Math.floor((rectangle.x - origin.x) / tileSize.x));
+  const endRow = Math.min(navigationGrid.rows, Math.ceil((bottom - origin.y) / tileSize.y));
+  const endColumn = Math.min(navigationGrid.columns, Math.ceil((right - origin.x) / tileSize.x));
+  for (let row = firstRow; row < endRow; row++) {
+    for (let column = firstColumn; column < endColumn; column++) {
       const index = row * navigationGrid.columns + column;
       if (navigationGrid.blocked[index] !== false || occupiedCells.has(index)) continue;
 

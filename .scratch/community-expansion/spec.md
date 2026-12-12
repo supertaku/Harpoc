@@ -1,0 +1,1 @@
+Expand the private evaluation town in every direction with themed walkable districts, richer resident routines, guided navigation and mobile-friendly rendering. Preserve fictional lookup, home, artwork options and the closed vault gate. Verify the standalone APK on Android.

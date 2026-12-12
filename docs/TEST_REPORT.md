@@ -2,6 +2,15 @@
 
 This report preserves issue-scoped Phase 1 evidence and the latest Phase 2 integration verification. Focused counts overlap and are not additive to the full Jest run. Phase 2 verification was run on 2026-12-12; Android exports are JavaScript/Hermes bundles, not APKs or native builds.
 
+## Community expansion — 2026-12-13
+
+- Built the [standalone arm64 APK](../apks/Harpoc-Community-Expansion-Evaluation-arm64.apk) with HARPOC_EVALUATION_FIXTURE set to dense and the isolated android:evaluation build entry point. The 53,524,820-byte APK has SHA-256 7B2AB519B6EFAA23C91ACCD298CB69729CDA890010A5051C3D88CCEAC778855E. The Android build tools confirmed the Android Debug signature, com.harpoc.app.uievaluation, arm64-v8a and disabled backup. Keep this APK private.
+- TypeScript and asset validators passed. Jest passed 294 tests across 41 suites with one existing skip. Coverage includes reachability of all 10,233 walkable cells, both home returns, safe crossings in both directions, ambient frame bounds, local errands, cross-town requests, 120 unique starting tiles and movement around obstacles.
+- A separate local simulation of 120 fictional Residents across 3,000 steps of 50 ms exercised 13 activities. No occupied tile was blocked at any sample. Local art composites exposed a repeated sand corner in the water, court vegetation and an occluded ambulance. Those placements were corrected. The composites do not measure Android rendering.
+- The connected 2311DRK48G accepted the update via adb install -r. Across iterations, device captures covered all district shortcuts, the selected Resident, filtered search with the keyboard open, summon from overview, drag and drop, Home, return and wardrobe. In-app checks used fictional data only. The first tour exposed clipping at West Pier and neighboring district labels at the northern boundary. The updated camera fits each destination and lets the shoreline remain visible above the controls. A separate label pass keeps a selection readable over conversations.
+- The installed base APK matched the SHA-256 above. A 12-second Android gfxinfo sample at Market Square on the final build reported 1,536 window frames, p50 7 ms, p90 12 ms, p95 13 ms and p99 15 ms. Android flagged 0 janky frames with its current metric and 468 (30.47%) with its legacy metric. Process memory immediately afterward measured 374,643 KB total PSS, including 93,914 KB graphics. Local captures include .tmp/verifiedMap.png, .tmp/verifiedPier.png, .tmp/verifiedMail.png and .tmp/verifiedHome.png.
+- These Android window statistics do not establish actual Skia animation FPS or sustained battery life. No physical pinch or screen reader session was tested.
+
 ## Market square evaluation — 2026-12-12
 
 - The isolated normal fixture uses 36 fictional residents. Rebuild on the provisioned Windows workstation with HARPOC_EVALUATION_FIXTURE set to normal and run npm run android:evaluation. Copy the resulting release APK from android/app/build/outputs/apk/release/app-release.apk to apks/Harpoc-Market-Square-Evaluation-arm64.apk for local evaluation. The APK embeds restricted art and stays Git-ignored.

@@ -15,9 +15,9 @@ import { palette, radii } from '../../ui/theme';
 
 const DIRECTIONS: readonly { readonly direction: AnimationDirection; readonly label: string }[] = [
   { direction: 'south', label: 'Front' },
-  { direction: 'east', label: 'Right side' },
-  { direction: 'north', label: 'Rear' },
-  { direction: 'west', label: 'Left side' },
+  { direction: 'east', label: 'Right' },
+  { direction: 'north', label: 'Back' },
+  { direction: 'west', label: 'Left' },
 ];
 const STATES: readonly ResidentAnimationState[] = ['idle', 'walk'];
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
@@ -129,7 +129,6 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
       accessibilityLabel={`Character preview, ${DIRECTIONS.find((option) => option.direction === direction)?.label ?? 'front'} direction, ${state}`}
       style={styles.card}
     >
-      <Text accessibilityRole="header" style={styles.title}>Character preview</Text>
       <View style={styles.stage}>
         {body ? (
           <Canvas style={styles.canvas}>
@@ -186,12 +185,11 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
 
 const styles = StyleSheet.create({
   card: { gap: 8, padding: 10, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.card, backgroundColor: palette.surfaceInteractiveDeep },
-  title: { color: palette.mintSoft, fontSize: 12, fontWeight: '800' },
   stage: { minHeight: 152, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: radii.control, backgroundColor: palette.surface },
   canvas: { width: 160, height: 152 },
   emptyText: { color: '#A9B6B2', fontSize: 12 },
   controls: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
-  control: { minWidth: 62, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.control, backgroundColor: palette.surfaceRaised },
+  control: { minWidth: 54, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.control, backgroundColor: palette.surfaceRaised },
   stateControl: { minWidth: 78 },
   controlSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
   controlText: { color: palette.textSecondary, fontSize: 10, fontWeight: '700' },

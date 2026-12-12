@@ -11,18 +11,174 @@
       "width": 14,
       "height": 12,
       "data": [
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-        1,1,1,1,1,1,1,1,1,1,1,1,1,1
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
       ],
       "opacity": 1,
       "visible": true,
@@ -36,18 +192,174 @@
       "width": 14,
       "height": 12,
       "data": [
-        2,2,2,2,2,2,2,2,2,2,2,2,2,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,0,0,0,0,0,0,0,0,0,0,0,0,2,
-        2,2,2,2,2,2,2,0,2,2,2,2,2,2
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
       ],
       "opacity": 1,
       "visible": true,
@@ -326,6 +638,140 @@
               "name": "walkable",
               "type": "bool",
               "value": true
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "stove",
+          "class": "furniture",
+          "x": 64,
+          "y": 160,
+          "rotation": 0,
+          "gid": 14,
+          "width": 32,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "stove"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "vanity",
+          "class": "furniture",
+          "x": 176,
+          "y": 48,
+          "rotation": 0,
+          "gid": 15,
+          "width": 32,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "vanity"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "broom",
+          "class": "furniture",
+          "x": 24,
+          "y": 160,
+          "rotation": 0,
+          "gid": 16,
+          "width": 16,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "broom"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "cupboard",
+          "class": "furniture",
+          "x": 32,
+          "y": 48,
+          "rotation": 0,
+          "gid": 17,
+          "width": 32,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "cupboard"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "tulips",
+          "class": "furniture",
+          "x": 200,
+          "y": 160,
+          "rotation": 0,
+          "gid": 18,
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "tulips"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "cat",
+          "class": "environment-animation",
+          "x": 80,
+          "y": 120,
+          "rotation": 0,
+          "width": 48,
+          "height": 16,
+          "properties": [
+            {
+              "name": "animationId",
+              "type": "string",
+              "value": "environment.cat"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "cat"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "aquarium",
+          "class": "environment-animation",
+          "x": 144,
+          "y": 128,
+          "rotation": 0,
+          "width": 32,
+          "height": 32,
+          "properties": [
+            {
+              "name": "animationId",
+              "type": "string",
+              "value": "environment.aquarium"
+            },
+            {
+              "name": "role",
+              "type": "string",
+              "value": "aquarium"
             }
           ]
         }
@@ -670,12 +1116,144 @@
               "value": false
             }
           ]
+        },
+        {
+          "id": 29,
+          "name": "stove base",
+          "class": "collision",
+          "x": 48,
+          "y": 144,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "vanity base",
+          "class": "collision",
+          "x": 160,
+          "y": 32,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "broom base",
+          "class": "collision",
+          "x": 16,
+          "y": 144,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "cupboard base",
+          "class": "collision",
+          "x": 16,
+          "y": 32,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "tulips base",
+          "class": "collision",
+          "x": 192,
+          "y": 144,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "aquarium base",
+          "class": "collision",
+          "x": 144,
+          "y": 144,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
         }
       ]
     }
   ],
   "nextlayerid": 5,
-  "nextobjectid": 28,
+  "nextobjectid": 41,
   "orientation": "orthogonal",
   "renderorder": "right-down",
   "tiledversion": "1.10.2",
@@ -893,6 +1471,111 @@
               "name": "assetId",
               "type": "string",
               "value": "furniture.town.tea"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 14,
+      "objectalignment": "bottom",
+      "name": "stove",
+      "tilewidth": 32,
+      "tileheight": 48,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.stove"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 15,
+      "objectalignment": "bottom",
+      "name": "vanity",
+      "tilewidth": 32,
+      "tileheight": 48,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.vanity"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 16,
+      "objectalignment": "bottom",
+      "name": "broom",
+      "tilewidth": 16,
+      "tileheight": 32,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.broom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 17,
+      "objectalignment": "bottom",
+      "name": "cupboard",
+      "tilewidth": 32,
+      "tileheight": 48,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.cupboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 18,
+      "objectalignment": "bottom",
+      "name": "tulips",
+      "tilewidth": 16,
+      "tileheight": 48,
+      "tilecount": 1,
+      "columns": 1,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.town.tulips"
             }
           ]
         }

@@ -12,14 +12,14 @@ export function DemoPassword({ index }: { index: number }) {
       delayLongPress={250}
       onLongPress={() => setHeld(true)}
       onPressOut={() => setHeld(false)}
-      style={styles.button}
+      style={[styles.button, held && { backgroundColor: palette.mint }]}
     >
-      <Text style={styles.label}>{held ? 'Demo!Maple' + (100 + index) : 'Hold for demo'}</Text>
+      <Text style={[styles.label, held && { color: palette.canvas }]}>{held ? 'Demo!Maple' + (100 + index) : 'Hold to view'}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { minWidth: 106, minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10, backgroundColor: palette.mint, borderRadius: 12 },
-  label: { fontSize: 12, fontWeight: '800', color: palette.canvas },
+  button: { minWidth: 96, minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10, backgroundColor: palette.surfacePressed, borderRadius: 12 },
+  label: { fontSize: 12, fontWeight: '800', color: palette.mint },
 });

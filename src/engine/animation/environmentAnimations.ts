@@ -9,7 +9,33 @@ export interface EnvironmentAnimationDefinition {
 
 export const ENVIRONMENT_ANIMATION_OBJECT_CLASS = 'environment-animation';
 
+function strip(name: string, width: number, height: number, count: number, frameDurationMs: number): EnvironmentAnimationDefinition {
+  return {
+    assetId: 'environment.' + name + '.sheet',
+    frames: Array.from({ length: count }, (_, i) => ({ x: i * width, y: 0, width, height })),
+    frameDurationMs,
+  };
+}
+
 export const ENVIRONMENT_ANIMATIONS: Readonly<Record<string, EnvironmentAnimationDefinition>> = {
+  'environment.cat': strip('cat', 48, 16, 12, 170),
+  'environment.aquarium': strip('aquarium', 32, 32, 8, 195),
+  'environment.mill': strip('mill', 64, 128, 4, 170),
+  'environment.dj': strip('dj', 48, 48, 12, 135),
+  'environment.gull': strip('gull', 32, 32, 6, 190),
+  'environment.buoy': strip('buoy', 32, 32, 8, 160),
+  'environment.boat': strip('boat', 64, 32, 8, 180),
+  'environment.fire': strip('fire', 16, 32, 6, 130),
+  'environment.laundry': strip('laundry', 64, 48, 6, 180),
+  'environment.crab': strip('crab', 32, 16, 10, 180),
+  'environment.crow': strip('crow', 32, 16, 6, 210),
+  'environment.fishing': strip('fishing', 80, 32, 8, 210),
+  'environment.spring': strip('spring', 32, 48, 6, 150),
+  'environment.swing': strip('swing', 48, 32, 8, 125),
+  'environment.flag': strip('flag', 48, 144, 8, 135),
+  'environment.pony': strip('pony', 32, 32, 8, 145),
+  'environment.guitar': strip('guitar', 32, 32, 12, 155),
+  'environment.violin': strip('violin', 32, 32, 12, 160),
   'environment.pigeon': {
     assetId: 'environment.pigeon.sheet',
     frames: [0, 0, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 5].map(i => ({ x: i * 16, y: 0, width: 16, height: 16 })),
