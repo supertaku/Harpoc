@@ -1,0 +1,3621 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "id": "placeholder",
+    "version": "1.2.0"
+  },
+  "license": {
+    "name": "CC0-1.0"
+  },
+  "attribution": {
+    "creator": "Harpoc project",
+    "source": "Original development placeholder manifest"
+  },
+  "layers": [
+    "body",
+    "back-hair",
+    "pants",
+    "footwear",
+    "top",
+    "earrings",
+    "glasses",
+    "front-hair",
+    "accessory"
+  ],
+  "assets": [
+    {
+      "id": "terrain.grass.default",
+      "category": "terrain",
+      "texturePath": "textures/terrain/grass.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.path.stone",
+      "category": "terrain",
+      "texturePath": "textures/terrain/path.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "building.house.small",
+      "category": "building",
+      "texturePath": "textures/buildings/house-small.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 42
+      },
+      "collisionBounds": {
+        "x": 2,
+        "y": 20,
+        "width": 44,
+        "height": 26
+      }
+    },
+    {
+      "id": "prop.tree.oak",
+      "category": "prop",
+      "texturePath": "textures/props/tree-oak.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 44
+      },
+      "collisionBounds": {
+        "x": 8,
+        "y": 36,
+        "width": 16,
+        "height": 10
+      }
+    },
+    {
+      "id": "prop.bench.wood",
+      "category": "prop",
+      "texturePath": "textures/props/bench-wood.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 14
+      }
+    },
+    {
+      "id": "character.body.standard",
+      "texturePath": "textures/characters/body-standard.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard",
+      "supportedPalettes": [
+        "light",
+        "medium",
+        "deep"
+      ],
+      "paletteVariants": {
+        "light": "character.body.standard.palette.light",
+        "medium": "character.body.standard.palette.medium",
+        "deep": "character.body.standard.palette.deep"
+      }
+    },
+    {
+      "id": "character.body.standard.palette.light",
+      "texturePath": "textures/characters/body-standard-light.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.body.standard.palette.medium",
+      "texturePath": "textures/characters/body-standard-medium.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.body.standard.palette.deep",
+      "texturePath": "textures/characters/body-standard-deep.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.body.round",
+      "texturePath": "textures/characters/body-round.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard",
+      "supportedPalettes": [
+        "light",
+        "medium",
+        "deep"
+      ],
+      "paletteVariants": {
+        "light": "character.body.round.palette.light",
+        "medium": "character.body.round.palette.medium",
+        "deep": "character.body.round.palette.deep"
+      }
+    },
+    {
+      "id": "character.body.round.palette.light",
+      "texturePath": "textures/characters/body-round-light.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.body.round.palette.medium",
+      "texturePath": "textures/characters/body-round-medium.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.body.round.palette.deep",
+      "texturePath": "textures/characters/body-round-deep.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.hair.short",
+      "texturePath": "textures/characters/hair-short.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ],
+      "supportedPalettes": [
+        "dark",
+        "brown",
+        "blonde",
+        "red"
+      ],
+      "paletteVariants": {
+        "dark": "character.hair.short.palette.dark",
+        "brown": "character.hair.short.palette.brown",
+        "blonde": "character.hair.short.palette.blonde",
+        "red": "character.hair.short.palette.red"
+      }
+    },
+    {
+      "id": "character.hair.short.palette.dark",
+      "texturePath": "textures/characters/hair-short-dark.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.short.palette.brown",
+      "texturePath": "textures/characters/hair-short-brown.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.short.palette.blonde",
+      "texturePath": "textures/characters/hair-short-blonde.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.short.palette.red",
+      "texturePath": "textures/characters/hair-short-red.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.curls",
+      "texturePath": "textures/characters/hair-curls.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ],
+      "supportedPalettes": [
+        "dark",
+        "brown",
+        "blonde",
+        "red"
+      ],
+      "paletteVariants": {
+        "dark": "character.hair.curls.palette.dark",
+        "brown": "character.hair.curls.palette.brown",
+        "blonde": "character.hair.curls.palette.blonde",
+        "red": "character.hair.curls.palette.red"
+      }
+    },
+    {
+      "id": "character.hair.curls.palette.dark",
+      "texturePath": "textures/characters/hair-curls-dark.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.curls.palette.brown",
+      "texturePath": "textures/characters/hair-curls-brown.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.curls.palette.blonde",
+      "texturePath": "textures/characters/hair-curls-blonde.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.hair.curls.palette.red",
+      "texturePath": "textures/characters/hair-curls-red.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "front-hair"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 0
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.top.casual",
+      "texturePath": "textures/characters/top-casual.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ],
+      "supportedPalettes": [
+        "rose",
+        "blue",
+        "mint"
+      ],
+      "paletteVariants": {
+        "rose": "character.top.casual.palette.rose",
+        "blue": "character.top.casual.palette.blue",
+        "mint": "character.top.casual.palette.mint"
+      }
+    },
+    {
+      "id": "character.top.casual.palette.rose",
+      "texturePath": "textures/characters/top-casual-rose.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.top.casual.palette.blue",
+      "texturePath": "textures/characters/top-casual-blue.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.top.casual.palette.mint",
+      "texturePath": "textures/characters/top-casual-mint.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.top.sweater",
+      "texturePath": "textures/characters/top-sweater.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.pants.jeans",
+      "texturePath": "textures/characters/pants-jeans.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ],
+      "supportedPalettes": [
+        "blue",
+        "charcoal"
+      ],
+      "paletteVariants": {
+        "blue": "character.pants.jeans.palette.blue",
+        "charcoal": "character.pants.jeans.palette.charcoal"
+      }
+    },
+    {
+      "id": "character.pants.jeans.palette.blue",
+      "texturePath": "textures/characters/pants-jeans-blue.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.pants.jeans.palette.charcoal",
+      "texturePath": "textures/characters/pants-jeans-charcoal.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.pants.shorts",
+      "texturePath": "textures/characters/pants-shorts.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.footwear.sneakers",
+      "texturePath": "textures/characters/footwear-sneakers.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 6
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ],
+      "supportedPalettes": [
+        "charcoal",
+        "teal"
+      ],
+      "paletteVariants": {
+        "charcoal": "character.footwear.sneakers.palette.charcoal",
+        "teal": "character.footwear.sneakers.palette.teal"
+      }
+    },
+    {
+      "id": "character.footwear.sneakers.palette.charcoal",
+      "texturePath": "textures/characters/footwear-sneakers-charcoal.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 6
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.footwear.sneakers.palette.teal",
+      "texturePath": "textures/characters/footwear-sneakers-teal.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 6
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.footwear.boots",
+      "texturePath": "textures/characters/footwear-boots.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 6
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.accessory.glasses",
+      "texturePath": "textures/characters/accessory-glasses.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "glasses"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 3
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.accessory.earrings",
+      "texturePath": "textures/characters/accessory-earrings.png",
+      "category": "character",
+      "dimensions": {
+        "width": 16,
+        "height": 8
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 8
+      },
+      "layerOrder": [
+        "earrings"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 4
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.body.idle.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.idle.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.idle.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.idle.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.idle.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.idle.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.south.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.south.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.south.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.south.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 176,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.west.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.west.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.east.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.east.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 304,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.north.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.body.walk.north.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-body.png",
+      "dimensions": {
+        "width": 352,
+        "height": 32
+      },
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "width": 16,
+        "height": 32
+      },
+      "layerOrder": [
+        "body",
+        "back-hair",
+        "pants",
+        "footwear",
+        "top",
+        "earrings",
+        "glasses",
+        "front-hair",
+        "accessory"
+      ],
+      "anchor": {
+        "x": 8,
+        "y": 30
+      },
+      "bodyType": "standard"
+    },
+    {
+      "id": "character.animation.top.idle.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.idle.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.idle.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.idle.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.idle.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.idle.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.south.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.south.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.south.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.south.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 176,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.west.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.west.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.east.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.east.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 304,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.north.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.top.walk.north.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-top.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "top"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 10
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.idle.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.south.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.south.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.south.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.south.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 176,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.west.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.west.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.east.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.east.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 304,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.north.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.pants.walk.north.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-pants.png",
+      "dimensions": {
+        "width": 352,
+        "height": 12
+      },
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "layerOrder": [
+        "pants"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 20
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 16,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 32,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 48,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 64,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.idle.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 80,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.south.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 96,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.south.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.south.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.south.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 144,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.west.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 160,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.west.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 176,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.west.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 192,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.west.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 208,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.east.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.east.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 240,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.east.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 256,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.east.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 272,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.north.f0",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 288,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.north.f1",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 304,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.north.f2",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 320,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    },
+    {
+      "id": "character.animation.footwear.walk.north.f3",
+      "category": "character",
+      "texturePath": "textures/characters/animation-footwear.png",
+      "dimensions": {
+        "width": 352,
+        "height": 6
+      },
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "width": 16,
+        "height": 6
+      },
+      "layerOrder": [
+        "footwear"
+      ],
+      "layerOffset": {
+        "x": 0,
+        "y": 26
+      },
+      "compatibleBodyTypes": [
+        "standard"
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "id": "animation.idle.south",
+      "direction": "south",
+      "frames": [
+        "character.body.standard"
+      ],
+      "duration": 1000,
+      "loop": true
+    },
+    {
+      "id": "animation.idle.west",
+      "direction": "west",
+      "frames": [
+        "character.animation.body.idle.west.f0",
+        "character.animation.body.idle.west.f1"
+      ],
+      "duration": 700,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.idle.west.f0",
+          "character.animation.top.idle.west.f1"
+        ],
+        "pants": [
+          "character.animation.pants.idle.west.f0",
+          "character.animation.pants.idle.west.f1"
+        ],
+        "footwear": [
+          "character.animation.footwear.idle.west.f0",
+          "character.animation.footwear.idle.west.f1"
+        ]
+      }
+    },
+    {
+      "id": "animation.idle.east",
+      "direction": "east",
+      "frames": [
+        "character.animation.body.idle.east.f0",
+        "character.animation.body.idle.east.f1"
+      ],
+      "duration": 700,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.idle.east.f0",
+          "character.animation.top.idle.east.f1"
+        ],
+        "pants": [
+          "character.animation.pants.idle.east.f0",
+          "character.animation.pants.idle.east.f1"
+        ],
+        "footwear": [
+          "character.animation.footwear.idle.east.f0",
+          "character.animation.footwear.idle.east.f1"
+        ]
+      }
+    },
+    {
+      "id": "animation.idle.north",
+      "direction": "north",
+      "frames": [
+        "character.animation.body.idle.north.f0",
+        "character.animation.body.idle.north.f1"
+      ],
+      "duration": 700,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.idle.north.f0",
+          "character.animation.top.idle.north.f1"
+        ],
+        "pants": [
+          "character.animation.pants.idle.north.f0",
+          "character.animation.pants.idle.north.f1"
+        ],
+        "footwear": [
+          "character.animation.footwear.idle.north.f0",
+          "character.animation.footwear.idle.north.f1"
+        ]
+      }
+    },
+    {
+      "id": "animation.walk.south",
+      "direction": "south",
+      "frames": [
+        "character.animation.body.walk.south.f0",
+        "character.animation.body.walk.south.f1",
+        "character.animation.body.walk.south.f2",
+        "character.animation.body.walk.south.f3"
+      ],
+      "duration": 120,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.walk.south.f0",
+          "character.animation.top.walk.south.f1",
+          "character.animation.top.walk.south.f2",
+          "character.animation.top.walk.south.f3"
+        ],
+        "pants": [
+          "character.animation.pants.walk.south.f0",
+          "character.animation.pants.walk.south.f1",
+          "character.animation.pants.walk.south.f2",
+          "character.animation.pants.walk.south.f3"
+        ],
+        "footwear": [
+          "character.animation.footwear.walk.south.f0",
+          "character.animation.footwear.walk.south.f1",
+          "character.animation.footwear.walk.south.f2",
+          "character.animation.footwear.walk.south.f3"
+        ]
+      }
+    },
+    {
+      "id": "animation.walk.west",
+      "direction": "west",
+      "frames": [
+        "character.animation.body.walk.west.f0",
+        "character.animation.body.walk.west.f1",
+        "character.animation.body.walk.west.f2",
+        "character.animation.body.walk.west.f3"
+      ],
+      "duration": 120,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.walk.west.f0",
+          "character.animation.top.walk.west.f1",
+          "character.animation.top.walk.west.f2",
+          "character.animation.top.walk.west.f3"
+        ],
+        "pants": [
+          "character.animation.pants.walk.west.f0",
+          "character.animation.pants.walk.west.f1",
+          "character.animation.pants.walk.west.f2",
+          "character.animation.pants.walk.west.f3"
+        ],
+        "footwear": [
+          "character.animation.footwear.walk.west.f0",
+          "character.animation.footwear.walk.west.f1",
+          "character.animation.footwear.walk.west.f2",
+          "character.animation.footwear.walk.west.f3"
+        ]
+      }
+    },
+    {
+      "id": "animation.walk.east",
+      "direction": "east",
+      "frames": [
+        "character.animation.body.walk.east.f0",
+        "character.animation.body.walk.east.f1",
+        "character.animation.body.walk.east.f2",
+        "character.animation.body.walk.east.f3"
+      ],
+      "duration": 120,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.walk.east.f0",
+          "character.animation.top.walk.east.f1",
+          "character.animation.top.walk.east.f2",
+          "character.animation.top.walk.east.f3"
+        ],
+        "pants": [
+          "character.animation.pants.walk.east.f0",
+          "character.animation.pants.walk.east.f1",
+          "character.animation.pants.walk.east.f2",
+          "character.animation.pants.walk.east.f3"
+        ],
+        "footwear": [
+          "character.animation.footwear.walk.east.f0",
+          "character.animation.footwear.walk.east.f1",
+          "character.animation.footwear.walk.east.f2",
+          "character.animation.footwear.walk.east.f3"
+        ]
+      }
+    },
+    {
+      "id": "animation.walk.north",
+      "direction": "north",
+      "frames": [
+        "character.animation.body.walk.north.f0",
+        "character.animation.body.walk.north.f1",
+        "character.animation.body.walk.north.f2",
+        "character.animation.body.walk.north.f3"
+      ],
+      "duration": 120,
+      "loop": true,
+      "layerFrames": {
+        "top": [
+          "character.animation.top.walk.north.f0",
+          "character.animation.top.walk.north.f1",
+          "character.animation.top.walk.north.f2",
+          "character.animation.top.walk.north.f3"
+        ],
+        "pants": [
+          "character.animation.pants.walk.north.f0",
+          "character.animation.pants.walk.north.f1",
+          "character.animation.pants.walk.north.f2",
+          "character.animation.pants.walk.north.f3"
+        ],
+        "footwear": [
+          "character.animation.footwear.walk.north.f0",
+          "character.animation.footwear.walk.north.f1",
+          "character.animation.footwear.walk.north.f2",
+          "character.animation.footwear.walk.north.f3"
+        ]
+      }
+    }
+  ],
+  "characterCombinations": [
+    {
+      "id": "placeholder-standard-default",
+      "bodyAssetId": "character.body.standard",
+      "outfitAssetIds": [
+        "character.top.casual",
+        "character.pants.jeans",
+        "character.footwear.sneakers"
+      ]
+    },
+    {
+      "id": "placeholder-round-default",
+      "bodyAssetId": "character.body.round",
+      "outfitAssetIds": [
+        "character.top.casual",
+        "character.pants.jeans",
+        "character.footwear.sneakers"
+      ]
+    }
+  ],
+  "fallbacks": {
+    "default": "terrain.grass.default",
+    "terrain": "terrain.grass.default",
+    "building": "building.house.small",
+    "prop": "prop.tree.oak",
+    "character": "character.body.standard"
+  }
+}

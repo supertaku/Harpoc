@@ -1,0 +1,47 @@
+{
+  "name": "harpoc",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "prestart": "npm run prepare:premium-assets -- --mode=auto",
+    "android": "expo run:android",
+    "preandroid": "npm run prepare:premium-assets -- --mode=auto",
+    "ios": "expo run:ios",
+    "preios": "npm run prepare:premium-assets -- --mode=auto",
+    "export:android": "npm run prepare:premium-assets -- --mode=auto && expo export --platform android",
+    "export:android:premium": "npm run prepare:premium-assets -- --mode=premium && expo export --platform android",
+    "export:android:placeholder": "npm run prepare:premium-assets -- --mode=placeholder && expo export --platform android",
+    "test": "jest",
+    "discover:premium-assets": "node --experimental-strip-types scripts/assets/limezu-assets.mjs discover",
+    "prepare:premium-assets": "node --experimental-strip-types scripts/assets/limezu-assets.mjs prepare",
+    "validate:premium-assets": "node --experimental-strip-types scripts/assets/limezu-assets.mjs validate",
+    "report:premium-assets": "node --experimental-strip-types scripts/assets/limezu-assets.mjs report",
+    "validate:assets": "node --experimental-strip-types scripts/assets/validate-manifests.cjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@shopify/react-native-skia": "2.14.0",
+    "expo": "~58.1.2",
+    "expo-local-authentication": "~58.0.3",
+    "expo-router": "~58.0.35",
+    "expo-secure-store": "~58.0.4",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "^0.21.4"
+  },
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "typescript": "~6.0.3"
+  }
+}

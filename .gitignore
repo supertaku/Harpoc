@@ -1,0 +1,27 @@
+node_modules/
+.expo/
+.tmp/
+dist/
+web-build/
+android/
+ios/
+*.keystore
+*.jks
+*.p8
+*.mobileprovision
+*.p12
+*.pem
+*.key
+*.sqlcipher
+*.harpoc-backup
+.env*
+!.env.example
+!.env.template
+
+# Purchased or restricted artwork stays out of source control.
+/Harpoc Assets/
+/assets/premium/
+/assets/generated/premium/
+/assets/LimeZu/
+/LimeZu/
+/purchased-assets/

@@ -1,0 +1,799 @@
+{
+  "compressionlevel": -1,
+  "height": 12,
+  "infinite": false,
+  "name": "interior.shared-home",
+  "layers": [
+    {
+      "id": 1,
+      "name": "Ground",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 12,
+      "data": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 2,
+      "name": "Walls",
+      "type": "tilelayer",
+      "width": 14,
+      "height": 12,
+      "data": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1,
+      "visible": true,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": 3,
+      "name": "Depth-sorted furnishings",
+      "type": "objectgroup",
+      "visible": true,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 2,
+          "name": "Blue double bed",
+          "class": "furniture",
+          "x": 48,
+          "y": 80,
+          "rotation": 0,
+          "gid": 4,
+          "width": 32,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "bed"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "Potted plant",
+          "class": "furniture",
+          "x": 176,
+          "y": 80,
+          "rotation": 0,
+          "gid": 6,
+          "width": 32,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "plant"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "Lounge seat",
+          "class": "furniture",
+          "x": 184,
+          "y": 128,
+          "rotation": 0,
+          "gid": 5,
+          "width": 32,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "seat"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "Blue floor lamp",
+          "class": "furniture",
+          "x": 48,
+          "y": 160,
+          "rotation": 0,
+          "gid": 7,
+          "width": 16,
+          "height": 48,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "lighting"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "name": "Wood entry door",
+          "class": "furniture",
+          "x": 120,
+          "y": 192,
+          "rotation": 0,
+          "gid": 3,
+          "width": 48,
+          "height": 32,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "entrance-door"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "Wall candle",
+          "class": "environment-animation",
+          "x": 104,
+          "y": 0,
+          "rotation": 0,
+          "width": 16,
+          "height": 32,
+          "properties": [
+            {
+              "name": "animationId",
+              "type": "string",
+              "value": "environment.wall-candle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Scene markers and collision",
+      "type": "objectgroup",
+      "visible": true,
+      "draworder": "topdown",
+      "objects": [
+        {
+          "id": 6,
+          "name": "Front door entrance",
+          "class": "entrance",
+          "x": 120,
+          "y": 176,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "targetSceneId",
+              "type": "string",
+              "value": "premium-community"
+            },
+            {
+              "name": "targetSpawnId",
+              "type": "string",
+              "value": "north-home-return"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "Front-door spawn",
+          "class": "spawn",
+          "x": 120,
+          "y": 160,
+          "rotation": 0,
+          "point": true,
+          "properties": [
+            {
+              "name": "spawnId",
+              "type": "string",
+              "value": "front-door"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "North wall footprint",
+          "class": "collision",
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "width": 224,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "West wall footprint",
+          "class": "collision",
+          "x": 0,
+          "y": 16,
+          "rotation": 0,
+          "width": 16,
+          "height": 160,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "East wall footprint",
+          "class": "collision",
+          "x": 208,
+          "y": 16,
+          "rotation": 0,
+          "width": 16,
+          "height": 160,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "Southwest wall footprint",
+          "class": "collision",
+          "x": 0,
+          "y": 176,
+          "rotation": 0,
+          "width": 112,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "Southeast wall footprint",
+          "class": "collision",
+          "x": 128,
+          "y": 176,
+          "rotation": 0,
+          "width": 96,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "Bed ground footprint",
+          "class": "collision",
+          "x": 32,
+          "y": 64,
+          "rotation": 0,
+          "width": 32,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "Lounge ground footprint",
+          "class": "collision",
+          "x": 176,
+          "y": 112,
+          "rotation": 0,
+          "width": 16,
+          "height": 16,
+          "properties": [
+            {
+              "name": "role",
+              "type": "string",
+              "value": "collision"
+            },
+            {
+              "name": "walkable",
+              "type": "bool",
+              "value": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 5,
+  "nextobjectid": 15,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 16,
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "interior terrain",
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 2,
+      "columns": 2,
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "terrain.interior.floor.wood"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "terrain.interior.wall.walnut"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "firstgid": 3,
+      "name": "interior furnishings",
+      "tilewidth": 48,
+      "tileheight": 48,
+      "tilecount": 5,
+      "columns": 5,
+      "objectalignment": "bottom",
+      "tiles": [
+        {
+          "id": 0,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "interior.door.entry.wood"
+            }
+          ]
+        },
+        {
+          "id": 1,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.bed.double.blue"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.seat.lounge.warm"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.plant.potted"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "properties": [
+            {
+              "name": "assetId",
+              "type": "string",
+              "value": "furniture.lamp.floor.blue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilewidth": 16,
+  "type": "map",
+  "version": "1.10",
+  "width": 14
+}

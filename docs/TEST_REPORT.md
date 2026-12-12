@@ -1,0 +1,67 @@
+# Test and verification report
+
+This report preserves issue-scoped Phase 1 evidence and the latest Phase 2 integration verification. Focused counts overlap and are not additive to the full Jest run. Phase 2 verification was run on 2026-12-12; Android exports are JavaScript/Hermes bundles, not APKs or native builds.
+
+## Latest Phase 2 integration verification
+
+The test engineer completed these checks after the P2-M15 wall-candle addition on 2026-12-12.
+
+| Check | Result | Scope and limit |
+| --- | --- | --- |
+| Focused interaction, scene, appearance, and environment-animation coverage | PASS: 11 suites, 60 tests | Includes Phase 2 hitbox, scene navigation, preview-key, frame timing, off-screen visibility, AppState/reduced-motion policies, and map/culling coverage. These focused tests overlap the full run; native behavior remains unverified. |
+| Full Jest | PASS: 35 suites, 248 passed, 1 skipped (249 total) | The skipped case is the Windows symlink fixture, which returned `EPERM`; no other test was skipped. |
+| TypeScript | PASS: `npm run typecheck` | Runs `tsc --noEmit`. |
+| Development asset validation | PASS: `npm run validate:assets` | Checks 126 assets in each of `placeholder` and `alternate`; does not decode image contents or establish native rendering. |
+| Premium asset validation | PASS: `npm run validate:premium-assets` | Checks 93 definitions, 92 unique source PNGs/output aliases, and the source/output hash manifest against the local private source tree. |
+| Placeholder Android JavaScript/Hermes export | PASS: `npm run export:android:placeholder -- --output-dir=.tmp/phase2/export-placeholder` | 2,015 modules, 86 assets; 88 files totaling 4,739,355 bytes. Hermes bundle: 4,702,689 bytes, SHA-256 `038C05D534061838D33F5D016CC2357E2CFCE0E3436C492BE4336043EB043AB5`. |
+| Premium Android JavaScript/Hermes export | PASS: `npm run export:android:premium -- --output-dir=.tmp/phase2/export-premium-final` | 2,107 modules, 178 assets; 180 files totaling 5,048,548 bytes. Hermes bundle: 4,801,875 bytes, SHA-256 `23E52415FB394EA15523715518771832084C99BEB4EB6E0400DF9409531C3845`. Independent SHA-256 matching found all 92 selected PNGs in Premium and none in Placeholder; the candle PNG hash appears exactly once in Premium. |
+
+The final premium export restored the generated premium state, and the post-export premium validation passed. These exports verify Metro/JavaScript bundling and selected file inclusion only. They do not verify an APK, native build, on-device visual behavior, performance, or vault security. If source changes land after this report, rerun the relevant checks and update the sizes/counts.
+
+## Focused Jest evidence
+
+| Scope | Result | Notes |
+| --- | --- | --- |
+| Tiled map loader (0002) | PASS: 1 suite, 12 tests | Multiple tilesets, GID flags, empty cells, object metadata/order, and invalid or unsupported input. |
+| Camera geometry (0003) | PASS: 1 suite, 11 tests | Coordinate conversion, focal zoom, clamping, map edges/origins, and small-map centering. Geometry was exercised again in later M2 tests. |
+| M2 renderer composition (0014) | PASS: 2 suites, 14 tests | Draw-plan ordering/culling, decoration placement with a non-default body anchor, all Tiled flip mappings, and transformed-tile batching. |
+| M2 projection and focus (0015) | PASS: 2 suites, 13 tests | Renderer data allowlist and camera focus/clamping behavior. Native gesture arbitration remains unverified. |
+| M3 navigation grid (0005) | PASS: 1 suite, 8 tests | Walkability, route finding, obstacles, bounds, and deterministic paths. |
+| M3 simulation core (0006) | PASS: 1 suite, 8 tests | Deterministic state transitions, movement, idle behavior, and bounded pathfinding work. |
+| M3 community integration (0007) | PASS: 3 suites, 21 tests | Spawn parsing/seeding, simulation, and navigation; this run includes earlier M3 behavior. |
+| M4 animation playback/placeholders (0008) | PASS: 3 suites, 45 tests | Directional idle/walk selection, timing/fallbacks, layer synchronization metadata, manifests, and texture mapping. |
+| M4 animation renderer integration (0009) | PASS: 5 suites, 66 tests | Animation resolver, sheet readiness/fallback, registries, manifest validation, and texture mapping. |
+| M4 resident interaction model (0010) | PASS: 1 suite, 10 tests | Manifest hit bounds, camera inverse, selection, drag offset, valid snap, cancellation, and invalid-drop recovery. |
+| M4 gesture integration (0011) | PASS: 2 suites, 15 tests | Pointer ownership/sticky pinch and simulation relocation invariants. Integrated review also confirmed the M4-D worklet leaf-helper ordering fix; device behavior remains unverified. |
+| M5 appearance model/resolver (0012) | PASS: 1 suite, 9 tests | Both providers, valid composition, compatibility/palette resolution, and safe fallback. |
+| M5-B customization and appearance integration (0013) | PASS: 9 suites, 72 tests | Editor option compatibility, per-Resident in-memory state, manifest/texture access, projection, and appearance animation behavior after compatibility remediation. |
+| M15 asset validation CLI (0016) | PASS: 1 suite, 6 passed, 1 skipped | The symlink case was skipped because Windows returned `EPERM` when creating a symlink. The CLI command itself passed for both checked-in packs. |
+| M9-A/B fictional search and plaza selection (0017–0018) | PASS: 2 suites, 12 tests | Display-label-only search, stable ranking, excluded metadata, map-derived plaza candidates, occupancy, and unavailable cases. |
+| M9-C screen integration (0019) | PASS: 5 suites, 35 tests | Focused handoff coverage for fictional search/summoning integration and related simulation/camera behavior. No React Native screen component harness was available. |
+| M5-C and M2-D active texture retention/map texture loading (0020–0021) | PASS: 2 suites, 11 tests | Active texture retention beyond the 16-entry reuse LRU, map asset requests/fallback aliases, deduplication, and pruning. |
+| M9-E atomic summon command (0022) | PASS: 10 suites, 70 tests | Focused integration covering renderer-time plaza selection against current simulation state and command behavior. |
+| M9-F command lifecycle (0023) | PASS: 11 suites, 76 tests | Matching/stale acknowledgements, cleared prop state, remount safety, exact focus result, and zero-sized viewport deferral. |
+| M9-G pending summon/late drag guard (0024) | PASS: 4 suites, 37 tests | Late position command rejection, drag cleanup, search eligibility while dragging, and matching summon acknowledgement. |
+
+## Earlier Phase 1 integration checks
+
+| Check | Result | Scope and limit |
+| --- | --- | --- |
+| Full Jest | PASS: `npm test -- --runInBand` | **27 suites, 217 passed, 1 skipped**. The skipped Windows symlink case returned `EPERM`; the focused runs above overlap and are not additive. Jest emitted Node's `DEP0190` warning for `shell:true`. |
+| TypeScript | PASS: `npm run typecheck` | Strict TypeScript check after issue 0024. |
+| Asset validation | PASS: `npm run validate:assets` | Checked 126 assets in each of `placeholder` and `alternate`, including manifest-declared texture paths. It does not decode images or establish native rendering behavior. Node emitted a `MODULE_TYPELESS_PACKAGE_JSON` warning. |
+| Android JavaScript/Hermes export | PASS: `npx expo export --platform android --output-dir .tmp/android-export-final-0024` | **2,005 modules, 86 packaged assets; Hermes file 4,622,594 bytes (4.408 MiB)**. This is a JavaScript/Hermes export, not an APK or native build. Expo warned that `NO_COLOR` was ignored because `FORCE_COLOR` was set. |
+
+## Not verified
+
+- No Android APK or iOS application build was produced. No Android/iOS device launch, native Skia rendering, native gesture arbitration, screen-reader behavior, or full app lifecycle was verified. Device validation of the customization editor and fictional search overlay remains pending.
+- SQLCipher has not been confirmed in a native binary. Protected key access, cryptography, biometrics, vault encryption, authentication, and credential persistence are unverified and disabled.
+- No database, migration, backup/restore, credential, family/SSO, or media-import flow has been implemented or tested. M9 search tests cover fictional display labels only; authorized account search/opening and credential retrieval are absent. The package has neither React Native Testing Library nor `react-test-renderer`; Modal, touch, and screen-reader behavior for the editor and search overlay were not directly component-tested and remain source/device-unverified.
+- No device performance measurements were collected. The 10, 50, 200, and 1,000 resident scenarios and proposed frame/search targets remain unmeasured.
+- Native animation smoothness, cache pressure, touch ergonomics, and visual behavior of the current placeholder packs have not been measured on a device.
+
+## Dependency audit and environment
+
+The recorded `npm audit` result reports three moderate advisories through `expo -> @expo/fingerprint -> minimatch@10.2.6`. The suggested Expo SDK 52 downgrade conflicts with the selected SDK 58 baseline. No compatible safe remediation has been verified. Distribution still needs dependency and license-notice review.
+
+The inspected environment did not provide Java, Android SDK, ADB, EAS CLI, or iOS build tools. Expo commands required workspace-local temporary/settings paths in some runs. The normal sandbox could not resolve `registry.npmjs.org`; dependencies were installed through the managed elevated path. See [implementation status](IMPLEMENTATION_STATUS.md) for milestone state and delivery limits.

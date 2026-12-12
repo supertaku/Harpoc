@@ -1,0 +1,1126 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Atlas,
+  Canvas,
+  Circle,
+  FilterMode,
+  Group,
+  ImageShader,
+  Paint,
+  Rect,
+  RoundedRect,
+  Skia,
+  Text,
+  Vertices,
+  useImage,
+  type SkImage,
+} from '@shopify/react-native-skia';
+import type {
+  AnimationDefinition,
+  AssetDefinition,
+  AssetRectangle,
+} from '../../assets/types';
+import type { AppearanceResolution } from '../../assets/customization/resolveAppearance';
+import { resolveAppearance } from '../../assets/customization/resolveAppearance';
+import { AssetRegistry } from '../../assets/registry';
+import { textureSourceFor } from '../../assets/textureSources';
+import { TextureCache, MAX_TEXTURE_CACHE_BYTES } from '../../assets/textureCache';
+import { MAX_TEXTURE_DECODED_RGBA_BYTES } from '../../assets/validation/manifest';
+import {
+  assetFrame,
+  orderCharacterLayers,
+  placeAsset,
+  placeCharacterLayer,
+  type CharacterLayer,
+} from '../../assets/rendering/placement';
+import type { CameraState, CameraViewport, TileTransform, WorldMap, WorldTileLayer } from '../../contracts/world-map';
+import type { ResidentRenderData } from '../../contracts/resident-rendering';
+import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
+import { screenToWorld } from '../camera/geometry';
+import { runOnJS, useAnimatedReaction, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { createCommunityResidentSimulation } from '../simulation/communityResidents';
+import { MAX_SIMULATION_DELTA_MS, relocateResident, simulateResidents } from '../simulation/simulateResidents';
+import { summonResidentToPlaza } from '../simulation/summonPosition';
+import type { ResidentSimulationState, SimulatedResident } from '../simulation/types';
+import {
+  areResidentAnimationSheetsLoaded,
+  createAnimationTextureSheetCatalog,
+  resolveResidentAnimationFrames,
+  type AnimationTextureSheet,
+} from '../animation/residentAnimationFrames';
+import type { ResidentAnimationState } from '../animation/playback';
+import {
+  ENVIRONMENT_ANIMATION_OBJECT_CLASS,
+  ENVIRONMENT_ANIMATIONS,
+  environmentRectangleIntersectsViewport,
+  environmentAnimationFrameIndex,
+  shouldRunEnvironmentAnimation,
+  type EnvironmentAnimationDefinition,
+} from '../animation/environmentAnimations';
+import {
+  createSceneDrawPlan,
+  groupTransformedTileSprites,
+  tileTextureCorners,
+  type DepthDrawCommand,
+  type RenderBounds,
+  type TransformedTileSprite,
+} from './drawPlan';
+import { residentDecorationLayout } from './residentDecorationLayout';
+import { applyMatchingAnimationLayers } from './appearanceAnimation';
+import {
+  resolveActiveTextureImage,
+  retainActiveTextureImages,
+  setActiveTextureImage,
+} from './activeTextureImages';
+import {
+  addMapTextureAliases,
+  createMapTextureCatalog,
+  type MapTextureSheet,
+} from './mapTextureCatalog';
+
+export type AssetPackId = 'placeholder' | 'alternate' | 'limezu';
+
+const textureCache = new TextureCache<SkImage>(
+  16,
+  MAX_TEXTURE_CACHE_BYTES,
+  (image) => image.width() * image.height() * 4,
+);
+const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
+const RESIDENT_RENDER_INTERVAL_MS = 1000 / 30;
+const ASSET_IDS = {
+  grass: 'terrain.grass.default',
+  path: 'terrain.path.stone',
+  house: 'building.house.small',
+  tree: 'prop.tree.oak',
+  bench: 'prop.bench.wood',
+  body: 'character.body.standard',
+  hair: 'character.hair.short',
+  top: 'character.top.casual',
+  pants: 'character.pants.jeans',
+  shoes: 'character.footwear.sneakers',
+} as const;
+
+interface Texture {
+  readonly definition: AssetDefinition | undefined;
+  readonly image: SkImage | null;
+}
+
+interface TileSprite {
+  readonly source: AssetRectangle;
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+interface ResidentAnimationSnapshot extends ResidentPositionUpdate {
+  readonly direction: Direction;
+  readonly animationState: ResidentAnimationState;
+  readonly elapsedMs: number;
+}
+
+interface ResidentAnimationRenderContext {
+  readonly packId: AssetPackId;
+  readonly definitions: readonly AnimationDefinition[];
+  readonly registry: AssetRegistry;
+  readonly baseSheetImages: ReadonlyMap<string, SkImage>;
+  readonly sheetImages: ReadonlyMap<string, SkImage>;
+}
+
+interface ResidentAppearanceTextureSheet {
+  readonly cacheKey: string;
+  readonly packId: AssetPackId;
+  readonly representativeAssetId: string;
+  readonly definition: AssetDefinition;
+}
+
+function useAssetTexture(registry: AssetRegistry, packId: AssetPackId, requestedId: string): Texture {
+  const definition = registry.resolve(requestedId).definition;
+  const assetId = definition?.id ?? requestedId;
+  const cacheKey = `${packId}:${definition?.texturePath ?? assetId}`;
+  const estimatedDecodedBytes = definition
+    ? definition.dimensions.width * definition.dimensions.height * 4
+    : Number.POSITIVE_INFINITY;
+  const withinDecodeLimit = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES;
+  const cachedImage = withinDecodeLimit ? textureCache.get(cacheKey) : undefined;
+  const source = withinDecodeLimit && !cachedImage ? textureSourceFor(packId, assetId) ?? null : null;
+  const loadedImage = useImage(source);
+
+  useEffect(() => {
+    if (!cachedImage && loadedImage) textureCache.set(cacheKey, loadedImage);
+  }, [cacheKey, cachedImage, loadedImage]);
+
+  return useMemo(
+    () => ({ definition, image: withinDecodeLimit ? cachedImage ?? loadedImage : null }),
+    [definition, withinDecodeLimit, cachedImage, loadedImage],
+  );
+}
+
+interface AnimatedEnvironmentSpriteProps {
+  readonly animation: EnvironmentAnimationDefinition;
+  readonly rectangle: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+  readonly registry: AssetRegistry;
+  readonly packId: AssetPackId;
+  readonly camera: SharedValue<CameraState>;
+  readonly viewport: CameraViewport;
+  readonly active: boolean;
+  readonly reduceMotion: boolean;
+}
+
+function AnimatedEnvironmentSprite({
+  animation,
+  rectangle,
+  registry,
+  packId,
+  camera,
+  viewport,
+  active,
+  reduceMotion,
+}: AnimatedEnvironmentSpriteProps) {
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [onScreen, setOnScreen] = useState(false);
+  const texture = useAssetTexture(registry, packId, animation.assetId);
+  const exactTextureLoaded = texture.definition?.id === animation.assetId && texture.image !== null;
+  const shouldRun = exactTextureLoaded && shouldRunEnvironmentAnimation(active, onScreen, reduceMotion);
+
+  useAnimatedReaction(
+    () => environmentRectangleIntersectsViewport(camera.value, viewport, rectangle),
+    (visible, previous) => {
+      if (visible !== previous) runOnJS(setOnScreen)(visible);
+    },
+    [camera, rectangle, viewport.height, viewport.width],
+  );
+
+  useEffect(() => {
+    if (!shouldRun || animation.frames.length <= 1 || animation.frameDurationMs <= 0) return undefined;
+    const timer = setInterval(() => setElapsedMs((elapsed) => elapsed + animation.frameDurationMs), animation.frameDurationMs);
+    return () => clearInterval(timer);
+  }, [animation.frameDurationMs, animation.frames.length, shouldRun]);
+
+  if (!exactTextureLoaded || !texture.image) return null;
+  const frameIndex = environmentAnimationFrameIndex(
+    elapsedMs,
+    animation.frameDurationMs,
+    animation.frames.length,
+    reduceMotion,
+  );
+  const frame = animation.frames[frameIndex];
+  if (!frame) return null;
+
+  return (
+    <Atlas
+      image={texture.image}
+      sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
+      transforms={[Skia.RSXform(1, 0, rectangle.x, rectangle.y)]}
+      sampling={PIXEL_SAMPLING}
+    />
+  );
+}
+
+interface AnimationTextureSheetLoaderProps {
+  readonly sheet: AnimationTextureSheet;
+  readonly onLoaded: (cacheKey: string, image: SkImage) => void;
+}
+
+/** One image hook per unique pack-relative animation sheet, not per frame ID. */
+function AnimationTextureSheetLoader({ sheet, onLoaded }: AnimationTextureSheetLoaderProps) {
+  const cachedImage = textureCache.get(sheet.cacheKey);
+  const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
+  const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
+    ? textureSourceFor(sheet.packId, sheet.representativeAssetId) ?? null
+    : null;
+  const loadedImage = useImage(source);
+
+  useEffect(() => {
+    const image = cachedImage ?? loadedImage;
+    if (!image) return;
+    if (!cachedImage) textureCache.set(sheet.cacheKey, image);
+    onLoaded(sheet.cacheKey, image);
+  }, [cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
+
+  return null;
+}
+
+interface MapTextureSheetLoaderProps {
+  readonly sheet: MapTextureSheet;
+  readonly activeImage: SkImage | undefined;
+  readonly onLoaded: (cacheKey: string, image: SkImage) => void;
+}
+
+/** Load one unique map-referenced texture path and keep its active image in the parent. */
+function MapTextureSheetLoader({ sheet, activeImage, onLoaded }: MapTextureSheetLoaderProps) {
+  const cachedImage = activeImage ?? textureCache.get(sheet.cacheKey);
+  const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
+  const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
+    ? sheet.source
+    : null;
+  const loadedImage = useImage(source);
+  const notifiedImage = useRef<SkImage | null>(null);
+
+  useEffect(() => {
+    const image = cachedImage ?? loadedImage;
+    if (!image) return;
+    if (notifiedImage.current === image) return;
+    notifiedImage.current = image;
+    onLoaded(sheet.cacheKey, image);
+  }, [activeImage, cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
+
+  return null;
+}
+
+interface ResidentAppearanceTextureLoaderProps {
+  readonly sheet: ResidentAppearanceTextureSheet;
+  readonly activeImage: SkImage | undefined;
+  readonly onLoaded: (cacheKey: string, image: SkImage) => void;
+}
+
+/** Load one selected appearance texture per unique pack-relative path. */
+function ResidentAppearanceTextureLoader({ sheet, activeImage, onLoaded }: ResidentAppearanceTextureLoaderProps) {
+  const cachedImage = activeImage ?? textureCache.get(sheet.cacheKey);
+  const estimatedDecodedBytes = sheet.definition.dimensions.width * sheet.definition.dimensions.height * 4;
+  const source = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES && !cachedImage
+    ? textureSourceFor(sheet.packId, sheet.representativeAssetId) ?? null
+    : null;
+  const loadedImage = useImage(source);
+  const notifiedImage = useRef<SkImage | null>(null);
+
+  useEffect(() => {
+    const image = cachedImage ?? loadedImage;
+    if (!image) return;
+    if (notifiedImage.current === image) return;
+    notifiedImage.current = image;
+    onLoaded(sheet.cacheKey, image);
+  }, [activeImage, cachedImage, loadedImage, onLoaded, sheet.cacheKey]);
+
+  return null;
+}
+
+function makeSprite(
+  image: SkImage | null,
+  source: AssetRectangle,
+  x: number,
+  y: number,
+  scale: number,
+  key: string,
+) {
+  if (!image) return null;
+  return (
+    <Atlas
+      key={key}
+      image={image}
+      sprites={[Skia.XYWHRect(source.x, source.y, source.width, source.height)]}
+      transforms={[Skia.RSXform(scale, 0, x, y)]}
+      sampling={PIXEL_SAMPLING}
+    />
+  );
+}
+
+function makeSpriteAtSize(
+  image: SkImage | null,
+  definition: AssetDefinition | undefined,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  key: string,
+  tileTransform?: TileTransform,
+) {
+  if (!image || !definition) return null;
+  const source = assetFrame(definition);
+  const sprite = makeSprite(image, source, x, y, 1, key);
+  if (!sprite) return null;
+  const resized = (
+    <Group origin={{ x, y }} transform={[{ scaleX: width / source.width }, { scaleY: height / source.height }]}>
+      {sprite}
+    </Group>
+  );
+  const parts = tileTransform ? tileTransformParts(tileTransform) : null;
+  if (!parts) return resized;
+  return (
+    <Group
+      key={`${key}-transform`}
+      origin={{ x: x + width / 2, y: y + height / 2 }}
+      transform={[{ rotate: parts.rotation }, { scaleX: parts.scaleX }, { scaleY: parts.scaleY }]}
+    >
+      {resized}
+    </Group>
+  );
+}
+
+function tileTransformParts(transform: TileTransform): { rotation: number; scaleX: number; scaleY: number } | null {
+  const { flipHorizontal: h, flipVertical: v, flipDiagonal: d } = transform;
+  if (!h && !v && !d) return null;
+  if (!d) return { rotation: 0, scaleX: h ? -1 : 1, scaleY: v ? -1 : 1 };
+  if (!h && !v) return { rotation: Math.PI / 2, scaleX: 1, scaleY: -1 };
+  if (h && !v) return { rotation: Math.PI / 2, scaleX: 1, scaleY: 1 };
+  if (!h && v) return { rotation: -Math.PI / 2, scaleX: 1, scaleY: 1 };
+  return { rotation: Math.PI / 2, scaleX: -1, scaleY: 1 };
+}
+
+function useTextures(registry: AssetRegistry, packId: AssetPackId): ReadonlyMap<string, Texture> {
+  const grass = useAssetTexture(registry, packId, ASSET_IDS.grass);
+  const path = useAssetTexture(registry, packId, ASSET_IDS.path);
+  const house = useAssetTexture(registry, packId, ASSET_IDS.house);
+  const tree = useAssetTexture(registry, packId, ASSET_IDS.tree);
+  const bench = useAssetTexture(registry, packId, ASSET_IDS.bench);
+  const body = useAssetTexture(registry, packId, ASSET_IDS.body);
+  const hair = useAssetTexture(registry, packId, ASSET_IDS.hair);
+  const top = useAssetTexture(registry, packId, ASSET_IDS.top);
+  const pants = useAssetTexture(registry, packId, ASSET_IDS.pants);
+  const shoes = useAssetTexture(registry, packId, ASSET_IDS.shoes);
+
+  return useMemo(() => new Map([
+    [grass.definition?.id ?? ASSET_IDS.grass, grass],
+    [path.definition?.id ?? ASSET_IDS.path, path],
+    [house.definition?.id ?? ASSET_IDS.house, house],
+    [tree.definition?.id ?? ASSET_IDS.tree, tree],
+    [bench.definition?.id ?? ASSET_IDS.bench, bench],
+    [body.definition?.id ?? ASSET_IDS.body, body],
+    [hair.definition?.id ?? ASSET_IDS.hair, hair],
+    [top.definition?.id ?? ASSET_IDS.top, top],
+    [pants.definition?.id ?? ASSET_IDS.pants, pants],
+    [shoes.definition?.id ?? ASSET_IDS.shoes, shoes],
+  ]), [grass, path, house, tree, bench, body, hair, top, pants, shoes]);
+}
+
+function createResidentAppearanceTextureCatalog(
+  packId: AssetPackId,
+  appearances: ReadonlyMap<ResidentId, AppearanceResolution>,
+  baseTextures: ReadonlyMap<string, Texture>,
+): readonly ResidentAppearanceTextureSheet[] {
+  const loadedTexturePaths = new Set(
+    [...baseTextures.values()].flatMap(({ definition }) => definition ? [definition.texturePath] : []),
+  );
+  const sheets = new Map<string, ResidentAppearanceTextureSheet>();
+
+  for (const appearance of appearances.values()) {
+    for (const { definition } of appearance.layers) {
+      if (baseTextures.has(definition.id) || loadedTexturePaths.has(definition.texturePath)) continue;
+      if (textureSourceFor(packId, definition.id) === undefined) continue;
+
+      const cacheKey = `${packId}:${definition.texturePath}`;
+      if (sheets.has(cacheKey)) continue;
+      sheets.set(cacheKey, {
+        cacheKey,
+        packId,
+        representativeAssetId: definition.id,
+        definition,
+      });
+    }
+  }
+
+  return [...sheets.values()];
+}
+
+function addResolvedAppearanceTextures(
+  baseTextures: ReadonlyMap<string, Texture>,
+  appearances: ReadonlyMap<ResidentId, AppearanceResolution>,
+  packId: AssetPackId,
+  activeAppearanceImages: ReadonlyMap<string, SkImage>,
+): ReadonlyMap<string, Texture> {
+  const textures = new Map(baseTextures);
+
+  for (const appearance of appearances.values()) {
+    for (const { definition } of appearance.layers) {
+      if (textures.has(definition.id)) continue;
+      const cacheKey = `${packId}:${definition.texturePath}`;
+      const baseTexture = [...baseTextures.values()].find(
+        (texture) => texture.definition?.texturePath === definition.texturePath,
+      );
+      const withinDecodeLimit = definition.dimensions.width * definition.dimensions.height * 4
+        <= MAX_TEXTURE_DECODED_RGBA_BYTES;
+      const image = withinDecodeLimit
+    ? baseTexture?.image ?? resolveActiveTextureImage(cacheKey, activeAppearanceImages, (key) => textureCache.get(key)) ?? null
+        : null;
+      textures.set(definition.id, { definition, image });
+    }
+  }
+
+  return textures;
+}
+
+function visibleBounds(camera: CameraState, viewport: CameraViewport, map: WorldMap): RenderBounds {
+  const topLeft = screenToWorld({ x: 0, y: 0 }, camera);
+  const bottomRight = screenToWorld({ x: viewport.width, y: viewport.height }, camera);
+  // A viewport-sized prefetch margin keeps edges populated between culling refreshes.
+  const marginX = viewport.width / camera.zoom;
+  const marginY = viewport.height / camera.zoom;
+  return {
+    left: Math.max(map.bounds.x, Math.min(topLeft.x, bottomRight.x) - marginX),
+    top: Math.max(map.bounds.y, Math.min(topLeft.y, bottomRight.y) - marginY),
+    right: Math.min(map.bounds.x + map.bounds.width, Math.max(topLeft.x, bottomRight.x) + marginX),
+    bottom: Math.min(map.bounds.y + map.bounds.height, Math.max(topLeft.y, bottomRight.y) + marginY),
+  };
+}
+
+function tileAtlases(
+  layer: WorldTileLayer,
+  map: WorldMap,
+  bounds: ReturnType<typeof visibleBounds>,
+  textures: ReadonlyMap<string, Texture>,
+): ReactNode[] {
+  const startColumn = Math.max(0, Math.floor((bounds.left - map.bounds.x) / map.tileSize.x));
+  const endColumn = Math.min(layer.columns, Math.ceil((bounds.right - map.bounds.x) / map.tileSize.x));
+  const startRow = Math.max(0, Math.floor((bounds.top - map.bounds.y) / map.tileSize.y));
+  const endRow = Math.min(layer.rows, Math.ceil((bounds.bottom - map.bounds.y) / map.tileSize.y));
+  const spritesByAsset = new Map<string, { image: SkImage | null; sprites: TileSprite[] }>();
+  const transformedSprites: TransformedTileSprite[] = [];
+
+  for (let row = startRow; row < endRow; row += 1) {
+    for (let column = startColumn; column < endColumn; column += 1) {
+      const cell = layer.cells[row * layer.columns + column];
+      if (!cell) continue;
+      const texture = textures.get(cell.assetId);
+      if (!texture?.definition) continue;
+      const bucket = spritesByAsset.get(cell.assetId) ?? { image: texture.image, sprites: [] };
+      const frame = assetFrame(texture.definition);
+      const x = map.bounds.x + column * map.tileSize.x;
+      const y = map.bounds.y + row * map.tileSize.y;
+      const scale = Math.min(map.tileSize.x / frame.width, map.tileSize.y / frame.height);
+      if (cell.flipHorizontal || cell.flipVertical || cell.flipDiagonal) {
+        transformedSprites.push({ assetId: cell.assetId, source: frame, x, y, scale, transform: cell });
+      } else {
+        bucket.sprites.push({ source: frame, x, y, scale });
+      }
+      spritesByAsset.set(cell.assetId, bucket);
+    }
+  }
+
+  const nodes: ReactNode[] = [];
+  for (const [assetId, bucket] of spritesByAsset) {
+    if (bucket.image && bucket.sprites.length > 0) {
+      nodes.push(
+        <Atlas
+          key={`layer-${layer.id}-${assetId}`}
+          image={bucket.image}
+          sprites={bucket.sprites.map(({ source }) => Skia.XYWHRect(source.x, source.y, source.width, source.height))}
+          transforms={bucket.sprites.map(({ x, y, scale }) => Skia.RSXform(scale, 0, x, y))}
+          sampling={PIXEL_SAMPLING}
+        />,
+      );
+    }
+  }
+
+  groupTransformedTileSprites(transformedSprites).forEach((batch, batchIndex) => {
+    const image = textures.get(batch.assetId)?.image;
+    if (!image) return;
+
+    const vertices: { x: number; y: number }[] = [];
+    const textureCoordinates: { x: number; y: number }[] = [];
+    const indices: number[] = [];
+    batch.sprites.forEach((tile) => {
+      const { source, x, y, scale } = tile;
+      const sourceWidth = source.width * scale;
+      const sourceHeight = source.height * scale;
+      const width = tile.transform.flipDiagonal ? sourceHeight : sourceWidth;
+      const height = tile.transform.flipDiagonal ? sourceWidth : sourceHeight;
+      const centerX = x + sourceWidth / 2;
+      const centerY = y + sourceHeight / 2;
+      const destinationX = centerX - width / 2;
+      const destinationY = centerY - height / 2;
+      const destination = [
+        { x: destinationX, y: destinationY },
+        { x: destinationX + width, y: destinationY },
+        { x: destinationX + width, y: destinationY + height },
+        { x: destinationX, y: destinationY + height },
+      ];
+      const halfPixel = 0.5;
+      const sourceCorners = [
+        { x: source.x + halfPixel, y: source.y + halfPixel },
+        { x: source.x + source.width - halfPixel, y: source.y + halfPixel },
+        { x: source.x + source.width - halfPixel, y: source.y + source.height - halfPixel },
+        { x: source.x + halfPixel, y: source.y + source.height - halfPixel },
+      ];
+      const cornerOrder = tileTextureCorners(tile.transform);
+      const vertexOffset = vertices.length;
+      vertices.push(...destination);
+      textureCoordinates.push(...cornerOrder.map(([u, v]) => sourceCorners[v === 0 ? (u === 0 ? 0 : 1) : (u === 0 ? 3 : 2)]));
+      indices.push(vertexOffset, vertexOffset + 1, vertexOffset + 2, vertexOffset, vertexOffset + 2, vertexOffset + 3);
+    });
+
+    nodes.push(
+      <Vertices
+        key={`layer-${layer.id}-${batch.assetId}-transformed-${batchIndex}`}
+        mode="triangles"
+        vertices={vertices}
+        textures={textureCoordinates}
+        indices={indices}
+      >
+        <Paint>
+          <ImageShader image={image} sampling={PIXEL_SAMPLING} />
+        </Paint>
+      </Vertices>,
+    );
+  });
+  return nodes;
+}
+
+function characterLayers(appearance: AppearanceResolution): { body: AssetDefinition | undefined; layers: CharacterLayer[] } {
+  const body = appearance.layers.find(({ layer }) => layer === 'body')?.definition;
+  if (!body) return { body: undefined, layers: [] };
+
+  const layers = appearance.layers.map(({ layer, definition }) => ({ layer, definition }));
+  return { body, layers: [...orderCharacterLayers(body, layers)] };
+}
+
+function animationStateForResident(resident: SimulatedResident): ResidentAnimationState {
+  return resident.behavior.kind === 'walking' ? 'walk' : 'idle';
+}
+
+function animationSnapshotForResident(
+  resident: SimulatedResident,
+  elapsedMs: number,
+): ResidentAnimationSnapshot {
+  return {
+    id: resident.id,
+    position: resident.position,
+    direction: resident.direction,
+    animationState: animationStateForResident(resident),
+    elapsedMs,
+  };
+}
+
+function animationSheetImage(
+  definition: AssetDefinition,
+  context: ResidentAnimationRenderContext,
+): SkImage | undefined {
+  return context.sheetImages.get(`${context.packId}:${definition.texturePath}`)
+    ?? context.baseSheetImages.get(definition.texturePath);
+}
+
+function residentNodes(
+  resident: ResidentRenderData,
+  appearance: AppearanceResolution,
+  textures: ReadonlyMap<string, Texture>,
+  badgeFont: ReturnType<typeof Skia.Font>,
+  animationSnapshot: ResidentAnimationSnapshot | undefined,
+  animationContext: ResidentAnimationRenderContext,
+): ReactNode[] {
+  const selectedComposition = characterLayers(appearance);
+  const staticBody = selectedComposition.body;
+  if (!staticBody || selectedComposition.layers.length === 0) return [];
+
+  const resolvedAnimation = animationSnapshot
+    ? resolveResidentAnimationFrames(
+      animationContext.definitions,
+      animationSnapshot.animationState,
+      animationSnapshot.direction,
+      animationSnapshot.elapsedMs,
+      (assetId) => animationContext.registry.resolve(assetId).definition,
+    )
+    : undefined;
+  const animatedComposition = resolvedAnimation && areResidentAnimationSheetsLoaded(
+    resolvedAnimation,
+    (texturePath) => Boolean(
+      animationContext.sheetImages.get(`${animationContext.packId}:${texturePath}`)
+      ?? animationContext.baseSheetImages.get(texturePath),
+    ),
+  ) ? resolvedAnimation : undefined;
+  const orderedLayers = applyMatchingAnimationLayers(selectedComposition.layers, animatedComposition);
+  const animationFrameDefinitions = new Map<string, AssetDefinition>();
+  if (animatedComposition) {
+    animationFrameDefinitions.set('body', animatedComposition.body);
+    for (const [layer, definition] of animatedComposition.layerDefinitions) {
+      animationFrameDefinitions.set(layer, definition);
+    }
+  }
+  const animatedByLayer = new Map(
+    orderedLayers.flatMap(({ layer, definition }) => {
+      const animationDefinition = animationFrameDefinitions.get(layer);
+      return animationDefinition?.id === definition.id ? [[layer, animationDefinition] as const] : [];
+    }),
+  );
+  const body = orderedLayers.find(({ layer }) => layer === 'body')?.definition ?? staticBody;
+  const bodyFrame = assetFrame(body);
+  const anchor = resident.position;
+  const visibleBody = placeAsset(body, anchor, 1);
+  const measuredLabel = badgeFont.measureText(resident.badgeLabel);
+  const decorations = residentDecorationLayout(visibleBody, measuredLabel, resident.interactionEffect === 'focused');
+  const nodes: ReactNode[] = [
+    <Circle
+      key={`resident-shadow-${resident.id}`}
+      cx={anchor.x}
+      cy={anchor.y + 2}
+      r={bodyFrame.width * 0.45}
+      color="rgba(20,30,28,0.22)"
+    />,
+  ];
+
+  if (decorations.focusedHalo) {
+    nodes.push(
+      <Circle
+        key={`resident-focused-${resident.id}`}
+        cx={decorations.focusedHalo.cx}
+        cy={decorations.focusedHalo.cy}
+        r={decorations.focusedHalo.radius}
+        color="#F1C87D"
+        style="stroke"
+        strokeWidth={1.25}
+      />,
+    );
+  }
+
+  orderedLayers.forEach((layer, layerIndex) => {
+    const animatedDefinition = animatedByLayer.get(layer.layer);
+    const animationImage = animatedDefinition
+      ? animationSheetImage(animatedDefinition, animationContext)
+      : undefined;
+    const texture = textures.get(layer.definition.id);
+    const placement = layer.layer === 'body'
+      ? placeAsset(body, anchor, 1)
+      : placeCharacterLayer(body, layer.definition, anchor, 1);
+    const sprite = makeSprite(
+      animationImage ?? texture?.image ?? null,
+      placement.source,
+      placement.x,
+      placement.y,
+      1,
+      `resident-${resident.id}-${resident.appearanceId}-${layer.layer}-${layerIndex}`,
+    );
+    if (sprite) nodes.push(sprite);
+  });
+
+  nodes.push(
+    <RoundedRect
+      key={`resident-badge-${resident.id}`}
+      x={decorations.badge.x}
+      y={decorations.badge.y}
+      width={decorations.badge.width}
+      height={decorations.badge.height}
+      r={decorations.badge.height / 2}
+      color="#F5EBCF"
+    />,
+    <Text
+      key={`resident-badge-label-${resident.id}`}
+      x={decorations.badge.textX}
+      y={decorations.badge.textY}
+      text={resident.badgeLabel}
+      font={badgeFont}
+      color="#263C3A"
+    />,
+  );
+  return nodes;
+}
+
+function objectNode(command: Extract<DepthDrawCommand, { kind: 'object' }>, textures: ReadonlyMap<string, Texture>) {
+  const { layer, object } = command;
+  if (object.geometry.kind !== 'tile') return null;
+  const texture = textures.get(object.geometry.assetId);
+  return makeSpriteAtSize(
+    texture?.image ?? null,
+    texture?.definition,
+    object.geometry.x,
+    object.geometry.y,
+    object.geometry.width,
+    object.geometry.height,
+    `object-${layer.id}-${object.id}`,
+    object.geometry.transform,
+  );
+}
+
+export interface CommunityMapRendererProps {
+  readonly map: WorldMap;
+  readonly registry: AssetRegistry;
+  readonly packId: AssetPackId;
+  readonly residents: readonly ResidentRenderData[];
+  readonly camera: SharedValue<CameraState>;
+  readonly viewport: CameraViewport;
+  readonly simulationActive?: boolean;
+  readonly reduceMotion?: boolean;
+  readonly initialResidentPositions?: ReadonlyMap<ResidentId, Vector2>;
+  readonly residentDragPreview?: ResidentPositionUpdate | null;
+  readonly residentPositionCommand?: ResidentPositionCommand | null;
+  readonly onResidentPositionCommandApplied?: (command: ResidentPositionCommand) => void;
+  readonly residentSummonRequest?: ResidentSummonRequest | null;
+  readonly onResidentSummonRequestApplied?: (result: ResidentSummonResult) => void;
+  readonly onResidentPositionsChange?: (positions: readonly ResidentPositionUpdate[]) => void;
+}
+
+/** Position-only update for display controls such as the demo focus buttons. */
+export interface ResidentPositionUpdate {
+  readonly id: ResidentId;
+  readonly position: Vector2;
+}
+
+export interface ResidentPositionCommand extends ResidentPositionUpdate {
+  readonly requestId: number;
+}
+
+export interface ResidentSummonRequest {
+  readonly id: ResidentId;
+  readonly requestId: number;
+}
+
+export interface ResidentSummonResult extends ResidentSummonRequest {
+  readonly position: Vector2 | null;
+}
+
+/** Draws only nearby tile cells and world content while batching each tile layer by texture. */
+export function CommunityMapRenderer({
+  map,
+  registry,
+  packId,
+  residents,
+  camera,
+  viewport,
+  simulationActive = true,
+  reduceMotion = false,
+  initialResidentPositions,
+  residentDragPreview,
+  residentPositionCommand,
+  residentSummonRequest,
+  onResidentPositionCommandApplied,
+  onResidentSummonRequestApplied,
+  onResidentPositionsChange,
+}: CommunityMapRendererProps) {
+  const baseTextures = useTextures(registry, packId);
+  const baseTexturePaths = useMemo(
+    () => new Set([...baseTextures.values()].flatMap(({ definition }) => definition ? [definition.texturePath] : [])),
+    [baseTextures],
+  );
+  const mapTextureCatalog = useMemo(
+    () => createMapTextureCatalog(map, packId, registry, baseTexturePaths),
+    [baseTexturePaths, map, packId, registry],
+  );
+  const activeMapTextureKeys = useMemo(
+    () => new Set(mapTextureCatalog.sheets.map(({ cacheKey }) => cacheKey)),
+    [mapTextureCatalog],
+  );
+  const [activeMapTextureImages, setActiveMapTextureImages] = useState<ReadonlyMap<string, SkImage>>(
+    () => new Map(),
+  );
+  const currentMapTextureImages = useMemo(
+    () => retainActiveTextureImages(activeMapTextureImages, activeMapTextureKeys),
+    [activeMapTextureImages, activeMapTextureKeys],
+  );
+  useEffect(() => {
+    setActiveMapTextureImages((current) => retainActiveTextureImages(current, activeMapTextureKeys));
+  }, [activeMapTextureKeys]);
+  const onMapTextureLoaded = useCallback((cacheKey: string, image: SkImage) => {
+    textureCache.set(cacheKey, image);
+    if (!activeMapTextureKeys.has(cacheKey)) return;
+    setActiveMapTextureImages((current) => setActiveTextureImage(current, cacheKey, image));
+  }, [activeMapTextureKeys]);
+  const mapTextures = useMemo(
+    () => addMapTextureAliases(
+      baseTextures,
+      mapTextureCatalog.requests,
+      currentMapTextureImages,
+      (cacheKey) => textureCache.get(cacheKey),
+    ),
+    [baseTextures, currentMapTextureImages, mapTextureCatalog],
+  );
+  const activeManifest = useMemo(() => registry.getActiveManifest(), [registry, packId]);
+  const appearanceResolutions = useMemo(
+    () => new Map(residents.map((resident) => [
+      resident.id,
+      resolveAppearance(resident.appearance, activeManifest),
+    ] as const)),
+    [activeManifest, residents],
+  );
+  const appearanceTextureSheets = useMemo(
+    () => createResidentAppearanceTextureCatalog(packId, appearanceResolutions, mapTextures),
+    [appearanceResolutions, mapTextures, packId],
+  );
+  const activeAppearanceTextureKeys = useMemo(
+    () => new Set(appearanceTextureSheets.map(({ cacheKey }) => cacheKey)),
+    [appearanceTextureSheets],
+  );
+  const [activeAppearanceTextureImages, setActiveAppearanceTextureImages] = useState<ReadonlyMap<string, SkImage>>(
+    () => new Map(),
+  );
+  const currentAppearanceTextureImages = useMemo(
+    () => retainActiveTextureImages(activeAppearanceTextureImages, activeAppearanceTextureKeys),
+    [activeAppearanceTextureImages, activeAppearanceTextureKeys],
+  );
+  useEffect(() => {
+    setActiveAppearanceTextureImages((current) => retainActiveTextureImages(current, activeAppearanceTextureKeys));
+  }, [activeAppearanceTextureKeys]);
+  const onAppearanceTextureLoaded = useCallback((cacheKey: string, image: SkImage) => {
+    textureCache.set(cacheKey, image);
+    if (!activeAppearanceTextureKeys.has(cacheKey)) return;
+    setActiveAppearanceTextureImages((current) => setActiveTextureImage(current, cacheKey, image));
+  }, [activeAppearanceTextureKeys]);
+  const textures = useMemo(
+    () => addResolvedAppearanceTextures(mapTextures, appearanceResolutions, packId, currentAppearanceTextureImages),
+    [appearanceResolutions, currentAppearanceTextureImages, mapTextures, packId],
+  );
+  const animationDefinitions = useMemo(
+    () => registry.getAnimationDefinitions(),
+    [registry, packId],
+  );
+  const [animationSheetImages, setAnimationSheetImages] = useState<ReadonlyMap<string, SkImage>>(
+    () => new Map(),
+  );
+  const onAnimationSheetLoaded = useCallback((cacheKey: string, image: SkImage) => {
+    setAnimationSheetImages((current) => {
+      if (current.get(cacheKey) === image) return current;
+      const next = new Map(current);
+      next.set(cacheKey, image);
+      return next;
+    });
+  }, []);
+  const baseSheetImages = useMemo(() => {
+    const byPath = new Map<string, SkImage>();
+    for (const { definition, image } of textures.values()) {
+      if (definition && image) byPath.set(definition.texturePath, image);
+    }
+    return byPath;
+  }, [textures]);
+  const animationSheets = useMemo(() => {
+    const staticTexturePaths = new Set(
+      [...textures.values()].flatMap(({ definition }) => definition ? [definition.texturePath] : []),
+    );
+    return createAnimationTextureSheetCatalog(
+      packId,
+      animationDefinitions,
+      (assetId) => registry.resolve(assetId).definition,
+      staticTexturePaths,
+    );
+  }, [animationDefinitions, packId, registry, textures]);
+  const animationRenderContext = useMemo<ResidentAnimationRenderContext>(() => ({
+    packId,
+    definitions: animationDefinitions,
+    registry,
+    baseSheetImages,
+    sheetImages: animationSheetImages,
+  }), [animationDefinitions, animationSheetImages, baseSheetImages, packId, registry]);
+  const [renderCamera, setRenderCamera] = useState(camera.value);
+  const [simulation] = useState(() => createCommunityResidentSimulation(
+    map,
+    residents.map(({ id }) => id),
+    0x48415250,
+    initialResidentPositions,
+  ));
+  const simulationState = useRef<ResidentSimulationState>(simulation.state);
+  const lastAppliedPositionCommandId = useRef<number | null>(null);
+  const lastAppliedSummonRequestId = useRef<number | null>(null);
+  const animationElapsedMs = useRef(0);
+  const [residentSnapshots, setResidentSnapshots] = useState<readonly ResidentAnimationSnapshot[]>(
+    () => simulation.state.residents.map((resident) => animationSnapshotForResident(resident, 0)),
+  );
+  const badgeFont = useMemo(() => Skia.Font(undefined, 7), []);
+  const lastCameraSync = useSharedValue(0);
+  const syncCamera = useCallback((next: CameraState) => setRenderCamera(next), []);
+
+  useEffect(() => {
+    onResidentPositionsChange?.(
+      simulationState.current.residents.map(({ id, position }) => ({ id, position })),
+    );
+  }, [onResidentPositionsChange, simulation]);
+
+  useAnimatedReaction(
+    () => camera.value,
+    (next) => {
+      const now = Date.now();
+      if (now - lastCameraSync.value < 75) return;
+      lastCameraSync.value = now;
+      runOnJS(syncCamera)(next);
+    },
+    [camera, lastCameraSync, syncCamera],
+  );
+
+  useEffect(() => {
+    if (!residentPositionCommand || residentPositionCommand.requestId === lastAppliedPositionCommandId.current) return;
+    lastAppliedPositionCommandId.current = residentPositionCommand.requestId;
+    simulationState.current = relocateResident(
+      simulationState.current,
+      residentPositionCommand.id,
+      residentPositionCommand.position,
+    );
+    const snapshots = simulationState.current.residents.map((resident) =>
+      animationSnapshotForResident(resident, animationElapsedMs.current),
+    );
+    setResidentSnapshots(snapshots);
+    onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+    onResidentPositionCommandApplied?.(residentPositionCommand);
+  }, [onResidentPositionCommandApplied, onResidentPositionsChange, residentPositionCommand]);
+
+  useEffect(() => {
+    if (!residentSummonRequest || residentSummonRequest.requestId === lastAppliedSummonRequestId.current) return;
+    lastAppliedSummonRequestId.current = residentSummonRequest.requestId;
+    const application = summonResidentToPlaza(
+      map,
+      simulation.context,
+      simulationState.current,
+      residentSummonRequest.id,
+    );
+    simulationState.current = application.state;
+
+    if (application.position) {
+      const snapshots = application.state.residents.map((resident) =>
+        animationSnapshotForResident(resident, animationElapsedMs.current),
+      );
+      setResidentSnapshots(snapshots);
+      onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+    }
+
+    onResidentSummonRequestApplied?.({
+      id: residentSummonRequest.id,
+      requestId: residentSummonRequest.requestId,
+      position: application.position,
+    });
+  }, [map, onResidentPositionsChange, onResidentSummonRequestApplied, residentSummonRequest, simulation]);
+
+  useEffect(() => {
+    if (!simulationActive || simulation.state.residents.length === 0) return undefined;
+
+    let previousFrame: number | null = null;
+    let lastPublishedAt = 0;
+    let frameRequest = 0;
+    const tick = (timestamp: number) => {
+      if (previousFrame === null) {
+        previousFrame = timestamp;
+        lastPublishedAt = timestamp;
+        onResidentPositionsChange?.(
+          simulationState.current.residents.map(({ id, position }) => ({ id, position })),
+        );
+      } else {
+        const elapsedMs = Math.min(
+          Math.max(0, timestamp - previousFrame),
+          MAX_SIMULATION_DELTA_MS,
+        );
+        previousFrame = timestamp;
+        simulationState.current = simulateResidents(
+          simulation.context,
+          simulationState.current,
+          elapsedMs,
+        );
+        animationElapsedMs.current += elapsedMs;
+
+        if (timestamp - lastPublishedAt >= RESIDENT_RENDER_INTERVAL_MS) {
+          const snapshots = simulationState.current.residents.map((resident) =>
+            animationSnapshotForResident(resident, animationElapsedMs.current),
+          );
+          setResidentSnapshots(snapshots);
+          onResidentPositionsChange?.(snapshots.map(({ id, position }) => ({ id, position })));
+          lastPublishedAt = timestamp;
+        }
+      }
+
+      frameRequest = requestAnimationFrame(tick);
+    };
+
+    frameRequest = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameRequest);
+  }, [onResidentPositionsChange, simulation, simulationActive]);
+
+  const animationSnapshotById = useMemo(
+    () => new Map(residentSnapshots.map((snapshot) => [snapshot.id, snapshot] as const)),
+    [residentSnapshots],
+  );
+  const renderResidents = useMemo(() => {
+    const positions = new Map(residentSnapshots.map(({ id, position }) => [id, position] as const));
+    return residents.map((resident) => {
+      const previewPosition = residentDragPreview?.id === resident.id
+        ? residentDragPreview.position
+        : undefined;
+      const position = previewPosition ?? positions.get(resident.id) ?? resident.position;
+      return position === resident.position ? resident : { ...resident, position };
+    });
+  }, [residentDragPreview, residents, residentSnapshots]);
+  const bounds = useMemo(() => visibleBounds(renderCamera, viewport, map), [renderCamera, viewport, map]);
+
+  const visibleMapPlan = useMemo(
+    () => createSceneDrawPlan(map.layers, [], bounds),
+    [map.layers, bounds],
+  );
+  const dynamicPlan = useMemo(
+    () => createSceneDrawPlan(map.layers.filter((layer) => layer.kind === 'object'), renderResidents, bounds),
+    [map.layers, renderResidents, bounds],
+  );
+  const tileNodes = useMemo<ReactNode[]>(
+    () => visibleMapPlan.tileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
+    [visibleMapPlan.tileLayers, map, bounds, textures],
+  );
+  const worldNodes = useMemo<ReactNode[]>(
+    () => {
+      const nodes: ReactNode[] = [];
+      for (const command of dynamicPlan.worldCommands) {
+        if (command.kind === 'object') {
+          const animationId = command.object.properties.animationId;
+          const environmentAnimation = typeof animationId === 'string'
+            ? ENVIRONMENT_ANIMATIONS[animationId]
+            : undefined;
+          if (packId === 'limezu'
+            && map.id === 'interior.shared-home'
+            && command.object.className === ENVIRONMENT_ANIMATION_OBJECT_CLASS
+            && command.object.geometry.kind === 'rectangle'
+            && environmentAnimation) {
+            nodes.push(
+              <AnimatedEnvironmentSprite
+                key={`environment-${map.id}-${command.object.id}`}
+                animation={environmentAnimation}
+                rectangle={command.object.geometry}
+                registry={registry}
+                packId={packId}
+                camera={camera}
+                viewport={viewport}
+                active={simulationActive}
+                reduceMotion={reduceMotion}
+              />,
+            );
+            continue;
+          }
+          const node = objectNode(command, textures);
+          if (node) nodes.push(node);
+          continue;
+        }
+        const appearance = appearanceResolutions.get(command.resident.id);
+        if (!appearance) continue;
+        nodes.push(...residentNodes(
+          command.resident,
+          appearance,
+          textures,
+          badgeFont,
+          animationSnapshotById.get(command.resident.id),
+          animationRenderContext,
+        ));
+      }
+      return nodes;
+    },
+    [animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
+  );
+  const foregroundTileNodes = useMemo<ReactNode[]>(
+    () => visibleMapPlan.foregroundTileLayers.flatMap((layer) => tileAtlases(layer, map, bounds, textures)),
+    [visibleMapPlan.foregroundTileLayers, map, bounds, textures],
+  );
+  const foregroundNodes = useMemo<ReactNode[]>(
+    () => dynamicPlan.foregroundObjects.flatMap((command) => command.kind === 'object' ? [objectNode(command, textures)] : []),
+    [dynamicPlan.foregroundObjects, textures],
+  );
+
+  return (
+    <>
+      {mapTextureCatalog.sheets.map((sheet) => (
+        <MapTextureSheetLoader
+          key={sheet.cacheKey}
+          sheet={sheet}
+          activeImage={currentMapTextureImages.get(sheet.cacheKey)}
+          onLoaded={onMapTextureLoaded}
+        />
+      ))}
+      {appearanceTextureSheets.map((sheet) => (
+        <ResidentAppearanceTextureLoader
+          key={sheet.cacheKey}
+          sheet={sheet}
+          activeImage={currentAppearanceTextureImages.get(sheet.cacheKey)}
+          onLoaded={onAppearanceTextureLoaded}
+        />
+      ))}
+      {animationSheets.map((sheet) => (
+        <AnimationTextureSheetLoader
+          key={sheet.cacheKey}
+          sheet={sheet}
+          onLoaded={onAnimationSheetLoaded}
+        />
+      ))}
+      <Canvas style={{ width: map.bounds.width, height: map.bounds.height }}>
+        <Rect x={0} y={0} width={map.bounds.width} height={map.bounds.height} color="#79a96d" />
+        {tileNodes}
+        {worldNodes}
+        {foregroundTileNodes}
+        {foregroundNodes}
+      </Canvas>
+    </>
+  );
+}

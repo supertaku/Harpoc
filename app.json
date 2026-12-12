@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Harpoc",
+    "slug": "harpoc",
+    "scheme": "harpoc",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.harpoc.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.harpoc.app",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to unlock your Harpoc vault."
+      }
+    }
+  }
+}
