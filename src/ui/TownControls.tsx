@@ -14,14 +14,18 @@ const districts = [
   ['Academy', 60, 22, 'prop.town.clock', 34],
   ['Field Day', 102, 20, 'prop.town.basketball', 34],
   ['Cedar Row', 17, 54, 'building.town.sky', 34],
-  ['Market Sq.', 60, 69, 'prop.town.fruit', 21],
+  ['Market Sq.', 60, 69, 'prop.town.fruit', 17],
   ['Arcade', 100, 64, 'building.town.coffee', 31],
   ['Gardens', 18, 94, 'prop.town.flowercart', 32],
-  ['Old Town', 53, 94, 'prop.town.clock', 29],
+  ['Old Town', 53, 94, 'building.town.brick', 29],
   ['Midtown', 101, 96, 'building.town.office', 32],
   ['West Pier', 11, 140, 'building.town.beacon', 23],
   ['Sunset Bay', 66, 140, 'prop.town.palm', 24],
   ['East Pier', 108, 138, 'building.town.gelato', 24],
+  ['Windrise', 50, -9, 'prop.town.windmill', 22],
+  ['Willow Lake', -10, 71, 'prop.town.gardenbird', 19],
+  ['East End', 130, 57, 'building.town.garage', 20],
+  ['Gull Key', 80, 171, 'prop.town.spade', 22],
 ] as const;
 
 export function Artwork({ id, size = 30 }: { id: string; size?: number }) {
@@ -50,12 +54,18 @@ export function DistrictMap({ viewport, width, height, onJump }: {
       onJump({ x: (nativeEvent.locationX - left) / zoom, y: (nativeEvent.locationY - top) / zoom });
     }} />
     {districts.map(([title, x, y,, span], index) => {
-      const pinWidth = Math.min(width * zoom / 3 - 6, 105);
+      const pinWidth = Math.min(width * zoom / 3 - 4, 105);
+      const cx = (x + 20) * 16 * zoom;
+      const cy = (y + 20) * 16 * zoom;
+      const pinX = index === 13 ? 0 : index === 14 ? width * zoom - pinWidth
+        : index >= 12 ? cx - pinWidth / 2 : (index % 3 + 0.5) * width * zoom / 3 - pinWidth / 2;
+      const pinY = index === 13 || index === 14 ? 96 * 16 * zoom
+        : index === 5 ? 76 * 16 * zoom : index === 6 || index === 8 ? 117 * 16 * zoom : cy;
       return <Pressable key={title} accessibilityRole="button" accessibilityLabel={'Visit ' + title}
-        onPress={() => onJump({ x: x * 16, y: y * 16 }, span)}
+        onPress={() => onJump({ x: cx / zoom, y: cy / zoom }, span)}
         style={[styles.pin, {
-          width: pinWidth, left: left + (index % 3 + 0.5) * width * zoom / 3 - pinWidth / 2,
-          top: top + y * 16 * zoom - 22,
+          width: pinWidth, left: left + pinX,
+          top: top + pinY - 22,
         }]}>
         <Text numberOfLines={1} adjustsFontSizeToFit style={styles.pinText}>{title}</Text>
       </Pressable>;
@@ -79,10 +89,6 @@ export const Portrait = memo(function Portrait({ appearance, manifest }: { appea
   </View>;
 });
 
-export function Magnifier() {
-  return <View style={styles.magnifier}><View style={styles.handle} /></View>;
-}
-
 const styles = StyleSheet.create({
   location: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, minHeight: 48,
     backgroundColor: palette.badge, borderWidth: 2, borderBottomWidth: 4, borderColor: palette.canvas, borderRadius: 15 },
@@ -92,6 +98,4 @@ const styles = StyleSheet.create({
   pinText: { fontSize: 13, fontWeight: '800', backgroundColor: palette.canvas, color: palette.badge,
     borderWidth: 1, borderColor: palette.badge, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 9 },
   portrait: { width: 32, height: 40, overflow: 'hidden', borderRadius: 9, backgroundColor: palette.surfacePressed },
-  magnifier: { width: 15, height: 15, borderWidth: 2.5, borderColor: palette.canvas, borderRadius: 9, marginRight: 12, marginBottom: 4 },
-  handle: { position: 'absolute', width: 3, height: 8, bottom: -7, right: -4, backgroundColor: palette.canvas, transform: [{ rotate: '-45deg' }] },
 });

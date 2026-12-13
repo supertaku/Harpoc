@@ -86,11 +86,13 @@ function objectCommand(layer: WorldObjectLayer, object: WorldObject): DepthDrawC
     && object.className === ENVIRONMENT_ANIMATION_OBJECT_CLASS
     && typeof object.properties.animationId === 'string';
   if (geometry.kind !== 'tile' && !isAnimationRectangle) return null;
+  // Roof fixtures sort with their building, even though their own feet are much higher.
+  const offset = typeof object.properties.depthOffset === 'number' ? object.properties.depthOffset : 0;
   return {
     kind: 'object',
     layer,
     object,
-    baseY: object.className === 'ground-detail' || object.className === 'crossing' ? -1 : geometry.y + geometry.height,
+    baseY: object.className === 'ground-detail' || object.className === 'crossing' ? -1 : geometry.y + geometry.height + offset,
     sourceLayerOrder: layer.order,
     sourceItemOrder: object.order,
     stableId: `object-${layer.id}-${object.id}`,

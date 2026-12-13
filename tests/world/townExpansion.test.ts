@@ -7,6 +7,8 @@ import { ENVIRONMENT_ANIMATIONS } from '../../src/engine/animation/environmentAn
 import { createCommunityResidentSimulation } from '../../src/engine/simulation/communityResidents';
 import { simulateResidents } from '../../src/engine/simulation/simulateResidents';
 import { chooseVisit } from '../../src/engine/simulation/townLife';
+import { residentGesture } from '../../src/engine/renderer/residentGestures';
+import { outerDistrict } from '../../src/engine/world/townDistricts';
 
 describe('expanded community', () => {
   const map = loadTiledMap(town);
@@ -43,6 +45,44 @@ describe('expanded community', () => {
     const trip = chooseVisit(life, person.id, 0, 0, 0.5, new Set(), stage.object.id, person.position);
     expect(trip?.activity).toBe('dance');
     expect(stage.spots).toContainEqual(trip?.destination);
+  });
+
+  it('uses each building facade once', () => {
+    const facades = map.layers.flatMap(layer => layer.kind === 'object'
+      ? layer.objects.flatMap(o => o.className === 'building' && o.geometry.kind === 'tile' ? [o.geometry.assetId] : [])
+      : []);
+    expect(facades).toHaveLength(36);
+    expect(new Set(facades).size).toBe(facades.length);
+  });
+
+  it('reserves entrances exclusively while neighbors travel across all four boundaries', () => {
+    const groups = new Map(ids.map((id, i) => [id, Math.floor(i / 4)]));
+    const town = createCommunityResidentSimulation(map, ids, 0x48415250, new Map(), [], groups);
+    let current = town.state;
+    const entered = new Set<number>();
+    const visited = new Set<number>();
+    const poses = new Set<string>();
+    for (let step = 0; step < 1800; step++) {
+      const previous = current;
+      current = simulateResidents(town.context, current, 100);
+      const busy = new Set<number>();
+      current.residents.forEach((resident, index) => {
+        const { behavior, position } = resident;
+        const door = behavior.kind === 'walking' ? behavior.visit?.door : behavior.passage?.door;
+        if (door) {
+          if (busy.has(door.objectId)) throw new Error('Door shared on step ' + step);
+          busy.add(door.objectId);
+          if (behavior.kind === 'idle') visited.add(door.objectId);
+        }
+        const district = outerDistrict(position);
+        if (district !== undefined && outerDistrict(previous.residents[index]!.position) !== district) entered.add(district);
+        const { pose } = residentGesture(resident, current.elapsed!);
+        if (pose) poses.add(pose);
+      });
+    }
+    expect(entered).toEqual(new Set([12, 13, 14, 15]));
+    expect(visited.size).toBe(17); // The remaining two are player-controlled shared-home entrances.
+    expect([...poses]).toEqual(expect.arrayContaining(['wave', 'sit', 'book', 'phone', 'peek', 'nod', 'sway']));
   });
 
   it('spreads the dense fixture and keeps motion inside walkable cells', () => {

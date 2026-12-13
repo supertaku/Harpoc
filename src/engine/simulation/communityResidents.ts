@@ -53,7 +53,8 @@ export function createCommunityResidentSimulation(
 ): CommunityResidentSimulation {
   const navigation = createResidentSimulationContext(createNavigationGrid(map));
   const places = townPlaces(map, navigation.walkableDestinations);
-  const context = places.length ? { ...navigation, life: { places, groups } } : navigation;
+  const doorCells = new Set(navigation.navigationGrid.doorsteps);
+  const context = places.length ? { ...navigation, life: { places, groups }, doorCells } : navigation;
   const spawn = communitySpawnPoint(map);
   const nearbyWalkable = context.walkableDestinations
     .map((position, index) => ({ position, index, distance: distanceSquared(position, spawn) }))
@@ -63,7 +64,9 @@ export function createCommunityResidentSimulation(
   const edgeMarginY = map.tileSize.y * 3;
   const interiorWalkable = nearbyWalkable
     .filter(position => (
-      position.x >= map.bounds.x + edgeMarginX
+      !doorCells.has(Math.floor((position.y - map.bounds.y) / map.tileSize.y) * map.columns
+        + Math.floor((position.x - map.bounds.x) / map.tileSize.x))
+      && position.x >= map.bounds.x + edgeMarginX
       && position.x <= map.bounds.x + map.bounds.width - edgeMarginX
       && position.y >= map.bounds.y + edgeMarginY
       && position.y <= map.bounds.y + map.bounds.height - edgeMarginY

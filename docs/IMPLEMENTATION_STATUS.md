@@ -6,6 +6,20 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Living town — 2026-12-13
+
+The [standalone Android evaluation APK](../apks/Harpoc-Living-Town-Evaluation-arm64.apk) uses the dense fixture of 120 fictional Residents. The default camera fits about 17 tiles along the short axis of the evaluation phone. Tap the area name to see the 16 destinations. Select a Resident and tap a bench, shop, performance or garden feature to request a visit. Home opens the shared room from the north house. Either home doorway also leads there, and Outside returns through the corresponding door.
+
+The hand-authored 160 × 213 map has 16,881 connected walkable cells, 65 crossings and 223 visit locations. Windrise to the north, Willow Lake to the west, East End to the east and Gull Key to the south share the town's navigation grid. Residents walk across the former perimeter without changing scenes or identity. A visible selected Resident crossing a boundary prompts a short camera move when the user is not gesturing. The outermost bounds remain finite. The long pier is the walkable connection to Gull Key.
+
+The private selection covers 350 definitions on 349 image paths. Each of the 36 building assets appears once. The selected adult layers include sitting, reading and phone frames. Nearby Residents can turn, greet, reply and dance together. The simulation checks nearby pairs twice a second, limits new routes to one per tick and reserves single-occupant entrances. Seventeen autonomous destinations use timed exterior visits with a brief hidden interval. Only the two shared-home doors switch to a furnished interior. The renderer clips the last steps at each sill, plays the matched opening and closing frames, and keeps hidden visitors out of hit testing. Free pedestrian routes can still cross each other.
+
+Find, Style and Home are icon buttons along the right edge. In the overview, Find sits above the map to leave all destination pins accessible. The bottom account card, Example Video fixture and demo reveal controls have been removed. Example Garden maintains the same dense population. Find still summons a Resident.
+
+Style opens a full-screen page for the selected Resident or the nearest available Resident to the center of the camera. Preview the look between the part controls, turn left or right, and toggle walking. The scrolling grid shows the active part. Apply confirms an in-memory change for one Resident. Cancel and Android Back discard the draft. World simulation pauses during editing. The preview waits for all layers to load and respects reduced motion.
+
+The versioned changes contain map and asset metadata. Purchased PNGs, generated art, APKs and phone captures remain local and ignored by Git. The full private selection would occupy about 35.4 MiB as uncompressed RGBA, excluding framework and GPU overhead. This is an estimate, not a device memory limit. The evaluation build does not enable credential persistence or change the production profile or vault gate. See the [verification report](TEST_REPORT.md) for device checks and test coverage.
+
 ## Community expansion — 2026-12-13
 
 The private [Android evaluation build](../apks/Harpoc-Community-Expansion-Evaluation-arm64.apk) uses the dense fixture of 120 fictional Residents. The 120 × 165 town covers 7.5 times the area of the original 44 × 60 map and has 10,233 connected walkable cells, 60 crossings and 148 visit destinations. Tap the current district at upper left, then tap a label or a location to visit. Search and summon still use Market Square. The two home entrances lead to the same furnished room. Other buildings serve as landmarks and outdoor destinations.

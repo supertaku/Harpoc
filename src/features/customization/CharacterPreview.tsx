@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Atlas, Canvas, FilterMode, Skia, useImage, type SkImage } from '@shopify/react-native-skia';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Appearance } from '../../contracts/appearance';
@@ -11,7 +11,8 @@ import { resolveResidentAnimationFrames } from '../../engine/animation/residentA
 import { applyMatchingAnimationLayers } from '../../engine/renderer/appearanceAnimation';
 import type { ResidentAnimationState } from '../../engine/animation/playback';
 import { appearancePreviewCache, appearancePreviewSpriteKey } from './appearancePreviewCache';
-import { palette, radii } from '../../ui/theme';
+import { palette } from '../../ui/theme';
+import { TownIcon } from '../../ui/TownIcon';
 
 const DIRECTIONS: readonly { readonly direction: AnimationDirection; readonly label: string }[] = [
   { direction: 'south', label: 'Front' },
@@ -21,43 +22,47 @@ const DIRECTIONS: readonly { readonly direction: AnimationDirection; readonly la
 ];
 const STATES: readonly ResidentAnimationState[] = ['idle', 'walk'];
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
-const PREVIEW_ANCHOR = { x: 80, y: 146 };
-const PREVIEW_SCALE = 4;
 
-interface PreviewSpriteProps {
-  readonly providerId: string;
-  readonly layer: CharacterLayer;
-  readonly body: AssetDefinition;
+// Retain one decoded image per visible layer while the scrolling thumbnail
+// cache turns over. Never draw a half-loaded outfit, even after a shuffle.
+type Sheet = { path: string; image: SkImage };
+function SheetLoader({ providerId, layer, onReady }: {
+  providerId: string;
+  layer: CharacterLayer;
+  onReady: (slot: string, sheet: Sheet) => void;
+}) {
+  const { dimensions, texturePath, id } = layer.definition;
+  const key = providerId + ':' + texturePath;
+  const withinLimit = dimensions.width * dimensions.height * 4 <= MAX_TEXTURE_DECODED_RGBA_BYTES;
+  const [cached] = useState(() => withinLimit ? appearancePreviewCache.get(key) : undefined);
+  const loaded = useImage(withinLimit && !cached ? textureSourceFor(providerId, id) ?? null : null);
+  const image = cached ?? loaded;
+  useEffect(() => {
+    if (!image) return;
+    if (!cached) appearancePreviewCache.set(key, image);
+    onReady(layer.layer, { path: texturePath, image });
+  }, [cached, image, key, layer.layer, onReady, texturePath]);
+  return null;
 }
 
-function PreviewSprite({ providerId, layer, body }: PreviewSpriteProps) {
+function PreviewSprite({ layer, body, anchor, scale, image }: {
+  scale: number;
+  anchor: { x: number; y: number };
+  image: SkImage;
+  layer: CharacterLayer;
+  body: AssetDefinition;
+}) {
   const definition = layer.definition;
-  const cacheKey = `${providerId}:${definition.texturePath}`;
-  const estimatedDecodedBytes = definition.dimensions.width * definition.dimensions.height * 4;
-  const withinDecodeLimit = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES;
-  const cachedImage = withinDecodeLimit ? appearancePreviewCache.get(cacheKey) : undefined;
-  const source = definition && withinDecodeLimit && !cachedImage
-    ? textureSourceFor(providerId, definition.id) ?? null
-    : null;
-  const loadedImage = useImage(source);
-  const image: SkImage | undefined = cachedImage ?? loadedImage ?? undefined;
-
-  useEffect(() => {
-    if (!cachedImage && loadedImage && withinDecodeLimit) appearancePreviewCache.set(cacheKey, loadedImage);
-  }, [cacheKey, cachedImage, loadedImage, withinDecodeLimit]);
-
-  if (!image || !withinDecodeLimit) return null;
-
   const placement = layer.layer === 'body'
-    ? placeAsset(definition, PREVIEW_ANCHOR, PREVIEW_SCALE)
-    : placeCharacterLayer(body, definition, PREVIEW_ANCHOR, PREVIEW_SCALE);
+    ? placeAsset(definition, anchor, scale)
+    : placeCharacterLayer(body, definition, anchor, scale);
   const frame = placement.source ?? assetFrame(definition);
 
   return (
     <Atlas
       image={image}
       sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
-      transforms={[Skia.RSXform(PREVIEW_SCALE, 0, placement.x, placement.y)]}
+      transforms={[Skia.RSXform(scale, 0, placement.x, placement.y)]}
       sampling={PIXEL_SAMPLING}
     />
   );
@@ -122,22 +127,44 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
     [animation, resolution.layers],
   );
   const body = resolution.layers.find((layer) => layer.layer === 'body')?.definition;
-  const canChoosePose = supportedDirections.length > 0;
+  const [sheets, setSheets] = useState<Record<string, Sheet>>({});
+  const onReady = useCallback((slot: string, sheet: Sheet) => {
+    setSheets(current => ({ ...current, [slot]: sheet }));
+  }, []);
+  const ready = layers.every(({ layer, definition }) => sheets[layer]?.path === definition.texturePath);
+  const [stage, setStage] = useState({ width: 0, height: 0 });
+  const anchor = { x: Math.round(stage.width / 2), y: Math.round(stage.height * 0.89) };
+  const frame = body && assetFrame(body);
+  const scale = frame ? Math.max(1, Math.floor(Math.min(
+    (stage.width - 8) / frame.width, anchor.y / frame.height, 11,
+  ))) : 1;
+  function rotate(step: number) {
+    const index = supportedDirections.findIndex((d) => d.direction === direction);
+    setDirection(supportedDirections[(index + step + supportedDirections.length) % supportedDirections.length]!.direction);
+  }
 
   return (
     <View
       accessibilityLabel={`Character preview, ${DIRECTIONS.find((option) => option.direction === direction)?.label ?? 'front'} direction, ${state}`}
       style={styles.card}
     >
-      <View style={styles.stage}>
-        {body ? (
-          <Canvas style={styles.canvas}>
+      <View style={styles.stage} onLayout={({ nativeEvent: { layout } }) =>
+        setStage({ width: layout.width, height: layout.height })}>
+        <View style={styles.plinth}><View style={styles.shadow} /></View>
+        {layers.map(layer => (
+          <SheetLoader key={appearancePreviewSpriteKey(manifest.pack.id, layer.layer, layer.definition.texturePath)}
+            providerId={manifest.pack.id} layer={layer} onReady={onReady} />
+        ))}
+        {body ? ready && (
+          <Canvas style={StyleSheet.absoluteFill}>
             {layers.map((layer) => (
               <PreviewSprite
                 key={appearancePreviewSpriteKey(manifest.pack.id, layer.layer, layer.definition.texturePath)}
-                providerId={manifest.pack.id}
+                image={sheets[layer.layer]!.image}
                 layer={layer}
                 body={body}
+                anchor={anchor}
+                scale={scale}
               />
             ))}
           </Canvas>
@@ -145,54 +172,36 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
           <Text style={styles.emptyText}>No character preview is available in this pack.</Text>
         )}
       </View>
-      {canChoosePose ? (
-        <>
-          <View style={styles.controls} accessibilityLabel="Preview direction">
-            {DIRECTIONS.filter(({ direction: candidate }) =>
-              supportedDirections.some((option) => option.direction === candidate)).map(({ direction: candidate, label }) => (
-              <Pressable
-                key={candidate}
-                accessibilityRole="button"
-                accessibilityLabel={`Preview direction: ${label}`}
-                accessibilityState={{ selected: direction === candidate }}
-                onPress={() => setDirection(candidate)}
-                style={[styles.control, direction === candidate && styles.controlSelected]}
-              >
-                <Text style={[styles.controlText, direction === candidate && styles.controlTextSelected]}>{label}</Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.controls} accessibilityLabel="Preview animation">
-            {STATES.map((candidate) => (
-              <Pressable
-                key={candidate}
-                accessibilityRole="button"
-                accessibilityLabel={`Preview ${candidate} animation`}
-                accessibilityState={{ selected: state === candidate }}
-                onPress={() => setState(candidate)}
-                style={[styles.control, styles.stateControl, state === candidate && styles.controlSelected]}
-              >
-                <Text style={[styles.controlText, state === candidate && styles.controlTextSelected]}>{candidate}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </>
-      ) : null}
-      {reduceMotion ? <Text style={styles.motionNote}>Motion preview paused</Text> : null}
+      {supportedDirections.length > 0 && (
+        <View style={styles.controls}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Turn left" onPress={() => rotate(-1)} style={styles.turn}>
+            <TownIcon name="previous" size={20} />
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={state === 'idle' ? 'Preview walking' : 'Preview standing'}
+            disabled={reduceMotion} accessibilityState={{ disabled: reduceMotion, selected: state === 'walk' }}
+            style={[styles.pose, state === 'walk' && styles.walking]}
+            onPress={() => setState(state === 'idle' ? 'walk' : 'idle')}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.poseText}>{reduceMotion ? 'Still' : state === 'idle' ? 'Walk' : 'Stand'}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Turn right" onPress={() => rotate(1)} style={styles.turn}>
+            <TownIcon name="next" size={20} />
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 10, borderWidth: 1, borderColor: palette.borderStrong, borderRadius: radii.card, backgroundColor: palette.surfaceInteractiveDeep },
-  stage: { minHeight: 152, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderRadius: radii.control, backgroundColor: palette.surface },
-  canvas: { width: 160, height: 152 },
-  emptyText: { color: '#A9B6B2', fontSize: 12 },
-  controls: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 6 },
-  control: { minWidth: 54, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 8, paddingVertical: 6, borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.control, backgroundColor: palette.surfaceRaised },
-  stateControl: { minWidth: 78 },
-  controlSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
-  controlText: { color: palette.textSecondary, fontSize: 10, fontWeight: '700' },
-  controlTextSelected: { color: palette.accentText },
-  motionNote: { color: '#A9B6B2', fontSize: 10, textAlign: 'center' },
+  card: { flex: 1, alignItems: 'center', paddingBottom: 12 },
+  stage: { flex: 1, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  plinth: { position: 'absolute', bottom: '4%', width: '92%', maxWidth: 246, height: '14%', borderRadius: 1000,
+    borderBottomWidth: 6, borderColor: '#92B995', backgroundColor: '#F4F5D6', alignItems: 'center', justifyContent: 'center' },
+  shadow: { width: '55%', height: '46%', backgroundColor: '#D1DCB6', borderRadius: 1000 },
+  emptyText: { color: palette.canvas, fontSize: 12 },
+  controls: { flexDirection: 'row', alignItems: 'center', maxWidth: 190, backgroundColor: '#FCFAE9', borderRadius: 28 },
+  turn: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
+  pose: { flex: 1, height: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 22 },
+  walking: { backgroundColor: palette.accentText },
+  poseText: { color: palette.canvas, fontWeight: '800', fontSize: 14 },
 });

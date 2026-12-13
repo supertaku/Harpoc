@@ -25,7 +25,7 @@ describe('market square', () => {
       }
     }
     expect(reachable.size).toBe(context.walkableDestinations.length);
-    expect(findPath(grid, spawn, { x: 200, y: 2408 })).not.toBeNull();
+    expect(findPath(grid, spawn, { x: 520, y: 2728 })).not.toBeNull();
     for (const place of life.places) {
       for (const spot of place.spots) {
         expect(reachable.has(cell(spot))).toBe(true);
@@ -38,7 +38,9 @@ describe('market square', () => {
     const visits = members.map((id, i) => chooseVisit(life, id, i, 2000, i / 4, reserved));
     expect(reserved.size).toBe(4);
     expect(visits.every(v => v?.activity === 'chat')).toBe(true);
-    const cartId = destinationAt(map, { x: 960, y: 1003 });
+    expect(new Set(visits.map(v => v?.destination.y)).size).toBeGreaterThan(1);
+    expect(visits.map(v => v?.destination)).not.toContainEqual(communitySpawnPoint(map));
+    const cartId = destinationAt(map, { x: 1280, y: 1323 });
     const cart = life.places.find(p => p.object.id === cartId);
     expect(cart?.activity).toBe('shop');
     expect(chooseVisit(life, 'a', 0, 2000, 0, reserved, cart!.object.id)?.activity).toBe('shop');

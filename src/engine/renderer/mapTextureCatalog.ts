@@ -109,6 +109,8 @@ function getRequestedMapAssetIds(map: WorldMap): readonly string[] {
 
     for (const object of layer.objects) {
       if (object.geometry.kind === 'tile') requestedIds.add(object.geometry.assetId);
+      const door = object.properties.doorAsset;
+      if (typeof door === 'string') requestedIds.add(door);
     }
   }
 

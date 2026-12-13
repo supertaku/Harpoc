@@ -3,8 +3,26 @@ import type { Appearance } from '../../../src/contracts/appearance';
 import {
   resetAppearanceDraft,
   selectResidentAppearance,
+  styleTarget,
   updateAppearanceForResident,
 } from '../../../src/features/customization/appearanceState';
+
+describe('styleTarget', () => {
+  const center = { x: 300, y: 100 };
+  const targets = [
+    { id: 'a', position: { x: 100, y: 100 } },
+    { id: 'b', position: { x: 300, y: 115 } },
+  ];
+  it('prefers an explicit selection, otherwise choosing the closest hit target', () => {
+    expect(styleTarget('a', targets, targets, center)).toBe('a');
+    expect(styleTarget(null, targets, targets, center)).toBe('b');
+  });
+  it('ignores old selections and hit targets when entering a new scene', () => {
+    expect(styleTarget('b', [{ id: 'a' }], targets, center)).toBe('a');
+    expect(styleTarget(null, [{ id: 'c' }], targets, center)).toBe('c');
+    expect(styleTarget('a', [], targets, center)).toBeNull();
+  });
+});
 
 const residentOneOriginal: Appearance = {
   id: 'appearance-one-original',

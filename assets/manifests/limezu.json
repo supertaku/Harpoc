@@ -41,6 +41,19 @@
       }
     },
     {
+      "id": "building.town.bait",
+      "category": "building",
+      "texturePath": "town/bait.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
+      }
+    },
+    {
       "id": "building.town.beacon",
       "category": "building",
       "texturePath": "town/beacon.png",
@@ -54,16 +67,29 @@
       }
     },
     {
-      "id": "building.town.bungalow",
+      "id": "building.town.bread",
       "category": "building",
-      "texturePath": "town/bungalow.png",
+      "texturePath": "town/bread.png",
       "dimensions": {
-        "width": 128,
-        "height": 128
+        "width": 112,
+        "height": 80
       },
       "anchor": {
-        "x": 64,
-        "y": 128
+        "x": 56,
+        "y": 80
+      }
+    },
+    {
+      "id": "building.town.brick",
+      "category": "building",
+      "texturePath": "town/brick.png",
+      "dimensions": {
+        "width": 96,
+        "height": 192
+      },
+      "anchor": {
+        "x": 48,
+        "y": 192
       }
     },
     {
@@ -90,6 +116,19 @@
       "anchor": {
         "x": 48,
         "y": 96
+      }
+    },
+    {
+      "id": "building.town.chapel",
+      "category": "building",
+      "texturePath": "town/chapel.png",
+      "dimensions": {
+        "width": 288,
+        "height": 256
+      },
+      "anchor": {
+        "x": 144,
+        "y": 256
       }
     },
     {
@@ -145,6 +184,32 @@
       }
     },
     {
+      "id": "building.town.foodshop",
+      "category": "building",
+      "texturePath": "town/foodshop.png",
+      "dimensions": {
+        "width": 112,
+        "height": 192
+      },
+      "anchor": {
+        "x": 56,
+        "y": 192
+      }
+    },
+    {
+      "id": "building.town.garage",
+      "category": "building",
+      "texturePath": "town/garage.png",
+      "dimensions": {
+        "width": 272,
+        "height": 176
+      },
+      "anchor": {
+        "x": 136,
+        "y": 176
+      }
+    },
+    {
       "id": "building.town.gelato",
       "category": "building",
       "texturePath": "town/gelato.png",
@@ -168,6 +233,19 @@
       "anchor": {
         "x": 64,
         "y": 112
+      }
+    },
+    {
+      "id": "building.town.gym",
+      "category": "building",
+      "texturePath": "town/gym.png",
+      "dimensions": {
+        "width": 112,
+        "height": 80
+      },
+      "anchor": {
+        "x": 56,
+        "y": 80
       }
     },
     {
@@ -210,6 +288,19 @@
       }
     },
     {
+      "id": "building.town.loft",
+      "category": "building",
+      "texturePath": "town/loft.png",
+      "dimensions": {
+        "width": 224,
+        "height": 256
+      },
+      "anchor": {
+        "x": 112,
+        "y": 256
+      }
+    },
+    {
       "id": "building.town.mall",
       "category": "building",
       "texturePath": "town/mall.png",
@@ -220,6 +311,19 @@
       "anchor": {
         "x": 144,
         "y": 192
+      }
+    },
+    {
+      "id": "building.town.mushroom",
+      "category": "building",
+      "texturePath": "town/mushroom.png",
+      "dimensions": {
+        "width": 96,
+        "height": 128
+      },
+      "anchor": {
+        "x": 48,
+        "y": 128
       }
     },
     {
@@ -236,6 +340,19 @@
       }
     },
     {
+      "id": "building.town.parlor",
+      "category": "building",
+      "texturePath": "town/parlor.png",
+      "dimensions": {
+        "width": 112,
+        "height": 80
+      },
+      "anchor": {
+        "x": 56,
+        "y": 80
+      }
+    },
+    {
       "id": "building.town.post",
       "category": "building",
       "texturePath": "town/post.png",
@@ -249,16 +366,16 @@
       }
     },
     {
-      "id": "building.town.red",
+      "id": "building.town.power",
       "category": "building",
-      "texturePath": "town/red.png",
+      "texturePath": "town/power.png",
       "dimensions": {
-        "width": 144,
-        "height": 208
+        "width": 112,
+        "height": 128
       },
       "anchor": {
-        "x": 72,
-        "y": 208
+        "x": 56,
+        "y": 128
       }
     },
     {
@@ -275,6 +392,19 @@
       }
     },
     {
+      "id": "building.town.shipbar",
+      "category": "building",
+      "texturePath": "town/shipbar.png",
+      "dimensions": {
+        "width": 112,
+        "height": 80
+      },
+      "anchor": {
+        "x": 56,
+        "y": 80
+      }
+    },
+    {
       "id": "building.town.sky",
       "category": "building",
       "texturePath": "town/sky.png",
@@ -288,16 +418,29 @@
       }
     },
     {
-      "id": "building.town.slate",
+      "id": "building.town.studio",
       "category": "building",
-      "texturePath": "town/slate.png",
+      "texturePath": "town/studio.png",
       "dimensions": {
-        "width": 192,
-        "height": 256
+        "width": 304,
+        "height": 288
       },
       "anchor": {
-        "x": 96,
-        "y": 256
+        "x": 152,
+        "y": 288
+      }
+    },
+    {
+      "id": "building.town.teahouse",
+      "category": "building",
+      "texturePath": "town/teahouse.png",
+      "dimensions": {
+        "width": 240,
+        "height": 224
+      },
+      "anchor": {
+        "x": 120,
+        "y": 224
       }
     },
     {
@@ -327,16 +470,16 @@
       }
     },
     {
-      "id": "building.town.villa",
+      "id": "building.town.walkup",
       "category": "building",
-      "texturePath": "town/villa.png",
+      "texturePath": "town/walkup.png",
       "dimensions": {
-        "width": 144,
-        "height": 208
+        "width": 96,
+        "height": 272
       },
       "anchor": {
-        "x": 72,
-        "y": 208
+        "x": 48,
+        "y": 272
       }
     },
     {
@@ -345,7 +488,7 @@
       "texturePath": "characters/adult/accessories/beanie.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -680,7 +823,7 @@
       "texturePath": "characters/adult/accessories/beard.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -1015,7 +1158,7 @@
       "texturePath": "characters/adult/accessories/chef-hat.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -1350,7 +1493,7 @@
       "texturePath": "characters/adult/accessories/detective-hat.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -1685,7 +1828,7 @@
       "texturePath": "characters/adult/accessories/glasses.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -2020,7 +2163,7 @@
       "texturePath": "characters/adult/accessories/medical-mask.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -2355,7 +2498,7 @@
       "texturePath": "characters/adult/accessories/monocle.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -2690,7 +2833,7 @@
       "texturePath": "characters/adult/accessories/mustache.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -3025,7 +3168,7 @@
       "texturePath": "characters/adult/accessories/party-cone.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -3360,7 +3503,7 @@
       "texturePath": "characters/adult/accessories/snapback.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -3695,7 +3838,7 @@
       "texturePath": "characters/adult/body/tone-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -4028,7 +4171,7 @@
       "texturePath": "characters/adult/body/tone-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -4365,7 +4508,7 @@
       "texturePath": "characters/adult/body/tone-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -4702,7 +4845,7 @@
       "texturePath": "characters/adult/body/tone-03.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -5039,7 +5182,7 @@
       "texturePath": "characters/adult/body/tone-04.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -5376,7 +5519,7 @@
       "texturePath": "characters/adult/body/tone-05.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -5713,7 +5856,7 @@
       "texturePath": "characters/adult/body/tone-06.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -6050,7 +6193,7 @@
       "texturePath": "characters/adult/body/tone-07.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -6387,7 +6530,7 @@
       "texturePath": "characters/adult/body/tone-08.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -6724,7 +6867,7 @@
       "texturePath": "characters/adult/body/tone-09.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -7061,7 +7204,7 @@
       "texturePath": "characters/adult/eyes/variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -7396,7 +7539,7 @@
       "texturePath": "characters/adult/eyes/variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -7731,7 +7874,7 @@
       "texturePath": "characters/adult/eyes/variant-03.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -8066,7 +8209,7 @@
       "texturePath": "characters/adult/eyes/variant-04.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -8401,7 +8544,7 @@
       "texturePath": "characters/adult/eyes/variant-05.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -8736,7 +8879,7 @@
       "texturePath": "characters/adult/eyes/variant-06.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -9071,7 +9214,7 @@
       "texturePath": "characters/adult/eyes/variant-07.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -9406,7 +9549,7 @@
       "texturePath": "characters/adult/hair/style-01-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -9741,7 +9884,7 @@
       "texturePath": "characters/adult/hair/style-01-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -10076,7 +10219,7 @@
       "texturePath": "characters/adult/hair/style-02-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -10411,7 +10554,7 @@
       "texturePath": "characters/adult/hair/style-02-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -10746,7 +10889,7 @@
       "texturePath": "characters/adult/hair/style-03-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -11081,7 +11224,7 @@
       "texturePath": "characters/adult/hair/style-03-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -11416,7 +11559,7 @@
       "texturePath": "characters/adult/hair/style-04-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -11751,7 +11894,7 @@
       "texturePath": "characters/adult/hair/style-04-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -12086,7 +12229,7 @@
       "texturePath": "characters/adult/hair/style-05-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -12421,7 +12564,7 @@
       "texturePath": "characters/adult/hair/style-05-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -12756,7 +12899,7 @@
       "texturePath": "characters/adult/hair/style-06-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -13091,7 +13234,7 @@
       "texturePath": "characters/adult/hair/style-06-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -13426,7 +13569,7 @@
       "texturePath": "characters/adult/hair/style-07-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -13761,7 +13904,7 @@
       "texturePath": "characters/adult/hair/style-07-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -14096,7 +14239,7 @@
       "texturePath": "characters/adult/hair/style-08-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -14431,7 +14574,7 @@
       "texturePath": "characters/adult/hair/style-08-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -14766,7 +14909,7 @@
       "texturePath": "characters/adult/hair/style-09-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -15101,7 +15244,7 @@
       "texturePath": "characters/adult/hair/style-09-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -15436,7 +15579,7 @@
       "texturePath": "characters/adult/hair/style-10-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -15771,7 +15914,7 @@
       "texturePath": "characters/adult/hair/style-10-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -16106,7 +16249,7 @@
       "texturePath": "characters/adult/hair/style-11-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -16441,7 +16584,7 @@
       "texturePath": "characters/adult/hair/style-11-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -16776,7 +16919,7 @@
       "texturePath": "characters/adult/hair/style-12-variant-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -17111,7 +17254,7 @@
       "texturePath": "characters/adult/hair/style-12-variant-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -17446,7 +17589,7 @@
       "texturePath": "characters/adult/outfits/full-style-01.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -17781,7 +17924,7 @@
       "texturePath": "characters/adult/outfits/full-style-02.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -18116,7 +18259,7 @@
       "texturePath": "characters/adult/outfits/full-style-03.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -18451,7 +18594,7 @@
       "texturePath": "characters/adult/outfits/full-style-04.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -18786,7 +18929,7 @@
       "texturePath": "characters/adult/outfits/full-style-05.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -19121,7 +19264,7 @@
       "texturePath": "characters/adult/outfits/full-style-06.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -19456,7 +19599,7 @@
       "texturePath": "characters/adult/outfits/full-style-07.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -19791,7 +19934,7 @@
       "texturePath": "characters/adult/outfits/full-style-08.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -20126,7 +20269,7 @@
       "texturePath": "characters/adult/outfits/full-style-09.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -20461,7 +20604,7 @@
       "texturePath": "characters/adult/outfits/full-style-10.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -20796,7 +20939,7 @@
       "texturePath": "characters/adult/outfits/full-style-11.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -21131,7 +21274,7 @@
       "texturePath": "characters/adult/outfits/full-style-12.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -21466,7 +21609,7 @@
       "texturePath": "characters/adult/outfits/full-style-13.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -21801,7 +21944,7 @@
       "texturePath": "characters/adult/outfits/full-style-14.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -22136,7 +22279,7 @@
       "texturePath": "characters/adult/outfits/full-style-15.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -22471,7 +22614,7 @@
       "texturePath": "characters/adult/outfits/full-style-16.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -22806,7 +22949,7 @@
       "texturePath": "characters/adult/outfits/full-style-17.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -23141,7 +23284,7 @@
       "texturePath": "characters/adult/outfits/full-style-18.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -23476,7 +23619,7 @@
       "texturePath": "characters/adult/outfits/full-style-19.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -23811,7 +23954,7 @@
       "texturePath": "characters/adult/outfits/full-style-20.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -24146,7 +24289,7 @@
       "texturePath": "characters/adult/outfits/full-style-21.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -24481,7 +24624,7 @@
       "texturePath": "characters/adult/outfits/full-style-22.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -24816,7 +24959,7 @@
       "texturePath": "characters/adult/outfits/full-style-23.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -25151,7 +25294,7 @@
       "texturePath": "characters/adult/outfits/full-style-24.png",
       "dimensions": {
         "width": 384,
-        "height": 64
+        "height": 224
       },
       "anchor": {
         "x": 8,
@@ -25525,6 +25668,19 @@
       }
     },
     {
+      "id": "environment.cascade.sheet",
+      "category": "environment",
+      "texturePath": "town/cascade.png",
+      "dimensions": {
+        "width": 288,
+        "height": 48
+      },
+      "anchor": {
+        "x": 144,
+        "y": 48
+      }
+    },
+    {
       "id": "environment.cat.sheet",
       "category": "environment",
       "texturePath": "town/cat.png",
@@ -25569,6 +25725,279 @@
       },
       "anchor": {
         "x": 288,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.donut.sheet",
+      "category": "environment",
+      "texturePath": "town/donut.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorbait.sheet",
+      "category": "environment",
+      "texturePath": "town/doorbait.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorbeacon.sheet",
+      "category": "environment",
+      "texturePath": "town/doorbeacon.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorbread.sheet",
+      "category": "environment",
+      "texturePath": "town/doorbread.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorcamper.sheet",
+      "category": "environment",
+      "texturePath": "town/doorcamper.png",
+      "dimensions": {
+        "width": 224,
+        "height": 48
+      },
+      "anchor": {
+        "x": 112,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.doorgym.sheet",
+      "category": "environment",
+      "texturePath": "town/doorgym.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorhardware.sheet",
+      "category": "environment",
+      "texturePath": "town/doorhardware.png",
+      "dimensions": {
+        "width": 448,
+        "height": 48
+      },
+      "anchor": {
+        "x": 224,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.doorhouse.sheet",
+      "category": "environment",
+      "texturePath": "town/doorhouse.png",
+      "dimensions": {
+        "width": 448,
+        "height": 48
+      },
+      "anchor": {
+        "x": 224,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.doorloft.sheet",
+      "category": "environment",
+      "texturePath": "town/doorloft.png",
+      "dimensions": {
+        "width": 672,
+        "height": 37
+      },
+      "anchor": {
+        "x": 336,
+        "y": 37
+      }
+    },
+    {
+      "id": "environment.doormall.sheet",
+      "category": "environment",
+      "texturePath": "town/doormall.png",
+      "dimensions": {
+        "width": 448,
+        "height": 48
+      },
+      "anchor": {
+        "x": 224,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.doormarket.sheet",
+      "category": "environment",
+      "texturePath": "town/doormarket.png",
+      "dimensions": {
+        "width": 224,
+        "height": 32
+      },
+      "anchor": {
+        "x": 112,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doormodern.sheet",
+      "category": "environment",
+      "texturePath": "town/doormodern.png",
+      "dimensions": {
+        "width": 448,
+        "height": 48
+      },
+      "anchor": {
+        "x": 224,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.dooroffice.sheet",
+      "category": "environment",
+      "texturePath": "town/dooroffice.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorparlor.sheet",
+      "category": "environment",
+      "texturePath": "town/doorparlor.png",
+      "dimensions": {
+        "width": 672,
+        "height": 32
+      },
+      "anchor": {
+        "x": 336,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorpost.sheet",
+      "category": "environment",
+      "texturePath": "town/doorpost.png",
+      "dimensions": {
+        "width": 448,
+        "height": 32
+      },
+      "anchor": {
+        "x": 224,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorpower.sheet",
+      "category": "environment",
+      "texturePath": "town/doorpower.png",
+      "dimensions": {
+        "width": 224,
+        "height": 32
+      },
+      "anchor": {
+        "x": 112,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorschool.sheet",
+      "category": "environment",
+      "texturePath": "town/doorschool.png",
+      "dimensions": {
+        "width": 896,
+        "height": 48
+      },
+      "anchor": {
+        "x": 448,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.doorsky.sheet",
+      "category": "environment",
+      "texturePath": "town/doorsky.png",
+      "dimensions": {
+        "width": 224,
+        "height": 32
+      },
+      "anchor": {
+        "x": 112,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.doorterrace.sheet",
+      "category": "environment",
+      "texturePath": "town/doorterrace.png",
+      "dimensions": {
+        "width": 672,
+        "height": 48
+      },
+      "anchor": {
+        "x": 336,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.dragon.sheet",
+      "category": "environment",
+      "texturePath": "town/dragon.png",
+      "dimensions": {
+        "width": 288,
+        "height": 48
+      },
+      "anchor": {
+        "x": 144,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.drinking.sheet",
+      "category": "environment",
+      "texturePath": "town/drinking.png",
+      "dimensions": {
+        "width": 256,
+        "height": 48
+      },
+      "anchor": {
+        "x": 128,
         "y": 48
       }
     },
@@ -25621,6 +26050,19 @@
       }
     },
     {
+      "id": "environment.flamingo.sheet",
+      "category": "environment",
+      "texturePath": "town/flamingo.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
       "id": "environment.fountain.sheet",
       "category": "environment",
       "texturePath": "town/fountain-sheet.png",
@@ -25653,6 +26095,19 @@
       "anchor": {
         "x": 96,
         "y": 32
+      }
+    },
+    {
+      "id": "environment.lantern.sheet",
+      "category": "environment",
+      "texturePath": "town/lantern.png",
+      "dimensions": {
+        "width": 192,
+        "height": 48
+      },
+      "anchor": {
+        "x": 96,
+        "y": 48
       }
     },
     {
@@ -25704,6 +26159,32 @@
       }
     },
     {
+      "id": "environment.shoal.sheet",
+      "category": "environment",
+      "texturePath": "town/shoal.png",
+      "dimensions": {
+        "width": 192,
+        "height": 16
+      },
+      "anchor": {
+        "x": 96,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.singer.sheet",
+      "category": "environment",
+      "texturePath": "town/singer.png",
+      "dimensions": {
+        "width": 96,
+        "height": 32
+      },
+      "anchor": {
+        "x": 48,
+        "y": 32
+      }
+    },
+    {
       "id": "environment.spring.sheet",
       "category": "environment",
       "texturePath": "town/spring.png",
@@ -25727,6 +26208,19 @@
       "anchor": {
         "x": 192,
         "y": 32
+      }
+    },
+    {
+      "id": "environment.trampoline.sheet",
+      "category": "environment",
+      "texturePath": "town/trampoline.png",
+      "dimensions": {
+        "width": 192,
+        "height": 80
+      },
+      "anchor": {
+        "x": 96,
+        "y": 80
       }
     },
     {
@@ -25990,6 +26484,19 @@
       }
     },
     {
+      "id": "prop.town.air",
+      "category": "prop",
+      "texturePath": "town/air.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
       "id": "prop.town.ambulance",
       "category": "prop",
       "texturePath": "town/ambulance.png",
@@ -26016,6 +26523,19 @@
       }
     },
     {
+      "id": "prop.town.antenna",
+      "category": "prop",
+      "texturePath": "town/antenna.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
       "id": "prop.town.apple",
       "category": "prop",
       "texturePath": "town/apple.png",
@@ -26026,19 +26546,6 @@
       "anchor": {
         "x": 16,
         "y": 32
-      }
-    },
-    {
-      "id": "prop.town.bakery",
-      "category": "prop",
-      "texturePath": "town/bakery.png",
-      "dimensions": {
-        "width": 80,
-        "height": 128
-      },
-      "anchor": {
-        "x": 40,
-        "y": 128
       }
     },
     {
@@ -26068,6 +26575,19 @@
       }
     },
     {
+      "id": "prop.town.barrel",
+      "category": "prop",
+      "texturePath": "town/barrel.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
       "id": "prop.town.basketball",
       "category": "prop",
       "texturePath": "town/basketball.png",
@@ -26084,6 +26604,19 @@
       "id": "prop.town.beachgate",
       "category": "prop",
       "texturePath": "town/beachgate.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.berrycart",
+      "category": "prop",
+      "texturePath": "town/berrycart.png",
       "dimensions": {
         "width": 48,
         "height": 48
@@ -26130,6 +26663,19 @@
       "anchor": {
         "x": 32,
         "y": 48
+      }
+    },
+    {
+      "id": "prop.town.bluebells",
+      "category": "prop",
+      "texturePath": "town/bluebells.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
       }
     },
     {
@@ -26250,6 +26796,19 @@
       }
     },
     {
+      "id": "prop.town.canopy",
+      "category": "prop",
+      "texturePath": "town/canopy.png",
+      "dimensions": {
+        "width": 128,
+        "height": 112
+      },
+      "anchor": {
+        "x": 64,
+        "y": 112
+      }
+    },
+    {
       "id": "prop.town.canvas",
       "category": "prop",
       "texturePath": "town/canvas.png",
@@ -26276,6 +26835,19 @@
       }
     },
     {
+      "id": "prop.town.cart",
+      "category": "prop",
+      "texturePath": "town/cart.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
       "id": "prop.town.castle",
       "category": "prop",
       "texturePath": "town/castle.png",
@@ -26285,6 +26857,19 @@
       },
       "anchor": {
         "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.catch",
+      "category": "prop",
+      "texturePath": "town/catch.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
         "y": 32
       }
     },
@@ -26367,6 +26952,32 @@
       }
     },
     {
+      "id": "prop.town.cooking",
+      "category": "prop",
+      "texturePath": "town/cooking.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.copse",
+      "category": "prop",
+      "texturePath": "town/copse.png",
+      "dimensions": {
+        "width": 112,
+        "height": 80
+      },
+      "anchor": {
+        "x": 56,
+        "y": 80
+      }
+    },
+    {
       "id": "prop.town.deck",
       "category": "prop",
       "texturePath": "town/deck.png",
@@ -26403,6 +27014,32 @@
       "anchor": {
         "x": 72,
         "y": 80
+      }
+    },
+    {
+      "id": "prop.town.fishingrod",
+      "category": "prop",
+      "texturePath": "town/fishingrod.png",
+      "dimensions": {
+        "width": 32,
+        "height": 64
+      },
+      "anchor": {
+        "x": 16,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.florist",
+      "category": "prop",
+      "texturePath": "town/florist.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
       }
     },
     {
@@ -26458,6 +27095,45 @@
       }
     },
     {
+      "id": "prop.town.garagesign",
+      "category": "prop",
+      "texturePath": "town/garagesign.png",
+      "dimensions": {
+        "width": 48,
+        "height": 96
+      },
+      "anchor": {
+        "x": 24,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.gardenbird",
+      "category": "prop",
+      "texturePath": "town/gardenbird.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.gardentools",
+      "category": "prop",
+      "texturePath": "town/gardentools.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
       "id": "prop.town.goods",
       "category": "prop",
       "texturePath": "town/goods.png",
@@ -26468,6 +27144,19 @@
       "anchor": {
         "x": 24,
         "y": 48
+      }
+    },
+    {
+      "id": "prop.town.granite",
+      "category": "prop",
+      "texturePath": "town/granite.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
       }
     },
     {
@@ -26575,6 +27264,19 @@
       }
     },
     {
+      "id": "prop.town.lanternpost",
+      "category": "prop",
+      "texturePath": "town/lanternpost.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
       "id": "prop.town.lemonade",
       "category": "prop",
       "texturePath": "town/lemonade.png",
@@ -26585,6 +27287,19 @@
       "anchor": {
         "x": 16,
         "y": 48
+      }
+    },
+    {
+      "id": "prop.town.lilies",
+      "category": "prop",
+      "texturePath": "town/lilies.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
       }
     },
     {
@@ -26666,6 +27381,19 @@
       }
     },
     {
+      "id": "prop.town.morels",
+      "category": "prop",
+      "texturePath": "town/morels.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
       "id": "prop.town.news",
       "category": "prop",
       "texturePath": "town/news.png",
@@ -26705,6 +27433,19 @@
       }
     },
     {
+      "id": "prop.town.pads",
+      "category": "prop",
+      "texturePath": "town/pads.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
       "id": "prop.town.palm",
       "category": "prop",
       "texturePath": "town/palm.png",
@@ -26728,6 +27469,19 @@
       "anchor": {
         "x": 32,
         "y": 80
+      }
+    },
+    {
+      "id": "prop.town.pebble",
+      "category": "prop",
+      "texturePath": "town/pebble.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
       }
     },
     {
@@ -26887,6 +27641,19 @@
       }
     },
     {
+      "id": "prop.town.redflowers",
+      "category": "prop",
+      "texturePath": "town/redflowers.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
       "id": "prop.town.reed",
       "category": "prop",
       "texturePath": "town/reed.png",
@@ -26903,6 +27670,71 @@
       "id": "prop.town.rock",
       "category": "prop",
       "texturePath": "town/rock.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.roofa",
+      "category": "prop",
+      "texturePath": "town/roofa.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.roofb",
+      "category": "prop",
+      "texturePath": "town/roofb.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.roofc",
+      "category": "prop",
+      "texturePath": "town/roofc.png",
+      "dimensions": {
+        "width": 112,
+        "height": 112
+      },
+      "anchor": {
+        "x": 56,
+        "y": 112
+      }
+    },
+    {
+      "id": "prop.town.roofd",
+      "category": "prop",
+      "texturePath": "town/roofd.png",
+      "dimensions": {
+        "width": 112,
+        "height": 96
+      },
+      "anchor": {
+        "x": 56,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.rosepot",
+      "category": "prop",
+      "texturePath": "town/rosepot.png",
       "dimensions": {
         "width": 32,
         "height": 32
@@ -26952,6 +27784,45 @@
       }
     },
     {
+      "id": "prop.town.saplings",
+      "category": "prop",
+      "texturePath": "town/saplings.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.searock",
+      "category": "prop",
+      "texturePath": "town/searock.png",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "anchor": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.seaseat",
+      "category": "prop",
+      "texturePath": "town/seaseat.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
       "id": "prop.town.seats",
       "category": "prop",
       "texturePath": "town/seats.png",
@@ -26962,6 +27833,19 @@
       "anchor": {
         "x": 24,
         "y": 16
+      }
+    },
+    {
+      "id": "prop.town.sedum",
+      "category": "prop",
+      "texturePath": "town/sedum.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
       }
     },
     {
@@ -26991,6 +27875,19 @@
       }
     },
     {
+      "id": "prop.town.shed",
+      "category": "prop",
+      "texturePath": "town/shed.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
       "id": "prop.town.shell",
       "category": "prop",
       "texturePath": "town/shell.png",
@@ -27004,16 +27901,16 @@
       }
     },
     {
-      "id": "prop.town.shop",
+      "id": "prop.town.shorestone",
       "category": "prop",
-      "texturePath": "town/shop.png",
+      "texturePath": "town/shorestone.png",
       "dimensions": {
-        "width": 112,
-        "height": 144
+        "width": 16,
+        "height": 16
       },
       "anchor": {
-        "x": 56,
-        "y": 144
+        "x": 8,
+        "y": 16
       }
     },
     {
@@ -27043,6 +27940,19 @@
       }
     },
     {
+      "id": "prop.town.skiff",
+      "category": "prop",
+      "texturePath": "town/skiff.png",
+      "dimensions": {
+        "width": 80,
+        "height": 32
+      },
+      "anchor": {
+        "x": 40,
+        "y": 32
+      }
+    },
+    {
       "id": "prop.town.slide",
       "category": "prop",
       "texturePath": "town/slide.png",
@@ -27066,6 +27976,32 @@
       "anchor": {
         "x": 96,
         "y": 288
+      }
+    },
+    {
+      "id": "prop.town.solar",
+      "category": "prop",
+      "texturePath": "town/solar.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.spade",
+      "category": "prop",
+      "texturePath": "town/spade.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
       }
     },
     {
@@ -27108,6 +28044,19 @@
       }
     },
     {
+      "id": "prop.town.stoneangel",
+      "category": "prop",
+      "texturePath": "town/stoneangel.png",
+      "dimensions": {
+        "width": 80,
+        "height": 112
+      },
+      "anchor": {
+        "x": 40,
+        "y": 112
+      }
+    },
+    {
       "id": "prop.town.stump",
       "category": "prop",
       "texturePath": "town/stump.png",
@@ -27131,6 +28080,19 @@
       "anchor": {
         "x": 24,
         "y": 64
+      }
+    },
+    {
+      "id": "prop.town.sunflower",
+      "category": "prop",
+      "texturePath": "town/sunflower.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
       }
     },
     {
@@ -27264,6 +28226,19 @@
       }
     },
     {
+      "id": "prop.town.urn",
+      "category": "prop",
+      "texturePath": "town/urn.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
       "id": "prop.town.van",
       "category": "prop",
       "texturePath": "town/van.png",
@@ -27274,6 +28249,19 @@
       "anchor": {
         "x": 48,
         "y": 64
+      }
+    },
+    {
+      "id": "prop.town.vent",
+      "category": "prop",
+      "texturePath": "town/vent.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "anchor": {
+        "x": 16,
+        "y": 16
       }
     },
     {
@@ -27303,6 +28291,32 @@
       }
     },
     {
+      "id": "prop.town.watertower",
+      "category": "prop",
+      "texturePath": "town/watertower.png",
+      "dimensions": {
+        "width": 48,
+        "height": 112
+      },
+      "anchor": {
+        "x": 24,
+        "y": 112
+      }
+    },
+    {
+      "id": "prop.town.whale",
+      "category": "prop",
+      "texturePath": "town/whale.png",
+      "dimensions": {
+        "width": 64,
+        "height": 32
+      },
+      "anchor": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    {
       "id": "prop.town.white",
       "category": "prop",
       "texturePath": "town/white.png",
@@ -27313,6 +28327,32 @@
       "anchor": {
         "x": 16,
         "y": 16
+      }
+    },
+    {
+      "id": "prop.town.windmill",
+      "category": "prop",
+      "texturePath": "town/windmill.png",
+      "dimensions": {
+        "width": 96,
+        "height": 160
+      },
+      "anchor": {
+        "x": 48,
+        "y": 160
+      }
+    },
+    {
+      "id": "prop.town.wood",
+      "category": "prop",
+      "texturePath": "town/wood.png",
+      "dimensions": {
+        "width": 128,
+        "height": 80
+      },
+      "anchor": {
+        "x": 64,
+        "y": 80
       }
     },
     {
@@ -27393,6 +28433,110 @@
       "dimensions": {
         "width": 32,
         "height": 32
+      }
+    },
+    {
+      "id": "terrain.town.banke",
+      "category": "terrain",
+      "texturePath": "town/banke.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.bankn",
+      "category": "terrain",
+      "texturePath": "town/bankn.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.bankne",
+      "category": "terrain",
+      "texturePath": "town/bankne.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.banknw",
+      "category": "terrain",
+      "texturePath": "town/banknw.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.banks",
+      "category": "terrain",
+      "texturePath": "town/banks.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.bankse",
+      "category": "terrain",
+      "texturePath": "town/bankse.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.banksw",
+      "category": "terrain",
+      "texturePath": "town/banksw.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.town.bankw",
+      "category": "terrain",
+      "texturePath": "town/bankw.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
       }
     },
     {

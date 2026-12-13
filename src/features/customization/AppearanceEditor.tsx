@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react';
-import { Atlas, Canvas, FilterMode, Skia, useImage } from '@shopify/react-native-skia';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Atlas, Canvas, FilterMode, Path, Skia, useImage } from '@shopify/react-native-skia';
+import { Animated, Easing, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Appearance } from '../../contracts/appearance';
 import type { AssetDefinition, AssetManifest } from '../../assets/types';
 import {
@@ -18,10 +19,13 @@ import { assetLabel } from './appearanceLabels';
 import { resetAppearanceDraft } from './appearanceState';
 import { CharacterPreview } from './CharacterPreview';
 import { palette, radii } from '../../ui/theme';
+import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
+import { Artwork } from '../../ui/TownControls';
 
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
 
 export interface AppearanceEditorProps {
+  readonly residentLabel: string;
   readonly manifest: AssetManifest;
   readonly appearance: Appearance;
   readonly resetAppearance: Appearance;
@@ -38,13 +42,14 @@ interface Choice {
   readonly asset?: AssetDefinition;
 }
 
-interface ChoiceGroupProps {
+interface Part {
+  readonly icon: TownGlyph;
+  readonly paletteAsset?: AssetDefinition;
   readonly title: string;
   readonly options: readonly Choice[];
   readonly selectedId: string | null;
   readonly onSelect: (id: string | null) => void;
-  readonly noneLabel?: string;
-  readonly providerId: string;
+  readonly optional?: boolean;
 }
 
 function optionChoices(assets: readonly AssetDefinition[]): readonly Choice[] {
@@ -56,6 +61,27 @@ function updatePalette(appearance: Appearance, assetId: string, palette: string 
   if (palette === null) delete selections[assetId];
   else selections[assetId] = palette;
   return { ...appearance, paletteSelections: selections };
+}
+
+function Sky({ still }: { still: boolean }) {
+  const drift = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (still) return;
+    const move = (toValue: number) => Animated.timing(drift, {
+      toValue, duration: 9000, easing: Easing.inOut(Easing.sin), useNativeDriver: true, isInteraction: false,
+    });
+    const breeze = Animated.loop(Animated.sequence([move(12), move(0)]));
+    breeze.start();
+    return () => breeze.stop();
+  }, [drift, still]);
+  return <Animated.View pointerEvents="none" style={[styles.sky, { transform: [{ translateX: drift }] }]}>
+    <Canvas style={{ width: 90, height: 44 }}>
+      <Path color="#EAF7EB" path="M0 38V30H9V22H21V11H30V5H50V11H57V20H73V29H85V38Z" />
+    </Canvas>
+    <Canvas style={{ width: 75, height: 38 }}>
+      <Path color="#EAF7EB" path="M0 25V19H12V12H27V5H45V12H51V18H62V25Z" />
+    </Canvas>
+  </Animated.View>;
 }
 
 function ChoiceTile({
@@ -73,7 +99,7 @@ function ChoiceTile({
 }) {
   const asset = choice.asset;
   const cacheKey = asset ? `${providerId}:${asset.texturePath}` : '';
-  const cachedImage = asset ? appearancePreviewCache.get(cacheKey) : undefined;
+  const [cachedImage] = useState(() => asset ? appearancePreviewCache.get(cacheKey) : undefined);
   const estimatedDecodedBytes = asset ? asset.dimensions.width * asset.dimensions.height * 4 : Number.POSITIVE_INFINITY;
   const withinDecodeLimit = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES;
   const source = asset && withinDecodeLimit && !cachedImage ? textureSourceFor(providerId, choice.id) ?? null : null;
@@ -88,11 +114,21 @@ function ChoiceTile({
   // Each premium part lives inside a whole character frame. Crop transparent padding
   // so the differences between eye colors and outfits remain visible on a phone.
   const part = providerId === 'limezu' ? asset?.id.split('.')[1] : null;
-  const frame = sourceFrame && sourceFrame.height === 32 && part === 'eyes'
-    ? { x: sourceFrame.x + 4, y: sourceFrame.y + 17, width: 8, height: 8 }
-    : sourceFrame && sourceFrame.height === 32 && (part === 'hair' || part === 'outfit')
-      ? { ...sourceFrame, y: sourceFrame.y + (part === 'hair' ? 8 : 16), height: 16 }
-      : sourceFrame;
+  let frame = sourceFrame;
+  if (sourceFrame?.height === 32 && part) {
+    const crop = (x: number, y: number, width: number, height: number) =>
+      ({ x: sourceFrame.x + x, y: sourceFrame.y + y, width, height });
+    if (part === 'eyes') frame = crop(4, 17, 8, 8);
+    if (part === 'hair') frame = crop(0, 7, 16, 17);
+    if (part === 'outfit') frame = crop(1, 21, 14, 11);
+    if (part === 'body') frame = crop(0, 9, 16, 23);
+    if (part === 'accessory') {
+      if (/\.(chef-hat|party-cone)$/.test(choice.id)) frame = crop(1, 0, 14, 17);
+      else if (/\.(beanie|detective-hat|snapback)$/.test(choice.id)) frame = crop(0, 6, 16, 15);
+      else if (choice.id.endsWith('.monocle')) frame = crop(6, 18, 8, 9);
+      else frame = crop(2, 17, 12, 11);
+    }
+  }
   const scale = frame ? Math.min(40 / frame.width, 44 / frame.height) : 1;
   const left = frame ? (44 - frame.width * scale) / 2 : 0;
   const top = frame ? (46 - frame.height * scale) / 2 : 0;
@@ -103,7 +139,7 @@ function ChoiceTile({
       accessibilityLabel={`${title}: ${choice.label}`}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.choice, selected && styles.choiceSelected]}
+      style={[styles.choice, styles.tile, selected && styles.choiceSelected]}
     >
       <View style={styles.thumbnail}>
         {image && frame ? (
@@ -121,49 +157,6 @@ function ChoiceTile({
       </View>
       {(!choice.asset || providerId !== 'limezu') && <Text numberOfLines={2} style={[styles.choiceText, selected && styles.choiceTextSelected]}>{choice.label}</Text>}
     </Pressable>
-  );
-}
-
-function ChoiceGroup({ title, options, selectedId, onSelect, noneLabel, providerId }: ChoiceGroupProps) {
-  if (options.length === 0) {
-    return (
-      <View style={styles.group}>
-        <Text accessibilityRole="header" style={styles.groupTitle}>{title}</Text>
-        <Text style={styles.emptyText}>No {title.toLowerCase()} options are available in this pack.</Text>
-      </View>
-    );
-  }
-
-  const choices = [
-    ...(noneLabel ? [{ id: '', label: noneLabel } as Choice] : []),
-    ...options,
-  ];
-
-  return (
-    <View style={styles.group}>
-      <Text accessibilityRole="header" style={styles.groupTitle}>{title}</Text>
-      <FlatList
-        horizontal
-        data={choices}
-        keyExtractor={(choice) => choice.id || 'none'}
-        renderItem={({ item }) => (
-          <ChoiceTile
-            choice={item}
-            selected={(item.id || null) === selectedId}
-            providerId={providerId}
-            title={title}
-            onPress={() => onSelect(item.id || null)}
-          />
-        )}
-        contentContainerStyle={styles.choiceList}
-        showsHorizontalScrollIndicator={false}
-        initialNumToRender={5}
-        maxToRenderPerBatch={5}
-        windowSize={3}
-        removeClippedSubviews
-        nestedScrollEnabled
-      />
-    </View>
   );
 }
 
@@ -206,7 +199,7 @@ function PaletteGroup({
   );
 }
 
-export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraftChange, onConfirm, onCancel, reduceMotion = false, paused = false }: AppearanceEditorProps) {
+export function AppearanceEditor({ residentLabel, manifest, appearance, resetAppearance, onDraftChange, onConfirm, onCancel, reduceMotion = false, paused = false }: AppearanceEditorProps) {
   const bodies = useMemo(() => getCharacterBodyOptions(manifest), [manifest]);
   const selectedBody = bodies.find((asset) => asset.id === appearance.bodyAssetId) ?? bodies[0];
   const bodyType = selectedBody?.bodyType;
@@ -243,142 +236,143 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
     onDraftChange({ ...appearance, accessoryAssetIds: selectedId ? [...retained, selectedId] : retained });
   };
 
+  const parts: Part[] = [
+    { title: premium ? 'Skin' : 'Body', icon: 'skin', options: optionChoices(bodies), selectedId: appearance.bodyAssetId,
+      paletteAsset: selectedBody, onSelect: id => { if (id) onDraftChange({ ...appearance, bodyAssetId: id }); } },
+    { title: 'Hair', icon: 'hair', options: optionChoices(hair), selectedId: selectedHair, optional: true,
+      paletteAsset: selectedHairAsset, onSelect: id => onDraftChange({ ...appearance, hairAssetIds: id ? [id] : [] }) },
+  ];
+  if (premium) {
+    parts.push(
+      { title: 'Eyes', icon: 'eyes', options: optionChoices(eyes), selectedId: selectedEye,
+        onSelect: id => { if (id) onDraftChange({ ...appearance, eyeAssetId: id }); } },
+      { title: 'Outfit', icon: 'outfit', options: optionChoices(fullOutfits), selectedId: selectedOutfit,
+        onSelect: id => { if (id) onDraftChange({ ...appearance, outfitAssetId: id }); } },
+      { title: 'Extras', icon: 'extras', options: optionChoices(accessories), selectedId: selectedAccessory, optional: true,
+        onSelect: id => updateAccessories('accessory', id) },
+    );
+  } else {
+    parts.push(
+      { title: 'Glasses', icon: 'glasses', options: optionChoices(glasses), selectedId: selectedGlasses, optional: true,
+        onSelect: id => updateAccessories('glasses', id) },
+      { title: 'Earrings', icon: 'earrings', options: optionChoices(earrings), selectedId: selectedEarrings, optional: true,
+        onSelect: id => updateAccessories('earrings', id) },
+      { title: 'Top', icon: 'outfit', options: optionChoices(tops), selectedId: appearance.topAssetId, paletteAsset: selectedTop,
+        onSelect: id => { if (id) onDraftChange({ ...appearance, topAssetId: id }); } },
+      { title: 'Pants', icon: 'pants', options: optionChoices(pants), selectedId: appearance.pantsAssetId, paletteAsset: selectedPants,
+        onSelect: id => { if (id) onDraftChange({ ...appearance, pantsAssetId: id }); } },
+      { title: 'Shoes', icon: 'footwear', options: optionChoices(footwear), selectedId: appearance.footwearAssetId, paletteAsset: selectedFootwear,
+        onSelect: id => { if (id) onDraftChange({ ...appearance, footwearAssetId: id }); } },
+    );
+  }
+
+  const [category, setCategory] = useState<TownGlyph>('outfit');
+  const part = parts.find(p => p.icon === category) ?? parts[0]!;
+  const choices = part.optional ? [{ id: '', label: 'None' }, ...part.options] : part.options;
+  const selectedIndex = choices.findIndex(item => item.id === (part.selectedId ?? ''));
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const available = height - insets.top - insets.bottom;
+  const compact = available < 710 || width < 360;
+  const rows = available >= 950 ? 3 : available >= 620 ? 2 : 1;
+  const columns = Math.min(7, Math.max(3, Math.floor((width - 24) / 72)));
+  const grid = useRef<FlatList<Choice>>(null);
+  const [revision, setRevision] = useState(0);
+  const selectedRow = Math.max(0, Math.floor(selectedIndex / columns));
+  // Align initial, shuffled and reset selections. A direct tile tap keeps
+  // the grid still so nearby choices remain under the user's finger.
+  const tapped = useRef(false);
+  useEffect(() => {
+    if (tapped.current) {
+      tapped.current = false;
+      return;
+    }
+    if (!choices.length) return;
+    const frame = requestAnimationFrame(() => grid.current?.scrollToIndex({
+      index: selectedRow, viewPosition: 0, animated: false,
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [columns, part.icon, revision, choices.length, selectedIndex, selectedRow]);
+  function replaceDraft(next: Appearance) {
+    onDraftChange(next);
+    setRevision(v => v + 1);
+  }
+  const split = Math.ceil(parts.length / 2);
+  const partButton = (item: Part) => {
+    const active = item.icon === part.icon;
+    return (
+      <Pressable key={item.icon} accessibilityRole="button" accessibilityState={{ selected: active }}
+        accessibilityLabel={item.title} onPress={() => setCategory(item.icon)}
+        style={[styles.part, compact && styles.compactPart, active && styles.activePart]}>
+        <TownIcon name={item.icon} color={active ? palette.canvas : palette.badge} size={compact ? 21 : 25} />
+        <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.partLabel, active && styles.activeLabel]}>{item.title}</Text>
+      </Pressable>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
-          <Text accessibilityRole="header" style={styles.title}>Wardrobe</Text>
+          <Text accessibilityRole="header" style={styles.title}>Style</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.resident}>{residentLabel}</Text>
         </View>
-        <View style={styles.headerActions}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance" onPress={() => onDraftChange(resetAppearanceDraft(appearance, resetAppearance))} style={styles.closeButton}>
-            <Text style={styles.closeText}>Reset</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance" onPress={() => onDraftChange(randomizeCharacterAppearance(manifest, appearance))} style={styles.closeButton}>
-            <Text style={styles.closeText}>Shuffle</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance"
+          onPress={() => replaceDraft(resetAppearanceDraft(appearance, resetAppearance))} style={styles.reset}>
+          <Text style={styles.resetText}>Reset</Text>
+        </Pressable>
+      </View>
+      <View style={styles.studio}>
+        {!compact && <Sky still={reduceMotion || paused} />}
+        <View pointerEvents="none" style={styles.grass} />
+        {premium && !compact && (
+          <View pointerEvents="none" style={styles.garden}>
+            <Artwork id="prop.town.bluebells" size={48} />
+            <Artwork id="prop.town.morels" size={42} />
+          </View>
+        )}
+        <View style={styles.rail}>{parts.slice(0, split).map(partButton)}</View>
+        <CharacterPreview appearance={appearance} manifest={manifest} reduceMotion={reduceMotion} paused={paused} />
+        <View style={styles.rail}>
+          {parts.slice(split).map(partButton)}
+          <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance"
+            onPress={() => replaceDraft(randomizeCharacterAppearance(manifest, appearance))}
+            style={[styles.part, compact && styles.compactPart, styles.shuffle]}>
+            <TownIcon name="shuffle" size={compact ? 21 : 25} />
+            <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.partLabel, styles.activeLabel]}>Shuffle</Text>
           </Pressable>
         </View>
       </View>
 
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <CharacterPreview appearance={appearance} manifest={manifest} reduceMotion={reduceMotion} paused={paused} />
-        <ChoiceGroup
-          providerId={manifest.pack.id}
-          title={premium ? 'Skin tone' : 'Body'}
-          options={optionChoices(bodies)}
-          selectedId={appearance.bodyAssetId}
-          onSelect={(id) => { if (id) onDraftChange({ ...appearance, bodyAssetId: id }); }}
+      <View style={[styles.tray, { height: 52 + rows * 80 }]}>
+        <View style={styles.trayHeading}>
+          <Text accessibilityRole="header" style={styles.trayTitle}>{part.title}</Text>
+          <Text numberOfLines={1} style={styles.current}>{choices[selectedIndex]?.label}</Text>
+        </View>
+        <FlatList
+          key={part.icon + columns}
+          style={styles.list}
+          numColumns={columns}
+          data={choices}
+          keyExtractor={item => item.id || 'none'}
+          ref={grid}
+          getItemLayout={(_, index) => ({ length: 80, offset: 80 * index, index })}
+          initialNumToRender={4}
+          windowSize={3}
+          columnWrapperStyle={styles.row}
+          renderItem={({ item }) => <ChoiceTile choice={item} title={part.title} providerId={manifest.pack.id}
+            selected={item.id === (part.selectedId ?? '')} onPress={() => {
+              tapped.current = item.id !== (part.selectedId ?? '');
+              part.onSelect(item.id || null);
+            }} />}
+          ListEmptyComponent={<Text style={styles.emptyText}>No options in this pack.</Text>}
+          ListFooterComponent={part.paletteAsset && (
+            <PaletteGroup title={part.title + ' color'} asset={part.paletteAsset}
+              selectedPalette={appearance.paletteSelections?.[part.paletteAsset.id]}
+              onSelect={color => onDraftChange(updatePalette(appearance, part.paletteAsset!.id, color))} />
+          )}
         />
-        <PaletteGroup
-          title="Skin color"
-          asset={selectedBody}
-          selectedPalette={appearance.paletteSelections?.[selectedBody?.id ?? '']}
-          onSelect={(palette) => { if (selectedBody) onDraftChange(updatePalette(appearance, selectedBody.id, palette)); }}
-        />
-
-        {premium ? (
-          <>
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Eyes"
-              options={optionChoices(eyes)}
-              selectedId={selectedEye}
-              onSelect={(id) => { if (id) onDraftChange({ ...appearance, eyeAssetId: id }); }}
-            />
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Full outfit"
-              options={optionChoices(fullOutfits)}
-              selectedId={selectedOutfit}
-              onSelect={(id) => { if (id) onDraftChange({ ...appearance, outfitAssetId: id }); }}
-            />
-          </>
-        ) : null}
-
-        <ChoiceGroup
-          providerId={manifest.pack.id}
-          title="Hair style"
-          options={optionChoices(hair)}
-          selectedId={selectedHair}
-          noneLabel="None"
-          onSelect={(id) => onDraftChange({ ...appearance, hairAssetIds: id ? [id] : [] })}
-        />
-        <PaletteGroup
-          title="Hair color"
-          asset={selectedHairAsset}
-          selectedPalette={selectedHair ? appearance.paletteSelections?.[selectedHair] : undefined}
-          onSelect={(palette) => { if (selectedHairAsset) onDraftChange(updatePalette(appearance, selectedHairAsset.id, palette)); }}
-        />
-
-        {premium ? (
-          <ChoiceGroup
-            providerId={manifest.pack.id}
-            title="Accessory"
-            options={optionChoices(accessories)}
-            selectedId={selectedAccessory}
-            noneLabel="None"
-            onSelect={(id) => updateAccessories('accessory', id)}
-          />
-        ) : (
-          <>
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Top"
-              options={optionChoices(tops)}
-              selectedId={appearance.topAssetId}
-              onSelect={(id) => { if (id) onDraftChange({ ...appearance, topAssetId: id }); }}
-            />
-            <PaletteGroup
-              title="Top color"
-              asset={selectedTop}
-              selectedPalette={appearance.paletteSelections?.[selectedTop?.id ?? '']}
-              onSelect={(palette) => { if (selectedTop) onDraftChange(updatePalette(appearance, selectedTop.id, palette)); }}
-            />
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Pants"
-              options={optionChoices(pants)}
-              selectedId={appearance.pantsAssetId}
-              onSelect={(id) => { if (id) onDraftChange({ ...appearance, pantsAssetId: id }); }}
-            />
-            <PaletteGroup
-              title="Pants color"
-              asset={selectedPants}
-              selectedPalette={appearance.paletteSelections?.[selectedPants?.id ?? '']}
-              onSelect={(palette) => { if (selectedPants) onDraftChange(updatePalette(appearance, selectedPants.id, palette)); }}
-            />
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Footwear"
-              options={optionChoices(footwear)}
-              selectedId={appearance.footwearAssetId}
-              onSelect={(id) => { if (id) onDraftChange({ ...appearance, footwearAssetId: id }); }}
-            />
-            <PaletteGroup
-              title="Footwear color"
-              asset={selectedFootwear}
-              selectedPalette={appearance.paletteSelections?.[selectedFootwear?.id ?? '']}
-              onSelect={(palette) => { if (selectedFootwear) onDraftChange(updatePalette(appearance, selectedFootwear.id, palette)); }}
-            />
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Glasses"
-              options={optionChoices(glasses)}
-              selectedId={selectedGlasses}
-              noneLabel="None"
-              onSelect={(id) => updateAccessories('glasses', id)}
-            />
-            <ChoiceGroup
-              providerId={manifest.pack.id}
-              title="Earrings"
-              options={optionChoices(earrings)}
-              selectedId={selectedEarrings}
-              noneLabel="None"
-              onSelect={(id) => updateAccessories('earrings', id)}
-            />
-          </>
-        )}
-      </ScrollView>
-
+      </View>
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel customization" onPress={onCancel} style={styles.cancelButton}>
           <Text style={styles.cancelText}>Cancel</Text>
@@ -399,28 +393,44 @@ export function AppearanceEditor({ manifest, appearance, resetAppearance, onDraf
 }
 
 const styles = StyleSheet.create({
-  container: { maxHeight: '90%', backgroundColor: palette.surfaceRaised, borderTopLeftRadius: radii.card, borderTopRightRadius: radii.card, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, paddingBottom: 12 },
-  headerCopy: { flex: 1, gap: 4 },
-  title: { color: palette.text, fontSize: 22, fontWeight: '800' },
-  headerActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 6, maxWidth: 190 },
-  closeButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 9, paddingVertical: 7, borderRadius: radii.control, borderWidth: 1, borderColor: palette.border },
-  closeText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
-  scroll: { flexShrink: 1 },
-  content: { paddingBottom: 8, gap: 14 },
+  container: { flex: 1, backgroundColor: '#C6E9DF' },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 10, gap: 12 },
+  headerCopy: { flex: 1 },
+  title: { color: palette.canvas, fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.6 },
+  resident: { color: '#375D56', fontSize: 14, fontWeight: '600' },
+  reset: { minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 18, backgroundColor: '#E7F6E9' },
+  resetText: { color: palette.canvas, fontSize: 14, fontWeight: '800' },
+  studio: { flex: 1, flexDirection: 'row', paddingHorizontal: 10, gap: 4 },
+  sky: { position: 'absolute', top: '6%', left: 19, right: 19, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  grass: { position: 'absolute', left: 0, right: 0, bottom: -30, height: '42%', backgroundColor: '#B2DDA9', borderTopWidth: 6, borderColor: '#A3D09B' },
+  garden: { position: 'absolute', bottom: 14, left: 25, right: 25, flexDirection: 'row', justifyContent: 'space-between' },
+  rail: { justifyContent: 'center', gap: 8, paddingBottom: 24 },
+  part: { width: 68, height: 70, gap: 4, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.canvas,
+    borderWidth: 2, borderBottomWidth: 4, borderColor: '#102429' },
+  compactPart: { width: 56, height: 52, gap: 1, borderRadius: 15 },
+  activePart: { backgroundColor: palette.accentText },
+  shuffle: { backgroundColor: palette.badge },
+  partLabel: { color: palette.text, fontWeight: '700', fontSize: 12 },
+  activeLabel: { color: palette.canvas },
+  tray: { paddingHorizontal: 12, backgroundColor: palette.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  trayHeading: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minHeight: 52, gap: 10 },
+  trayTitle: { color: palette.text, fontSize: 20, fontWeight: '800' },
+  current: { flex: 1, color: palette.accentText, fontSize: 14, textAlign: 'right', fontWeight: '700' },
+  list: { flex: 1 },
+  row: { gap: 6, justifyContent: 'center', height: 80 },
+  tile: { height: 74 },
   group: { gap: 7 },
   groupTitle: { color: palette.mintSoft, fontSize: 12, fontWeight: '800' },
-  choiceList: { flexDirection: 'row', gap: 8 },
   paletteChoiceList: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { width: 68, minHeight: 66, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.pill, paddingHorizontal: 5, paddingVertical: 6, backgroundColor: palette.surfaceInteractiveDeep },
-  choiceSelected: { borderColor: palette.selected, backgroundColor: palette.selectedSurfaceStrong },
+  choice: { width: 66, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.borderInteractive, borderRadius: radii.pill, paddingHorizontal: 3, paddingVertical: 2, backgroundColor: palette.surface },
+  choiceSelected: { borderColor: palette.selected, borderWidth: 2, backgroundColor: palette.selectedSurfaceStrong },
   thumbnail: { width: 44, height: 46, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbnailCanvas: { width: 44, height: 46 },
   thumbnailPlaceholder: { color: '#8DA39C', fontSize: 23, fontWeight: '700' },
-  choiceText: { color: palette.textSecondary, fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
+  choiceText: { color: palette.textSecondary, fontSize: 11, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
   choiceTextSelected: { color: palette.accentText },
   emptyText: { color: '#A9B6B2', fontSize: 12, fontStyle: 'italic' },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, paddingTop: 12 },
+  actions: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: palette.canvas },
   cancelButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: palette.border },
   cancelText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
   confirmButton: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.mint },

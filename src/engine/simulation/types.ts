@@ -1,6 +1,7 @@
 import type { Activity, Visit, TownLife } from './townLife';
 import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
 import type { NavigationGrid } from '../pathfinding/navigationGrid';
+import type { Passage } from './doorway';
 
 /** Tunable autonomous movement and pause durations for one resident. */
 export interface ResidentBehaviorProfile {
@@ -29,6 +30,8 @@ export type ResidentBehavior =
       readonly activity?: Activity;
       readonly requested?: number;
       readonly meeting?: boolean;
+      readonly seated?: boolean;
+      readonly passage?: Passage;
     }
   | {
       readonly kind: 'walking';
@@ -40,6 +43,11 @@ export type ResidentBehavior =
 
 /** Simulation-only Resident data. It intentionally contains no Account or Appearance metadata. */
 export interface SimulatedResident {
+  readonly exchange?: {
+    readonly start: number;
+    readonly reply: boolean;
+    readonly kind: 'wave' | 'chat' | 'dance' | 'delight';
+  };
   readonly id: ResidentId;
   readonly position: Vector2;
   readonly direction: Direction;
@@ -49,6 +57,7 @@ export interface SimulatedResident {
 
 /** Reusable, nonsecret navigation inputs built once for a simulation world. */
 export interface ResidentSimulationContext {
+  readonly doorCells?: ReadonlySet<number>;
   readonly life?: TownLife;
   readonly navigationGrid: NavigationGrid;
   /** Walkable tile centers in stable row-major order. */

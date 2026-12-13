@@ -1,5 +1,6 @@
 import type { Vector2 } from '../../contracts/world';
 import type { WorldMap, WorldObject } from '../../contracts/world-map';
+import { doorwayFor } from '../simulation/doorway';
 
 export interface SceneDestination {
   readonly sceneId: string;
@@ -37,6 +38,23 @@ export function sceneSpawnPoint(map: WorldMap, spawnId: string): Vector2 | undef
 export function sceneEntranceAtPoint(map: WorldMap, point: Vector2): WorldObject | undefined {
   const pointReach = Math.max(map.tileSize.x, map.tileSize.y);
   const pointReachSquared = pointReach * pointReach;
+  // The sprite can be several tiles above the walkable return marker.
+  for (const layer of map.layers) {
+    if (layer.kind !== 'object' || !layer.visible) continue;
+    for (const object of layer.objects) {
+      if (!object.properties.returnSpawn) continue;
+      const door = doorwayFor(object, map.tileSize);
+      if (!door || Math.abs(door.sill.x - point.x) > 12
+        || point.y < door.sill.y - 28 || point.y > door.approach.y) continue;
+      for (const group of map.layers) {
+        if (group.kind === 'object' && group.visible) {
+          const entrance = group.objects.find(o => o.className === 'entrance'
+            && o.properties.returnSpawnId === door.returnSpawn);
+          if (entrance) return entrance;
+        }
+      }
+    }
+  }
   for (const layer of map.layers) {
     if (layer.kind !== 'object' || !layer.visible) continue;
     for (const object of layer.objects) {

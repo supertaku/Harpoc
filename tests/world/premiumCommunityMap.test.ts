@@ -42,13 +42,13 @@ function isWalkable(grid: ReturnType<typeof createNavigationGrid>, point: { x: n
 describe('premium community Tiled map', () => {
   const map = loadTiledMap(premiumCommunityFixture);
 
-  it('loads the finite 120 by 165 neighborhood with ordered terrain layers', () => {
+  it('loads the finite 160 by 213 neighborhood with ordered terrain layers', () => {
     expect(map).toMatchObject({
       id: 'premium-community',
-      columns: 120,
-      rows: 165,
+      columns: 160,
+      rows: 213,
       tileSize: { x: 16, y: 16 },
-      bounds: { x: 0, y: 0, width: 1920, height: 2640 },
+      bounds: { x: 0, y: 0, width: 2560, height: 3408 },
     });
     expect(map.layers.map(({ name }) => name)).toEqual([
       'Ground',
@@ -76,12 +76,18 @@ describe('premium community Tiled map', () => {
     ]));
 
     const roads = tileLayer(map, 'Market streets');
-    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(1464);
+    expect(roads.cells.filter((cell) => cell?.assetId === 'terrain.road.asphalt')).toHaveLength(1320);
+    // There should be no uninterrupted cross-town highway.
+    for (let row = 0; row < roads.rows; row++) {
+      const start = row * roads.columns;
+      expect(roads.cells.slice(start, start + roads.columns).every(Boolean)).toBe(false);
+    }
 
     const crossings = objectLayer(map, 'Pedestrian crossings').objects;
-    expect(crossings.filter(({ className }) => className === 'crossing')).toHaveLength(60);
-    expect(crossings[0]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: true } });
-    expect(crossings[32]?.geometry).toMatchObject({ kind: 'tile', transform: { flipDiagonal: false } });
+    expect(crossings.filter(({ className }) => className === 'crossing')).toHaveLength(65);
+    for (const flipDiagonal of [true, false]) {
+      expect(crossings.some(({ geometry: g }) => g.kind === 'tile' && g.transform.flipDiagonal === flipDiagonal)).toBe(true);
+    }
   });
 
   it('keeps entrances reachable, return spawn IDs stable, and traffic lanes blocked', () => {
@@ -92,9 +98,9 @@ describe('premium community Tiled map', () => {
     }
 
     const grid = createNavigationGrid(map);
-    const blockedCount = grid.blocked.filter(Boolean).length;
-    expect(blockedCount).toBeGreaterThan(600);
-    expect(blockedCount).toBeLessThan(map.columns * map.rows / 2);
+    // The extra open sea below Gull Key is camera space, never a spawn surface.
+    expect(grid.blocked.filter(blocked => !blocked)).toHaveLength(16881);
+    expect(grid.blocked.slice(203 * grid.columns).every(Boolean)).toBe(true);
 
     const entrances = zones.objects.filter(({ className }) => className === 'entrance');
     const spawns = zones.objects.filter(({ className }) => className === 'spawn');
@@ -129,10 +135,10 @@ describe('premium community Tiled map', () => {
 
     expect(position).not.toBeNull();
     if (!position) return;
-    expect(position.x).toBeGreaterThanOrEqual(848);
-    expect(position.x).toBeLessThan(1072);
-    expect(position.y).toBeGreaterThanOrEqual(1056);
-    expect(position.y).toBeLessThan(1184);
+    expect(position.x).toBeGreaterThanOrEqual(1168);
+    expect(position.x).toBeLessThan(1392);
+    expect(position.y).toBeGreaterThanOrEqual(1376);
+    expect(position.y).toBeLessThan(1504);
     expect(isWalkable(grid, position)).toBe(true);
   });
 });

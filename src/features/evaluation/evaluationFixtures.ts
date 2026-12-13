@@ -18,7 +18,7 @@ interface FictionalService {
 const FICTIONAL_SERVICES: readonly FictionalService[] = [
   { serviceName: 'Example Mail', accountLabels: ['Personal email', 'Work email', 'Archive inbox'] },
   { serviceName: 'Example Social', accountLabels: ['Personal social', 'Work social'] },
-  { serviceName: 'Example Video', accountLabels: ['Streaming account', 'Family streaming'] },
+  { serviceName: 'Example Garden', accountLabels: ['Seed exchange', 'Community garden'] },
   { serviceName: 'Example Code', accountLabels: ['Development account', 'Open-source account'] },
   { serviceName: 'Example Office', accountLabels: ['Work account', 'Project account'] },
   { serviceName: 'Example Games', accountLabels: ['Games account', 'Family games'] },

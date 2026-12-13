@@ -18,6 +18,15 @@ function strip(name: string, width: number, height: number, count: number, frame
 }
 
 export const ENVIRONMENT_ANIMATIONS: Readonly<Record<string, EnvironmentAnimationDefinition>> = {
+  'environment.lantern': strip('lantern', 48, 48, 4, 180),
+  'environment.drinking': strip('drinking', 32, 48, 8, 140),
+  'environment.shoal': strip('shoal', 32, 16, 6, 180),
+  'environment.dragon': strip('dragon', 48, 48, 6, 210),
+  'environment.flamingo': strip('flamingo', 32, 32, 6, 200),
+  'environment.donut': strip('donut', 32, 32, 6, 180),
+  'environment.singer': strip('singer', 16, 32, 6, 155),
+  'environment.trampoline': strip('trampoline', 48, 80, 4, 180),
+  'environment.cascade': strip('cascade', 48, 48, 6, 130),
   'environment.cat': strip('cat', 48, 16, 12, 170),
   'environment.aquarium': strip('aquarium', 32, 32, 8, 195),
   'environment.mill': strip('mill', 64, 128, 4, 170),

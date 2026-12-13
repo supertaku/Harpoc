@@ -1,4 +1,5 @@
 import { chooseVisit, spotKey } from './townLife';
+import { greetNeighbors } from './encounters';
 import type { Direction, ResidentId, Vector2 } from '../../contracts/world';
 import type { NavigationGrid } from '../pathfinding/navigationGrid';
 import { findPath } from '../pathfinding/navigationGrid';
@@ -127,6 +128,7 @@ export function simulateResidents(
         behavior: { ...behavior, activity: friend ? 'chat' : 'wait' },
       };
     });
+    greetNeighbors(residents, context.navigationGrid, elapsed);
   }
   return { randomState, residents, elapsed };
 }
@@ -146,6 +148,7 @@ export function relocateResident(
   residents[index] = {
     ...resident,
     position,
+    exchange: undefined,
     behavior: state.elapsed === undefined
       ? { kind: 'idle', remainingMs: resident.behaviorProfile.minimumIdleMs }
       : { kind: 'idle', remainingMs: 2200, activity: 'wave' },
@@ -169,6 +172,15 @@ function stepResident(
   }
 
   const remainingMs = Math.max(0, resident.behavior.remainingMs - deltaMs);
+  if (remainingMs === 0 && resident.behavior.passage) {
+    return {
+      resident: {
+        ...resident, direction: 'south',
+        behavior: { kind: 'idle', remainingMs: 1400 },
+      },
+      randomState: initialRandomState, pathRequestsUsed: 0,
+    };
+  }
   if (remainingMs > 0) {
     return {
       resident: { ...resident, behavior: { ...resident.behavior, remainingMs } },
@@ -188,9 +200,18 @@ function stepResident(
   const random = nextRandom(initialRandomState);
   const destinationIndex = Math.floor(random.value * context.walkableDestinations.length);
   const visit = context.life && chooseVisit(context.life, resident.id, index, elapsed, random.value, reserved, resident.behavior.requested, resident.position);
-  const destination = visit?.destination ?? context.walkableDestinations[destinationIndex];
+  // A busy single doorway stays reserved. Retry a requested errand instead of wandering away.
+  const requested = resident.behavior.requested;
+  if (!visit && requested !== undefined && context.life?.places.some(p => p.object.id === requested)) {
+    return {
+      resident: { ...resident, behavior: { ...resident.behavior, remainingMs: 600 } },
+      randomState: random.state, pathRequestsUsed: 0,
+    };
+  }
+  const fallback = context.walkableDestinations[destinationIndex];
+  const destination = visit?.destination ?? (context.life && fallback && reserved.has(spotKey(fallback)) ? undefined : fallback);
   const idleRemainderMs = Math.max(0, deltaMs - resident.behavior.remainingMs);
-  if (!destination || sameCell(context.navigationGrid, resident.position, destination)) {
+  if (!destination || (!visit && sameCell(context.navigationGrid, resident.position, destination))) {
     const idle = createIdleBehavior(resident.behaviorProfile, random.state);
     return {
       resident: { ...resident, behavior: idle.behavior },
@@ -199,7 +220,7 @@ function stepResident(
     };
   }
 
-  const path = findPath(context.navigationGrid, resident.position, destination);
+  const path = findPath(context.navigationGrid, resident.position, destination, context.doorCells);
   if (!path || path.length === 0) {
     const idle = createIdleBehavior(resident.behaviorProfile, random.state);
     return {
@@ -256,7 +277,7 @@ function advanceWalkingResident(
           pathRequestsUsed,
         };
       }
-      const replacement = findPath(context.navigationGrid, position, behavior.destination);
+      const replacement = findPath(context.navigationGrid, position, behavior.destination, context.doorCells);
       pathRequestsUsed += 1;
       pathRequestsRemaining -= 1;
       if (!replacement || replacement.length === 0) {
@@ -301,11 +322,15 @@ function advanceWalkingResident(
 
   if (behavior.waypointIndex >= behavior.path.length) {
     if (behavior.visit) {
-      const { activity, duration, direction: facing } = behavior.visit;
+      const { activity, duration, direction: facing, door, seated } = behavior.visit;
       return {
         resident: {
           ...resident, position, direction: facing,
-          behavior: { kind: 'idle', remainingMs: duration, activity: activity === 'chat' ? 'wait' : activity, meeting: activity === 'chat' },
+          behavior: {
+            kind: 'idle', remainingMs: duration, seated,
+            activity: activity === 'chat' ? 'wait' : activity, meeting: activity === 'chat',
+            passage: door ? { door, duration, mode: 'visit' } : undefined,
+          },
         },
         randomState, pathRequestsUsed,
       };

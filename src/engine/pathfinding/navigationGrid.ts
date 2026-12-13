@@ -1,5 +1,6 @@
 import type { Vector2 } from '../../contracts/world';
 import type { WorldMap, WorldObject, WorldObjectGeometry } from '../../contracts/world-map';
+import { doorwayFor } from '../simulation/doorway';
 
 /** A four-neighbour walkability grid in map pixels. `blocked` is row-major. */
 export interface NavigationGrid {
@@ -8,6 +9,7 @@ export interface NavigationGrid {
   readonly tileSize: Vector2;
   readonly origin: Vector2;
   readonly blocked: readonly boolean[];
+  readonly doorsteps?: readonly number[];
 }
 
 interface GridCell {
@@ -26,11 +28,18 @@ interface QueueEntry {
 /** Build a walkability grid from normalized Tiled objects. Unmarked cells are walkable. */
 export function createNavigationGrid(map: WorldMap): NavigationGrid {
   const blocked = new Array<boolean>(map.columns * map.rows).fill(false);
+  const doorsteps: number[] = [];
 
   for (const layer of map.layers) {
     if (layer.kind !== 'object') continue;
 
     for (const object of layer.objects) {
+      const door = doorwayFor(object, map.tileSize);
+      if (door) {
+        const column = Math.floor((door.approach.x - map.bounds.x) / map.tileSize.x);
+        const row = Math.floor((door.approach.y - map.bounds.y) / map.tileSize.y);
+        doorsteps.push(row * map.columns + column);
+      }
       if (!blocksMovement(object)) continue;
       blockGeometry(blocked, map, object.geometry);
     }
@@ -42,6 +51,7 @@ export function createNavigationGrid(map: WorldMap): NavigationGrid {
     tileSize: map.tileSize,
     origin: { x: map.bounds.x, y: map.bounds.y },
     blocked,
+    ...(doorsteps.length ? { doorsteps } : {}),
   };
 }
 
@@ -54,6 +64,7 @@ export function findPath(
   grid: NavigationGrid,
   start: Vector2,
   destination: Vector2,
+  terminalCells?: ReadonlySet<number>,
 ): readonly Vector2[] | null {
   const startCell = cellAt(grid, start);
   const destinationCell = cellAt(grid, destination);
@@ -97,6 +108,7 @@ export function findPath(
       if (!isInside(grid, nextCell)) continue;
       const nextIndex = cellIndex(grid, nextCell);
       if (closed[nextIndex] || grid.blocked[nextIndex]) continue;
+      if (nextIndex !== destinationIndex && terminalCells?.has(nextIndex)) continue;
 
       const nextCost = current.cost + 1;
       if (nextCost >= costs[nextIndex]) continue;

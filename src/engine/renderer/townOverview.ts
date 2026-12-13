@@ -3,7 +3,7 @@ import type { WorldMap } from '../../contracts/world-map';
 import type { MapTextureValue } from './mapTextureCatalog';
 import { createSceneDrawPlan } from './drawPlan';
 
-/** A single 640 x 880 overview instead of reconciling the entire town at street cadence. */
+/** Cache one reduced-resolution overview across visits. */
 export function townOverview(map: WorldMap, textures: ReadonlyMap<string, MapTextureValue<SkImage>>) {
   const { width, height } = map.bounds;
   const surface = Skia.Surface.Make(Math.ceil(width / 3), Math.ceil(height / 3));

@@ -98,7 +98,7 @@ export function walkableTileCenter(grid: NavigationGrid, point: Vector2): Vector
   const row = Math.floor((point.y - grid.origin.y) / grid.tileSize.y);
   if (column < 0 || column >= grid.columns || row < 0 || row >= grid.rows) return null;
   const index = row * grid.columns + column;
-  if (grid.blocked[index] !== false) return null;
+  if (grid.blocked[index] !== false || grid.doorsteps?.includes(index)) return null;
 
   return {
     x: grid.origin.x + column * grid.tileSize.x + grid.tileSize.x / 2,

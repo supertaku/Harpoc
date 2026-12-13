@@ -1,6 +1,7 @@
 import { townOverview } from './townOverview';
 import { walkableTileCenter } from '../interaction/residentInteraction';
-import type { Activity } from '../simulation/townLife';
+import { gestureFrame, residentGesture } from './residentGestures';
+import { passagePose, passageDuration } from '../simulation/doorway';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Atlas,
@@ -120,8 +121,8 @@ interface TileSprite {
 }
 
 interface ResidentAnimationSnapshot extends ResidentPositionUpdate {
-  readonly activity?: Activity;
-  readonly remaining?: number;
+  readonly gesture: ReturnType<typeof residentGesture>;
+  readonly passage?: ReturnType<typeof passagePose>;
   readonly direction: Direction;
   readonly animationState: ResidentAnimationState;
   readonly elapsedMs: number;
@@ -579,13 +580,15 @@ function animationSnapshotForResident(
   resident: SimulatedResident,
   elapsedMs: number,
 ): ResidentAnimationSnapshot {
+  const idle = resident.behavior.kind === 'idle' ? resident.behavior : undefined;
+  const passage = idle?.passage && passagePose(idle.passage, idle.remainingMs);
+  const gesture = residentGesture(resident, elapsedMs);
   return {
     id: resident.id,
     position: resident.position,
-    direction: resident.direction,
-    activity: resident.behavior.kind === 'idle' ? resident.behavior.activity : undefined,
-    remaining: resident.behavior.kind === 'idle' ? resident.behavior.remainingMs : undefined,
-    animationState: animationStateForResident(resident),
+    passage, gesture, unavailable: Boolean(passage),
+    direction: passage ? (passage.leaving ? 'south' : 'north') : resident.direction,
+    animationState: passage?.moving ? 'walk' : animationStateForResident(resident),
     elapsedMs,
   };
 }
@@ -645,13 +648,20 @@ function residentNodes(
   );
   const body = orderedLayers.find(({ layer }) => layer === 'body')?.definition ?? staticBody;
   const bodyFrame = assetFrame(body);
-  const activity = animationSnapshot?.activity;
-  const time = animationSnapshot?.elapsedMs ?? 0;
-  const bounce = activity === 'wave' || activity === 'pick' || activity === 'play' || activity === 'dance' ? Math.abs(Math.sin(time / 140)) * 3 : 0;
-  const anchor = { x: resident.position.x, y: resident.position.y - (lifted ? 14 : bounce) };
+  const passage = !lifted ? animationSnapshot?.passage : undefined;
+  if (passage?.opacity === 0) return [];
+  const { pose, reaction, beat } = !lifted && animationSnapshot ? animationSnapshot.gesture : { beat: 0 };
+  const west = animationSnapshot?.direction === 'west';
+  const special = animationContext.packId === 'limezu' ? gestureFrame(pose, west, beat) : undefined;
+  const sway = pose === 'sway' ? Math.sin(beat / 260) : 0;
+  const anchor = passage?.position ?? {
+    x: resident.position.x + Math.round(sway * 1.5) + (pose === 'peek' ? 1 : 0),
+    y: resident.position.y + (lifted ? -14 : pose === 'sit' ? -10 : pose === 'nod'
+      ? Math.round(Math.sin(beat / 160)) : -Math.round(Math.abs(sway))),
+  };
   const visibleBody = placeAsset(body, anchor, 1);
   const badgeLabel = resident.badgeLabel.trim();
-  const showBadge = badgeLabel.length > 0 && resident.interactionEffect === 'focused';
+  const showBadge = !passage && badgeLabel.length > 0 && resident.interactionEffect === 'focused';
   const measuredLabel = showBadge
     ? badgeFont.measureText(badgeLabel)
     : { x: 0, y: 0, width: 0, height: 0 };
@@ -660,14 +670,14 @@ function residentNodes(
     <Oval
       key={`resident-shadow-${resident.id}`}
       x={anchor.x - bodyFrame.width * 0.45}
-      y={resident.position.y - 2}
+      y={(lifted ? resident.position.y : anchor.y) - 2}
       width={bodyFrame.width * 0.9}
       height={5}
       color="rgba(20,30,28,0.24)"
     />,
   ];
 
-  if (decorations.focusedHalo) {
+  if (decorations.focusedHalo && !passage) {
     nodes.push(
       <Circle
         key={`resident-focused-${resident.id}`}
@@ -692,7 +702,7 @@ function residentNodes(
       : placeCharacterLayer(body, layer.definition, anchor, 1);
     const sprite = makeSprite(
       animationImage ?? texture?.image ?? null,
-      placement.source,
+      special ?? placement.source,
       placement.x,
       placement.y,
       1,
@@ -701,16 +711,27 @@ function residentNodes(
     if (sprite) nodes.push(sprite);
   });
 
-  const remaining = animationSnapshot?.remaining ?? 0;
-  if (activity && !showBadge && remaining > 600 && (activity === 'chat' || remaining < 3600)) {
-    const y = visibleBody.y - 5 + Math.round(Math.sin(time / 350));
+  if (passage) {
+    return [<Group key={'pass-' + resident.id} opacity={passage.opacity}
+      clip={Skia.XYWHRect(anchor.x - 16, passage.clipTop, 32, 96)}>{nodes}</Group>];
+  }
+  if (pose === 'wave') {
+    const side = west ? -1 : 1;
+    const x = anchor.x + side * (7 + Math.round(Math.sin(beat / 90)));
+    const y = anchor.y - 12 + Math.round(Math.cos(beat / 90));
+    nodes.push(<Rect key={'sleeve-' + resident.id} x={anchor.x + side * 6 - 1.5}
+      y={anchor.y - 12} width={3} height={5} color="#493d55" />,
+      <Circle key={'wave-edge-' + resident.id} cx={x} cy={y} r={2.3} color="#493d55" />,
+      <Circle key={'wave-' + resident.id} cx={x} cy={y} r={1.35} color="#fff2cf" />);
+  }
+  if (reaction && !showBadge) {
+    const y = visibleBody.y + 2 - Math.min(2, Math.floor(beat / 160));
     const x = anchor.x;
     const key = 'mood-' + resident.id;
-    if (activity !== 'chat' && emotes) {
-      const frame = { dance: 6, play: 3, mail: 3, snack: 0, shop: 10, pick: 0, wait: 2, wish: 9,
-        picnic: 0, read: 2, tend: 0, rest: 5, wave: 3 }[activity];
+    if (reaction !== 'talk' && emotes) {
+      const frame = { note: 6, heart: 0, blush: 9, hello: 3, sleep: 5, question: 2, spark: 10 }[reaction];
       nodes.push(makeSprite(emotes, { x: frame * 16, y: 0, width: 16, height: 16 }, x - 6, y - 7, 0.75, key));
-    } else if (activity === 'chat') {
+    } else if (reaction === 'talk') {
       nodes.push(<RoundedRect key={key} x={x-7} y={y-4} width={14} height={8} r={3} color={palette.badge} />);
       for (let i = -1; i <= 1; i++) {
         nodes.push(<Circle key={key+i} cx={x+4*i} cy={y} r={1} color={palette.canvas} />);
@@ -758,6 +779,8 @@ function objectNode(command: Extract<DepthDrawCommand, { kind: 'object' }>, text
 }
 
 export interface CommunityMapRendererProps {
+  readonly homeTrip?: { id: ResidentId; spawn: string; mode: 'enter' | 'exit' };
+  readonly onHomeTripComplete?: () => void;
   readonly map: WorldMap;
   readonly registry: AssetRegistry;
   readonly packId: AssetPackId;
@@ -781,6 +804,7 @@ export interface CommunityMapRendererProps {
 export interface ResidentPositionUpdate {
   readonly id: ResidentId;
   readonly position: Vector2;
+  readonly unavailable?: boolean;
 }
 
 export interface ResidentPositionCommand extends ResidentPositionUpdate {
@@ -806,6 +830,8 @@ export function CommunityMapRenderer({
   viewport,
   groups,
   visitRequest,
+  homeTrip,
+  onHomeTripComplete,
   simulationActive = true,
   reduceMotion = false,
   initialResidentPositions,
@@ -946,8 +972,8 @@ export function CommunityMapRenderer({
     const state = simulationState.current;
     simulationState.current = {
       ...state,
-      residents: state.residents.map(r => r.id === visitRequest.id
-        ? { ...r, behavior: { kind: 'idle', remainingMs: 0, requested: visitRequest.destination } }
+      residents: state.residents.map(r => r.id === visitRequest.id && !(r.behavior.kind === 'idle' && r.behavior.passage)
+        ? { ...r, exchange: undefined, behavior: { kind: 'idle', remainingMs: 0, requested: visitRequest.destination } }
         : r),
     };
   }, [visitRequest, simulation, reduceMotion]);
@@ -957,6 +983,28 @@ export function CommunityMapRenderer({
   const [residentSnapshots, setResidentSnapshots] = useState<readonly ResidentAnimationSnapshot[]>(
     () => simulation.state.residents.map((resident) => animationSnapshotForResident(resident, 0)),
   );
+  // A scene shortcut starts at its authored apron. The same clock drives the door and the feet.
+  useEffect(() => {
+    if (!homeTrip) return;
+    const door = simulation.context.life?.places.find(p => p.door?.returnSpawn === homeTrip.spawn)?.door;
+    if (!door || reduceMotion) {
+      onHomeTripComplete?.();
+      return;
+    }
+    const duration = passageDuration(door);
+    const state = simulationState.current;
+    simulationState.current = {
+      ...state,
+      residents: state.residents.map(person => {
+        if (person.id !== homeTrip.id) return person;
+        return {
+          ...person, position: door.approach, exchange: undefined,
+          behavior: { kind: 'idle', remainingMs: duration, passage: { door, duration, mode: homeTrip.mode } },
+        };
+      }),
+    };
+    setResidentSnapshots(simulationState.current.residents.map(r => animationSnapshotForResident(r, animationElapsedMs.current)));
+  }, [homeTrip, onHomeTripComplete, reduceMotion, simulation]);
   const badgeFont = useMemo(() => {
     const systemTypeface = Skia.FontMgr.System().matchFamilyStyle('sans-serif', FontStyle.Normal);
     return Skia.Font(systemTypeface, 6);
@@ -971,7 +1019,8 @@ export function CommunityMapRenderer({
 
   useEffect(() => {
     onResidentPositionsChange?.(
-      simulationState.current.residents.map(({ id, position }) => ({ id, position })),
+      simulationState.current.residents.map(({ id, position, behavior }) =>
+        ({ id, position, unavailable: behavior.kind === 'idle' && !!behavior.passage })),
     );
   }, [onResidentPositionsChange, simulation]);
 
@@ -1041,9 +1090,6 @@ export function CommunityMapRenderer({
       if (previousFrame === null) {
         previousFrame = timestamp;
 
-        onResidentPositionsChange?.(
-          simulationState.current.residents.map(({ id, position }) => ({ id, position })),
-        );
       } else {
         const elapsedMs = Math.min(
           Math.max(0, timestamp - previousFrame),
@@ -1065,6 +1111,7 @@ export function CommunityMapRenderer({
         );
         setResidentSnapshots(snapshots);
         onResidentPositionsChange?.(snapshots);
+        if (homeTrip && !snapshots.some(s => s.id === homeTrip.id && s.passage)) onHomeTripComplete?.();
       }
 
       frameRequest = requestAnimationFrame(tick);
@@ -1072,7 +1119,7 @@ export function CommunityMapRenderer({
 
     frameRequest = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameRequest);
-  }, [onResidentPositionsChange, simulation, simulationActive]);
+  }, [homeTrip, onHomeTripComplete, onResidentPositionsChange, simulation, simulationActive]);
 
   const animationSnapshotById = useMemo(
     () => new Map(residentSnapshots.map((snapshot) => [snapshot.id, snapshot] as const)),
@@ -1131,6 +1178,11 @@ export function CommunityMapRenderer({
   const worldNodes = useMemo<ReactNode[]>(
     () => {
       const nodes: ReactNode[] = [];
+      const doors = new Map<number, NonNullable<ResidentAnimationSnapshot['passage']>>();
+      for (const snapshot of animationSnapshotById.values()) {
+        const pass = snapshot.passage;
+        if (pass && pass.frame > 0 && pass.frame < 13) doors.set(pass.door.objectId, pass);
+      }
       // Keep the selected name readable above neighboring conversations.
       const focusedLabels: ReactNode[] = [];
       for (const command of dynamicPlan.worldCommands) {
@@ -1160,10 +1212,24 @@ export function CommunityMapRenderer({
           }
           const node = scenery.get(command.object.id);
           if (node) nodes.push(node);
+          const opening = doors.get(command.object.id);
+          if (opening) {
+            const { assetId, origin } = opening.door;
+            const sheet = textures.get(assetId);
+            if (sheet?.image && sheet.definition?.id === assetId) {
+              const { width, height } = sheet.definition.dimensions;
+              nodes.push(makeSprite(sheet.image, { x: opening.frame * width / 14, y: 0, width: width / 14, height },
+                origin.x, origin.y, 1, 'door-' + command.object.id));
+            }
+          }
           continue;
         }
+        // Do not flash the returning character outside on the initial scene mount.
+        if (homeTrip?.mode === 'exit' && command.resident.id === homeTrip.id
+          && !animationSnapshotById.get(homeTrip.id)?.passage) continue;
         if (distant) {
           const { id, position, interactionEffect } = command.resident;
+          if (animationSnapshotById.get(id)?.passage?.opacity === 0) continue;
           nodes.push(<Circle key={id} cx={position.x} cy={position.y} r={interactionEffect === 'focused' ? 16 : 8}
             color={interactionEffect === 'focused' ? palette.selected : palette.badge} />);
           continue;
@@ -1185,7 +1251,7 @@ export function CommunityMapRenderer({
       nodes.push(...focusedLabels);
       return nodes;
     },
-    [distant, emotes.image, scenery, residentDragPreview, animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
+    [homeTrip, distant, emotes.image, scenery, residentDragPreview, animationRenderContext, animationSnapshotById, appearanceResolutions, camera, dynamicPlan.worldCommands, map.id, packId, reduceMotion, registry, simulationActive, textures, viewport, badgeFont],
   );
   const laneMarks = useMemo(() => {
     const streets = map.layers.find(l => l.name === 'Market streets');
