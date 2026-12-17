@@ -1,7 +1,10 @@
+import { GamePress as Pressable } from '../src/features/pocket/Sakuga';
+import { Gate } from '../src/features/pocket/Gate';
+import { Button } from '../src/features/pocket/kit';
 import { DistrictLabel, DistrictMap, Portrait } from '../src/ui/TownControls';
 import { outerDistrict, visibleDistrict } from '../src/engine/world/townDistricts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, KeyboardAvoidingView, View, Text, TextInput, FlatList, StyleSheet, Pressable, Modal, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, AppState, KeyboardAvoidingView, View, Text, TextInput, FlatList, StyleSheet, Modal, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import {
   cancelAnimation,
@@ -189,7 +192,11 @@ function clampCameraOnUI(camera: CameraState, bounds: WorldBounds, viewport: Cam
   };
 }
 
-export default function CommunityPreview() {
+export default function Index() {
+  return <Gate Town={CommunityPreview}/>;
+}
+
+function CommunityPreview({leave}:{leave:()=>void}) {
   const insets = useSafeAreaInsets();
   const [packId, setPackId] = useState<AssetPackId>(limezuAssetProvider ? 'limezu' : 'placeholder');
   const [activeSceneId, setActiveSceneId] = useState<'community' | 'interior.shared-home'>('community');
@@ -1074,6 +1081,7 @@ export default function CommunityPreview() {
       <SafeAreaView pointerEvents="box-none" style={styles.overlay}>
         <View pointerEvents="box-none" style={styles.topOverlay}>
           <View pointerEvents="box-none" style={styles.header}>
+            {!menuOpen && <Button label="Back to spaces" icon="previous" onPress={leave}/>}
             {!menuOpen && (activeSceneId === 'community' ? (
               <Pressable accessibilityRole="button" accessibilityLabel={overview ? 'Zoom to plaza' : 'Show town overview'}
                 onPress={() => setOverview(value => !value)}>
@@ -1098,12 +1106,12 @@ export default function CommunityPreview() {
                 onPress={() => setCreditsVisible(true)}
                 style={styles.creditsButton}
               >
-                <Text style={styles.creditsButtonText}>Credits</Text>
+                <TownIcon name="info" color={palette.text}/>
               </Pressable>
               </>}
               <Pressable accessibilityRole="button" accessibilityLabel="Artwork and credits" accessibilityState={{ expanded: menuOpen }}
                 onPress={() => setMenuOpen(!menuOpen)} style={styles.demoPill}>
-                <Text style={styles.menuText}>{menuOpen ? 'Close' : '•••'}</Text>
+                {menuOpen ? <TownIcon name="close" color={palette.text}/> : <Text style={styles.menuText}>•••</Text>}
               </Pressable>
             </View>
           </View>
@@ -1218,7 +1226,7 @@ export default function CommunityPreview() {
                 }}
                 style={[styles.clearSearchButton, (residentSearchQuery.length === 0 || summonPending) && styles.searchButtonDisabled]}
               >
-                <Text style={styles.clearSearchText}>Clear</Text>
+                <TownIcon name="close" color={palette.textSecondary}/>
               </Pressable>}
             </View>
             <FlatList style={styles.searchResults} keyboardShouldPersistTaps="handled" initialNumToRender={7}
@@ -1266,7 +1274,7 @@ const styles = StyleSheet.create({
   topOverlay: { paddingTop: 4, paddingHorizontal: spacing.md },
   header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  assetPackLoadError: { marginTop: spacing.xs, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radii.control, color: palette.text, backgroundColor: 'rgba(17,25,35,0.92)', fontSize: 13, lineHeight: 19 },
+  assetPackLoadError: { marginTop: spacing.xs, paddingHorizontal: 12, paddingVertical: 9, borderRadius: radii.control, color: palette.text, backgroundColor: palette.surface, fontSize: 13, lineHeight: 19 },
   rail: { alignSelf: 'flex-end', marginRight: 12, marginTop: 'auto', marginBottom: '18%', gap: 8 },
   tool: { width: 52, height: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderBottomWidth: 5, borderColor: palette.canvas, borderRadius: 18, backgroundColor: palette.badge },
   pressed: { transform: [{ translateY: 2 }, { scale: 0.96 }] },
@@ -1276,13 +1284,13 @@ const styles = StyleSheet.create({
   searchButtonDisabled: { opacity: 0.45 },
   title: { color: palette.canvas, fontSize: 20, fontWeight: '900', letterSpacing: -0.6, paddingHorizontal: 16, paddingVertical: 9, overflow: 'hidden', borderRadius: 16, backgroundColor: palette.badge },
   menuText: { color: palette.text, fontWeight: '900', fontSize: 16, letterSpacing: 1 },
-  demoPill: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
+  demoPill: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: palette.surface },
   demoLabel: { color: palette.textSecondary, fontSize: 14, fontWeight: '700' },
-  creditsButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: 'rgba(17,25,35,0.86)' },
+  creditsButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: 'rgba(89,114,111,0.8)', borderRadius: radii.pill, backgroundColor: palette.surface },
   creditsButtonText: { color: palette.text, fontSize: 14, fontWeight: '700' },
   worldWindow: { ...StyleSheet.absoluteFill, overflow: 'hidden', backgroundColor: palette.canvas },
   worldTouchArea: { flex: 1, overflow: 'hidden' },
-  emptyCommunityNotice: { position: 'absolute', top: '46%', left: 24, right: 24, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radii.control, backgroundColor: 'rgba(17,25,35,0.88)' },
+  emptyCommunityNotice: { position: 'absolute', top: '46%', left: 24, right: 24, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: radii.control, backgroundColor: palette.surface },
   emptyCommunityTitle: { color: palette.text, fontSize: 15, fontWeight: '700' },
   emptyCommunityText: { marginTop: 4, color: palette.textSubtle, fontSize: 12, textAlign: 'center' },
   stylePage: { flex: 1, backgroundColor: '#C6E9DF' },
@@ -1291,10 +1299,10 @@ const styles = StyleSheet.create({
   searchCard: { width: '100%', maxWidth: 520, maxHeight: '92%', alignSelf: 'center', padding: 16, borderRadius: radii.card, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border },
   searchHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
   searchHeadingText: { flex: 1, gap: 4 },
-  searchTitle: { color: palette.badge, fontSize: 23, fontWeight: '700' },
+  searchTitle: { color: palette.text, fontSize: 23, fontWeight: '700' },
   searchCloseButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radii.control, backgroundColor: palette.surfacePressed },
   searchCloseText: { color: palette.text, fontSize: 23, fontWeight: '700' },
-  searchInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: palette.border, borderRadius: radii.control, color: palette.text, backgroundColor: palette.canvas, fontSize: 15 },
+  searchInput: { flex: 1, minHeight: 48, paddingHorizontal: 14, borderWidth: 1, borderColor: palette.border, borderRadius: radii.control, color: palette.text, backgroundColor: '#FFF', fontSize: 15 },
   searchInputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   clearSearchButton: { minWidth: 56, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: palette.border, borderRadius: radii.control },
   clearSearchText: { color: palette.textSecondary, fontSize: 12, fontWeight: '700' },

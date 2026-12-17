@@ -25716,6 +25716,15 @@
       }
     },
     {
+      "id": "environment.dialogue.sheet",
+      "category": "environment",
+      "texturePath": "town/dialogue.png",
+      "dimensions": {
+        "width": 12,
+        "height": 15
+      }
+    },
+    {
       "id": "environment.dj.sheet",
       "category": "environment",
       "texturePath": "town/dj.png",

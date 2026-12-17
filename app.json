@@ -5,9 +5,11 @@
     "scheme": "harpoc",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "icon": "./assets/pocket/pip-icon.png",
+    "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
+      ["expo-image-picker", { "microphonePermission": false, "cameraPermission": false, "photosPermission": "Choose a picture or GIF for a resident." }],
       [
         "expo-sqlite",
         {
@@ -19,7 +21,11 @@
       "typedRoutes": true
     },
     "android": {
-      "package": "com.harpoc.app"
+      "package": "com.harpoc.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/pocket/pip-icon.png",
+        "backgroundColor": "#FFEDAC"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.harpoc.app",

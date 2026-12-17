@@ -1,0 +1,463 @@
+import { plans, materialAt, pathData, type Material } from './plans';
+import { memo, useContext, useEffect, useMemo, useState } from 'react';
+import { Image, View, StyleSheet } from 'react-native';
+import {
+  Atlas,
+  Path,
+  DashPathEffect,
+  ImageShader,
+  loadData,
+  type SkImage,
+  Canvas,
+  Group,
+  Rect,
+  Oval,
+  Image as PixelImage,
+  FilterMode,
+  Skia,
+  useImage,
+} from '@shopify/react-native-skia';
+import { limezuAssetProvider } from '../../assets/providers/builtInAssetProviders';
+import { randomizeCharacterAppearance } from '../../assets/customization/characterCatalog';
+import { resolveAppearance } from '../../assets/customization/resolveAppearance';
+import { textureSourceFor } from '../../assets/textureSources';
+import { createEvaluationRandom } from '../evaluation/evaluationFixtures';
+import raw from '../../../assets/manifests/limezu.json';
+import type { AssetManifest, AssetRectangle } from '../../assets/types';
+import type { Direction } from '../../contracts/world';
+import type { Friend } from './model';
+import { Still } from './kit';
+import { designs, details, propsFor, type Piece } from './scenery';
+import { ENVIRONMENT_ANIMATIONS } from '../../engine/animation/environmentAnimations';
+
+export const pack = limezuAssetProvider ? (raw as unknown as AssetManifest) : undefined;
+export function appearance(sprite: number) {
+  if (!pack) return;
+  const look = randomizeCharacterAppearance(
+    pack,
+    {
+      id: 'pocket-' + sprite,
+      bodyAssetId: '',
+      pantsAssetId: '',
+      topAssetId: '',
+      footwearAssetId: '',
+    },
+    createEvaluationRandom('pocket-look-' + sprite),
+  );
+  // Keep faces visible by default. All accessories remain available in the studio.
+  const accessory = ['glasses', '', 'beanie', '', '', 'snapback'][sprite];
+  return { ...look, accessoryAssetIds: accessory ? ['character.accessory.' + accessory] : [] };
+}
+
+function SpriteLayer({ source, rect, scale }: { source: number; rect: AssetRectangle; scale: number }) {
+  const image = useImage(source);
+  if (!image) return null;
+  return (
+    <Atlas
+      image={image}
+      sprites={[Skia.XYWHRect(rect.x, rect.y, rect.width, rect.height)]}
+      transforms={[Skia.RSXform(scale, 0, ((32 - rect.width) * scale) / 2, 0)]}
+      sampling={{ filter: FilterMode.Nearest }}
+    />
+  );
+}
+
+export const Sprite = memo(function Sprite({
+  friend,
+  direction = 'south',
+  frame = 0,
+  walking = false,
+  size,
+}: {
+  friend: Pick<Friend, 'sprite' | 'look'>;
+  direction?: Direction;
+  frame?: number;
+  walking?: boolean;
+  size: number;
+}) {
+  const layers = useMemo(() => {
+    const look = friend.look ?? appearance(friend.sprite);
+    return pack && look ? resolveAppearance(look, pack).layers : [];
+  }, [friend.look, friend.sprite]);
+  const scale = size / 32;
+  return (
+    <View pointerEvents="none" style={{ width: size, height: size, overflow: 'hidden' }}>
+      {pack && (
+        <Canvas style={StyleSheet.absoluteFill}>
+          {layers.map(({ definition: a, layer }) => {
+            const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
+            const f = frames?.[frame % frames.length] ?? a.frame;
+            const source = textureSourceFor('limezu', a.id);
+            return f && source ? <SpriteLayer key={layer} source={source} rect={f} scale={scale} /> : null;
+          })}
+        </Canvas>
+      )}
+    </View>
+  );
+});
+
+export function Ambient({
+  piece,
+  width,
+  height,
+  paused,
+}: {
+  piece: Piece;
+  width: number;
+  height: number;
+  paused: boolean;
+}) {
+  const [name, x, y, w] = piece;
+  const animation = ENVIRONMENT_ANIMATIONS['environment.' + name]!;
+  const still = useContext(Still);
+  const [i, step] = useState(0);
+  useEffect(() => {
+    if (still || paused) return;
+    const id = setInterval(() => step((n) => (n + 1) % animation.frames.length), animation.frameDurationMs);
+    return () => clearInterval(id);
+  }, [animation, paused, still]);
+  const frame = animation.frames[i % animation.frames.length]!;
+  const source = textureSourceFor('limezu', animation.assetId);
+  const image = useImage(source ?? null);
+  if (!image) return null;
+  const scale = Math.min(width > 500 ? 1.22 : 2.5, (width * w) / 100 / frame.width);
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: (width * x) / 100 - (frame.width * scale) / 2,
+        bottom: height * (1 - y / 100),
+        overflow: 'hidden',
+        width: frame.width * scale,
+        height: frame.height * scale,
+      }}
+    >
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Atlas
+          image={image}
+          sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
+          transforms={[Skia.RSXform(scale, 0, 0, 0)]}
+          sampling={{ filter: FilterMode.Nearest }}
+        />
+      </Canvas>
+    </View>
+  );
+}
+
+type Placement = { piece: Piece; width: number; height: number };
+function sourceFor(key: string) {
+  return textureSourceFor('limezu', key.includes('.') ? key : 'prop.town.' + key) ?? null;
+}
+export function Landmark(props: Placement) {
+  const image = useImage(sourceFor(props.piece[0]));
+  return image ? <PlacedImage {...props} image={image} /> : null;
+}
+
+// Resolve each distinct texture once, then mount a complete static layer in one frame.
+const Streets = memo(function Streets({
+  theme,
+  width,
+  height,
+}: {
+  theme: number;
+  width: number;
+  height: number;
+}) {
+  const pieces = useMemo(() => propsFor(theme), [theme]);
+  const [textures, set] = useState<Map<string, SkImage | null>>();
+  useEffect(() => {
+    let active = true;
+    const names = Array.from(new Set(pieces.map((p) => p[0])));
+    Promise.all(
+      names.map(async (name) => {
+        const bitmap = await loadData(sourceFor(name), (data) => Skia.Image.MakeImageFromEncoded(data)).catch(
+          () => null,
+        );
+        return [name, bitmap] as const;
+      }),
+    ).then((entries) => {
+      if (active) set(new Map(entries));
+    });
+    return () => {
+      active = false;
+    };
+  }, [pieces]);
+  if (!textures) return null;
+  return (
+    <Canvas style={StyleSheet.absoluteFill}>
+      {pieces.map((piece, i) => {
+        const image = textures.get(piece[0]);
+        return image ? (
+          <PlacedImage key={i} piece={piece} width={width} height={height} image={image} />
+        ) : null;
+      })}
+    </Canvas>
+  );
+});
+
+function PlacedImage({ piece, width, height, image }: Placement & { image: SkImage }) {
+  const [key, x, y, w] = piece;
+  const sw = (width * w) / 100;
+  const sh = key === 'hoops' ? height * 0.28 : (sw * image.height()) / image.width();
+  const left = (width * x) / 100 - sw / 2;
+  const base = (height * y) / 100;
+  return (
+    <Group>
+      {!key.startsWith('building.') && key !== 'hoops' && key !== 'soccer' && (
+        <Oval
+          x={left + sw * 0.16}
+          y={base - Math.min(4, sh * 0.08)}
+          width={sw * 0.68}
+          height={Math.min(6, sh * 0.16)}
+          color="#40302932"
+        />
+      )}
+      <PixelImage
+        image={image}
+        fit="fill"
+        x={Math.round(left)}
+        y={Math.round(base - sh)}
+        width={Math.round(sw)}
+        height={Math.round(sh)}
+        sampling={{ filter: FilterMode.Nearest }}
+      />
+    </Group>
+  );
+}
+
+export function Tiles({ id, width, height }: { id: string; width: number; height: number }) {
+  const image = useImage(textureSourceFor('limezu', id) ?? null);
+  return <Surface image={image} width={width} height={height} />;
+}
+
+function Surface({ image, width, height }: { image: SkImage | null; width: number; height: number }) {
+  // Repeat the 16px swatch on the GPU instead of allocating one transform per tile.
+  const tile = width > 500 ? 20 : 32;
+  return image ? (
+    <Rect x={0} y={0} width={width} height={height}>
+      <ImageShader
+        image={image}
+        tx="repeat"
+        ty="repeat"
+        fit="fill"
+        rect={Skia.XYWHRect(0, 0, tile, tile)}
+        sampling={{ filter: FilterMode.Nearest }}
+      />
+    </Rect>
+  ) : null;
+}
+
+const surfaces: Record<Material, [string, string, string]> = {
+  path: ['terrain.town.pale', '#EFC998', '#AF8A5A'],
+  road: ['terrain.road.asphalt', '#767788', '#EBE3CA'],
+  wood: ['terrain.town.pier', '#DC9964', '#834D37'],
+  water: ['terrain.town.water', '#54C9E2', '#DBFFF6'],
+  track: ['terrain.town.clay', '#ED8366', '#FFF2DB'],
+  glass: ['terrain.path.stone', '#8780C4', '#5E537F'],
+  stone: ['terrain.path.stone', '#D6D3D4', '#AEA3B2'],
+  grass: ['terrain.grass.default', '#AFE195', '#93BC71'],
+  sand: ['terrain.town.sand', '#F9D588', '#FDF4C5'],
+  clay: ['terrain.town.clay', '#D9A577', '#B88865'],
+};
+function Paving({ theme, width, height }: { theme: number; width: number; height: number }) {
+  const city = [1, 2, 11].includes(theme);
+  const floor = city ? 'stone' : theme === 5 ? 'sand' : 'grass';
+  const strips = plans[theme]!;
+  // Paint the borders of a material together so they disappear inside junctions.
+  const runs = useMemo(() => {
+    const groups: (typeof strips)[] = [];
+    for (const strip of strips) {
+      const run = groups[groups.length - 1];
+      if (run?.[0]?.material === strip.material) run.push(strip);
+      else groups.push([strip]);
+    }
+    return groups;
+  }, [strips]);
+  const mini = width <= 240;
+  const [textures, setTextures] = useState<Map<Material, SkImage | null>>();
+  useEffect(() => {
+    if (mini) return;
+    let live = true;
+    const keys = new Set<Material>([floor, ...strips.map((s) => s.material)]);
+    Promise.all(
+      [...keys].map(async (name) => {
+        const img = await loadData(sourceFor(surfaces[name][0]), (data) =>
+          Skia.Image.MakeImageFromEncoded(data),
+        ).catch(() => null);
+        return [name, img] as const;
+      }),
+    ).then((pairs) => {
+      if (live) setTextures(new Map(pairs));
+    });
+    return () => {
+      live = false;
+    };
+  }, [strips, floor, mini]);
+  if (!textures && !mini) return null;
+  const unit = width / 100;
+  const tile = Skia.XYWHRect(0, 0, 20, 20);
+  return (
+    <Canvas style={StyleSheet.absoluteFill}>
+      <Group opacity={city ? 0.33 : 0.47} clip={{ x: 0, y: height * 0.18, width, height: height * 0.82 }}>
+        <Surface image={textures?.get(floor) ?? null} width={width} height={height} />
+      </Group>
+      {runs.map((run, n) => (
+        <Group key={n}>
+          {run.map((s, i) => {
+            const water = s.material === 'water',
+              timber = s.material === 'wood';
+            return (
+              <Path
+                key={i}
+                path={pathData(s, width, height)}
+                style="stroke"
+                strokeCap="round"
+                strokeJoin="round"
+                strokeWidth={unit * (s.wide + (water ? 1.45 : timber ? 0.85 : 0.55))}
+                color={surfaces[s.material][2]}
+                opacity={water || timber ? 1 : 0.72}
+              />
+            );
+          })}
+          {run.map((s, i) => {
+            const [, fill] = surfaces[s.material];
+            const texture = textures?.get(s.material);
+            const path = pathData(s, width, height);
+            const line = s.wide * unit;
+            const props = {
+              path,
+              strokeWidth: line,
+              style: s.filled ? ('fill' as const) : ('stroke' as const),
+              strokeJoin: 'round' as const,
+              strokeCap: 'round' as const,
+            };
+            const water = s.material === 'water',
+              timber = s.material === 'wood';
+            return (
+              <Group key={i}>
+                <Path {...props} color={s.material === 'path' ? designs[theme]!.path : fill} />
+                {texture && (
+                  <Path
+                    {...props}
+                    opacity={
+                      water || timber ? 0.84 : s.material === 'glass' || s.material === 'track' ? 0.17 : 0.45
+                    }
+                  >
+                    <ImageShader
+                      image={texture}
+                      tx="repeat"
+                      ty="repeat"
+                      fit="fill"
+                      rect={tile}
+                      sampling={{ filter: FilterMode.Nearest }}
+                    />
+                  </Path>
+                )}
+                {s.material === 'road' && !s.filled && (
+                  <Path {...props} strokeWidth={unit * 0.42} color="#FFE9A2">
+                    <DashPathEffect intervals={[unit * 2.3, unit * 1.55]} />
+                  </Path>
+                )}
+                {s.material === 'glass' && (
+                  <Path {...props} style="stroke" strokeWidth={unit * 0.66} color="#84FCFF" />
+                )}
+                {s.material === 'track' && <Path {...props} strokeWidth={unit * 0.33} color="#FFF8DB" />}
+              </Group>
+            );
+          })}
+        </Group>
+      ))}
+    </Canvas>
+  );
+}
+
+export const Scene = memo(function Scene({
+  theme,
+  width,
+  height,
+  paused = false,
+}: {
+  theme: number;
+  width: number;
+  height: number;
+  paused?: boolean;
+}) {
+  const animated =
+    width > 240 &&
+    pack &&
+    details[theme]?.map((piece) => (
+      <Ambient key={piece[0]} piece={piece} width={width} height={height} paused={paused} />
+    ));
+  if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: designs[theme]!.ground }]} />;
+  const d = designs[theme]!;
+  return (
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: d.sky || '#AADF99', overflow: 'hidden' }]}
+    >
+      <View
+        style={{ position: 'absolute', top: '18%', bottom: 0, width: '100%', backgroundColor: d.ground }}
+      />
+      <Paving key={theme} theme={theme} width={width} height={height} />
+      {theme !== 4 &&
+        theme !== 2 &&
+        width > 240 &&
+        Array.from({ length: 58 }, (_, i) => {
+          const x = (i % 2 ? 0.66 : 0.05) + (0.28 * ((i * 17) % 37)) / 37;
+          const y = 0.29 + (0.52 * ((i * 17 + i * i) % 41)) / 41;
+          if (materialAt(theme, x, y)) return null;
+          const key = [1, 2, 11].includes(theme)
+            ? ['pebble', 'granite']
+            : theme === 5
+              ? ['pebble', 'shell']
+              : ['clover', 'grasstuft', 'petals', 'bud'];
+          const src = textureSourceFor('limezu', 'prop.town.' + key[i % key.length]);
+          return src ? (
+            <Image
+              key={i}
+              source={src}
+              fadeDuration={0}
+              resizeMode="contain"
+              style={{
+                position: 'absolute',
+                width: 13,
+                height: 12,
+                left: width * x,
+                top: height * y,
+                opacity: 0.68,
+              }}
+            />
+          ) : null;
+        })}
+      {width > 240 ? (
+        <Streets theme={theme} width={width} height={height} />
+      ) : (
+        propsFor(theme)
+          .filter(([, , , w]) => w >= 7)
+          .map(([key, x, y, w], i) => {
+            const id = key.includes('.') ? key : 'prop.town.' + key;
+            const source = textureSourceFor('limezu', id);
+            const a = limezuAssetProvider?.resolveAsset(id);
+            if (!source || !a) return null;
+            const sw = (width * w) / 100;
+            return (
+              <Image
+                key={i}
+                source={source}
+                fadeDuration={0}
+                resizeMode="stretch"
+                style={{
+                  position: 'absolute',
+                  width: sw,
+                  height: key === 'hoops' ? height * 0.28 : (sw * a.dimensions.height) / a.dimensions.width,
+                  left: (width * x) / 100 - sw / 2,
+                  bottom: height * (1 - y / 100),
+                }}
+              />
+            );
+          })
+      )}
+      {animated}
+    </View>
+  );
+});

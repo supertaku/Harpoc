@@ -28,3 +28,5 @@ npm run validate:premium-assets
 ```
 
 Use `--mode=premium` only when validating an explicit fresh preparation from the private source files; it regenerates the ignored Premium outputs. Prefer `auto` for normal tests and evaluation builds so an already-valid prepared pack stays untouched. `--mode=placeholder` deliberately disables Premium. Never run `npx expo` directly if the generated registry may be stale; use the npm wrapper or prepare the intended mode first.
+
+On Windows, the evaluation builder accepts `HARPOC_JAVA_HOME` and `HARPOC_ANDROID_HOME` for an existing compatible JDK and Android SDK. Without overrides, it uses the original local tools under `.tmp/phase3/toolchain`. The Pocket build used Android Studio JBR 21, SDK 37, the local `.tmp/g` Gradle cache and `HARPOC_EVALUATION_FIXTURE=dense` for the separate town.

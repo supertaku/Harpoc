@@ -28385,6 +28385,15 @@
       }
     },
     {
+      "id": "environment.dialogue.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "4_User_Interface_Elements/UI_16x16.png",
+      "outputAlias": "town/dialogue.png",
+      "dimensions": { "width": 12, "height": 15 },
+      "sourceRect": { "x": 2, "y": 202, "width": 12, "height": 15 }
+    },
+    {
       "id": "environment.emotes.sheet",
       "category": "environment",
       "sourcePack": "interiors",

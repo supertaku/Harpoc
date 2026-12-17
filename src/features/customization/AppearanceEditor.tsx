@@ -1,6 +1,7 @@
+import { GamePress as Pressable } from '../pocket/Sakuga';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Atlas, Canvas, FilterMode, Path, Skia, useImage } from '@shopify/react-native-skia';
-import { Animated, Easing, FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Appearance } from '../../contracts/appearance';
 import type { AssetDefinition, AssetManifest } from '../../assets/types';
@@ -304,7 +305,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
       <Pressable key={item.icon} accessibilityRole="button" accessibilityState={{ selected: active }}
         accessibilityLabel={item.title} onPress={() => setCategory(item.icon)}
         style={[styles.part, compact && styles.compactPart, active && styles.activePart]}>
-        <TownIcon name={item.icon} color={active ? palette.canvas : palette.badge} size={compact ? 21 : 25} />
+        <TownIcon name={item.icon} color={palette.canvas} size={compact ? 21 : 25} />
         <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.partLabel, active && styles.activeLabel]}>{item.title}</Text>
       </Pressable>
     );
@@ -319,7 +320,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance"
           onPress={() => replaceDraft(resetAppearanceDraft(appearance, resetAppearance))} style={styles.reset}>
-          <Text style={styles.resetText}>Reset</Text>
+          <TownIcon name="reset"/>
         </Pressable>
       </View>
       <View style={styles.studio}>
@@ -375,7 +376,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
       </View>
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel customization" onPress={onCancel} style={styles.cancelButton}>
-          <Text style={styles.cancelText}>Cancel</Text>
+          <TownIcon name="close"/>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -385,7 +386,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
           onPress={onConfirm}
           style={[styles.confirmButton, !requiredSlotsAvailable && styles.disabledButton]}
         >
-          <Text style={styles.confirmText}>Apply</Text>
+          <TownIcon name="done"/>
         </Pressable>
       </View>
     </View>
@@ -405,17 +406,17 @@ const styles = StyleSheet.create({
   grass: { position: 'absolute', left: 0, right: 0, bottom: -30, height: '42%', backgroundColor: '#B2DDA9', borderTopWidth: 6, borderColor: '#A3D09B' },
   garden: { position: 'absolute', bottom: 14, left: 25, right: 25, flexDirection: 'row', justifyContent: 'space-between' },
   rail: { justifyContent: 'center', gap: 8, paddingBottom: 24 },
-  part: { width: 68, height: 70, gap: 4, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.canvas,
+  part: { width: 68, height: 70, gap: 4, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.surface,
     borderWidth: 2, borderBottomWidth: 4, borderColor: '#102429' },
   compactPart: { width: 56, height: 52, gap: 1, borderRadius: 15 },
   activePart: { backgroundColor: palette.accentText },
   shuffle: { backgroundColor: palette.badge },
   partLabel: { color: palette.text, fontWeight: '700', fontSize: 12 },
   activeLabel: { color: palette.canvas },
-  tray: { paddingHorizontal: 12, backgroundColor: palette.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
+  tray: { paddingHorizontal: 12, backgroundColor: palette.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   trayHeading: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minHeight: 52, gap: 10 },
   trayTitle: { color: palette.text, fontSize: 20, fontWeight: '800' },
-  current: { flex: 1, color: palette.accentText, fontSize: 14, textAlign: 'right', fontWeight: '700' },
+  current: { flex: 1, color: palette.textSecondary, fontSize: 14, textAlign: 'right', fontWeight: '700' },
   list: { flex: 1 },
   row: { gap: 6, justifyContent: 'center', height: 80 },
   tile: { height: 74 },
@@ -428,9 +429,9 @@ const styles = StyleSheet.create({
   thumbnailCanvas: { width: 44, height: 46 },
   thumbnailPlaceholder: { color: '#8DA39C', fontSize: 23, fontWeight: '700' },
   choiceText: { color: palette.textSecondary, fontSize: 11, lineHeight: 12, fontWeight: '600', textAlign: 'center' },
-  choiceTextSelected: { color: palette.accentText },
+  choiceTextSelected: { color: palette.canvas },
   emptyText: { color: '#A9B6B2', fontSize: 12, fontStyle: 'italic' },
-  actions: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: palette.canvas },
+  actions: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: palette.surface },
   cancelButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: palette.border },
   cancelText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
   confirmButton: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.mint },

@@ -1,0 +1,42 @@
+// Lines are fixed and public. Never compose dialogue from account or badge text.
+const lines = [
+  ['😊 Hi there!', '👋 Hey you!'],
+  ['😤 My toes!', '😳 So sorry!'],
+  ['🥱 Nap time?', '😴 Already…'],
+  ['😂 Nice hair!', '😎 Thanks!'],
+  ['😮 A cat!', '🥹 So tiny!'],
+  ['😋 Ice cream?', '🤩 Two scoops!'],
+  ['😠 You’re late!', '😅 I ran!'],
+  ['🥺 A hug?', '🤗 Always!'],
+  ['🤔 A secret?', '🤐 Lips sealed!'],
+  ['😆 Race you!', '😏 You’re on!'],
+] as const;
+export const exchange = (index: number) => lines[index % lines.length]!;
+export type Meeting = { a: number; b: number; index: number; reply: boolean };
+export function reaction(talk: Meeting | undefined, id: number) {
+  if (!talk || (id !== talk.a && id !== talk.b)) return;
+  const pair = exchange(talk.index);
+  const replies = id === talk.b;
+  const text = pair[replies ? 1 : 0];
+  return replies === talk.reply ? text : text.split(' ')[0];
+}
+
+// The resident keeps their voice across wardrobe, room and badge changes.
+const protests = [
+  ['😤 Let go of me!', '😠 Put me down!'],
+  ['🥺 Gently, please!', '😳 Too high!'],
+  ['😱 My wallet!', '😵 I feel dizzy!'],
+  ['😎 No remixes!', '🎧 My headphones!'],
+  ['🧐 Unhand me!', '😑 How rude.'],
+  ['😅 I’m on a call!', '😩 My inbox!'],
+  ['😂 That tickles!', '🙃 Wrong way!'],
+  ['😤 No cheating!', '👾 Rage quit!'],
+  ['😬 Turbulence!', '😨 Where’s my bag?'],
+  ['😧 My groceries!', '😖 Spare the eggs!'],
+  ['😌 I can walk!', '🥾 Feet down!'],
+  ['🤫 Shh! I’m reading!', '😩 Lost my page!'],
+  ['😡 My pizza!', '😰 Keep it level!'],
+  ['😯 Wet paint!', '🙈 My masterpiece!'],
+  ['😴 Five more mins…', '🥱 Nap in progress!'],
+] as const;
+export const protest = (id: number, turn: number) => protests[id % protests.length]![turn % 2]!;

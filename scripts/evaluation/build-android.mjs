@@ -24,7 +24,7 @@ const buildEnv = {
   __UNSAFE_EXPO_HOME_DIRECTORY: expoHome,
 };
 if (process.platform === "win32") {
-  const bundledJavaHome = path.join(
+  const bundledJavaHome = process.env.HARPOC_JAVA_HOME || path.join(
     projectRoot,
     ".tmp",
     "phase3",
@@ -34,7 +34,7 @@ if (process.platform === "win32") {
   );
   const bundledJava = path.join(bundledJavaHome, "bin", "java.exe");
   if (!existsSync(bundledJava)) {
-    throw new Error(`Evaluation build requires the provisioned JDK 17 at ${bundledJavaHome}.`);
+    throw new Error(`Set HARPOC_JAVA_HOME or provision JDK 17 at ${bundledJavaHome}.`);
   }
   // The normal and elevated Windows shells may inherit different system Java versions.
   buildEnv.JAVA_HOME = bundledJavaHome;
@@ -44,7 +44,7 @@ if (process.platform === "win32") {
     buildEnv.PATH ?? "",
   ].join(path.delimiter);
 
-  const bundledAndroidSdk = path.join(projectRoot, ".tmp", "phase3", "toolchain", "sdk");
+  const bundledAndroidSdk = process.env.HARPOC_ANDROID_HOME || path.join(projectRoot, ".tmp", "phase3", "toolchain", "sdk");
   if (!existsSync(path.join(bundledAndroidSdk, "platform-tools", "adb.exe"))) {
     throw new Error(`Evaluation build requires the provisioned Android SDK at ${bundledAndroidSdk}.`);
   }

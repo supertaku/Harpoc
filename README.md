@@ -1,6 +1,16 @@
 # Harpoc
 
-Harpoc is an offline-first password manager concept that presents service accounts as customizable residents in a pixel-art community. The current repository is a visual prototype with a fictional, in-memory search and summoning demo. It does not store credentials and is not ready for production use.
+Harpoc is a password manager prototype that presents service accounts as customizable residents in a pixel-art community. Use fictional details only. This evaluation app discards demo logins and changes on lock or background.
+
+## Pocket spaces
+
+On phones with enrolled security, use the device prompt. If Android reports no enrolled lock, Harpoc Evaluation asks you to choose four symbols, then repeat them. Reopen the pad and repeat your sequence after locking or backgrounding the app. Three incorrect attempts pause entry for one minute. The sequence lasts only for this app process. Canceled or failed device prompts keep the app locked. The production profile has no symbol fallback.
+
+Tap Pip for a tip or use the fingerprint button to authenticate with the phone. The town on the lock screen has an independent cast of 48 anonymous passersby. Search by email, service or space. Tap a resident to summon it, then use the eye to reveal its fictional password for 12 seconds. Try the plus button to add a demo login with an optional question. Three incorrect answers send that resident running for a minute.
+
+Open the layers button to pick or create a space. Each map spans three phone widths by three phone heights. Pinch to zoom. Pan past an edge and hold for the ring to fill to travel. Lift or pull back to cancel. Drag a resident toward an edge and hold to scroll. Drop beyond the edge to move. Everyday is an overview of all accounts, six at a time. Tap Pip in the village to switch login badges on or off, try tilt, read credits or explore the separate full town. Passersby have no login badges or data. The local visibility preference survives locking. The twelve themed scenes and lock plaza use the locally prepared premium pack, including the dialogue and reaction tiles. Pip is the only custom character. Without the pack, the demo keeps its controls and account badges on an unillustrated background.
+
+Select a non-private image or GIF before filling out a demo login. Opening Photos ends this demo session. Unlock again to use the badge. No protected media library is provided.
 
 ## Current state
 
@@ -10,8 +20,8 @@ Harpoc is an offline-first password manager concept that presents service accoun
 - Skia Atlas rendering with manifest frames, anchors, character layer order, offsets, and map-referenced tile/object textures.
 - A 30×48 premium community map and 14×12 furnished shared-home scene, with doorway navigation and a three-frame wall-candle loop when the LimeZu pack is ready.
 - An in-memory character studio with an assembled directional idle/walk preview, reduced-motion support, and adult skin, eyes, hair, full-outfit, and selected accessory options. Appearance persistence is not implemented.
-- M9 is partial: the demo searches fictional residents by display-safe labels and summons an existing resident to a map-derived plaza tile. It does not search authorized vault account metadata, open accounts, or retrieve credentials. Full M9 depends on M6/M7.
-- No vault, account or credential management, database schema, private image/GIF import, or family/SSO features. Real credential persistence remains disabled pending native encrypted-storage and protected-key verification.
+- M9 remains partial. Pocket search, summoning, questions and reveals run only against fictional in-memory records. Full M9 depends on M6/M7.
+- Real credential persistence remains disabled pending native encrypted-storage and protected-key verification. No protected media storage, family sharing or SSO is implemented.
 - A standalone Android evaluation APK has been built, installed, and launched on the authorized test phone. This review's unlocked captures confirmed the neighborhood, Find overlay, and zero results for a one-letter `z` query. The local generated `android/` directory is ignored by Git and evaluation-only; this is not a production Android build, and iOS evaluation builds are unsupported.
 
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), the [Phase 3 status](docs/phase3/IMPLEMENTATION_STATUS.md), the [Phase 2 status](docs/phase2/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md), and [known limitations](docs/KNOWN_LIMITATIONS.md).
@@ -33,7 +43,7 @@ See [development commands and build profiles](docs/DEVELOPMENT.md) before runnin
 
 ## Asset development
 
-`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 93 semantic definitions backed by 92 unique processed PNGs. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
+`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 351 semantic definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
 
 To build explicit JavaScript exports:
 

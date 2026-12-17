@@ -120,6 +120,7 @@ export const premiumTextureSources: Readonly<Record<string, number>> = Object.fr
   "environment.cat.sheet": require("../../assets/generated/premium/town/cat.png"),
   "environment.crab.sheet": require("../../assets/generated/premium/town/crab.png"),
   "environment.crow.sheet": require("../../assets/generated/premium/town/crow.png"),
+  "environment.dialogue.sheet": require("../../assets/generated/premium/town/dialogue.png"),
   "environment.dj.sheet": require("../../assets/generated/premium/town/dj.png"),
   "environment.donut.sheet": require("../../assets/generated/premium/town/donut.png"),
   "environment.doorbait.sheet": require("../../assets/generated/premium/town/doorbait.png"),

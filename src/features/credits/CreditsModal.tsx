@@ -1,6 +1,7 @@
 import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { openCreditsLink } from './openCreditsLink';
 import { palette, radii } from '../../ui/theme';
+import { TownIcon } from '../../ui/TownIcon';
 
 export interface CreditsModalProps {
   readonly visible: boolean;
@@ -25,7 +26,8 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
               Modern Exteriors and Modern Interiors are used under the licenses supplied with the purchased packs.
               The licenses require LimeZu credit and prohibit redistributing or reselling the art as standalone files.
             </Text>
-            <Text style={styles.copy}>Official pack pages:</Text>
+            <Text style={styles.copy}>Sakuga VFX · Justin Finkelman · MIT</Text>
+            <Text style={styles.copy}>Pixelify Sans and Nunito · SIL Open Font License</Text>
             <Pressable
               accessibilityRole="link"
               accessibilityLabel="Open the Modern Exteriors pack page"
@@ -61,7 +63,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
             onPress={onClose}
             style={styles.closeButton}
           >
-            <Text style={styles.closeText}>Close</Text>
+            <TownIcon name="close"/>
           </Pressable>
         </View>
       </View>
@@ -74,9 +76,9 @@ const styles = StyleSheet.create({
   card: { width: '100%', maxWidth: 480, maxHeight: '80%', alignSelf: 'center', padding: 22, borderRadius: radii.card, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface },
   title: { color: palette.text, fontSize: 20, fontWeight: '700' },
   content: { marginTop: 16 },
-  creator: { color: palette.mint, fontSize: 14, fontWeight: '800' },
+  creator: { color: palette.mintSoft, fontSize: 14, fontWeight: '800' },
   copy: { marginTop: 10, color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
-  link: { marginTop: 8, color: palette.mint, fontSize: 13, lineHeight: 20, textDecorationLine: 'underline' },
+  link: { marginTop: 8, color: palette.mintSoft, fontSize: 13, lineHeight: 20, textDecorationLine: 'underline' },
   closeButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 18, borderRadius: radii.control, backgroundColor: palette.surfacePressed },
   closeText: { color: palette.text, fontSize: 13, fontWeight: '700' },
 });
