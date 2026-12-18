@@ -6,6 +6,18 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Android evaluation 0.4.0 — 2026-12-18
+
+[Download the Android evaluation](https://github.com/supertaku/Harpoc/releases/download/v0.4.0-evaluation.1/Harpoc-v0.4.0-evaluation.1-arm64.apk) · [Quiet Hours and markers](../README.md#quiet-hours)
+
+- The moon toggles Quiet Hours. Pip wears headphones, ambient speech and audio stop, the arrival pad glows and the selected resident fades in. The stored sound preference remains independent. Daily scheduling is optional, supports midnight and uses 15-minute steps. Manual changes under a schedule expire at its next boundary. Only display preferences and times are stored for this feature.
+- Automatic lighting reads the local device clock at launch, on resume and every 15 seconds aligned to the clock. The four transitions are 05:00, noon, 17:00 and 19:00. An 18-second preview clears automatically, on backgrounding or when leaving the town session. The lighting schedule does not depend on Quiet Hours.
+- Passersby favor the end of a walkable lane nearest a storefront or resting place. Some keep strolling. The seated poses come from both six-frame side views in the private adult sheet crops. The renderer checks the arrival pad and resident positions when moving groups. Other residents avoid routes across nearby badges. Short lanes can still leave people close together.
+- Five optional color and symbol markers distinguish similar badges on the map, in search and on the card. Both save forms explain session clearing. The fixed public code remains `0109`. Real credential persistence remains disabled.
+- A separate Android 0.4 test install verified the moon switch, a 22:15 schedule edit, manual override and persistence after a cold start, Pip's lock portrait, two Gmail search results, and changing the work diamond to a star. The device showed afternoon lighting at 14:26 local time. Later refinements added both seated directions, adjusted crowd overlap, gave Pip a small sign and clarified automatic lighting. The test install was removed. Sound was not auditioned. No phone clock or audio settings were changed. Captures are local and ignored.
+
+- TypeScript passed. All 49 Jest suites passed with 370 passing tests and one skip. The premium validator accepted 351 definitions. Build tools verified the v2 signature against the existing evaluation signer, version code 4, minimum API 24 and ARM64. The APK is 65,683,625 bytes with SHA-256 `9e67635a94742b9b5b9633d532b26f6679fabf0edbbdd22981cc9af972fea4bb`.
+
 ## Android evaluation 0.3.0 — 2026-12-18
 
 [ARM64 evaluation APK](https://github.com/supertaku/Harpoc/releases/download/v0.3.0-evaluation.1/Harpoc-v0.3.0-evaluation.1-arm64.apk) · [Product review](phase3/PRODUCT_REVIEW_0.3.md)

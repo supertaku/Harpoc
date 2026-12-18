@@ -44,3 +44,9 @@ Choose an installed build-tools version. Verify signature, expected signer for u
 With explicit publishing authorization and a clean checkout at remote main, run `node scripts/evaluation/publish-android.mjs $tag --publish`. It uploads one APK to a draft, verifies the GitHub digest and publishes a prerelease. On interruption inspect the draft, commit, name and checksum. Retry only the same matching draft. Stop on a different commit, conflicting asset, published release or mismatched digest. Never delete or replace an existing release automatically.
 
 Verify the tag resolves to the release commit with `git ls-remote origin "refs/tags/$tag"`. Download the public asset to a fresh ignored path and compare `Get-FileHash -Algorithm SHA256` with the local APK. Return the release page, direct download, supported architecture and prototype limitations.
+
+## Keep the APK easy to find
+
+Before committing, update both top README download targets, version and tag link. Use the exact tagged asset URL since evaluation prereleases are excluded from the automatic latest release link. Check the download heading, Pip image and release notes.
+
+If the user requested a GitHub About download link, run `node scripts/evaluation/publish-android.mjs $tag --link-download` after publishing and verifying the APK. It links the latest matching release file and preserves any unrelated homepage. Verify the public repository homepage field matches the download. If metadata access fails, leave the verified release and README intact and report the issue.

@@ -74,6 +74,19 @@ export function planWalk(map: WalkingMap, from: Vector2, occupied: Vector2[], ra
       continue;
     const path = findPath(map.grid, start, to);
     if (!path?.length) continue;
+    // Avoid crossing another resident's badge or the landing pad. If already
+    // close to someone, allow a step away instead of trapping the two together.
+    if (
+      path.some((step) =>
+        occupied.some(
+          (p) =>
+            Math.abs(step.x - p.x) < 0.037 &&
+            Math.abs(step.y - p.y) < 0.038 &&
+            dist(step, p) < dist(start, p),
+        ),
+      )
+    )
+      continue;
     const route = [start, ...path];
     // Animate between turns rather than stopping and starting at every cell.
     return route.filter((p, i) => {

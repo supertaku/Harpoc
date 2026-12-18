@@ -14,6 +14,7 @@ export function useRoam(
   height: number,
   paused: boolean,
   greet: (a: number, b: number) => void,
+  quiet = false,
 ) {
   const [offset] = useState(() => new Animated.ValueXY());
   const [direction, face] = useState<Direction>();
@@ -33,7 +34,7 @@ export function useRoam(
     if (paused) return;
     let canceled = false;
     let timeout: ReturnType<typeof setTimeout>;
-    const speed = 38 + (id % 5) * 5;
+    const speed = quiet ? 23 : 38 + (id % 5) * 5;
     const listener = offset.addListener(({ x, y }) => {
       agent.point = { x: anchor.x + x / width, y: anchor.y + y / height };
     });
@@ -67,7 +68,7 @@ export function useRoam(
               break;
             }
           }
-          timeout = setTimeout(stroll, 1800 + Math.random() * 3800);
+          timeout = setTimeout(stroll, (quiet ? 6400 : 1800) + Math.random() * 3800);
           return;
         }
         const dx = (p.x - agent.point.x) * width,
@@ -97,6 +98,6 @@ export function useRoam(
       agent.target = undefined;
       face(undefined);
     };
-  }, [id, anchor.x, anchor.y, map, crowd, agent, offset, width, height, paused, greet]);
+  }, [id, anchor.x, anchor.y, map, crowd, agent, offset, width, height, paused, greet, quiet]);
   return { offset, agent, direction, puff };
 }

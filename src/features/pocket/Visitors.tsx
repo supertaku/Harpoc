@@ -1,4 +1,7 @@
-import { memo, useContext, useEffect, useMemo, useState } from 'react';
+import { giveSpace, restEnd, type Stroller } from './courtesy';
+import { propsFor } from './scenery';
+import { useQuiet } from './QuietHours';
+import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, View, StyleSheet, PixelRatio } from 'react-native';
 import { pack, Sprite } from './Art';
 import { Still } from './Sakuga';
@@ -21,6 +24,7 @@ type Props = {
   map: WalkingMap;
   paused: boolean;
   quiet: boolean;
+  arriving: boolean;
   crowd: Crowd;
   camera: React.RefObject<Vector2>;
   zoom: React.RefObject<number>;
@@ -37,21 +41,47 @@ export const Visitors = memo(function Visitors({
   map,
   paused,
   quiet,
+  arriving,
   crowd,
   camera,
   zoom,
 }: Props) {
   const still = useContext(Still);
+  const { active: resting } = useQuiet();
+  const prior = useRef(new Map<number, Stroller>());
   const [tick, step] = useState(0);
   const parties = useMemo(() => socialParties(pedestrianLanes(map, theme), theme), [map, theme]);
+  const ends = useMemo(() => {
+    const pieces = propsFor(theme);
+    return parties.map((party) => restEnd(party, pieces));
+  }, [parties, theme]);
   useEffect(() => {
     if (!pack || paused) return;
-    const timer = setInterval(() => step((n) => n + 1), still ? 180 : 115);
+    const timer = setInterval(() => step((n) => n + 1), still ? 180 : resting ? 155 : 115);
     return () => clearInterval(timer);
-  }, [paused, still]);
+  }, [paused, still, resting]);
 
   const residents = Array.from(crowd.values());
-  const people = parties.flatMap((party) => socialPartyAt(party, tick, width, height, size, claimed, still));
+  const occupied = residents.map((person) => person.point);
+  const people = parties.flatMap((party, i) =>
+    giveSpace(
+      party,
+      socialPartyAt(party, tick, width, height, size, claimed, still),
+      prior.current,
+      occupied,
+      width,
+      height,
+      size,
+      tick,
+      resting,
+      ends[i]!,
+      still,
+      arriving,
+    ),
+  );
+  useEffect(() => {
+    prior.current = new Map(people.map((p) => [p.look.sprite, p]));
+  }, [people]);
   const density = PixelRatio.get();
   const spriteSize = (scale: number) =>
     (32 * Math.max(1, Math.round((size * scale * density) / 32))) / density;
@@ -64,24 +94,27 @@ export const Visitors = memo(function Visitors({
     .sort((a, b) => a.y - b.y);
   useEffect(() => {
     targets.current = pack
-      ? people.map(({ x, y, look, scale, hop }) => ({
-          x: x * width,
-          y: y * height - spriteSize(scale) * 0.35 - hop,
-          sprite: look.sprite,
-        }))
+      ? people
+          .filter((p) => !arriving || !p.yielding)
+          .map(({ x, y, look, scale, hop }) => ({
+            x: x * width,
+            y: y * height - spriteSize(scale) * 0.35 - hop,
+            sprite: look.sprite,
+          }))
       : [];
   }, [targets, people, width, height, size, density]);
   const bubbles: Vector2[] = [];
   const [line, setLine] = useState<AmbientLine>();
-  const eligible = onscreen.filter(({ x, y, speech, emote, look }) => {
+  const eligible = onscreen.filter(({ x, y, speech, emote, look, yielding }) => {
+    if (yielding || arriving) return false;
     if (look.sprite !== line?.sprite && !speech && emote === undefined) return false;
     const px = x * width,
       py = y * height;
     const z = zoom.current;
-    const u = px * z + camera.current.x, v = py * z + camera.current.y;
+    const u = px * z + camera.current.x,
+      v = py * z + camera.current.y;
     const margin = (speech || look.sprite === line?.sprite ? 59 : 14) * z;
-    if (u < margin || u > width / 3 - margin ||
-        v < 92 + (size + 40) * z || v > height / 3 - 80) return false;
+    if (u < margin || u > width / 3 - margin || v < 92 + (size + 40) * z || v > height / 3 - 80) return false;
     const nearResident = residents.some(
       ({ point }) =>
         Math.abs(point.x * width - px) < 37 && py - point.y * height < 24 && py - point.y * height > -78,
@@ -111,7 +144,7 @@ export const Visitors = memo(function Visitors({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      {onscreen.map(({ look, x, y, walking, direction, frame, scale, hop, tilt }) => {
+      {onscreen.map(({ look, x, y, walking, direction, frame, scale, hop, tilt, seated, yielding }) => {
         const px = x * width,
           py = y * height;
         const personSize = spriteSize(scale);
@@ -120,6 +153,7 @@ export const Visitors = memo(function Visitors({
             key={look.sprite}
             style={{
               position: 'absolute',
+              opacity: arriving && yielding ? 0.55 : 1,
               transform: slideTransform,
               left: Math.round(px - personSize / 2),
               top: Math.round(py - personSize),
@@ -137,7 +171,14 @@ export const Visitors = memo(function Visitors({
               }}
             />
             <View style={{ transform: [{ translateY: -hop }, { rotate: `${tilt}deg` }] }}>
-              <Sprite size={personSize} friend={look} direction={direction} walking={walking} frame={frame} />
+              <Sprite
+                seated={seated}
+                size={personSize}
+                friend={look}
+                direction={direction}
+                walking={walking}
+                frame={frame}
+              />
             </View>
           </Animated.View>
         );

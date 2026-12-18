@@ -3,6 +3,7 @@ import { palette } from './theme';
 
 // Each glyph has a 24-unit view box. The touch targets live on the parent buttons.
 const paths = {
+  moon: 'M20.7 14A9 9 0 0 1 10 3.3A9 9 0 1 0 20.7 14Z M17 3V9 M14 6H20',
   play: 'M6 3L21 12L6 21Z',
   reset: 'M3 4V10H9 M4 9A9 9 0 1 1 4 16',
   lock: 'M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17',

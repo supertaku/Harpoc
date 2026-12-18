@@ -6,7 +6,10 @@ import type { Piece } from './scenery';
 
 const localPeriod = () => periodAt(new Date().getHours());
 const Sky = createContext<Period>('afternoon');
-const Preview = createContext<(value: Period) => void>(() => {});
+const Preview = createContext<{ local: Period; show: (value?: Period) => void }>({
+  local: 'afternoon',
+  show: () => {},
+});
 export const usePreview = () => useContext(Preview);
 export function DayClock({ children }: { children: ReactNode }) {
   const [preview, show] = useState<Period>();
@@ -17,19 +20,29 @@ export function DayClock({ children }: { children: ReactNode }) {
   }, [preview]);
   const [period, setPeriod] = useState(localPeriod);
   useEffect(() => {
-    const refresh = () => setPeriod(localPeriod());
-    const clock = setInterval(refresh, 15000);
+    // Align updates to the phone's wall clock. Re-check even between phase
+    // boundaries so clock and timezone changes are picked up in the foreground.
+    let clock: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      clearTimeout(clock);
+      setPeriod(localPeriod());
+      clock = setTimeout(refresh, 15000 - (Date.now() % 15000));
+    };
+    refresh();
     const wake = AppState.addEventListener('change', (state) => {
       if (state === 'active') refresh();
-      else show(undefined);
+      else {
+        clearTimeout(clock);
+        show(undefined);
+      }
     });
     return () => {
-      clearInterval(clock);
+      clearTimeout(clock);
       wake.remove();
     };
   }, []);
   return (
-    <Preview.Provider value={show}>
+    <Preview.Provider value={{ local: period, show }}>
       <Sky.Provider value={preview ?? period}>{children}</Sky.Provider>
     </Preview.Provider>
   );

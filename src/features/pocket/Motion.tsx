@@ -1,3 +1,4 @@
+import { useQuiet } from './QuietHours';
 import { useContext, useEffect, useState } from 'react';
 import { slideOffset } from './tilt';
 import { Animated, Easing, View, Platform } from 'react-native';
@@ -104,9 +105,21 @@ export function useTilt(active: boolean) {
 }
 
 export function Portal({ active }: { active: boolean }) {
-  const y = useFloat(true);
+  const { active: quiet } = useQuiet();
+  const y = useFloat(!quiet);
   return (
     <View style={{ width: 100, height: 52, alignItems: 'center', justifyContent: 'center' }}>
+      {active && quiet && (
+        <View
+          style={{
+            position: 'absolute',
+            width: 125,
+            height: 74,
+            backgroundColor: '#9BFFF777',
+            borderRadius: 50,
+          }}
+        />
+      )}
       {['#66494D', '#F2A958', '#FFF0A8', '#287976', '#67ECE2', '#D8FFF2'].map((backgroundColor, i) => (
         <View
           key={i}

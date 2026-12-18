@@ -52,6 +52,13 @@ export const spaces: Space[] = [
   { name: 'Health', theme: 11 },
 ];
 
+export const markers = [
+  { label: 'Heart', symbol: '♥', tint: '#FFA8AB' },
+  { label: 'Diamond', symbol: '◆', tint: '#87D7FF' },
+  { label: 'Star', symbol: '★', tint: '#FFE082' },
+  { label: 'Club', symbol: '♣', tint: '#94E7CA' },
+  { label: 'Triangle', symbol: '▲', tint: '#D2BCFF' },
+] as const;
 export type Friend = {
   id: number;
   name: string;
@@ -59,6 +66,7 @@ export type Friend = {
   space: number;
   sprite: number;
   badge: string;
+  marker?: number;
   look?: Appearance;
   // Public identity only. The note body stays in the session.
   note?: boolean;
@@ -69,11 +77,11 @@ const personal = 'piko@example.com';
 const work = 'studio@example.com';
 export const sample: Friend[] = [
   { name: 'BDO • Savings', badge: 'BDO', space: 1, identity: personal },
-  { name: 'Gmail • Personal', badge: 'Gmail', space: 2, identity: personal },
+  { name: 'Gmail • Personal', marker: 0, badge: 'Gmail', space: 2, identity: personal },
   { name: 'GCash', badge: 'GCash', space: 1, identity: personal },
   { name: 'Spotify', badge: 'Spotify', space: 2, identity: personal },
   { name: 'BPI • Payroll', badge: 'BPI', space: 1, identity: work },
-  { name: 'Gmail • Work', badge: 'Gmail', space: 2, identity: work },
+  { name: 'Gmail • Work', marker: 1, badge: 'Gmail', space: 2, identity: work },
   { name: 'Friends', badge: '💬', space: 3, identity: personal },
   { name: 'Arcade', badge: '👾', space: 4, identity: personal },
   { name: 'Flights', badge: '✈️', space: 5, identity: personal },

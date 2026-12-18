@@ -2,7 +2,7 @@ import { GamePress as Pressable } from './Sakuga';
 import { useState, useEffect } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type Friend, type Space, templates, search } from './model';
+import { type Friend, type Space, templates, search, markers } from './model';
 import { TownIcon } from '../../ui/TownIcon';
 import { type DemoSession } from '../demo/session';
 import { Badge, Button, Field, ui, honey, mint, ink, marks } from './kit';
@@ -81,7 +81,7 @@ export function Lookup({
           key={f.id}
           onPress={() => choose(f)}
         >
-          <Badge mark={f.badge} />
+          <Badge mark={f.badge} marker={f.marker} />
           <View style={ui.fill}>
             <Text style={ui.name}>{f.name}</Text>
             <Text style={ui.sub}>{f.identity}</Text>
@@ -236,7 +236,7 @@ export function Details({
         </View>
         <Text style={[ui.name, ui.fill]}>{friend.identity}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Change badge" onPress={badge}>
-          <Badge mark={friend.badge} />
+          <Badge mark={friend.badge} marker={friend.marker} />
         </Pressable>
       </View>
       {!!question && !value && (
@@ -284,12 +284,55 @@ export function Details({
   );
 }
 
+function MarkerPicker({ marker, choose }: { marker?: number; choose: (marker?: number) => void }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={ui.sub}>Account marker · optional</Text>
+      <View style={[ui.row, { gap: 5, flexWrap: 'wrap' }]}>
+        {[undefined, ...markers].map((item, index) => {
+          const id = item ? index - 1 : undefined;
+          const selected = id === marker;
+          return (
+            <Pressable
+              key={index}
+              accessibilityRole="radio"
+              accessibilityLabel={item?.label ?? 'No marker'}
+              accessibilityState={{ checked: selected }}
+              onPress={() => choose(id)}
+              style={[
+                ui.center,
+                {
+                  width: 44,
+                  height: 44,
+                  borderRadius: 16,
+                  borderWidth: selected ? 3 : 1,
+                  borderColor: selected ? ink : '#CBBEA7',
+                  backgroundColor: item?.tint ?? 'white',
+                },
+              ]}
+            >
+              <Text style={{ color: ink, fontSize: 21 }}>{item?.symbol ?? '×'}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+function SessionNotice() {
+  return <Text style={ui.sub}>Practice only. Locking or leaving clears this entry.</Text>;
+}
+
 export function BadgePicker({
   badge,
+  marker,
+  choose,
   set,
   pick,
 }: {
   badge: string;
+  marker?: number;
+  choose: (marker?: number) => void;
   set: (s: string) => void;
   pick: () => void;
 }) {
@@ -309,7 +352,7 @@ export function BadgePicker({
         ))}
       </View>
       <View style={ui.row}>
-        <Badge mark={badge || '?'} />
+        <Badge mark={badge || '?'} marker={marker} />
         <Field
           style={ui.fill}
           placeholder="Emoji or initials"
@@ -319,6 +362,7 @@ export function BadgePicker({
         />
         <Button label="Pick photo or GIF" icon="photo" onPress={pick} />
       </View>
+      <MarkerPicker marker={marker} choose={choose} />
     </>
   );
 }
@@ -346,6 +390,7 @@ export function AddLogin({
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [guard, toggle] = useState(false);
+  const [marker, chooseMarker] = useState<number>();
   const [badge, set] = useState(photo ?? '🍓');
   const [space, place] = useState(initial);
   const [sprite, change] = useState(id % 6);
@@ -356,7 +401,7 @@ export function AddLogin({
     badge.trim() &&
     (!guard || (question.trim() && answer.trim()))
   );
-  const friend = { id, name: name.trim(), identity: identity.trim(), space, sprite, badge };
+  const friend = { id, name: name.trim(), identity: identity.trim(), space, sprite, badge, marker };
   function submit() {
     if (valid && session.add(id, guard ? { password, question, answer } : { password })) save(friend);
   }
@@ -377,7 +422,7 @@ export function AddLogin({
           </Text>
         </Pressable>
       </View>
-      <BadgePicker badge={badge} set={set} pick={pick} />
+      <BadgePicker marker={marker} choose={chooseMarker} badge={badge} set={set} pick={pick} />
       <Field
         placeholder="Service name"
         value={name}
@@ -408,6 +453,7 @@ export function AddLogin({
           <Text style={ui.sub}>Answers are case-sensitive. Three misses send me running for 60 seconds.</Text>
         </>
       )}
+      <SessionNotice />
       <Button label="Save login" icon="done" tint={mint} disabled={!valid} onPress={submit} />
     </>
   );
@@ -450,7 +496,7 @@ export function WriteNote({
         <Sprite friend={owner} size={80} />
         <View style={ui.fill}>
           <Text style={ui.name}>A memory for this visit</Text>
-          <Text style={ui.sub}>Use fictional text. Locking or leaving clears it.</Text>
+          <Text style={ui.sub}>Use fictional text. Only the nickname is searchable.</Text>
         </View>
       </View>
       <Field placeholder="Visible nickname (optional)" value={label} maxLength={32} onChangeText={name} />
@@ -482,6 +528,7 @@ export function WriteNote({
           <Field placeholder="Your answer" secureTextEntry value={answer} onChangeText={respond} />
         </>
       )}
+      <SessionNotice />
       <Button
         label="Save note"
         tint={mint}

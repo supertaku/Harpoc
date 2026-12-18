@@ -5,6 +5,7 @@ import type { Vector2 } from '../../contracts/world';
 
 // Native renditions of puff, ring, starNova and back from Sakuga VFX core.js.
 // Justin Finkelman, MIT. See assets/pocket/Sakuga-LICENSE.
+export const Subtle = createContext(false);
 export const Still = createContext(false);
 type Kind = 'spark' | 'dust' | 'ring';
 const Emit = createContext<(point: Vector2, kind: Kind) => void>(() => {});
@@ -93,6 +94,7 @@ export function Flourish({ kind }: { kind: Kind }) {
 
 export function SakugaLayer({ children }: { children: ReactNode }) {
   const still = useContext(Still);
+  const subtle = useContext(Subtle);
   const serial = useRef(0);
   const [effect, set] = useState<{ p: Vector2; kind: Kind; key: number }>();
   const [emit] = useState(() => (p: Vector2, kind: Kind) => set({ p, kind, key: ++serial.current }));
@@ -104,7 +106,7 @@ export function SakugaLayer({ children }: { children: ReactNode }) {
   return (
     <Emit.Provider value={emit}>
       {children}
-      {!still && effect && (
+      {!still && !subtle && effect && (
         <View
           pointerEvents="none"
           style={{

@@ -1,8 +1,9 @@
+import { useQuiet, MoonButton, QuietSettings, quietPip } from './QuietHours';
 import { usePreview, useDaylight } from './Lighting';
 import { soundsEnabled, setSounds, play } from './audio';
 import { GamePress as Pressable } from './Sakuga';
 import { useContext, useMemo, useEffect, useState, useRef } from 'react';
-import { Alert, BackHandler, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { Alert, BackHandler, Image, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import * as Haptics from 'expo-haptics';
@@ -14,7 +15,7 @@ import type { LockSetting } from '../demo/symbolLock';
 import { type DemoSession } from '../demo/session';
 import { CreditsModal } from '../credits/CreditsModal';
 import { TownIcon } from '../../ui/TownIcon';
-import { Pip } from './Speech';
+import { Pip, Speech } from './Speech';
 import { PocketWorld } from './PocketWorld';
 import { WriteNote, AddLogin, BadgePicker, Details, Lookup, MakeSpace, Sheet, SpaceGrid } from './Forms';
 import { appearance, pack } from './Art';
@@ -57,8 +58,11 @@ type Props = {
 };
 export function Home({ method, switchMethod, session, lock, town, photo, photoId, pick, hidden }: Props) {
   const still = useContext(Still);
-  const preview = usePreview(),
-    phase = useDaylight();
+  const { active: quiet } = useQuiet();
+  const wasQuiet = useRef(quiet);
+  const { local, show: preview } = usePreview();
+  const phase = useDaylight();
+  useEffect(() => () => preview(undefined), [preview]);
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const [all, update] = useState(() =>
@@ -79,12 +83,22 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
   const [panel, open] = useState<Panel | undefined>(photo && photoId === undefined ? 'add' : undefined);
   const [selected, select] = useState(0);
   const [draft, dress] = useState<Appearance>();
+  const [marker, setMarker] = useState<number>();
   const [badge, setBadge] = useState('');
   const [credits, credit] = useState(false);
   const [audible, changeAudio] = useState(soundsEnabled);
   const [tilt, enable] = useState(true);
   const [blocked, block] = useState<Record<number, number>>({});
   const [note, say] = useState('');
+  const [shush, setShush] = useState(false);
+  useEffect(() => {
+    if (quiet === wasQuiet.current) return;
+    wasQuiet.current = quiet;
+    setShush(quiet);
+    if (!quiet) return;
+    const timer = setTimeout(() => setShush(false), 2200);
+    return () => clearTimeout(timer);
+  }, [quiet]);
   const firstPhoto = useRef(photoId === undefined ? photo : undefined);
   const [showBadges, setBadges] = useState(visibleBadges);
   function toggleBadges() {
@@ -179,7 +193,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     select(friend.id);
     if (fromSearch && !still) arrive(friend.id);
     else open('detail');
-    if (!still) void Haptics.selectionAsync().catch(() => {});
+    if (!still && !quiet) void Haptics.selectionAsync().catch(() => {});
   }
   function saveResident(friend: Friend) {
     const next = [...all, friend];
@@ -309,9 +323,16 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
             },
           ]}
         >
-          <Button label="Pip’s guide and settings" onPress={() => open('help')}>
-            <Pip size={42} />
-          </Button>
+          <View>
+            <Button label="Pip’s guide and settings" onPress={() => open('help')}>
+              {quiet ? <Image source={quietPip} style={{ width: 42, height: 42 }} /> : <Pip size={42} />}
+            </Button>
+            {shush && quiet && !panel && (
+              <View pointerEvents="none" style={{ position: 'absolute', left: -8, top: 49 }}>
+                <Speech text="Shhh…" width={68} />
+              </View>
+            )}
+          </View>
           <Pressable
             accessibilityLabel={'Change space, ' + space.name}
             accessibilityRole="button"
@@ -323,7 +344,10 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
             </Text>
             <TownIcon name="down" size={17} color={ink} />
           </Pressable>
-          <Button label="Lock and clear demo" icon="lock" onPress={lock} />
+          <View style={[ui.row, { gap: 6 }]}>
+            <MoonButton />
+            <Button label="Lock and clear demo" icon="lock" onPress={lock} />
+          </View>
         </View>
         <View
           pointerEvents="box-none"
@@ -395,6 +419,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               run={run}
               move={() => open('move')}
               badge={() => {
+                setMarker(f.marker);
                 setBadge(f.badge);
                 open('badge');
               }}
@@ -413,6 +438,8 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
             <>
               <BadgePicker
                 badge={badge}
+                marker={marker}
+                choose={setMarker}
                 set={setBadge}
                 pick={() => {
                   if (f.id < sample.length) photoPicker(f.id);
@@ -429,7 +456,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                 disabled={!badge.trim()}
                 tint={mint}
                 onPress={() => {
-                  replace({ ...f, badge });
+                  replace({ ...f, badge, marker });
                   close();
                 }}
               />
@@ -497,10 +524,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
           )}
           {panel === 'help' && (
             <>
-              <View style={ui.row}>
-                <Pip size={52} />
-                <Text style={[ui.name, ui.fill]}>Tap a passerby to leave a note.</Text>
-              </View>
+              <QuietSettings />
               {switchMethod && (
                 <>
                   <Text style={ui.name}>After the passcode</Text>
@@ -565,12 +589,13 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               >
                 <Text style={ui.title}>♫</Text>
                 <Text style={[ui.fill, ui.name]}>Sound effects</Text>
-                <Text style={ui.sub}>{audible ? 'On' : 'Off'}</Text>
+                <Text style={ui.sub}>{quiet && audible ? 'Muted by moon' : audible ? 'On' : 'Off'}</Text>
               </Pressable>
               <View style={[ui.row, { justifyContent: 'space-between' }]}>
-                <Text style={ui.name}>Daylight</Text>
-                <Text style={ui.sub}>Tap to preview · 18s</Text>
+                <Text style={ui.name}>Lighting</Text>
+                <Text style={ui.sub}>Automatic · {local}</Text>
               </View>
+              <Text style={ui.sub}>Follows your phone clock. Tap to preview for 18 seconds.</Text>
               <View style={[ui.row, { gap: 5 }]}>
                 {(['morning', 'afternoon', 'sunset', 'evening'] as const).map((period, i) => (
                   <Pressable
@@ -580,7 +605,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                     accessibilityState={{ selected: phase === period }}
                     onPress={() => {
                       close();
-                      preview(period);
+                      preview(period === local ? undefined : period);
                     }}
                     style={[
                       ui.button,

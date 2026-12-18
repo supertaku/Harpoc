@@ -1,3 +1,4 @@
+import { markers } from './model';
 import { GamePress as Pressable } from './Sakuga';
 import { View, Text, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { Image as Picture } from 'expo-image';
@@ -113,7 +114,41 @@ export function Field(props: TextInputProps) {
 }
 
 export const marks = ['BDO', 'Gmail', 'GCash', 'Spotify', 'BPI', '🍓', '🐱', '💜', '🎮'];
-export function Badge({ mark }: { mark: string }) {
+export function Badge({ mark, marker }: { mark: string; marker?: number }) {
+  const tag = marker === undefined ? undefined : markers[marker];
+  return (
+    <View accessibilityLabel={tag?.label} style={{ width: 42, height: 42 }}>
+      <BadgeFace mark={mark} />
+      {tag && (
+        <View
+          pointerEvents="none"
+          style={[
+            ui.center,
+            {
+              position: 'absolute',
+              right: -6,
+              top: -6,
+              backgroundColor: tag.tint,
+              width: 21,
+              height: 21,
+              borderRadius: 11,
+              borderWidth: 1.5,
+              borderColor: ink,
+            },
+          ]}
+        >
+          <Text
+            allowFontScaling={false}
+            style={{ color: ink, fontSize: 14, lineHeight: 17, includeFontPadding: false }}
+          >
+            {tag.symbol}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+function BadgeFace({ mark }: { mark: string }) {
   const still = useContext(Still);
   const letters = mark === 'BDO' || mark === 'BPI';
   return (

@@ -106,12 +106,14 @@ export const Sprite = memo(function Sprite({
   direction = 'south',
   frame = 0,
   walking = false,
+  seated = false,
   size,
 }: {
   friend: Pick<Friend, 'sprite' | 'look'>;
   direction?: Direction;
   frame?: number;
   walking?: boolean;
+  seated?: boolean;
   size: number;
 }) {
   const layers = useMemo(() => {
@@ -126,7 +128,10 @@ export const Sprite = memo(function Sprite({
         <Canvas style={StyleSheet.absoluteFill}>
           {layers.map(({ definition: a, layer }) => {
             const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
-            const f = frames?.[frame % frames.length] ?? a.frame;
+            // Row five of the selected crop has two six-frame seated loops.
+            const f = seated
+              ? { x: ((direction === 'west' ? 6 : 0) + (frame % 6)) * 16, y: 128, width: 16, height: 32 }
+              : (frames?.[frame % frames.length] ?? a.frame);
             const { source, resolution } = hd
               ? characterTextureFor('limezu', a)
               : { source: textureSourceFor('limezu', a.id), resolution: 1 };
@@ -207,8 +212,9 @@ export function Landmark(props: Placement) {
 function scenery(theme: number) {
   const border = outskirts(theme),
     props = propsFor(theme);
-  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)]
-    .flatMap((piece) => grove(piece, theme));
+  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)].flatMap(
+    (piece) => grove(piece, theme),
+  );
 }
 const Streets = memo(function Streets({
   theme,

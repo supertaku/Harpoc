@@ -1,3 +1,4 @@
+import { useQuiet } from './QuietHours';
 import { Lighting } from './Lighting';
 import { memo, useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, PixelRatio } from 'react-native';
@@ -13,12 +14,13 @@ const costumes = passers.map((_, i) => ({ sprite: i + 6 }));
 // Separate from the interactive world. These actors have costumes and paths only.
 function StreetLife({ width, height }: Size) {
   const still = useContext(Still);
+  const { active: quiet } = useQuiet();
   const [frame, tick] = useState(0);
   useEffect(() => {
     if (still) return;
-    const timer = setInterval(() => tick((n) => n + 1), 120);
+    const timer = setInterval(() => tick((n) => n + 1), quiet ? 220 : 120);
     return () => clearInterval(timer);
-  }, [still]);
+  }, [still, quiet]);
   const density = PixelRatio.get();
   const size =
     (32 * Math.max(1, Math.round((Math.min(width * 0.093, height * 0.044) * density) / 32))) / density;
@@ -57,7 +59,7 @@ function StreetLife({ width, height }: Size) {
       })}
       {!still &&
         moment >= 10 &&
-        moment < 24 &&
+        moment < (quiet ? 16 : 24) &&
         [pair, pair + 1].map((j, k) => (
           <View
             key={j}

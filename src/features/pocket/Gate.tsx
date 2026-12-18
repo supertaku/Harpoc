@@ -1,3 +1,4 @@
+import { QuietHours, useQuiet, quietPip } from './QuietHours';
 import { EntryPad } from './EntryPad';
 import { DayClock } from './Lighting';
 import { play } from './audio';
@@ -44,6 +45,7 @@ async function biometricsAvailable() {
 
 function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint: string }) {
   const { width, height } = useWindowDimensions();
+  const { active: quiet } = useQuiet();
   const [line, set] = useState(0);
   const [talking, speak] = useState(false);
   useEffect(() => {
@@ -55,9 +57,7 @@ function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint:
     if (hint) set(0);
   }, [hint]);
   const lines = [
-    evaluation
-      ? 'Your four digits, please.'
-      : 'Psst… use your fingerprint or phone lock to see my secrets.',
+    evaluation ? 'Your four digits, please.' : 'Psst… use your fingerprint or phone lock to see my secrets.',
     'I’m Pip. I know things.',
     'Looking for an app? Try searching by email.',
     'Watch for a chat by the food trucks.',
@@ -121,7 +121,7 @@ function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint:
           <Speech large text={line === 0 && hint ? hint : lines[line]!} width={Math.min(width * 0.72, 298)} />
           <View style={{ marginRight: width * 0.22, marginTop: 1 }}>
             <Image
-              source={require('../../../assets/pocket/pip-secret.png')}
+              source={quiet ? quietPip : require('../../../assets/pocket/pip-secret.png')}
               resizeMode="contain"
               style={{ width: size, height: size }}
             />
@@ -340,72 +340,88 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   if (!ready && !error) return <View style={[ui.fill, { backgroundColor: cream }]} />;
   return (
     <Still.Provider value={still}>
-      <DayClock>
-        <SakugaLayer>
-          {!session ? (
-            <View style={ui.fill}>
-              <Lock busy={busy} hint={hint} unlock={evaluation ? () => showEntry(true) : unlock} />
-            </View>
-          ) : (
-            <>
-              <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
-                <Home
-                  session={session}
-                  method={method}
-                  switchMethod={evaluation ? switchMethod : undefined}
-                  lock={lock}
-                  pick={pick}
-                  photo={photo?.mark}
-                  photoId={photo?.id}
-                  town={() => explore(true)}
-                  hidden={town}
+      <QuietHours>
+        <DayClock>
+          <SakugaLayer>
+            {!session ? (
+              <View style={ui.fill}>
+                <Lock busy={busy} hint={hint} unlock={evaluation ? () => showEntry(true) : unlock} />
+              </View>
+            ) : (
+              <>
+                <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
+                  <Home
+                    session={session}
+                    method={method}
+                    switchMethod={evaluation ? switchMethod : undefined}
+                    lock={lock}
+                    pick={pick}
+                    photo={photo?.mark}
+                    photoId={photo?.id}
+                    town={() => explore(true)}
+                    hidden={town}
+                  />
+                </View>
+                {town && <Town leave={() => explore(false)} />}
+              </>
+            )}
+            {evaluation && entry && !session && (
+              <View
+                accessibilityViewIsModal
+                style={[
+                  ui.center,
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    backgroundColor: '#25162770',
+                  },
+                ]}
+              >
+                <EntryPad
+                  cancel={cancelEntry}
+                  accept={() => {
+                    cancelEntry();
+                    void unlock();
+                  }}
                 />
               </View>
-              {town && <Town leave={() => explore(false)} />}
-            </>
-          )}
-          {evaluation && entry && !session && (
-            <View
-              accessibilityViewIsModal
-              style={[
-                ui.center,
-                { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
-              ]}
-            >
-              <EntryPad
-                cancel={cancelEntry}
-                accept={() => {
-                  cancelEntry();
-                  void unlock();
-                }}
-              />
-            </View>
-          )}
-          {evaluation && pad && (
-            <View
-              accessibilityViewIsModal
-              style={[
-                ui.center,
-                { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
-              ]}
-            >
-              <SymbolPad
-                lock={pad}
-                onClose={closePad}
-                onOpen={() => {
-                  if (padRef.current !== pad) return;
-                  chooseMethod('symbols');
+            )}
+            {evaluation && pad && (
+              <View
+                accessibilityViewIsModal
+                style={[
+                  ui.center,
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    backgroundColor: '#25162770',
+                  },
+                ]}
+              >
+                <SymbolPad
+                  lock={pad}
+                  onClose={closePad}
+                  onOpen={() => {
+                    if (padRef.current !== pad) return;
+                    chooseMethod('symbols');
 
-                  if (active.current) {
-                    closePad();
-                    Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
-                  } else openSession();
-                }}
-              />
-            </View>
-          )}
-        </SakugaLayer>
-      </DayClock>
+                    if (active.current) {
+                      closePad();
+                      Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
+                    } else openSession();
+                  }}
+                />
+              </View>
+            )}
+          </SakugaLayer>
+        </DayClock>
+      </QuietHours>
     </Still.Provider>
   );
 }

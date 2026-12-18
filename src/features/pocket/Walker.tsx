@@ -1,3 +1,4 @@
+import { useQuiet } from './QuietHours';
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -68,6 +69,7 @@ export function Walker({
   peer?: Vector2;
 }) {
   const still = useContext(Still);
+  const { active: quiet } = useQuiet();
   const [pos] = useState(() => new Animated.ValueXY());
   const [direction, turn] = useState<Direction>('south');
   const [pickup, count] = useState(0);
@@ -82,11 +84,19 @@ export function Walker({
     spawn.setValue(0);
     const enter = Animated.sequence([
       Animated.delay(90),
-      Animated.spring(spawn, { toValue: 1, damping: 11, stiffness: 160, mass: 0.7, useNativeDriver: true }),
+      quiet
+        ? Animated.timing(spawn, { toValue: 1, duration: 450, useNativeDriver: true })
+        : Animated.spring(spawn, {
+            toValue: 1,
+            damping: 11,
+            stiffness: 160,
+            mass: 0.7,
+            useNativeDriver: true,
+          }),
     ]);
     enter.start();
     return () => enter.stop();
-  }, [centered, still, spawn]);
+  }, [centered, still, spawn, quiet]);
   const [frame, tick] = useState(0);
   const running = seconds > 0;
   const [held, hold] = useState(false);
@@ -99,9 +109,10 @@ export function Walker({
     height,
     still || running || paused || held || centered || !!chat,
     greet,
+    quiet,
   );
   const walk = running || drag || !!roam.direction;
-  const bob = useFloat(!paused && !drag, 1100 + friend.sprite * 100);
+  const bob = useFloat(!paused && !drag && !quiet, 1100 + friend.sprite * 100);
   const screen = useWindowDimensions();
   useEffect(() => {
     if (still || paused) {
@@ -248,6 +259,7 @@ export function Walker({
         zIndex: drag ? 50 : running ? 1 : centered ? 20 : chat ? 18 : Math.round(point.y * 10),
         left: x - hitSize / 2,
         top: y - size - 44,
+        opacity: quiet ? spawn : 1,
         width: hitSize,
         height: size + 56,
         alignItems: 'center',
@@ -255,8 +267,8 @@ export function Walker({
           ...pos.getTranslateTransform(),
           ...(!running ? roam.offset.getTranslateTransform() : []),
           ...(!drag && !running && !centered ? tilt.getTranslateTransform() : []),
-          { translateY: spawn.interpolate({ inputRange: [0, 1], outputRange: [62, 0] }) },
-          { scale: spawn },
+          { translateY: spawn.interpolate({ inputRange: [0, 1], outputRange: [quiet ? 0 : 62, 0] }) },
+          { scale: quiet ? 1 : spawn },
           {
             rotate:
               drag || running || centered
@@ -277,12 +289,12 @@ export function Walker({
           backgroundColor: '#36352640',
         }}
       />
-      {!still && !running && roam.puff > 0 && (
+      {!still && !quiet && !running && roam.puff > 0 && (
         <View pointerEvents="none" style={{ position: 'absolute', left: hitSize / 2 - 13, bottom: 14 }}>
           <Flourish key={roam.puff} kind="dust" />
         </View>
       )}
-      {!still && chat && (
+      {!still && !quiet && chat && (
         <View pointerEvents="none" style={{ position: 'absolute', left: hitSize / 2, top: 19, zIndex: 2 }}>
           <Flourish kind="spark" />
         </View>
@@ -310,7 +322,7 @@ export function Walker({
         ) : chat ? (
           <Text style={{ fontSize: 21 }}>{chat}</Text>
         ) : showBadges ? (
-          <Badge mark={friend.badge} />
+          <Badge mark={friend.badge} marker={friend.marker} />
         ) : null}
         {!chat && !drag && (showBadges || running) && (
           <View

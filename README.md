@@ -1,10 +1,19 @@
-# Harpoc
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.4.0-evaluation.1/Harpoc-v0.4.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-quiet.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-## [↓ Download Harpoc for Android · v0.3.0 APK](https://github.com/supertaku/Harpoc/releases/download/v0.3.0-evaluation.1/Harpoc-v0.3.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.4.0-evaluation.1/Harpoc-v0.4.0-evaluation.1-arm64.apk)
 
-**Passcode `0109`** · Android 7+ · ARM64 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.3.0-evaluation.1)
+**Android 7+ · ARM64 · v0.4.0**<br>
+**Passcode `0109`** · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.4.0-evaluation.1)
 
 Harpoc is a password manager prototype that presents service accounts as customizable residents in a pixel-art community. Use fictional details only. This evaluation app discards demo logins and changes on lock or background.
+
+## Quiet Hours
+
+**Lighting is automatic.** Harpoc uses the phone's local time for morning (05:00), afternoon (12:00), sunset (17:00) and evening (19:00). Settings previews return to the local lighting after 18 seconds. No location access is needed.
+
+Tap the **moon beside the lock** for silent taps, slower walks and a gentler arrival. Tap Pip → **Daily schedule** to choose start and end times in 15-minute steps. The schedule starts off. The suggested hours run from 22:00 to 07:00 local time. A manual change lasts until the next scheduled change. Pip puts on headphones and real-world lighting continues.
+
+Use **Account marker** in the badge editor to distinguish repeated services with a symbol and color. Try the two Gmail residents. Markers appear above residents, in search and on the card. Like other evaluation edits they clear on lock. Turning off login badges also hides markers on the map.
 
 ## Pocket spaces
 

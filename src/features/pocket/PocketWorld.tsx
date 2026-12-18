@@ -1,3 +1,4 @@
+import { useQuiet } from './QuietHours';
 import { GamePress as Pressable } from './Sakuga';
 import { useCallback, useContext, useRef, useState, useEffect, useMemo } from 'react';
 import { Animated, PixelRatio, View, StyleSheet, Text, type GestureResponderEvent } from 'react-native';
@@ -78,6 +79,7 @@ export function PocketWorld({
   height: h,
 }: Props) {
   const still = useContext(Still);
+  const { active: quietHours } = useQuiet();
   const [sx, sy] = footprints[theme]!;
   const width = w * sx,
     height = h * sy;
@@ -102,13 +104,20 @@ export function PocketWorld({
   const nextGreeting = useRef(0);
   const [talk, setTalk] = useState<Meeting>();
   const sequence = useRef(theme);
-  const greet = useCallback((a: number, b: number, manual = false) => {
-    const now = Date.now();
-    if (!manual && now < nextGreeting.current) return;
-    nextGreeting.current = now + 10500;
-    const index = sequence.current++;
-    setTalk((old) => (old && !manual ? old : { a, b, index, reply: false }));
-  }, []);
+  const greet = useCallback(
+    (a: number, b: number, manual = false) => {
+      if (quietHours && !manual) return;
+      const now = Date.now();
+      if (!manual && now < nextGreeting.current) return;
+      nextGreeting.current = now + 10500;
+      const index = sequence.current++;
+      setTalk((old) => (old && !manual ? old : { a, b, index, reply: false }));
+    },
+    [quietHours],
+  );
+  useEffect(() => {
+    if (quietHours || summon !== undefined) setTalk(undefined);
+  }, [quietHours, summon]);
   const slide = useTilt(tilt && !paused && !still);
 
   const targets = useRef<{ x: number; y: number; sprite: number }[]>([]);
@@ -250,7 +259,8 @@ export function PocketWorld({
           </View>
           <CloseUp.Provider value={closeUp}>
             <Visitors
-              quiet={paused || dragging !== undefined || !!talk || summon !== undefined}
+              arriving={summon !== undefined}
+              quiet={quietHours || paused || dragging !== undefined || !!talk || summon !== undefined}
               slide={slide}
               targets={targets}
               claimed={claimed}
@@ -299,7 +309,7 @@ export function PocketWorld({
             >
               <Portal active={summon !== undefined} />
             </Pressable>
-            {summon !== undefined && !still && (
+            {summon !== undefined && !still && !quietHours && (
               <View
                 pointerEvents="none"
                 style={{ position: 'absolute', left: width / 2, top: height / 2 - 30 }}
@@ -334,7 +344,11 @@ export function PocketWorld({
                 onTap={() => onTap(friend)}
                 drag={dragging === friend.id}
                 setDragging={setDragging}
-                chat={paused || dragging !== undefined ? undefined : reaction(talk, friend.id)}
+                chat={
+                  summon !== undefined || paused || dragging !== undefined
+                    ? undefined
+                    : reaction(talk, friend.id)?.split(quietHours ? ' ' : '\n')[0]
+                }
                 peer={talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point}
                 onDrop={(p) => {
                   const dir = exitAt(p);

@@ -4,6 +4,10 @@ type Cue = 'tap' | 'enter' | 'arrive' | 'travel' | 'back' | 'drop';
 const sound = requireOptionalNativeModule<{ play: (name: Cue) => void }>('HarpocFeedback');
 const muted = () => new File(Paths.document, 'quiet-buttons');
 let enabled = true;
+let quiet = false;
+export function setQuietAudio(value: boolean) {
+  quiet = value;
+}
 try {
   enabled = !muted().exists;
 } catch {}
@@ -26,5 +30,5 @@ export function play(cue: Cue = 'tap') {
     if (now - lastTap < 35) return;
     lastTap = now;
   }
-  if (enabled) sound?.play(cue);
+  if (enabled && !quiet) sound?.play(cue);
 }

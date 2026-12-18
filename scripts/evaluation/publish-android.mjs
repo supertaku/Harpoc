@@ -14,7 +14,7 @@ assert(
     /^v\d+\.\d+\.\d+-evaluation\.\d+$/.test(tag),
   'Supply v<version>-evaluation.<number>',
 );
-assert([undefined, '--check-access', '--publish'].includes(mode), 'Unrecognized action');
+assert([undefined, '--check-access', '--publish', '--link-download'].includes(mode), 'Unrecognized action');
 assert.equal(git('remote', 'get-url', 'origin'), 'https://github.com/' + repo + '.git');
 const sha = git('rev-parse', 'HEAD');
 const prefix = 'https://api.github.com/repos/' + repo;
@@ -84,6 +84,25 @@ console.log(
   target.visibility,
   found ? (found.draft ? 'existing draft' : 'already published') : 'no matching release',
 );
+// Explicitly opt in to a homepage link. Never overwrite an unrelated site or description.
+if (mode === '--link-download') {
+  const { digest } = checkBuild();
+  const latest = releases.find((release) => !release.draft);
+  assert(found && !found.draft && found.id === latest?.id && found.target_commitish === sha);
+  const url = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name;
+  assert(found.assets.some((asset) => asset.browser_download_url === url && asset.digest === digest));
+  const managed = releases.some((r) =>
+    r.assets.some((a) => a.name.endsWith('.apk') && target.homepage === a.browser_download_url),
+  );
+  assert(!target.homepage || managed, 'Keep existing homepage intact');
+  const update = { homepage: url };
+  if (!target.description)
+    update.description = 'Harpoc · A pixel town for your logins. Download the Android evaluation APK below ↓';
+  const updated = await request('', 'PATCH', update);
+  assert.equal(updated.homepage, url);
+  console.log('GitHub About link:', updated.homepage);
+  process.exit(0);
+}
 if (mode !== '--publish') process.exit(0);
 const { apk, digest } = checkBuild();
 if (found)
@@ -97,13 +116,19 @@ const draft =
   (await request('/releases', 'POST', {
     tag_name: tag,
     target_commitish: sha,
-    name: 'Harpoc ' + version + ' · Android evaluation',
+    name: 'Download Harpoc APK · v' + version + ' · Android evaluation',
     draft: true,
     prerelease: true,
     body: [
-      '[Download Harpoc Evaluation for Android 7+ (ARM64 APK)](https://github.com/' + repo + '/releases/download/' + tag + '/' + name + ')',
+      '[Download Harpoc Evaluation for Android 7+ (ARM64 APK)](https://github.com/' +
+        repo +
+        '/releases/download/' +
+        tag +
+        '/' +
+        name +
+        ')',
       '**Enter `0109` each session.** Existing symbol or biometric checks still follow the public code.',
-      'Meet Pip, explore expanded scenery across twelve communities and watch groups react without talking over each other. Try the sharper Style preview. Tap Pip in town to mute effects or preview morning, afternoon, sunset and evening.',
+      'Tap the moon beside the lock for Quiet Hours, or set a daily schedule in Pip’s settings. Pick a colored symbol to distinguish similar accounts. Bystanders now make room for the resident you select.',
       'This is a prototype. Use fictional data only. Logins and notes clear on lock or background. The symbol lock and its cooldown persist on this device. This build uses evaluation signing and is not a production vault.',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
