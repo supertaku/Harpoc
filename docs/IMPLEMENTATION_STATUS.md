@@ -8,6 +8,8 @@ The separately tracked Phase 2 plan has **5/20 milestones complete** under its a
 
 ## Android evaluation 0.2.0 — 2026-12-17
 
+Published [v0.2.0-evaluation.1](https://github.com/supertaku/Harpoc/releases/tag/v0.2.0-evaluation.1) from `6112c5a`. Android build-tools verified the APK signature and the connected phone reported version code 2. The public ARM64 download matched the 60,298,890-byte local APK with SHA-256 `e06df2acf49dc45690eced66cad4480b66aa956a5c81e69f2853d01a4d07108a`. The temporary lock-test package was removed. The [publishing skill](../.agents/skills/harpoc-publish-apk/SKILL.md) passed the skill-creator validator.
+
 - Pip’s settings switch between a confirmed four-symbol sequence and enrolled biometric authentication. Evaluation persists lock configuration, misses and cooldown in Expo SecureStore. An unreadable setting keeps the gate closed. This is a convenience lock for the prototype. It does not unlock a real vault. Logins and notes remain fictional and in memory.
 - Public pedestrians can be given notes. Their visible identity and appearance follow them into search and the detail card. The note body and optional question and answer stay in the session and the local form. Note content is excluded from search, navigation and world state. Backgrounding and locking clear the session.
 - Both kinds of resident slide and lean with horizontal tilt. Search plays the portal effect before opening a card with the selected resident. Style uses nearest-neighbour sampling, a physical-pixel scale, a title plate and a nickname tag. No new character artwork was generated.
