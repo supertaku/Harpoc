@@ -43,10 +43,10 @@ function readExpoConfig(profile: string, fixture?: string) {
 }
 
 describe("isolated Android evaluation app config", () => {
-  it("uses a distinct identifiable app with Android backup disabled", () => {
+  it("uses the Harpoc label and a distinct app ID with Android backup disabled", () => {
     const config = readExpoConfig("evaluation");
 
-    expect(config.name).toBe("Harpoc Evaluation");
+    expect(config.name).toBe("Harpoc");
     expect(config.scheme).toBe("harpoc-evaluation");
     expect(config.android.package).toBe("com.harpoc.app.uievaluation");
     expect(config.android.allowBackup).toBe(false);

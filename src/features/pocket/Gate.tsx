@@ -20,8 +20,9 @@ import {
 import { useFonts } from 'expo-font';
 import Constants from 'expo-constants';
 import * as Auth from 'expo-local-authentication';
-import * as Picker from 'expo-image-picker';
-import { File, Paths } from 'expo-file-system';
+import { Guide, finishGuide, firstVisit } from './Guide';
+import { ReturnWindow, returnWindowMs } from '../demo/returnWindow';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SecureStore from 'expo-secure-store';
 import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
 import { SymbolPad } from './SymbolPad';
@@ -43,7 +44,20 @@ async function biometricsAvailable() {
   return (await Auth.hasHardwareAsync()) && (await Auth.isEnrolledAsync());
 }
 
-function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint: string }) {
+function Lock({
+  unlock,
+  busy,
+  hint,
+  biometric,
+  guide,
+}: {
+  unlock: () => void;
+  busy: boolean;
+  hint: string;
+  biometric: boolean;
+  guide: () => void;
+}) {
+  const safe = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { active: quiet } = useQuiet();
   const [line, set] = useState(0);
@@ -57,15 +71,18 @@ function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint:
     if (hint) set(0);
   }, [hint]);
   const lines = [
-    evaluation ? 'Your four digits, please.' : 'Psst… use your fingerprint or phone lock to see my secrets.',
+    biometric ? 'Tap the fingerprint to come in.' : 'Your four digits, please.',
     'I’m Pip. I know things.',
     'Looking for an app? Try searching by email.',
-    'Watch for a chat by the food trucks.',
+    'Look for me in the moonlit sanctuary.',
   ];
   const size = Math.min(194, width * 0.46, height * 0.193);
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
+      <View style={{ position: 'absolute', right: 14, bottom: safe.bottom + 18 }}>
+        <Button icon="guide" label="Replay Pip’s guide" onPress={guide} disabled={busy} />
+      </View>
       <View
         style={{
           position: 'absolute',
@@ -134,8 +151,8 @@ function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint:
         </Pressable>
         <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button
-            label={evaluation ? 'Enter passcode' : 'Unlock Harpoc with device authentication'}
-            icon={evaluation ? 'lock' : 'fingerprint'}
+            label={biometric ? 'Unlock with biometrics' : 'Enter passcode'}
+            icon={biometric ? 'fingerprint' : 'lock'}
             big
             tint={honey}
             disabled={busy}
@@ -152,6 +169,12 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     Pixel: require('@expo-google-fonts/pixelify-sans/700Bold/PixelifySans_700Bold.ttf'),
     Round: require('@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf'),
   });
+  const [guide, showGuide] = useState(firstVisit);
+  const [covered, cover] = useState(false);
+  const dismissGuide = useCallback(() => {
+    finishGuide();
+    showGuide(false);
+  }, []);
   const [still, reduce] = useState(true);
   const [session, set] = useState<DemoSession>();
   const active = useRef<DemoSession | undefined>(undefined);
@@ -189,25 +212,36 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       live = false;
     };
   }, [session]);
-  const [photo, save] = useState<{ mark: string; id?: number }>();
   const lock = useCallback(() => {
     active.current?.clear();
     active.current = undefined;
     set(undefined);
     explore(false);
-    save(undefined);
     say('');
   }, []);
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(reduce);
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', reduce);
+    const away = new ReturnWindow();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const state = AppState.addEventListener('change', (s) => {
       if (s !== 'active') {
         closePad();
-        if (active.current) lock();
+        if (!active.current || timer !== undefined) return;
+        cover(true);
+        away.leave(Date.now());
+        active.current.setAutofillBackground(true);
+        timer = setTimeout(lock, returnWindowMs);
+        return;
       }
+      clearTimeout(timer);
+      timer = undefined;
+      if (!away.resume(Date.now())) lock();
+      else active.current?.setAutofillBackground(false);
+      cover(false);
     });
     return () => {
+      clearTimeout(timer);
       motion.remove();
       state.remove();
       active.current?.clear();
@@ -226,6 +260,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     closePad();
     play('enter');
     active.current = new DemoSession(sample.map((item) => item.id));
+    active.current.activateAutofill();
     set(active.current);
     say('');
   }
@@ -265,12 +300,16 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       wait(false);
     }
   }
-  async function unlock() {
+  async function unlock(passcodeEntered = false) {
     if (busy) return;
     wait(true);
     try {
       const saved = evaluation ? readLock(store) : { method: 'device' as const };
       if (AppState.currentState !== 'active') return;
+      if (evaluation && saved.method !== 'biometrics' && !passcodeEntered) {
+        showEntry(true);
+        return;
+      }
       if (evaluation && saved.method === 'device') {
         openSession();
         return;
@@ -301,52 +340,22 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       wait(false);
     }
   }
-  async function pick(id?: number) {
-    lock();
-    wait(true);
-    try {
-      const result = await Picker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 1,
-        allowsEditing: false,
-      });
-      if (result.canceled) return;
-      const a = result.assets[0]!;
-      const file = new File(a.uri);
-      if (!file.uri.startsWith(Paths.cache.uri.replace(/\/$/, '') + '/')) throw Error();
-      try {
-        if (!a.width || !a.height || a.width * a.height > 12_000_000 || !file.size || file.size > 3145728)
-          throw Error();
-        const data = await file.base64();
-        const format = data.startsWith('R0lGOD')
-          ? 'gif'
-          : data.startsWith('iVBORw0KGgo')
-            ? 'png'
-            : data.startsWith('/9j/')
-              ? 'jpeg'
-              : undefined;
-        if (!format || (format === 'gif' && a.width * a.height > 1024 * 1024)) throw Error();
-        save({ id, mark: 'data:image/' + format + ';base64,' + data });
-        say('Badge ready! Unlock to use it.');
-      } finally {
-        file.delete();
-      }
-    } catch {
-      say('Try a smaller JPG, PNG or GIF under 3 MB.');
-    } finally {
-      wait(false);
-    }
-  }
-  if (!ready && !error) return <View style={[ui.fill, { backgroundColor: cream }]} />;
+  if (!ready && !error) return <Launch />;
   return (
     <Still.Provider value={still}>
       <QuietHours>
         <DayClock>
           <SakugaLayer>
-            {!session ? (
-              <View style={ui.fill}>
-                <Lock busy={busy} hint={hint} unlock={evaluation ? () => showEntry(true) : unlock} />
-              </View>
+            {guide ? (
+              <Guide close={dismissGuide} />
+            ) : !session ? (
+              <Lock
+                busy={busy}
+                hint={hint}
+                unlock={() => void unlock()}
+                guide={() => showGuide(true)}
+                biometric={!evaluation || method === 'biometrics'}
+              />
             ) : (
               <>
                 <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
@@ -355,11 +364,8 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                     method={method}
                     switchMethod={evaluation ? switchMethod : undefined}
                     lock={lock}
-                    pick={pick}
-                    photo={photo?.mark}
-                    photoId={photo?.id}
                     town={() => explore(true)}
-                    hidden={town}
+                    hidden={town || covered}
                   />
                 </View>
                 {town && <Town leave={() => explore(false)} />}
@@ -384,7 +390,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                   cancel={cancelEntry}
                   accept={() => {
                     cancelEntry();
-                    void unlock();
+                    void unlock(true);
                   }}
                 />
               </View>
@@ -419,9 +425,22 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                 />
               </View>
             )}
+            {covered && (
+              <View accessibilityViewIsModal style={{ position: 'absolute', inset: 0 }}>
+                <Launch />
+              </View>
+            )}
           </SakugaLayer>
         </DayClock>
       </QuietHours>
     </Still.Provider>
+  );
+}
+
+function Launch() {
+  return (
+    <View style={[ui.fill, ui.center, { backgroundColor: '#FFEDAC' }]}>
+      <Image source={require('../../../assets/pocket/pip-icon.png')} style={{ width: 192, height: 192 }} />
+    </View>
   );
 }

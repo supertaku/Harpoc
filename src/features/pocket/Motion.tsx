@@ -1,9 +1,7 @@
 import { useQuiet } from './QuietHours';
 import { useContext, useEffect, useState } from 'react';
-import { slideOffset } from './tilt';
-import { Animated, Easing, View, Platform } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
-import { Accelerometer } from 'expo-sensors';
 import { Still } from './kit';
 
 // Native adaptation of Sakuga VFX core.js burst() and back(), MIT.
@@ -66,42 +64,6 @@ export function useFloat(active: boolean, duration = 1400) {
     };
   }, [active, still, duration, y]);
   return y;
-}
-
-export function useTilt(active: boolean) {
-  const [tilt] = useState(() => new Animated.ValueXY());
-  useEffect(() => {
-    if (!active) return;
-    let disposed = false;
-    let subscription: ReturnType<typeof Accelerometer.addListener> | undefined;
-    let previous = 0;
-    void Accelerometer.isAvailableAsync()
-      .then((available) => {
-        if (disposed || !available) return;
-        Accelerometer.setUpdateInterval(80);
-        subscription = Accelerometer.addListener(({ x }) => {
-          const target = slideOffset(x, Platform.OS === 'android');
-          if ((Math.abs(target - previous) < 2 && target !== 0) || previous === target) return;
-          previous = target;
-          Animated.spring(tilt.x, {
-            toValue: target,
-            stiffness: 150,
-            damping: 16,
-            mass: 0.86,
-            useNativeDriver: true,
-            isInteraction: false,
-          }).start();
-        });
-      })
-      .catch(() => {});
-    return () => {
-      disposed = true;
-      subscription?.remove();
-      tilt.stopAnimation();
-      tilt.setValue({ x: 0, y: 0 });
-    };
-  }, [active, tilt]);
-  return tilt;
 }
 
 export function Portal({ active }: { active: boolean }) {

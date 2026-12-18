@@ -3,11 +3,10 @@ import { usePreview, useDaylight } from './Lighting';
 import { soundsEnabled, setSounds, play } from './audio';
 import { GamePress as Pressable } from './Sakuga';
 import { useContext, useMemo, useEffect, useState, useRef } from 'react';
-import { Alert, BackHandler, Image, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { BackHandler, Image, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import * as Haptics from 'expo-haptics';
-import { Accelerometer } from 'expo-sensors';
 import { type Direction, type Vector2 } from '../../contracts/world';
 import { type Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
@@ -22,8 +21,10 @@ import { appearance, pack } from './Art';
 import { Still, Button, ui, honey, mint, ink } from './kit';
 import { capacity, type Friend, locate, members, neighbor, sample, spaces, templates } from './model';
 import { arrival } from './geography';
+import { clearRemovedImages } from './badgeLibrary';
+import { AutofillSettings } from '../demo/AutofillControls';
 
-// Only a visibility preference is persisted. No login or identity data leaves the demo session.
+// Resident mappings and account data stay in the unlocked session.
 const badgePreference = () => new File(Paths.document, 'hide-resident-badges');
 function visibleBadges() {
   try {
@@ -41,7 +42,8 @@ const titles = {
   move: 'Move to',
   help: 'Settings',
   detail: 'Login',
-  badge: 'Floating badge',
+  badge: 'Choose a badge',
+  visitor: 'A new friend',
   outfit: 'Style',
 };
 type Panel = keyof typeof titles;
@@ -51,13 +53,11 @@ type Props = {
   session: DemoSession;
   lock: () => void;
   town: () => void;
-  photo?: string;
-  photoId?: number;
-  pick: (id?: number) => void;
   hidden: boolean;
 };
-export function Home({ method, switchMethod, session, lock, town, photo, photoId, pick, hidden }: Props) {
+export function Home({ method, switchMethod, session, lock, town, hidden }: Props) {
   const still = useContext(Still);
+  useEffect(() => clearRemovedImages(), []);
   const { active: quiet } = useQuiet();
   const wasQuiet = useRef(quiet);
   const { local, show: preview } = usePreview();
@@ -65,29 +65,32 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
   useEffect(() => () => preview(undefined), [preview]);
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
-  const [all, update] = useState(() =>
-    sample.map((f) => (photo && photoId === f.id ? { ...f, badge: photo } : f)),
-  );
+  const [all, update] = useState(sample);
   const [rooms, change] = useState(spaces);
   const [room, visit] = useState(0);
   const [page, flip] = useState(0);
-  const [visitor, assign] = useState(40);
+  const [visitor, assign] = useState<number>();
   const [arriving, arrive] = useState<number>();
   const claimed = useMemo(
-    () => new Set(all.filter((person) => person.originRoom === room).map((person) => person.sprite)),
+    () =>
+      new Set(
+        all
+          .filter((person) => person.originRoom === room)
+          .map((person) => person.originSprite ?? person.sprite),
+      ),
     [all, room],
   );
   const [summon, beam] = useState<number>();
   const [follow, track] = useState<number>();
   const [positions, place] = useState<Record<string, Record<number, Vector2>>>({});
-  const [panel, open] = useState<Panel | undefined>(photo && photoId === undefined ? 'add' : undefined);
+  const [panel, open] = useState<Panel>();
   const [selected, select] = useState(0);
   const [draft, dress] = useState<Appearance>();
   const [marker, setMarker] = useState<number>();
   const [badge, setBadge] = useState('');
+  const [head, setHead] = useState<string>();
   const [credits, credit] = useState(false);
   const [audible, changeAudio] = useState(soundsEnabled);
-  const [tilt, enable] = useState(true);
   const [blocked, block] = useState<Record<number, number>>({});
   const [note, say] = useState('');
   const [shush, setShush] = useState(false);
@@ -99,7 +102,6 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     const timer = setTimeout(() => setShush(false), 2200);
     return () => clearTimeout(timer);
   }, [quiet]);
-  const firstPhoto = useRef(photoId === undefined ? photo : undefined);
   const [showBadges, setBadges] = useState(visibleBadges);
   function toggleBadges() {
     setBadges(!showBadges);
@@ -171,7 +173,6 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
   }, [arriving, hidden, panel, summon, focus]);
   function close() {
     arrive(undefined);
-    if (panel === 'add') firstPhoto.current = undefined;
     open(undefined);
     dress(undefined);
   }
@@ -200,7 +201,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     update(next);
     go(friend.space, locate(next, friend, friend.space).page);
     beam(friend.id);
-    say('Added for this session.');
+    say('Welcome to the neighborhood!');
   }
   function replace(friend: Friend) {
     update((old) => old.map((item) => (item.id === friend.id ? friend : item)));
@@ -233,33 +234,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     block((old) => ({ ...old, [f.id]: session.remaining(f.id) }));
     say('Three misses! I’ll be back in 60 seconds.');
   }
-  function photoPicker(id?: number) {
-    Alert.alert(
-      'Choose a demo badge',
-      'Opening Photos locks Harpoc and clears demo edits. Use a non-private JPG, PNG or GIF up to 3 MB. Unlock again to use it.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Choose', onPress: () => pick(id) },
-      ],
-    );
-  }
   const next = (d: Direction) => rooms[neighbor(room, d, rooms.length)]!.name;
-  const help = () => {
-    if (still) return;
-    if (tilt) {
-      enable(false);
-      return;
-    }
-    void Accelerometer.isAvailableAsync()
-      .then((ok) => {
-        if (ok) {
-          enable(true);
-          close();
-          say('Tilt your phone to slide the residents.');
-        } else say('Motion sensor unavailable.');
-      })
-      .catch(() => say('Motion sensor unavailable.'));
-  };
   if (panel === 'outfit' && draft && pack)
     return (
       <AppearanceEditor
@@ -299,11 +274,10 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
           claimed={claimed}
           onVisitor={(sprite) => {
             assign(sprite);
-            open('memory');
+            open('visitor');
           }}
           blocked={blocked}
           paused={!!panel || hidden}
-          tilt={tilt}
           summon={summon}
           follow={follow}
           onSearch={() => open('search')}
@@ -339,14 +313,17 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
             onPress={() => open('spaces')}
             style={[ui.button, ui.row, { paddingHorizontal: 12, flexShrink: 1, backgroundColor: theme.tint }]}
           >
-            <Text style={[ui.title, { fontSize: 21, flexShrink: 1 }]} numberOfLines={1}>
+            <Text
+              style={[ui.title, { fontSize: space.name.length > 11 ? 16 : 21, flexShrink: 1, textAlign: 'center' }]}
+              numberOfLines={2}
+            >
               {space.name}
             </Text>
             <TownIcon name="down" size={17} color={ink} />
           </Pressable>
           <View style={[ui.row, { gap: 6 }]}>
             <MoonButton />
-            <Button label="Lock and clear demo" icon="lock" onPress={lock} />
+            <Button label="Lock Harpoc" icon="lock" onPress={lock} />
           </View>
         </View>
         <View
@@ -391,7 +368,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
           )}
           {!list.length && (
             <Text style={[ui.name, { padding: 10, borderRadius: 14, backgroundColor: '#FFFFEC' }]}>
-              Tap a resident to leave a note.
+              Tap someone to add a login or note.
             </Text>
           )}
           <View style={[ui.row, { gap: 20 }]}>
@@ -403,7 +380,14 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               tint={honey}
               onPress={() => open('search')}
             />
-            <Button label="Add login" icon="add" onPress={() => open('add')} />
+            <Button
+              label="Add login"
+              icon="add"
+              onPress={() => {
+                assign(undefined);
+                open('add');
+              }}
+            />
           </View>
         </View>
       </View>
@@ -421,6 +405,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               badge={() => {
                 setMarker(f.marker);
                 setBadge(f.badge);
+                setHead(f.head);
                 open('badge');
               }}
               style={() => {
@@ -441,14 +426,8 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                 marker={marker}
                 choose={setMarker}
                 set={setBadge}
-                pick={() => {
-                  if (f.id < sample.length) photoPicker(f.id);
-                  else
-                    Alert.alert(
-                      'Session-only login',
-                      'Photos resets your demo. Pick a picture first when adding a new login, or use an emoji here.',
-                    );
-                }}
+                head={head}
+                setHead={setHead}
               />
               <Button
                 label="Save badge"
@@ -456,7 +435,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                 disabled={!badge.trim()}
                 tint={mint}
                 onPress={() => {
-                  replace({ ...f, badge, marker });
+                  replace({ ...f, badge, marker, head });
                   close();
                 }}
               />
@@ -467,33 +446,32 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               ordinal={all.filter((person) => person.note).length + 1}
               session={session}
               id={all.length}
-              sprite={visitor}
+              sprite={visitor ?? 1200 + all.length}
               room={room}
               save={saveResident}
             />
           )}
-          {panel === 'add' && (
+          {panel === 'visitor' && (
             <>
-              <Pressable
-                style={[ui.button, ui.row, { backgroundColor: '#D5F5E3' }]}
-                onPress={() => {
-                  assign(1200 + all.length);
-                  open('memory');
-                }}
-              >
-                <TownIcon name="edit" color={ink} />
-                <Text style={ui.name}>Write a note instead</Text>
-              </Pressable>
-              <AddLogin
-                session={session}
-                photo={firstPhoto.current}
-                pick={() => photoPicker()}
-                rooms={rooms}
-                initial={room}
-                id={all.length}
-                save={saveResident}
-              />
+              <Text style={ui.name}>What would you like this resident to look after?</Text>
+              <Button label="Create a login" icon="lock" tint={honey} onPress={() => open('add')}>
+                <Text style={[ui.name, { paddingBottom: 4 }]}>A login</Text>
+              </Button>
+              <Button label="Write a note" icon="edit" onPress={() => open('memory')}>
+                <Text style={[ui.name, { paddingBottom: 4 }]}>A private note</Text>
+              </Button>
             </>
+          )}
+          {panel === 'add' && (
+            <AddLogin
+              session={session}
+              rooms={rooms}
+              initial={room}
+              initialSprite={visitor}
+              id={all.length}
+              save={saveResident}
+              onNote={() => open('memory')}
+            />
           )}
           {panel === 'spaces' && (
             <>
@@ -525,9 +503,10 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
           {panel === 'help' && (
             <>
               <QuietSettings />
+              <AutofillSettings />
               {switchMethod && (
                 <>
-                  <Text style={ui.name}>After the passcode</Text>
+                  <Text style={ui.name}>Unlock Harpoc</Text>
                   <View style={ui.row}>
                     {(['symbols', 'biometrics'] as const).map((option) => (
                       <Pressable
@@ -561,9 +540,9 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                   </View>
                   <Text style={ui.sub}>
                     {method === 'symbols'
-                      ? 'Tap Symbols to change your code.'
+                      ? 'Enter your passcode, then your symbols.'
                       : method === 'device'
-                        ? 'No additional check.'
+                        ? 'Use your four digits.'
                         : 'Biometric unlock is on.'}
                   </Text>
                   {method !== 'device' && (
@@ -646,20 +625,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                 <Text style={[ui.name, ui.fill]}>Login badges</Text>
                 <Text style={ui.sub}>{showBadges ? 'Shown' : 'Hidden'}</Text>
               </Pressable>
-              <Text style={ui.sub}>
-                Only use fictional details. Locking or leaving clears logins and notes.
-              </Text>
               <View style={ui.row}>
-                <Button
-                  label="Toggle tilt"
-                  icon="tilt"
-                  disabled={still}
-                  tint={tilt ? mint : undefined}
-                  onPress={help}
-                />
-                <Text style={[ui.name, ui.fill]}>
-                  {still ? 'Reduced motion' : tilt ? 'Tilt on' : 'Tilt off'}
-                </Text>
                 <Button label="Credits" icon="info" onPress={() => credit(true)} />
                 <Button
                   label="Explore full town"

@@ -9,7 +9,7 @@ import {
   type GestureResponderHandlers,
 } from 'react-native';
 import { type Direction, type Vector2 } from '../../contracts/world';
-import { Badge, Still, ui, ink } from './kit';
+import { Badge, BadgeMarker, Still, ui, ink } from './kit';
 import { heading, type Friend } from './model';
 import { protest } from './conversations';
 import { Speech } from './Speech';
@@ -29,7 +29,6 @@ export function Walker({
   drag,
   setDragging,
   onDrop,
-  tilt,
   seconds,
   paused,
   centered,
@@ -61,7 +60,6 @@ export function Walker({
   drag: boolean;
   setDragging: (id: number | undefined) => void;
   onDrop: (p: Vector2, dir?: Direction) => void;
-  tilt: Animated.ValueXY;
   seconds: number;
   paused: boolean;
   centered: boolean;
@@ -207,6 +205,7 @@ export function Walker({
     turn('south');
   };
   const speaking = drag || !!chat;
+  const separateHead = !!friend.head && friend.head === friend.badge;
   const balloonX = drag ? finger.current.x : camera.current.x + roam.agent.point.x * width * zoom.current;
   const margin = (drag ? 79 : chat?.includes(' ') ? 56 : 24) * zoom.current;
   const shift =
@@ -266,15 +265,8 @@ export function Walker({
         transform: [
           ...pos.getTranslateTransform(),
           ...(!running ? roam.offset.getTranslateTransform() : []),
-          ...(!drag && !running && !centered ? tilt.getTranslateTransform() : []),
           { translateY: spawn.interpolate({ inputRange: [0, 1], outputRange: [quiet ? 0 : 62, 0] }) },
           { scale: quiet ? 1 : spawn },
-          {
-            rotate:
-              drag || running || centered
-                ? '0deg'
-                : tilt.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }),
-          },
         ],
       }}
     >
@@ -321,10 +313,12 @@ export function Walker({
           <Speech text={chat} width={114} />
         ) : chat ? (
           <Text style={{ fontSize: 21 }}>{chat}</Text>
+        ) : showBadges && separateHead ? (
+          <BadgeMarker marker={friend.marker} />
         ) : showBadges ? (
           <Badge mark={friend.badge} marker={friend.marker} />
         ) : null}
-        {!chat && !drag && (showBadges || running) && (
+        {!chat && !drag && ((showBadges && !separateHead) || running) && (
           <View
             style={{
               width: 8,

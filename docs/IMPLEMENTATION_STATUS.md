@@ -6,6 +6,21 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Android evaluation 0.5.0 — 2026-12-18
+
+[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.5.0-evaluation.1/Harpoc-v0.5.0-evaluation.1-arm64.apk) · [Setup and limitations](../README.md#android-autofill)
+
+- Inspector Pip introduces logins, notes, summoning and autofill on first use. The lock-screen book replays the guide. A gold launch theme and matching React loading screen cover native startup and font loading. The launcher label is Harpoc and the isolated package ID is unchanged.
+- New and existing characters can hold notes or logins. Creation supports a wardrobe, photo faces, markers and service badges. An empty optional question does not block saving. An incomplete pair prompts before discarding it. Nine Philippine bank and wallet icons are included with [source links](../assets/pocket/badges/README.md).
+- The picker imports a square crop or an unedited GIF. Ordinary local app files store user-selected art and its category. Removing an image drops its category immediately and cleans up its file on the next unlock. The world sees only public art references. The same photo used as a head and badge appears once on the map.
+- The thirteenth space is a moonlit sanctuary for Deepest secrets. It uses the same access rules as other spaces. Pip and two pets walk through each map and the lock plaza. Door animation uses the supplied local sheets. Accelerometer controls are gone.
+- With biometrics selected, the next unlock goes straight to system authentication. An explicit lock clears the in-memory session. Switching apps conceals the current reveal and allows a return under five minutes. Resume checks the time even when Android suspends JS timers.
+- The Android 12+ AutofillService uses explicit package links with signing-certificate checks, field-by-field confirmation, a resident portrait and ephemeral results. Native session expiry uses elapsed time. It ignores websites, WebViews, notes and question-protected logins. The service does not save credentials. Real vault persistence remains gated by ADR 0001.
+- TypeScript, both asset validators and all 52 Jest suites passed. 380 tests passed and one was skipped. The local selection has 355 definitions. Automated coverage includes the return deadline, session clearing, autofill binding restrictions, walkable routes and door frames.
+- On an isolated Android 14 emulator with ARM64 translation, checked the first launch, guide replay, passcode, fingerprint setup, direct biometric unlock, customization, photo cropping, photo heads and sanctuary. A short app switch preserved the open card. After 304 seconds away the same process returned to the fingerprint lock. Physical phones and real accounts were not used.
+- Verified the installed APK against the separate [Android autofill fixture](../tests/evaluation/autofill-fixture). Canceling left both fields empty. Approving a masked password and then a username filled both. A fresh fixture launch after manual lock offered neither field. The service handles prefetch before focus and Android’s additional `passwordAuto` hint.
+- Release candidate `v0.5.0-evaluation.1` uses the 0.4.0 signing certificate, package `com.harpoc.app.uievaluation`, version code 5, minimum API 24 and ARM64. Verified APK Signature Scheme v2, backups disabled and the system autofill permission. APK size is 39,001,396 bytes. SHA-256 is `66aad1ca7739694ad7880b4a9806376bc05dceb5a30fa524fa16a21a613fd8ba`.
+
 ## Android evaluation 0.4.0 — 2026-12-18
 
 [Download the Android evaluation](https://github.com/supertaku/Harpoc/releases/download/v0.4.0-evaluation.1/Harpoc-v0.4.0-evaluation.1-arm64.apk) · [Quiet Hours and markers](../README.md#quiet-hours)

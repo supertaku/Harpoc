@@ -225,6 +225,24 @@ export const designs: { sky: string; ground: string; path: string; pieces: Piece
       ['building.town.garage', 81, 101, 46],
     ],
   },
+  {
+    sky: '#292744',
+    ground: '#444560',
+    path: '#9B97BD',
+    pieces: [
+      ['pine', 12, 25, 25],
+      ['building.town.sanctuary', 50, 31, 28],
+      ['pine', 88, 25, 25],
+      ['stoneangel', 28, 33, 8],
+      ['stoneangel', 72, 33, 8],
+      ['lanternpost', 15, 45, 5],
+      ['lanternpost', 85, 45, 5],
+      ['oakwide', 8, 82, 22],
+      ['oakwide', 92, 82, 22],
+      ['orchid', 34, 85, 8],
+      ['orchid', 66, 85, 8],
+    ],
+  },
 ];
 
 export const details: Piece[][] = [
@@ -281,6 +299,11 @@ export const details: Piece[][] = [
   [
     ['fountain', 33, 40, 9],
     ['pigeon', 66, 64, 5],
+  ],
+  [
+    ['lantern', 42, 44, 6],
+    ['lantern', 58, 44, 6],
+    ['fountain', 50, 61, 7],
   ],
 ];
 
@@ -442,6 +465,14 @@ const landmarks: Piece[][] = [
     ['planter', 37, 77, 13],
     ['cone', 54, 78, 7],
   ],
+  [
+    ['stoneangel', 18, 36, 8],
+    ['stoneangel', 82, 36, 8],
+    ['orchid', 28, 70, 5],
+    ['orchid', 72, 70, 5],
+    ['lanternpost', 36, 81, 4],
+    ['lanternpost', 64, 81, 4],
+  ],
 ];
 
 // Each district has a different high street, side streets and four meeting places.
@@ -590,6 +621,18 @@ const streets = [
     'cone',
     'phone',
     'engine',
+  ],
+  [
+    'building.town.sanctuary',
+    'building.town.chapel',
+    'pine',
+    'stoneangel',
+    'topiary',
+    'prop.bench.wood',
+    'orchid',
+    'bluebells',
+    'lanternpost',
+    'elm',
   ],
 ] as const;
 function neighbourhood(theme: number): Piece[] {
@@ -857,6 +900,26 @@ function neighbourhood(theme: number): Piece[] {
       ['hydrant', 36, 58, 3],
       ['signal', 60, 60, 3],
       ['phone', 44, 68, 4],
+    ],
+    [
+      [west, 48, 37, 18],
+      [east, 72, 36, 12],
+      [tree, 30, 38, 8],
+      [tree, 65, 42, 8],
+      [stand, 38, 43, 4],
+      [stand, 62, 43, 4],
+      [light, 41, 47, 3],
+      [light, 59, 47, 3],
+      [second, 40, 58, 6],
+      [second, 60, 58, 6],
+      [first, 28, 60, 4],
+      [first, 72, 60, 4],
+      [small, 33, 62, 3],
+      [small, 67, 62, 3],
+      [flower, 38, 69, 4],
+      [flower, 62, 69, 4],
+      [van, 29, 68, 8],
+      [van, 71, 68, 8],
     ],
   ];
   const list = squares[theme]!;

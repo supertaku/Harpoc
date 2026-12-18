@@ -4,12 +4,13 @@ import { worldToScreen } from '../../src/engine/camera/geometry';
 import { footprints } from '../../src/features/pocket/geography';
 import { edgeIntent, holdMs, boundCamera, pinchCamera, pinchStart } from '../../src/features/pocket/camera';
 import { nearHome, nearestCell, walkingMap, planWalk } from '../../src/features/pocket/routes';
-import { pedestrianLanes, passerAt } from '../../src/features/pocket/locals';
+import { pedestrianLanes, passerAt, animalLanes } from '../../src/features/pocket/locals';
 import { reaction, protest } from '../../src/features/pocket/conversations';
 import { passers, plaza } from '../../src/features/pocket/plaza';
 import { sample } from '../../src/features/pocket/model';
 import { materialAt, plans, pathData } from '../../src/features/pocket/plans';
 import { propsFor } from '../../src/features/pocket/scenery';
+import { buildingDoors, doorFrame } from '../../src/features/pocket/doors';
 
 describe('Pocket camera', () => {
   const viewport = { width: 390, height: 840 };
@@ -42,10 +43,10 @@ describe('Pocket camera', () => {
 });
 
 describe('Pocket landmarks and roaming', () => {
-  it('draws twelve distinct street plans at full and thumbnail sizes', () => {
+  it('draws thirteen distinct street plans at full and thumbnail sizes', () => {
     for (const width of [100, 600]) {
       const shapes = plans.map((plan) => plan.map((s) => pathData(s, width, width * 2)).join(' '));
-      expect(new Set(shapes).size).toBe(12);
+      expect(new Set(shapes).size).toBe(13);
     }
     expect(materialAt(5, 0.63, 0.43)).toBe('wood');
     expect(materialAt(5, 0.68, 0.43)).toBe('water');
@@ -63,6 +64,7 @@ describe('Pocket landmarks and roaming', () => {
     expect(local.cells.length).toBeGreaterThan(8);
     expect(local.cells.every((p) => Math.abs(p.x - 0.5) < 0.155 && Math.abs(p.y - 0.5) < 0.121)).toBe(true);
     const lanes = pedestrianLanes(map, theme);
+    expect(new Set(animalLanes(lanes)).size).toBe(3);
     expect(lanes.length).toBeGreaterThanOrEqual(32);
     expect(
       lanes.filter((l) => l.a.x > 0.31 && l.a.x < 0.68 && l.a.y > 0.33 && l.a.y < 0.67).length,
@@ -100,6 +102,21 @@ describe('Pocket landmarks and roaming', () => {
       seen.add(Math.floor(from.x * columns) + Math.floor(from.y * rows) * columns);
     }
     expect(seen.size).toBeGreaterThan(6);
+  });
+  it('uses an authored animated door in every district and keeps every frame inside the selected sheet', () => {
+    for (const theme of footprints.keys())
+      expect(propsFor(theme).some(([name]) => buildingDoors[name])).toBe(true);
+    for (const doors of Object.values(buildingDoors)) {
+      for (const door of doors) {
+        const asset = selection.assets.find((entry) => entry.id === door.sheet);
+        expect(asset?.dimensions).toEqual({ width: door.frames * door.width, height: door.height });
+        expect(doorFrame(door, 0, 0)).toBe(0);
+        for (let tick = 0; tick < 120; tick++) {
+          expect(doorFrame(door, tick, 13)).toBeGreaterThanOrEqual(0);
+          expect(doorFrame(door, tick, 13)).toBeLessThan(door.frames);
+        }
+      }
+    }
   });
 });
 

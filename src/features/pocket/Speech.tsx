@@ -17,10 +17,14 @@ export function Pip({
   size = 48,
   roam = false,
   talking = false,
+  walking: moving,
+  facingLeft,
 }: {
   size?: number;
   roam?: boolean;
   talking?: boolean;
+  walking?: boolean;
+  facingLeft?: boolean;
 }) {
   const still = useContext(Still);
   const [tick, next] = useState(0);
@@ -31,10 +35,10 @@ export function Pip({
   }, [still, roam, talking]);
   const sheet = useImage(require('../../../assets/pocket/pip.png'));
   const t = still || !roam || talking ? 0 : tick;
-  const walking = (t >= 22 && t < 38) || (t >= 50 && t < 66);
-  const left = t >= 50 && t < 66;
+  const walking = !still && (moving ?? ((t >= 22 && t < 38) || (t >= 50 && t < 66)));
+  const left = facingLeft ?? (t >= 50 && t < 66);
   const frame = walking
-    ? 3 + (t % 4)
+    ? 3 + (tick % 4)
     : talking && !still && tick % 3 === 0
       ? 2
       : !still && (tick === 15 || tick === 70)

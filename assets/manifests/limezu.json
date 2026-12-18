@@ -379,6 +379,19 @@
       }
     },
     {
+      "id": "building.town.sanctuary",
+      "category": "building",
+      "texturePath": "town/sanctuary.png",
+      "dimensions": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152,
+        "y": 352
+      }
+    },
+    {
       "id": "building.town.school",
       "category": "building",
       "texturePath": "town/school.png",
@@ -25803,6 +25816,19 @@
       }
     },
     {
+      "id": "environment.doorgarage.sheet",
+      "category": "environment",
+      "texturePath": "town/doorgarage.png",
+      "dimensions": {
+        "width": 960,
+        "height": 32
+      },
+      "anchor": {
+        "x": 480,
+        "y": 32
+      }
+    },
+    {
       "id": "environment.doorgym.sheet",
       "category": "environment",
       "texturePath": "town/doorgym.png",
@@ -25946,6 +25972,19 @@
       }
     },
     {
+      "id": "environment.doorsanctuary.sheet",
+      "category": "environment",
+      "texturePath": "town/doorsanctuary.png",
+      "dimensions": {
+        "width": 1536,
+        "height": 64
+      },
+      "anchor": {
+        "x": 768,
+        "y": 64
+      }
+    },
+    {
       "id": "environment.doorschool.sheet",
       "category": "environment",
       "texturePath": "town/doorschool.png",
@@ -25982,6 +26021,19 @@
       "anchor": {
         "x": 336,
         "y": 48
+      }
+    },
+    {
+      "id": "environment.doortreehouse.sheet",
+      "category": "environment",
+      "texturePath": "town/doortreehouse.png",
+      "dimensions": {
+        "width": 224,
+        "height": 32
+      },
+      "anchor": {
+        "x": 112,
+        "y": 32
       }
     },
     {

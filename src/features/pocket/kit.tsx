@@ -1,4 +1,5 @@
 import { markers } from './model';
+import { isBadgeImage } from './badgeLibrary';
 import { GamePress as Pressable } from './Sakuga';
 import { View, Text, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { Image as Picture } from 'expo-image';
@@ -113,44 +114,63 @@ export function Field(props: TextInputProps) {
   );
 }
 
-export const marks = ['BDO', 'Gmail', 'GCash', 'Spotify', 'BPI', '🍓', '🐱', '💜', '🎮'];
-export function Badge({ mark, marker }: { mark: string; marker?: number }) {
+const bankIcons: Record<string, number> = {
+  BDO: require('../../../assets/pocket/badges/bdo.jpg'),
+  BPI: require('../../../assets/pocket/badges/bpi.png'),
+  GCash: require('../../../assets/pocket/badges/gcash.png'),
+  MariBank: require('../../../assets/pocket/badges/maribank.png'),
+  Maya: require('../../../assets/pocket/badges/maya.png'),
+  GoTyme: require('../../../assets/pocket/badges/gotyme.png'),
+  UnionBank: require('../../../assets/pocket/badges/unionbank.png'),
+  Tonik: require('../../../assets/pocket/badges/tonik.png'),
+  CIMB: require('../../../assets/pocket/badges/cimb.png'),
+};
+
+export function BadgeMarker({ marker }: { marker?: number }) {
   const tag = marker === undefined ? undefined : markers[marker];
+  if (!tag) return null;
   return (
-    <View accessibilityLabel={tag?.label} style={{ width: 42, height: 42 }}>
+    <View
+      accessibilityLabel={tag.label}
+      pointerEvents="none"
+      style={[
+        ui.center,
+        {
+          backgroundColor: tag.tint,
+          width: 21,
+          height: 21,
+          borderRadius: 11,
+          borderWidth: 1.5,
+          borderColor: ink,
+        },
+      ]}
+    >
+      <Text
+        allowFontScaling={false}
+        style={{ color: ink, fontSize: 14, lineHeight: 17, includeFontPadding: false }}
+      >
+        {tag.symbol}
+      </Text>
+    </View>
+  );
+}
+
+export function Badge({ mark, marker }: { mark: string; marker?: number }) {
+  return (
+    <View style={{ width: 42, height: 42 }}>
       <BadgeFace mark={mark} />
-      {tag && (
-        <View
-          pointerEvents="none"
-          style={[
-            ui.center,
-            {
-              position: 'absolute',
-              right: -6,
-              top: -6,
-              backgroundColor: tag.tint,
-              width: 21,
-              height: 21,
-              borderRadius: 11,
-              borderWidth: 1.5,
-              borderColor: ink,
-            },
-          ]}
-        >
-          <Text
-            allowFontScaling={false}
-            style={{ color: ink, fontSize: 14, lineHeight: 17, includeFontPadding: false }}
-          >
-            {tag.symbol}
-          </Text>
+      {marker !== undefined && (
+        <View style={{ position: 'absolute', right: -6, top: -6 }}>
+          <BadgeMarker marker={marker} />
         </View>
       )}
     </View>
   );
 }
+
 function BadgeFace({ mark }: { mark: string }) {
   const still = useContext(Still);
-  const letters = mark === 'BDO' || mark === 'BPI';
+  const icon = Object.prototype.hasOwnProperty.call(bankIcons, mark) ? bankIcons[mark] : undefined;
   return (
     <View
       style={[
@@ -162,13 +182,13 @@ function BadgeFace({ mark }: { mark: string }) {
           borderColor: ink,
           borderRadius: 15,
           overflow: 'hidden',
-          backgroundColor: mark === 'BPI' ? '#AC192C' : mark === 'GCash' ? '#0064FF' : 'white',
+          backgroundColor: 'white',
         },
       ]}
     >
-      {mark.startsWith('data:image/') ? (
+      {isBadgeImage(mark) || icon ? (
         <Picture
-          source={{ uri: mark }}
+          source={icon ?? { uri: mark }}
           cachePolicy="none"
           autoplay={!still}
           style={{ width: 40, height: 40 }}
@@ -192,25 +212,6 @@ function BadgeFace({ mark }: { mark: string }) {
             />
           </Canvas>
         </View>
-      ) : mark === 'GCash' ? (
-        <Text style={{ fontWeight: '900', fontSize: 26, color: 'white' }}>Ⓖ</Text>
-      ) : letters ? (
-        <Text
-          style={{
-            fontSize: 15,
-            fontWeight: '900',
-            letterSpacing: -1,
-            color: mark === 'BDO' ? '#103C89' : '#fff',
-          }}
-        >
-          {mark === 'BDO' ? (
-            <>
-              BD<Text style={{ color: '#EAA500' }}>O</Text>
-            </>
-          ) : (
-            mark
-          )}
-        </Text>
       ) : (
         <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 23, color: ink }}>
           {mark}

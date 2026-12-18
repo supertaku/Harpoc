@@ -1,12 +1,36 @@
 import { GamePress as Pressable } from './Sakuga';
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { useState, useEffect, useContext } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  KeyboardAvoidingView,
+  StyleSheet,
+  Modal,
+  AppState,
+  Alert,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Friend, type Space, templates, search, markers } from './model';
 import { TownIcon } from '../../ui/TownIcon';
 import { type DemoSession } from '../demo/session';
-import { Badge, Button, Field, ui, honey, mint, ink, marks } from './kit';
-import { Scene, Sprite } from './Art';
+import { Badge, Button, Field, ui, honey, mint, ink, Still } from './kit';
+import { appearance, pack, Scene, Sprite } from './Art';
+import { AppearanceEditor } from '../customization/AppearanceEditor';
+import type { Appearance } from '../../contracts/appearance';
+import {
+  badgeCategories,
+  badgeCategory,
+  categoryMarks,
+  importBadgeImage,
+  isBadgeImage,
+  marks,
+  savedImages,
+  moveSavedImage,
+  removeSavedImage,
+  type BadgeCategory,
+} from './badgeLibrary';
+import { AutofillControls } from '../demo/AutofillControls';
 
 export function Sheet({
   title,
@@ -137,9 +161,8 @@ export function SpaceGrid({
               </Text>
             </View>
             <Text
-              style={[ui.name, { textAlign: 'center', fontSize: 14, padding: 5 }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
+              style={[ui.name, { textAlign: 'center', fontSize: name.length > 11 ? 12 : 14, padding: 5 }]}
+              numberOfLines={2}
             >
               {name}
             </Text>
@@ -197,6 +220,16 @@ export function Details({
   const [message, say] = useState('');
   const [value, show] = useState('');
   const question = session.question(friend.id);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        show('');
+        type('');
+        say('');
+      }
+    });
+    return () => subscription.remove();
+  }, []);
   useEffect(() => {
     if (!value) return;
     const timer = setTimeout(() => show(''), 12000);
@@ -274,6 +307,7 @@ export function Details({
           onPress={reveal}
         />
       </View>
+      <AutofillControls session={session} friend={friend} />
       <View style={ui.row}>
         <Text style={[ui.sub, ui.fill]}>{value ? 'Hides in 12s' : ''}</Text>
         <Button label="Choose badge" icon="photo" onPress={badge} />
@@ -287,7 +321,7 @@ export function Details({
 function MarkerPicker({ marker, choose }: { marker?: number; choose: (marker?: number) => void }) {
   return (
     <View style={{ gap: 6 }}>
-      <Text style={ui.sub}>Account marker · optional</Text>
+      <Text style={ui.sub}>A little extra marker (optional)</Text>
       <View style={[ui.row, { gap: 5, flexWrap: 'wrap' }]}>
         {[undefined, ...markers].map((item, index) => {
           const id = item ? index - 1 : undefined;
@@ -319,35 +353,119 @@ function MarkerPicker({ marker, choose }: { marker?: number; choose: (marker?: n
     </View>
   );
 }
-function SessionNotice() {
-  return <Text style={ui.sub}>Practice only. Locking or leaving clears this entry.</Text>;
-}
-
 export function BadgePicker({
   badge,
   marker,
+  head,
   choose,
   set,
-  pick,
+  setHead,
 }: {
   badge: string;
   marker?: number;
+  head?: string;
   choose: (marker?: number) => void;
   set: (s: string) => void;
-  pick: () => void;
+  setHead: (head?: string) => void;
 }) {
+  const [category, categorize] = useState<BadgeCategory>(() => badgeCategory(badge));
+  const [images, refresh] = useState(() => savedImages(category));
+  const [busy, working] = useState(false);
+  const [feedback, message] = useState('');
+  const [organizing, organize] = useState(false);
+  useEffect(() => {
+    refresh(savedImages(category));
+    message('');
+    organize(false);
+  }, [category]);
+  async function pick(animated: boolean) {
+    if (busy) return;
+    working(true);
+    message('');
+    try {
+      const photo = await importBadgeImage(category, animated);
+      if (photo) {
+        refresh(savedImages(category));
+        set(photo);
+        message('Saved to your image collection!');
+      }
+    } catch {
+      message('Try a smaller JPG, PNG or GIF under 3 MB.');
+    } finally {
+      working(false);
+    }
+  }
+  function moveImage(target: BadgeCategory) {
+    try {
+      moveSavedImage(badge, target);
+      organize(false);
+      categorize(target);
+    } catch {
+      message('Couldn’t move that photo. Try again.');
+    }
+  }
+  function removeImage() {
+    Alert.alert('Remove this photo?', 'Residents using the photo can keep it for this visit.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => {
+          try {
+            removeSavedImage(badge);
+            refresh(savedImages(category));
+            organize(false);
+            message('Removed from your collection.');
+          } catch {
+            message('Couldn’t remove that photo. Try again.');
+          }
+        },
+      },
+    ]);
+  }
   return (
     <>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
-        {marks.map((m) => (
+      <Text style={ui.name}>Pick a little something that feels right.</Text>
+      <View style={[ui.row, { flexWrap: 'wrap', gap: 6 }]}>
+        {badgeCategories.map(({ id, label }) => (
           <Pressable
-            key={m}
-            accessibilityRole="button"
-            accessibilityLabel={m}
-            onPress={() => set(m)}
-            style={{ padding: 4, borderRadius: 17, backgroundColor: badge === m ? honey : undefined }}
+            key={id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: id === category }}
+            disabled={busy}
+            onPress={() => categorize(id)}
+            style={[
+              ui.button,
+              { paddingHorizontal: 10, minHeight: 36, backgroundColor: category === id ? honey : '#FFFDF4' },
+            ]}
           >
-            <Badge mark={m} />
+            <Text style={ui.sub}>{label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+        {[...categoryMarks[category], ...images].map((mark, index) => (
+          <Pressable
+            key={mark}
+            accessibilityRole="button"
+            accessibilityLabel={isBadgeImage(mark) ? 'Saved image ' + (index + 1) : mark}
+            accessibilityState={{ selected: badge === mark }}
+            onPress={() => set(mark)}
+            style={{
+              width: 70,
+              minHeight: 67,
+              alignItems: 'center',
+              padding: 5,
+              borderRadius: 16,
+              borderColor: badge === mark ? ink : '#E9D8BA',
+              borderWidth: badge === mark ? 2 : 1,
+              backgroundColor: badge === mark ? honey : '#FFFDF4',
+            }}
+          >
+            <Badge mark={mark} />
+            <Text style={[ui.sub, { fontSize: 11 }]} numberOfLines={1}>
+              {isBadgeImage(mark) ? 'Photo' : mark}
+            </Text>
           </Pressable>
         ))}
       </View>
@@ -357,13 +475,203 @@ export function BadgePicker({
           style={ui.fill}
           placeholder="Emoji or initials"
           maxLength={12}
-          value={marks.includes(badge) || badge.startsWith('data:') ? '' : badge}
+          value={marks.includes(badge) || isBadgeImage(badge) ? '' : badge}
           onChangeText={set}
         />
-        <Button label="Pick photo or GIF" icon="photo" onPress={pick} />
       </View>
+      <View style={[ui.row, { flexWrap: 'wrap' }]}>
+        <Button label="Crop and add a photo" icon="photo" disabled={busy} onPress={() => void pick(false)}>
+          <Text style={[ui.sub, { paddingHorizontal: 10, paddingBottom: 3 }]}>Crop a photo</Text>
+        </Button>
+        <Button label="Add an animated GIF" disabled={busy} onPress={() => void pick(true)}>
+          <Text style={[ui.sub, { paddingHorizontal: 10 }]}>Add GIF</Text>
+        </Button>
+      </View>
+      <Text style={ui.sub}>Photos you add stay in this collection on your device.</Text>
+      {images.includes(badge) && (
+        <>
+          <View style={[ui.row, { gap: 6 }]}>
+            <Button label="Move saved photo" icon="layers" onPress={() => organize(!organizing)}>
+              <Text style={[ui.sub, { paddingHorizontal: 8 }]}>Move photo</Text>
+            </Button>
+            <Button label="Remove saved photo" icon="close" onPress={removeImage}>
+              <Text style={[ui.sub, { paddingHorizontal: 8 }]}>Remove</Text>
+            </Button>
+          </View>
+          {organizing && (
+            <View style={[ui.row, { flexWrap: 'wrap' }]}>
+              {badgeCategories
+                .filter(({ id }) => id !== category)
+                .map(({ id, label }) => (
+                  <Button key={id} label={'Move photo to ' + label} onPress={() => moveImage(id)}>
+                    <Text style={[ui.sub, { paddingHorizontal: 8 }]}>{label}</Text>
+                  </Button>
+                ))}
+            </View>
+          )}
+        </>
+      )}
+      {!!feedback && (
+        <Text accessibilityLiveRegion="polite" style={ui.sub}>
+          {feedback}
+        </Text>
+      )}
+      {(head || isBadgeImage(badge)) && (
+        <View style={ui.row}>
+          {head && <Badge mark={head} />}
+          <View style={ui.fill}>
+            <Text style={ui.name}>Photo face</Text>
+            <Text style={ui.sub}>Let your photo be this resident’s face.</Text>
+          </View>
+          {head && (
+            <Button label="Restore character face" icon="close" onPress={() => setHead(undefined)}>
+              <Text style={[ui.sub, { paddingHorizontal: 6, fontSize: 12 }]}>Reset face</Text>
+            </Button>
+          )}
+          {isBadgeImage(badge) && head !== badge && (
+            <Button label="Use photo as face" icon="done" tint={mint} onPress={() => setHead(badge)}>
+              <Text style={[ui.sub, { paddingHorizontal: 6, fontSize: 12 }]}>Use face</Text>
+            </Button>
+          )}
+        </View>
+      )}
       <MarkerPicker marker={marker} choose={choose} />
     </>
+  );
+}
+
+type ResidentLook = Pick<Friend, 'sprite' | 'look' | 'badge' | 'marker' | 'head'>;
+
+function ResidentCustomization({
+  friend,
+  change,
+  done,
+}: {
+  friend: Friend;
+  change: (look: ResidentLook) => void;
+  done: () => void;
+}) {
+  const [outfit, dress] = useState<Appearance>();
+  const still = useContext(Still);
+  const current: ResidentLook = {
+    sprite: friend.sprite,
+    badge: friend.badge,
+    marker: friend.marker,
+    head: friend.head,
+    look: friend.look,
+  };
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={done}>
+      <Sheet title="Customize" close={done}>
+        <View style={[ui.row, { justifyContent: 'center' }]}>
+          <Sprite friend={friend} size={100} />
+          <Button
+            label="Shuffle resident"
+            icon="shuffle"
+            onPress={() =>
+              change({
+                ...current,
+                sprite: (friend.sprite + 1) % 6,
+                look: undefined,
+              })
+            }
+          />
+          {pack && (
+            <Button
+              label="Clothes and hair"
+              icon="outfit"
+              onPress={() => dress(friend.look ?? appearance(friend.sprite))}
+            />
+          )}
+        </View>
+        <BadgePicker
+          badge={friend.badge}
+          marker={friend.marker}
+          head={friend.head}
+          choose={(marker) => change({ ...current, marker })}
+          set={(badge) => change({ ...current, badge })}
+          setHead={(head) => change({ ...current, head })}
+        />
+        <Button
+          label="Done customizing"
+          icon="done"
+          tint={mint}
+          disabled={!friend.badge.trim()}
+          onPress={done}
+        >
+          <Text style={[ui.name, { paddingBottom: 4 }]}>Looks good!</Text>
+        </Button>
+        {pack && outfit && (
+          <Modal visible animationType="slide" onRequestClose={() => dress(undefined)}>
+            <AppearanceEditor
+              appearance={outfit}
+              manifest={pack}
+              resetAppearance={appearance(friend.sprite)!}
+              residentLabel={friend.name || 'New resident'}
+              onDraftChange={dress}
+              reduceMotion={still}
+              onCancel={() => dress(undefined)}
+              onConfirm={() => {
+                change({ ...current, look: outfit });
+                dress(undefined);
+              }}
+            />
+          </Modal>
+        )}
+      </Sheet>
+    </Modal>
+  );
+}
+
+function saveWithGuard(enabled: boolean, question: string, answer: string, save: (guarded: boolean) => void) {
+  const hasQuestion = !!question.trim();
+  const hasAnswer = !!answer.trim();
+  if (!enabled || (!hasQuestion && !hasAnswer)) {
+    save(false);
+  } else if (hasQuestion && hasAnswer) {
+    save(true);
+  } else {
+    Alert.alert('Save without a question?', 'Add both a question and an answer to use this extra check.', [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Save without question', onPress: () => save(false) },
+    ]);
+  }
+}
+
+function GuardToggle({ guard, toggle }: { guard: boolean; toggle: (enabled: boolean) => void }) {
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: guard }}
+      style={[ui.row, { paddingVertical: 3 }]}
+      onPress={() => toggle(!guard)}
+    >
+      <TownIcon name="question" color={ink} />
+      <Text style={[ui.name, ui.fill]}>Ask before revealing (optional)</Text>
+      <View
+        style={[
+          ui.center,
+          {
+            width: 34,
+            height: 34,
+            borderRadius: 10,
+            borderColor: ink,
+            borderWidth: 2,
+            backgroundColor: guard ? mint : 'white',
+          },
+        ]}
+      >
+        {guard && <TownIcon name="done" color={ink} size={23} />}
+      </View>
+    </Pressable>
+  );
+}
+
+function CustomizeButton({ customize }: { customize: () => void }) {
+  return (
+    <Button label="Customize resident" icon="outfit" tint={honey} onPress={customize}>
+      <Text style={[ui.sub, { paddingHorizontal: 12, paddingBottom: 4 }]}>Customize</Text>
+    </Button>
   );
 }
 
@@ -373,16 +681,16 @@ export function AddLogin({
   initial,
   id,
   save,
-  photo,
-  pick,
+  initialSprite,
+  onNote,
 }: {
   session: DemoSession;
   rooms: Space[];
   initial: number;
   id: number;
   save: (f: Friend) => void;
-  photo?: string;
-  pick: () => void;
+  initialSprite?: number;
+  onNote?: () => void;
 }) {
   const [name, setName] = useState('');
   const [identity, setIdentity] = useState('');
@@ -390,29 +698,33 @@ export function AddLogin({
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [guard, toggle] = useState(false);
-  const [marker, chooseMarker] = useState<number>();
-  const [badge, set] = useState(photo ?? '🍓');
+  const [look, style] = useState<ResidentLook>({ sprite: initialSprite ?? id % 6, badge: '🍓' });
+  const [customizing, customize] = useState(false);
   const [space, place] = useState(initial);
-  const [sprite, change] = useState(id % 6);
-  const valid = !!(
-    name.trim() &&
-    identity.trim() &&
-    password.trim() &&
-    badge.trim() &&
-    (!guard || (question.trim() && answer.trim()))
-  );
-  const friend = { id, name: name.trim(), identity: identity.trim(), space, sprite, badge, marker };
+  const valid = !!(name.trim() && identity.trim() && password.trim() && look.badge.trim());
+  const friend: Friend = {
+    id,
+    name: name.trim(),
+    identity: identity.trim(),
+    space,
+    ...look,
+    originRoom: initialSprite === undefined ? undefined : initial,
+    originSprite: initialSprite,
+  };
   function submit() {
-    if (valid && session.add(id, guard ? { password, question, answer } : { password })) save(friend);
+    if (valid)
+      saveWithGuard(guard, question, answer, (guarded) => {
+        if (session.add(id, guarded ? { password, question, answer } : { password })) save(friend);
+      });
   }
   return (
     <>
-      <Text style={ui.sub}>Fictional details only. Locking clears this demo.</Text>
+      {customizing && <ResidentCustomization friend={friend} change={style} done={() => customize(false)} />}
       <View style={[ui.row, { justifyContent: 'center' }]}>
         <Sprite friend={friend} size={76} />
-        <Button label="Shuffle resident" icon="shuffle" onPress={() => change((sprite + 1) % 6)} />
+        <CustomizeButton customize={() => customize(true)} />
         <Pressable
-          style={[ui.button, ui.fill]}
+          style={[ui.button, ui.fill, { paddingHorizontal: 5 }]}
           accessibilityRole="button"
           accessibilityLabel="Next space"
           onPress={() => place((space + 1) % rooms.length)}
@@ -422,39 +734,33 @@ export function AddLogin({
           </Text>
         </Pressable>
       </View>
-      <BadgePicker marker={marker} choose={chooseMarker} badge={badge} set={set} pick={pick} />
       <Field
         placeholder="Service name"
         value={name}
         onChangeText={(s) => {
           setName(s);
-          const match = marks.slice(0, 5).find((m) => s.toLowerCase().includes(m.toLowerCase()));
-          if (match && badge === '🍓') set(match);
+          const match = marks.find((mark) => s.toLowerCase().includes(mark.toLowerCase()));
+          if (match && look.badge === '🍓') style({ ...look, badge: match });
         }}
       />
       <Field placeholder="Email or username" value={identity} onChangeText={setIdentity} />
-      <Field placeholder="Fictional password" secureTextEntry value={password} onChangeText={setPassword} />
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: guard }}
-        style={ui.row}
-        onPress={() => toggle(!guard)}
-      >
-        <TownIcon name="question" color={ink} />
-        <Text style={[ui.name, ui.fill]}>Ask before revealing</Text>
-        <View style={[ui.button, { backgroundColor: guard ? mint : '#FFF' }]}>
-          <TownIcon name={guard ? 'done' : 'add'} color={ink} />
-        </View>
-      </Pressable>
+      <Field placeholder="Password" secureTextEntry value={password} onChangeText={setPassword} />
+      <GuardToggle guard={guard} toggle={toggle} />
       {guard && (
         <>
           <Field placeholder="Your question" value={question} onChangeText={setQuestion} />
-          <Field placeholder="Fictional answer" secureTextEntry value={answer} onChangeText={setAnswer} />
-          <Text style={ui.sub}>Answers are case-sensitive. Three misses send me running for 60 seconds.</Text>
+          <Field placeholder="Your answer" secureTextEntry value={answer} onChangeText={setAnswer} />
+          <Text style={ui.sub}>Answers are case-sensitive. Three misses send me running for a minute.</Text>
         </>
       )}
-      <SessionNotice />
-      <Button label="Save login" icon="done" tint={mint} disabled={!valid} onPress={submit} />
+      <Button label="Save login" icon="done" tint={mint} disabled={!valid} onPress={submit}>
+        <Text style={[ui.name, { paddingBottom: 4 }]}>Save login</Text>
+      </Button>
+      {onNote && (
+        <Button label="Write a note instead" icon="edit" onPress={onNote}>
+          <Text style={[ui.sub, { paddingBottom: 4 }]}>Write a note instead</Text>
+        </Button>
+      )}
     </>
   );
 }
@@ -479,27 +785,31 @@ export function WriteNote({
   const [guard, toggle] = useState(false);
   const [question, ask] = useState('');
   const [answer, respond] = useState('');
-  const valid = !!body.trim() && (!guard || !!(question.trim() && answer.trim()));
+  const [look, style] = useState<ResidentLook>({ sprite, badge: '✉' });
+  const [customizing, customize] = useState(false);
+  const valid = !!body.trim() && !!look.badge.trim();
   const owner: Friend = {
     id,
     space: room,
-    sprite,
     name: label.trim() || 'Memory ' + ordinal,
     identity: 'Private note',
-    badge: '✉',
     note: true,
     originRoom: room,
+    originSprite: sprite,
+    ...look,
   };
   return (
     <>
+      {customizing && <ResidentCustomization friend={owner} change={style} done={() => customize(false)} />}
       <View style={ui.row}>
         <Sprite friend={owner} size={80} />
         <View style={ui.fill}>
-          <Text style={ui.name}>A memory for this visit</Text>
-          <Text style={ui.sub}>Use fictional text. Only the nickname is searchable.</Text>
+          <Text style={ui.name}>A little memory</Text>
+          <Text style={ui.sub}>Find it later by its nickname.</Text>
         </View>
+        <CustomizeButton customize={() => customize(true)} />
       </View>
-      <Field placeholder="Visible nickname (optional)" value={label} maxLength={32} onChangeText={name} />
+      <Field placeholder="Nickname (optional)" value={label} maxLength={32} onChangeText={name} />
       <Field
         placeholder="Write a note"
         value={body}
@@ -510,35 +820,28 @@ export function WriteNote({
         autoCorrect={false}
         style={{ height: 128, textAlignVertical: 'top', paddingTop: 12 }}
       />
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: guard }}
-        style={ui.row}
-        onPress={() => toggle(!guard)}
-      >
-        <TownIcon name="question" color={ink} />
-        <Text style={[ui.name, ui.fill]}>Ask before revealing</Text>
-        <View style={[ui.button, { backgroundColor: guard ? mint : '#fff' }]}>
-          <TownIcon name={guard ? 'done' : 'add'} color={ink} />
-        </View>
-      </Pressable>
+      <GuardToggle guard={guard} toggle={toggle} />
       {guard && (
         <>
           <Field placeholder="Your question" value={question} onChangeText={ask} />
           <Field placeholder="Your answer" secureTextEntry value={answer} onChangeText={respond} />
         </>
       )}
-      <SessionNotice />
       <Button
         label="Save note"
         tint={mint}
         icon="done"
         disabled={!valid}
         onPress={() => {
-          if (valid && session.addNote(id, body, guard ? question : undefined, guard ? answer : undefined))
-            save(owner);
+          if (valid)
+            saveWithGuard(guard, question, answer, (guarded) => {
+              if (session.addNote(id, body, guarded ? question : undefined, guarded ? answer : undefined))
+                save(owner);
+            });
         }}
-      />
+      >
+        <Text style={[ui.name, { paddingBottom: 4 }]}>Save note</Text>
+      </Button>
     </>
   );
 }

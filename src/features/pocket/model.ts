@@ -34,6 +34,7 @@ export const templates = [
   { name: 'Sugar lane', mark: '🍦', tint: '#FFCEE0' },
   { name: 'Mushroom wood', mark: '🍄', tint: '#E9CCFF' },
   { name: 'Rescue bay', mark: '🚒', tint: '#FFBEA8' },
+  { name: 'Moonlit sanctuary', mark: '🔐', tint: '#C6B7EC' },
 ];
 
 export type Space = { name: string; theme: number };
@@ -50,6 +51,7 @@ export const spaces: Space[] = [
   { name: 'Food', theme: 9 },
   { name: 'Hobbies', theme: 10 },
   { name: 'Health', theme: 11 },
+  { name: 'Deepest secrets', theme: 12 },
 ];
 
 export const markers = [
@@ -66,11 +68,13 @@ export type Friend = {
   space: number;
   sprite: number;
   badge: string;
+  head?: string;
   marker?: number;
   look?: Appearance;
   // Public identity only. The note body stays in the session.
   note?: boolean;
   originRoom?: number;
+  originSprite?: number;
 };
 
 const personal = 'piko@example.com';

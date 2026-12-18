@@ -5,16 +5,16 @@ import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, View, StyleSheet, PixelRatio } from 'react-native';
 import { pack, Sprite } from './Art';
 import { Still } from './Sakuga';
-import { pedestrianLanes } from './locals';
+import { pedestrianLanes, animalLanes } from './locals';
 import { socialParties, socialPartyAt } from './social';
 import type { WalkingMap } from './routes';
 import type { Crowd } from './useRoam';
 import type { Vector2 } from '../../contracts/world';
 import { ambientLine, type AmbientLine } from './conversations';
 import { Speech, Emote } from './Speech';
+import { Wanderers } from './Wanderers';
 
 type Props = {
-  slide: Animated.ValueXY;
   claimed: ReadonlySet<number>;
   targets: React.RefObject<{ x: number; y: number; sprite: number }[]>;
   size: number;
@@ -31,7 +31,6 @@ type Props = {
 };
 
 export const Visitors = memo(function Visitors({
-  slide,
   claimed,
   targets,
   size,
@@ -50,7 +49,16 @@ export const Visitors = memo(function Visitors({
   const { active: resting } = useQuiet();
   const prior = useRef(new Map<number, Stroller>());
   const [tick, step] = useState(0);
-  const parties = useMemo(() => socialParties(pedestrianLanes(map, theme), theme), [map, theme]);
+  const lanes = useMemo(() => pedestrianLanes(map, theme), [map, theme]);
+  const animalRoutes = useMemo(() => animalLanes(lanes), [lanes]);
+  const parties = useMemo(
+    () =>
+      socialParties(
+        lanes.filter((lane) => !animalRoutes.includes(lane)),
+        theme,
+      ),
+    [lanes, animalRoutes, theme],
+  );
   const ends = useMemo(() => {
     const pieces = propsFor(theme);
     return parties.map((party) => restEnd(party, pieces));
@@ -133,10 +141,6 @@ export const Visitors = memo(function Visitors({
   const speaker = !quiet && line && eligible.find((p) => p.look.sprite === line.sprite);
   const speaking = eligible.filter((p) => p !== speaker && p.emote !== undefined).slice(0, 2);
   if (speaker && line) speaking.push({ ...speaker, speech: line.text });
-  const slideTransform = [
-    ...slide.getTranslateTransform(),
-    { rotate: slide.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }) },
-  ];
   return (
     <View
       pointerEvents="none"
@@ -144,6 +148,14 @@ export const Visitors = memo(function Visitors({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
+      <Wanderers
+        lanes={animalRoutes}
+        width={width}
+        height={height}
+        size={size}
+        paused={paused}
+        theme={theme}
+      />
       {onscreen.map(({ look, x, y, walking, direction, frame, scale, hop, tilt, seated, yielding }) => {
         const px = x * width,
           py = y * height;
@@ -154,7 +166,6 @@ export const Visitors = memo(function Visitors({
             style={{
               position: 'absolute',
               opacity: arriving && yielding ? 0.55 : 1,
-              transform: slideTransform,
               left: Math.round(px - personSize / 2),
               top: Math.round(py - personSize),
             }}
@@ -190,7 +201,6 @@ export const Visitors = memo(function Visitors({
             position: 'absolute',
             left: Math.round(x * width - (speech ? 56 : 12)),
             bottom: height - Math.round(y * height - spriteSize(scale) - hop + 3),
-            transform: slideTransform,
           }}
         >
           {speech ? <Speech text={speech} width={112} /> : <Emote index={emote!} size={24} />}

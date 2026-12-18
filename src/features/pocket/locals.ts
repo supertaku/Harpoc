@@ -3,6 +3,23 @@ import type { WalkingMap } from './routes';
 
 export type Lane = { a: Vector2; b: Vector2; look: { sprite: number } };
 
+// Choose separate clear stretches near the opening view for the mascot and pets.
+export function animalLanes(lanes: readonly Lane[]) {
+  return [
+    { x: 0.5, y: 0.56 },
+    { x: 0.38, y: 0.49 },
+    { x: 0.61, y: 0.65 },
+  ].reduce<Lane[]>((selected, target) => {
+    const distance = ({ a, b }: Lane) =>
+      Math.hypot((a.x + b.x) / 2 - target.x, ((a.y + b.y) / 2 - target.y) * 2.2);
+    const route = [...lanes]
+      .filter((lane) => !selected.includes(lane))
+      .sort((a, b) => distance(a) - distance(b))[0];
+    if (route) selected.push(route);
+    return selected;
+  }, []);
+}
+
 // Give each street its own short, unobstructed walks, including the outlying blocks.
 export function pedestrianLanes(map: WalkingMap, theme: number) {
   const { columns, rows, blocked } = map.grid;

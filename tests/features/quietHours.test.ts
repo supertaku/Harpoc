@@ -8,7 +8,7 @@ import {
   defaultPlan,
 } from '../../src/features/pocket/quiet';
 import { giveSpace, restEnd, type Stroller } from '../../src/features/pocket/courtesy';
-import { sample, markers, spaces, search } from '../../src/features/pocket/model';
+import { sample, markers, spaces, search, templates } from '../../src/features/pocket/model';
 import { socialParties, socialPartyAt, type SocialParty } from '../../src/features/pocket/social';
 import { pedestrianLanes } from '../../src/features/pocket/locals';
 import { walkingMap } from '../../src/features/pocket/routes';
@@ -102,7 +102,7 @@ describe('Crowd space', () => {
     expect(prior.get(45)!.yielding).toBe(false);
   });
   it('keeps resting groups on their lanes in every district and preserves each visitor identity', () => {
-    for (let theme = 0; theme < 12; theme++) {
+    for (let theme = 0; theme < templates.length; theme++) {
       const map = walkingMap(theme);
       const places = propsFor(theme);
       const parties = socialParties(pedestrianLanes(map, theme), theme);

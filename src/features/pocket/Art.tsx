@@ -6,6 +6,7 @@ import { socialCostume } from './social';
 import { plans, materialAt, pathData, type Material } from './plans';
 import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import { Image, View, StyleSheet } from 'react-native';
+import { Image as IdentityImage } from 'expo-image';
 import {
   Atlas,
   Path,
@@ -19,6 +20,7 @@ import {
   Oval,
   Image as PixelImage,
   FilterMode,
+  MipmapMode,
   Skia,
   useImage,
 } from '@shopify/react-native-skia';
@@ -34,6 +36,7 @@ import type { Friend } from './model';
 import { Still } from './kit';
 import { designs, details, propsFor, type Piece } from './scenery';
 import { ENVIRONMENT_ANIMATIONS } from '../../engine/animation/environmentAnimations';
+import { buildingDoors, doorFrame } from './doors';
 
 export const pack = limezuAssetProvider ? (raw as unknown as AssetManifest) : undefined;
 export function appearance(sprite: number) {
@@ -69,6 +72,55 @@ function loadSheet(source: number) {
   }
   return request;
 }
+// Compose only the resident's appearance. Never capture the screen or a form.
+export async function residentPortrait(friend: Pick<Friend, 'sprite' | 'look' | 'head'>) {
+  const look = friend.look ?? appearance(friend.sprite);
+  if (!pack || !look) return '';
+  const surface = Skia.Surface.MakeOffscreen(128, 128);
+  if (!surface) return '';
+  try {
+    const canvas = surface.getCanvas();
+    canvas.clear(Skia.Color('transparent'));
+    for (const { definition, layer } of resolveAppearance(look, pack).layers) {
+      if (friend.head && /^(eyes|hair|accessory)/.test(layer)) continue;
+      const f = definition.animationFrames?.idle?.south?.[0] ?? definition.frame;
+      const source = textureSourceFor('limezu', definition.id);
+      if (!source || !f) continue;
+      const image = await loadSheet(source);
+      if (!image) continue;
+      canvas.drawImageRectOptions(
+        image,
+        Skia.XYWHRect(f.x, f.y, f.width, f.height),
+        Skia.XYWHRect((32 - f.width) * 2, 0, f.width * 4, f.height * 4),
+        FilterMode.Nearest,
+        MipmapMode.None,
+      );
+    }
+    if (friend.head) {
+      const head = await loadData(friend.head, (data) => Skia.Image.MakeImageFromEncoded(data));
+      if (head) {
+        const side = Math.min(head.width(), head.height());
+        canvas.drawImageRectOptions(
+          head,
+          Skia.XYWHRect((head.width() - side) / 2, (head.height() - side) / 2, side, side),
+          Skia.XYWHRect(35, 37, 59, 59),
+          FilterMode.Linear,
+          MipmapMode.None,
+        );
+        head.dispose();
+      }
+    }
+    const result = surface.makeImageSnapshot();
+    try {
+      return result.encodeToBase64();
+    } finally {
+      result.dispose();
+    }
+  } finally {
+    surface.dispose();
+  }
+}
+
 function SpriteLayer({
   source,
   rect,
@@ -109,7 +161,7 @@ export const Sprite = memo(function Sprite({
   seated = false,
   size,
 }: {
-  friend: Pick<Friend, 'sprite' | 'look'>;
+  friend: Pick<Friend, 'sprite' | 'look' | 'head'>;
   direction?: Direction;
   frame?: number;
   walking?: boolean;
@@ -122,11 +174,14 @@ export const Sprite = memo(function Sprite({
   }, [friend.look, friend.sprite]);
   const scale = size / 32;
   const hd = useContext(CloseUp) || size >= 72;
+  const still = useContext(Still);
+  const head = friend.head;
   return (
     <View pointerEvents="none" style={{ width: size, height: size, overflow: 'hidden' }}>
       {pack && (
         <Canvas style={StyleSheet.absoluteFill}>
           {layers.map(({ definition: a, layer }) => {
+            if (head && /^(eyes|hair|accessory)/.test(layer)) return null;
             const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
             // Row five of the selected crop has two six-frame seated loops.
             const f = seated
@@ -147,6 +202,24 @@ export const Sprite = memo(function Sprite({
           })}
         </Canvas>
       )}
+      {head && (
+        <IdentityImage
+          source={{ uri: head }}
+          contentFit="cover"
+          autoplay={!still}
+          style={{
+            position: 'absolute',
+            width: size * 0.46,
+            height: size * 0.46,
+            left: size * 0.27,
+            top: size * 0.29,
+            borderRadius: size * 0.13,
+            borderWidth: 1,
+            borderColor: '#352D4B',
+            backgroundColor: '#FFF7E9',
+          }}
+        />
+      )}
     </View>
   );
 });
@@ -156,11 +229,13 @@ export function Ambient({
   width,
   height,
   paused,
+  facingLeft = false,
 }: {
   piece: Piece;
   width: number;
   height: number;
   paused: boolean;
+  facingLeft?: boolean;
 }) {
   const [name, x, y, w] = piece;
   const animation = ENVIRONMENT_ANIMATIONS['environment.' + name]!;
@@ -185,6 +260,7 @@ export function Ambient({
         overflow: 'hidden',
         width: frame.width * scale,
         height: frame.height * scale,
+        transform: [{ scaleX: facingLeft ? -1 : 1 }],
       }}
     >
       <Canvas style={StyleSheet.absoluteFill}>
@@ -203,7 +279,7 @@ type Placement = { piece: Piece; width: number; height: number };
 function sourceFor(key: string) {
   return textureSourceFor('limezu', key.includes('.') ? key : 'prop.town.' + key) ?? null;
 }
-export function Landmark(props: Placement) {
+export function Landmark(props: Placement & { paused?: boolean }) {
   const image = useImage(sourceFor(props.piece[0]));
   return image ? <PlacedImage {...props} image={image} /> : null;
 }
@@ -220,10 +296,12 @@ const Streets = memo(function Streets({
   theme,
   width,
   height,
+  paused,
 }: {
   theme: number;
   width: number;
   height: number;
+  paused: boolean;
 }) {
   const pieces = useMemo(() => scenery(theme), [theme]);
   const [textures, set] = useState<Map<string, SkImage | null>>();
@@ -250,14 +328,20 @@ const Streets = memo(function Streets({
       {pieces.map((piece, i) => {
         const image = textures.get(piece[0]);
         return image ? (
-          <PlacedImage key={i} piece={piece} width={width} height={height} image={image} />
+          <PlacedImage key={i} piece={piece} width={width} height={height} image={image} paused={paused} />
         ) : null;
       })}
     </Canvas>
   );
 });
 
-function PlacedImage({ piece, width, height, image }: Placement & { image: SkImage }) {
+function PlacedImage({
+  piece,
+  width,
+  height,
+  image,
+  paused,
+}: Placement & { image: SkImage; paused?: boolean }) {
   const [key, x, y, w] = piece;
   const sw = (width * w) / 100;
   const sh = key === 'hoops' ? height * 0.28 : (sw * image.height()) / image.width();
@@ -283,7 +367,54 @@ function PlacedImage({ piece, width, height, image }: Placement & { image: SkIma
         height={Math.round(sh)}
         sampling={{ filter: FilterMode.Nearest }}
       />
+      {buildingDoors[key]?.map((entry) => (
+        <DoorOverlay
+          key={entry.x}
+          door={entry}
+          paused={!!paused}
+          left={left}
+          top={base - sh}
+          scale={sw / image.width()}
+          phase={Math.round(x * 2 + y + entry.x)}
+        />
+      ))}
     </Group>
+  );
+}
+
+function DoorOverlay({
+  door,
+  paused,
+  left,
+  top,
+  scale,
+  phase,
+}: {
+  door: (typeof buildingDoors)[string][number];
+  paused: boolean;
+  left: number;
+  top: number;
+  scale: number;
+  phase: number;
+}) {
+  const image = useImage(textureSourceFor('limezu', door.sheet) ?? null);
+  const [tick, step] = useState(0);
+  useEffect(() => {
+    if (!image || paused) return;
+    const id = setInterval(() => step((n) => n + 1), 120);
+    return () => clearInterval(id);
+  }, [image, paused]);
+  if (!image || paused) return null;
+  const frame = doorFrame(door, tick, phase);
+  return (
+    <Atlas
+      image={image}
+      sprites={[Skia.XYWHRect(frame * door.width, 0, door.width, door.height)]}
+      transforms={[
+        Skia.RSXform(scale, 0, Math.round(left + door.x * scale), Math.round(top + door.y * scale)),
+      ]}
+      sampling={{ filter: FilterMode.Nearest }}
+    />
   );
 }
 
@@ -322,8 +453,8 @@ const surfaces: Record<Material, [string, string, string]> = {
   clay: ['terrain.town.clay', '#D9A577', '#B88865'],
 };
 function Paving({ theme, width, height }: { theme: number; width: number; height: number }) {
-  const city = [1, 2, 11].includes(theme);
-  const floor = city ? 'stone' : theme === 5 ? 'sand' : 'grass';
+  const city = [1, 2, 11, 12].includes(theme);
+  const floor = theme === 12 ? 'glass' : city ? 'stone' : theme === 5 ? 'sand' : 'grass';
   const strips = plans[theme]!;
   // Paint the borders of a material together so they disappear inside junctions.
   const runs = useMemo(() => {
@@ -360,7 +491,7 @@ function Paving({ theme, width, height }: { theme: number; width: number; height
   const tile = Skia.XYWHRect(0, 0, 20, 20);
   return (
     <Canvas style={StyleSheet.absoluteFill}>
-      <Group opacity={city ? 0.33 : 0.47}>
+      <Group opacity={theme === 12 ? 0.12 : city ? 0.33 : 0.47}>
         <Surface image={textures?.get(floor) ?? null} width={width} height={height} />
       </Group>
       {runs.map((run, n) => (
@@ -444,12 +575,13 @@ export const Scene = memo(function Scene({
   height: number;
   paused?: boolean;
 }) {
+  const still = useContext(Still);
   const dressing = useMemo(() => scenery(theme), [theme]);
   const animated =
     width > 240 &&
     pack &&
-    details[theme]?.map((piece) => (
-      <Ambient key={piece[0]} piece={piece} width={width} height={height} paused={paused} />
+    details[theme]?.map((piece, i) => (
+      <Ambient key={piece[0] + i} piece={piece} width={width} height={height} paused={paused} />
     ));
   if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: designs[theme]!.ground }]} />;
   const d = designs[theme]!;
@@ -461,6 +593,7 @@ export const Scene = memo(function Scene({
       <Paving key={theme} theme={theme} width={width} height={height} />
       {theme !== 4 &&
         theme !== 2 &&
+        theme !== 12 &&
         width > 240 &&
         Array.from({ length: 58 }, (_, i) => {
           const x = (i % 2 ? 0.66 : 0.05) + (0.28 * ((i * 17) % 37)) / 37;
@@ -490,7 +623,7 @@ export const Scene = memo(function Scene({
           ) : null;
         })}
       {width > 240 ? (
-        <Streets theme={theme} width={width} height={height} />
+        <Streets theme={theme} width={width} height={height} paused={paused || still} />
       ) : (
         dressing
           .filter(([, , , w]) => w >= 7)

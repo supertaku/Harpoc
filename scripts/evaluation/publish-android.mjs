@@ -120,16 +120,17 @@ const draft =
     draft: true,
     prerelease: true,
     body: [
-      '[Download Harpoc Evaluation for Android 7+ (ARM64 APK)](https://github.com/' +
+      '[Download Harpoc for Android 7+ (ARM64 APK)](https://github.com/' +
         repo +
         '/releases/download/' +
         tag +
         '/' +
         name +
         ')',
-      '**Enter `0109` each session.** Existing symbol or biometric checks still follow the public code.',
-      'Tap the moon beside the lock for Quiet Hours, or set a daily schedule in Pip’s settings. Pick a colored symbol to distinguish similar accounts. Bystanders now make room for the resident you select.',
-      'This is a prototype. Use fictional data only. Logins and notes clear on lock or background. The symbol lock and its cooldown persist on this device. This build uses evaluation signing and is not a production vault.',
+      '**First unlock: `0109`.** Tap Pip in town to choose biometric unlock. Tap the book on the lock screen to replay the tour.',
+      'Meet Inspector Pip in thirteen neighborhoods. Dress up a character, give them a photo face, or choose a bank badge. Tap a passerby to give them a login or a note.',
+      'On Android 12+, select Harpoc in Android autofill settings, then link a resident to a supported native app. Confirm each field. Website logins and logins with a question are excluded.',
+      'Use fictional data only. Logins, notes and app links clear on lock, process exit or five minutes away. Pictures are ordinary local app files. This prerelease uses evaluation signing and has no production vault.',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
     ].join('\n\n'),

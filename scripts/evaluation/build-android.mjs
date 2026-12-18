@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,7 +9,7 @@ const assetPipeline = path.join(projectRoot, "scripts", "assets", "limezu-assets
 const expoCli = path.join(projectRoot, "node_modules", "expo", "bin", "cli");
 const expoHome = path.join(projectRoot, ".tmp", "phase3", "expo-home");
 const evaluationConfig = {
-  name: "Harpoc Evaluation",
+  name: "Harpoc",
   scheme: "harpoc-evaluation",
   package: "com.harpoc.app.uievaluation",
 };
@@ -121,14 +121,14 @@ function nativeProjectProblem() {
   if (!/android:allowBackup="false"/.test(manifest)) {
     return "existing android/ manifest does not disable backup";
   }
-  if (!/<string\s+name="app_name">Harpoc Evaluation<\/string>/.test(strings)) {
-    return "existing android/ app label does not identify the evaluation build";
+  if (!/<string\s+name="app_name">Harpoc(?: Evaluation)?<\/string>/.test(strings)) {
+    return "existing android/ app label is unrecognized";
   }
   if (!/android:scheme="harpoc-evaluation"/.test(manifest)) {
     return "existing android/ deep-link scheme does not match the evaluation profile";
   }
-  if (!/rootProject\.name\s*=\s*['"]Harpoc Evaluation['"]/.test(settings)) {
-    return "existing android/ project name does not identify the evaluation build";
+  if (!/rootProject\.name\s*=\s*['"]Harpoc(?: Evaluation)?['"]/.test(settings)) {
+    return "existing android/ project name is unrecognized";
   }
 
   return undefined;
@@ -215,6 +215,9 @@ function runGradleReleaseBuild() {
     gradleArgs.push("--max-workers=1");
     // The authorized evaluation phone is arm64; avoid compiling unused emulator ABIs.
     gradleArgs.push("-PreactNativeArchitectures=arm64-v8a");
+    // Extract ARM64 libraries at install time. On translated Android images
+    // SoLoader otherwise searches the APK under the host ABI and misses React Native.
+    gradleArgs.push("-Pexpo.useLegacyPackaging=true");
     gradleArgs.push("--no-daemon");
     gradleArgs.push("--init-script", initScript);
   }
@@ -248,13 +251,42 @@ const evaluationConfigOutput = JSON.parse(configOutput);
 validateEvaluationConfig(evaluationConfigOutput);
 console.log(`Building evaluation fixture: ${evaluationConfigOutput.extra.harpocEvaluation.fixture}`);
 ensureEvaluationNativeProject();
-// Refresh only the launch icons when reusing an existing native project.
+// The package, namespace, backup setting and scheme were checked before touching resources.
 const {setIconAsync}=await import('@expo/prebuild-config/build/plugins/icons/withAndroidIcons.js');
 const launcher=evaluationConfigOutput.android.adaptiveIcon;
 await setIconAsync(projectRoot,{
   icon:evaluationConfigOutput.icon, foregroundImage:launcher.foregroundImage,
   backgroundColor:launcher.backgroundColor,isAdaptive:true,
 });
+
+// Override stale prebuild resources only in this isolated release variant.
+const res = path.join(androidDirectory, "app/src/release/res");
+function resource(folder, file, xml) {
+  mkdirSync(path.join(res, folder), { recursive: true });
+  writeFileSync(path.join(res, folder, file), xml + "\n");
+}
+resource("drawable", "harpoc_launch.xml", `<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:drawable="@color/splashscreen_background"/>
+  <item android:gravity="center" android:width="192dp" android:height="192dp" android:drawable="@mipmap/ic_launcher_foreground"/>
+</layer-list>`);
+resource("values", "harpoc.xml", `<resources>
+  <string name="app_name">Harpoc</string>
+  <color name="splashscreen_background">${launcher.backgroundColor}</color>
+  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+    <item name="colorPrimary">@color/colorPrimary</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowBackground">@drawable/harpoc_launch</item>
+  </style>
+  <style name="Theme.App.SplashScreen" parent="AppTheme"/>
+</resources>`);
+resource("values-v31", "harpoc.xml", `<resources>
+  <style name="Theme.App.SplashScreen" parent="AppTheme">
+    <item name="android:windowSplashScreenBackground">@color/splashscreen_background</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+  </style>
+</resources>`);
 
 // Auto mode reuses a validated prepared pack and safely disables Premium when
 // private sources are absent, instead of rewriting this checkout's ignored PNGs.

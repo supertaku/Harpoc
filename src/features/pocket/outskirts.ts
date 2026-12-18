@@ -16,6 +16,7 @@ const borders = [
   ['building.town.parlor', 'blossom', 'ice', 'roses', 'table', 'citylight'],
   ['copse', 'blossom', 'elm', 'morels', 'orchid', 'lanternpost'],
   ['building.town.garage', 'building.town.brick', 'ambulance', 'planter', 'engine', 'signal'],
+  ['building.town.sanctuary', 'pine', 'stoneangel', 'orchid', 'topiary', 'lanternpost'],
 ] as const;
 export function outskirts(theme: number): Piece[] {
   const [roof, tree, main, detail, stall, light] = borders[theme]!;
@@ -68,6 +69,6 @@ export function grove([id, x, y, width]: Piece, theme: number): Piece[] {
   const count = Math.max(3, Math.ceil(width / 10));
   return Array.from({ length: count }, (_, i) => {
     const cx = x + width * ((i + 0.5) / count - 0.5);
-    return [kinds[(i + theme) % 3]!, cx, y - ((i * 7 + theme) % 5), Math.min(24, width * 0.74) - i % 4];
+    return [kinds[(i + theme) % 3]!, cx, y - ((i * 7 + theme) % 5), Math.min(24, width * 0.74) - (i % 4)];
   });
 }

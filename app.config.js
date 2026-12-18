@@ -29,7 +29,6 @@ function createAppConfig(config, profile, evaluationFixture) {
 
   return {
     ...config,
-    name: "Harpoc Evaluation",
     scheme: config.scheme ? `${config.scheme}-evaluation` : "harpoc-evaluation",
     android: {
       ...config.android,

@@ -5,6 +5,7 @@ import { resolveAppearance } from '../../src/assets/customization/resolveAppeara
 import { randomizeCharacterAppearance } from '../../src/assets/customization/characterCatalog';
 import { pedestrianLanes } from '../../src/features/pocket/locals';
 import { walkingMap } from '../../src/features/pocket/routes';
+import { templates } from '../../src/features/pocket/model';
 import {
   socialCostume,
   socialParties,
@@ -12,7 +13,7 @@ import {
   type PartyKind,
 } from '../../src/features/pocket/social';
 
-const themes = Array.from({ length: 12 }, (_, theme) => theme);
+const themes = templates.map((_, theme) => theme);
 const unclaimed = new Set<number>();
 
 describe('Social district crowds', () => {
@@ -84,8 +85,7 @@ describe('Social district crowds', () => {
         still.every((p) => !p.walking && p.frame === 0 && p.hop === 0 && p.tilt === 0 && !p.speech),
       ).toBe(true);
     }
-    for (const line of ['Ha ha ha!', 'La la la!', '*sniff*', 'Sorry!'])
-      expect(lines.has(line)).toBe(true);
+    for (const line of ['Ha ha ha!', 'La la la!', '*sniff*', 'Sorry!']) expect(lines.has(line)).toBe(true);
     expect(dancing).toBe(true);
     expect(hopping).toBe(true);
   });

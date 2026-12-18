@@ -1,6 +1,7 @@
 import type { Appearance } from '../../contracts/appearance';
 import type { Direction } from '../../contracts/world';
 import type { Lane } from './locals';
+import { templates } from './model';
 
 export type PartyKind = 'solo' | 'couple' | 'family' | 'friends' | 'students' | 'players' | 'colleagues';
 type Activity = 'chat' | 'laugh' | 'argue' | 'sad' | 'sing' | 'dance' | 'play';
@@ -21,7 +22,7 @@ const kinds: readonly PartyKind[] = [
 // Keep district visitors separate from the lock screen's passers and manually created notes.
 const firstVisitor = 10000;
 const visitorsPerLane = 3;
-const laneCount = 12 * 80;
+const laneCount = templates.length * 80;
 
 function kindFor(theme: number, slot: number): PartyKind {
   const kind = kinds[(slot * 7 + Math.floor(slot / 8) * 3 + theme) % kinds.length]!;
@@ -55,6 +56,7 @@ const attire: readonly { outfits: readonly number[]; accessories: readonly strin
   { outfits: [8, 13, 15], accessories: ['chef-hat'] },
   { outfits: [1, 11, 21], accessories: ['beanie', ''] },
   { outfits: [8, 9, 17, 18], accessories: ['medical-mask', ''] },
+  { outfits: [5, 12, 22], accessories: ['detective-hat', ''] },
 ];
 
 function outfitId(n: number) {
@@ -127,6 +129,7 @@ const onDuty: readonly (readonly [string, string])[] = [
   ['Order up!', 'Thanks, chef!'],
   ['New painting?', 'Still drying.'],
   ['On call!', 'Vitals stable.'],
+  ['Peace and quiet.', 'A lovely evening.'],
 ];
 const smallTalk: Partial<Record<PartyKind, readonly [string, string, number]>> = {
   couple: ['Hold my hand?', 'Always.', 0],

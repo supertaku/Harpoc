@@ -299,6 +299,19 @@ export const plans: Strip[][] = [
     oval('road', 50, 49, 13, 6.4),
     oval('track', 50, 49, 11, 5.4, 1.3),
   ],
+  // Sanctuary. A secluded stone garden, reflecting pools and four guarded approaches.
+  [
+    oval('water', 29, 51, 10, 5),
+    oval('water', 71, 51, 10, 5),
+    oval('glass', 50, 50, 20, 15, 4),
+    oval('stone', 50, 50, 11, 8),
+    glass(5, [50, 20], [50, 35]),
+    glass(5, [50, 65], [50, 90]),
+    glass(5, [0, 50], [18, 50], [24, 62], [37, 62]),
+    glass(5, [100, 50], [82, 50], [76, 62], [63, 62]),
+    glass(4, [50, 37], [50, 63]),
+    glass(4, [34, 50], [66, 50]),
+  ],
 ];
 
 export function pathData(strip: Strip, width: number, height: number) {

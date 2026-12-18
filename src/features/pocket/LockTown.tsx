@@ -3,13 +3,20 @@ import { Lighting } from './Lighting';
 import { memo, useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, PixelRatio } from 'react-native';
 import { Canvas, Group } from '@shopify/react-native-skia';
-import { Ambient, Landmark, pack, Sprite, Tiles } from './Art';
+import { Landmark, pack, Sprite, Tiles } from './Art';
 import { Still } from './Sakuga';
 import { Emote } from './Speech';
 import { plaza, passers } from './plaza';
+import { Wanderers } from './Wanderers';
+import type { Lane } from './locals';
 
 type Size = { width: number; height: number };
 const costumes = passers.map((_, i) => ({ sprite: i + 6 }));
+const animalRoutes: Lane[] = [
+  { a: { x: 0.1, y: 0.7 }, b: { x: 0.43, y: 0.7 }, look: { sprite: 1 } },
+  { a: { x: 0.42, y: 0.32 }, b: { x: 0.64, y: 0.32 }, look: { sprite: 2 } },
+  { a: { x: 0.61, y: 0.73 }, b: { x: 0.88, y: 0.73 }, look: { sprite: 3 } },
+];
 
 // Separate from the interactive world. These actors have costumes and paths only.
 function StreetLife({ width, height }: Size) {
@@ -77,6 +84,7 @@ function StreetLife({ width, height }: Size) {
 }
 
 export const LockTown = memo(function LockTown({ width, height }: Size) {
+  const still = useContext(Still);
   if (!pack) return null;
   return (
     <View
@@ -103,13 +111,18 @@ export const LockTown = memo(function LockTown({ width, height }: Size) {
           <Tiles id="terrain.town.pier" width={width} height={height} />
         </Group>
         {plaza.map((piece, i) => (
-          <Landmark key={i} piece={piece} width={width} height={height} />
+          <Landmark key={i} piece={piece} width={width} height={height} paused={still} />
         ))}
       </Canvas>
-      <Ambient piece={['cat', 57, 31, 9]} width={width} height={height} paused={false} />
-      <Ambient piece={['pigeon', 40, 72, 5]} width={width} height={height} paused={false} />
       <Lighting width={width} height={height} pieces={plaza} plaza />
       <StreetLife width={width} height={height} />
+      <Wanderers
+        lanes={animalRoutes}
+        width={width}
+        height={height}
+        size={Math.min(width * 0.1, height * 0.055)}
+        paused={false}
+      />
     </View>
   );
 });

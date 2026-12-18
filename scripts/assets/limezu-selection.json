@@ -26807,6 +26807,15 @@
       }
     },
     {
+      "id": "building.town.sanctuary",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Haunted_House_16x16.png",
+      "outputAlias": "town/sanctuary.png",
+      "dimensions": { "width": 304, "height": 352 },
+      "anchor": { "x": 152, "y": 352 }
+    },
+    {
       "id": "building.town.camper",
       "category": "building",
       "sourcePack": "exteriors",
@@ -29856,6 +29865,33 @@
         "x": 336,
         "y": 32
       }
+    },
+    {
+      "id": "environment.doortreehouse.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Door_Treehouse.png",
+      "outputAlias": "town/doortreehouse.png",
+      "dimensions": { "width": 224, "height": 32 },
+      "anchor": { "x": 112, "y": 32 }
+    },
+    {
+      "id": "environment.doorgarage.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Gas_Station_Door_1.png",
+      "outputAlias": "town/doorgarage.png",
+      "dimensions": { "width": 960, "height": 32 },
+      "anchor": { "x": 480, "y": 32 }
+    },
+    {
+      "id": "environment.doorsanctuary.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Haunted_House_Door_Open_16x16.png",
+      "outputAlias": "town/doorsanctuary.png",
+      "dimensions": { "width": 1536, "height": 64 },
+      "anchor": { "x": 768, "y": 64 }
     },
     {
       "id": "terrain.town.bankn",

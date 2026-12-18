@@ -1,6 +1,10 @@
 package expo.modules.harpocfeedback
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
@@ -46,7 +50,53 @@ class HarpocFeedbackModule : Module() {
       }
       Unit
     }
-    OnDestroy { pool?.release(); pool = null; samples.clear() }
+    Function("beginAutofillSession") {
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.begin() else null
+    }
+    Function("endAutofillSession") { token: String -> if (Build.VERSION.SDK_INT >= 31) AutofillSession.end(token) }
+    Function("setAutofillBackground") { token: String, background: Boolean ->
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(token, background)
+    }
+    Function("listAutofillApps") {
+      val context = appContext.reactContext
+      if (Build.VERSION.SDK_INT < 31 || context == null) emptyList() else runCatching {
+        InstalledAutofillApps.list(context).map {
+          mapOf("packageName" to it.packageName, "label" to it.label, "signers" to it.signers)
+        }
+      }.getOrDefault(emptyList())
+    }
+    Function("bindAutofillLogin") { token: String, id: Int, packageName: String, signers: String,
+      resident: String, identity: String, password: String, portrait: String ->
+      val context = appContext.reactContext
+      context != null && Build.VERSION.SDK_INT >= 31 && runCatching {
+        AutofillSession.bind(context, token, id, packageName, signers, resident, identity, password, portrait)
+      }.getOrDefault(false)
+    }
+    Function("unbindAutofillLogin") { token: String, id: Int -> if (Build.VERSION.SDK_INT >= 31) AutofillSession.unbind(token, id) }
+    Function("openAutofillSettings") {
+      val context = appContext.reactContext
+      if (context == null || Build.VERSION.SDK_INT < 31) false else runCatching {
+        context.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
+          Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+      }.getOrDefault(false)
+    }
+    OnActivityEntersBackground { if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(true) }
+    OnActivityEntersForeground {
+      // Keep the last visible login out of the task switcher during the return window.
+      appContext.currentActivity?.let { activity ->
+        if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(false)
+        else activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+      }
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(false)
+    }
+    OnActivityDestroys { if (Build.VERSION.SDK_INT >= 31) AutofillSession.clear() }
+    OnDestroy {
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.clear()
+      pool?.release()
+      pool = null
+      samples.clear()
+    }
   }
 
   private fun chime(notes: List<Int>): ByteArray {

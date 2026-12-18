@@ -30,3 +30,13 @@ npm run validate:premium-assets
 Use `--mode=premium` only when validating an explicit fresh preparation from the private source files; it regenerates the ignored Premium outputs. Prefer `auto` for normal tests and evaluation builds so an already-valid prepared pack stays untouched. `--mode=placeholder` deliberately disables Premium. Never run `npx expo` directly if the generated registry may be stale; use the npm wrapper or prepare the intended mode first.
 
 On Windows, the evaluation builder accepts `HARPOC_JAVA_HOME` and `HARPOC_ANDROID_HOME` for an existing compatible JDK and Android SDK. Without overrides, it uses the original local tools under `.tmp/phase3/toolchain`. The Pocket build used Android Studio JBR 21, SDK 37, the local `.tmp/g` Gradle cache and `HARPOC_EVALUATION_FIXTURE=dense` for the separate town.
+
+The launcher now shows **Harpoc**. The isolated package and scheme still identify evaluation builds. The builder writes launch resources into the release variant after checking native identity. On Windows it requests extracted ARM64 libraries for compatibility with Android images that translate ARM64 code.
+
+### Autofill checks
+
+The [test app source](../tests/evaluation/autofill-fixture) uses two native EditText fields, no network permissions and a status line that reports whether each field is filled. To reproduce the test, use a separate Android application project with namespace and application ID `com.harpoc.autofillfixture`, compile SDK 34 or later and the supplied manifest and Java activity in its main source set. Install only on the test emulator. Keep the masked password input type. Android can add a second `passwordAuto` hint and request both fields before either is focused.
+
+Start the fixture after linking it. Pick the resident, cancel and verify both fields stay empty. Approve each field separately and check for “Both fields filled”. Lock Harpoc and freshly launch the fixture to verify the resident is no longer offered.
+
+Use a disposable Android 12+ environment with a native test app containing focused, visible text fields with explicit username and password hints. Choose Harpoc in Android autofill settings and link a fictional login to the test package. Check cancellation, approval for each field, manual lock and background expiry. Never capture password values in test output. See [Android service authentication](https://developer.android.com/identity/autofill/autofill-services#auth) and [ephemeral results](https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET).

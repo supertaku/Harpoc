@@ -9,7 +9,7 @@ import { reaction, type Meeting } from './conversations';
 import { useTravel, EdgePreview } from './EdgeTravel';
 import { Visitors } from './Visitors';
 import { Walker } from './Walker';
-import { Burst, Portal, useTilt } from './Motion';
+import { Burst, Portal } from './Motion';
 import { Still, ui, ink } from './kit';
 import type { Friend } from './model';
 import { boundCamera, pinchStart, pinchCamera } from './camera';
@@ -42,7 +42,6 @@ type Props = {
   summon?: number;
   follow?: number;
   blocked: Record<number, number>;
-  tilt: boolean;
   paused: boolean;
   positions: Record<number, Vector2>;
   claimed: ReadonlySet<number>;
@@ -65,7 +64,6 @@ export function PocketWorld({
   summon,
   follow,
   blocked,
-  tilt,
   paused,
   positions,
   onTap,
@@ -118,17 +116,8 @@ export function PocketWorld({
   useEffect(() => {
     if (quietHours || summon !== undefined) setTalk(undefined);
   }, [quietHours, summon]);
-  const slide = useTilt(tilt && !paused && !still);
-
   const targets = useRef<{ x: number; y: number; sprite: number }[]>([]);
   const touch = useRef<Vector2 | undefined>(undefined);
-  const tiltX = useRef(0);
-  useEffect(() => {
-    const id = slide.x.addListener(({ value }) => {
-      tiltX.current = value;
-    });
-    return () => slide.x.removeListener(id);
-  }, [slide]);
   const points = friends.map((f, i) => {
     const [x, y] = spots[i]!;
     if (f.id === summon && !blocked[f.id]) return { x: 0.5, y: 0.51 };
@@ -224,7 +213,7 @@ export function PocketWorld({
             found: number | undefined;
           for (const npc of targets.current) {
             const distance = Math.hypot(
-              x - current.current.x - (npc.x + tiltX.current) * zoom.current,
+              x - current.current.x - npc.x * zoom.current,
               y - current.current.y - npc.y * zoom.current,
             );
             if (distance < best) {
@@ -261,7 +250,6 @@ export function PocketWorld({
             <Visitors
               arriving={summon !== undefined}
               quiet={quietHours || paused || dragging !== undefined || !!talk || summon !== undefined}
-              slide={slide}
               targets={targets}
               claimed={claimed}
               size={spriteSize}
@@ -337,7 +325,6 @@ export function PocketWorld({
                 }}
                 friend={friend}
                 showBadges={showBadges}
-                tilt={slide}
                 seconds={blocked[friend.id] ?? 0}
                 paused={paused}
                 centered={friend.id === summon}

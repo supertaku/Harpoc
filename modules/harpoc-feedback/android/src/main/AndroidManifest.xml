@@ -1,1 +1,32 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="https" />
+    </intent>
+  </queries>
+  <application>
+    <service
+      android:name="expo.modules.harpocfeedback.HarpocAutofillService"
+      android:exported="true"
+      android:label="Harpoc"
+      android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.autofill.AutofillService" />
+      </intent-filter>
+      <meta-data android:name="android.autofill"
+        android:resource="@xml/harpoc_autofill" />
+    </service>
+    <activity
+      android:name="expo.modules.harpocfeedback.AutofillApprovalActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
+  </application>
+</manifest>

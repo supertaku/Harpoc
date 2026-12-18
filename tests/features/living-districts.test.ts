@@ -5,6 +5,7 @@ import { propsFor } from '../../src/features/pocket/scenery';
 import { materialAt } from '../../src/features/pocket/plans';
 import { grove, outskirts } from '../../src/features/pocket/outskirts';
 import { evaluationPasscode } from '../../src/features/pocket/passcode';
+import { templates } from '../../src/features/pocket/model';
 import selection from '../../scripts/assets/limezu-selection.json';
 describe('Living districts', () => {
   it('holds one speaker through crowd changes, yields to interaction, then leaves quiet time', () => {
@@ -34,7 +35,7 @@ describe('Living districts', () => {
       expect(evaluationPasscode(other)).toBe(false);
   });
   it('uses freestanding canopies and keeps the meadow blanket clear of the creek', () => {
-    for (let theme = 0; theme < 12; theme++) {
+    for (let theme = 0; theme < templates.length; theme++) {
       const pieces = [...propsFor(theme), ...outskirts(theme)].flatMap((piece) => grove(piece, theme));
       expect(pieces.some(([id]) => id === 'copse')).toBe(false);
       if (theme === 0) {
@@ -49,7 +50,7 @@ describe('Living districts', () => {
   });
   it('has edge dressing on every side of all districts using only the selected pack', () => {
     const valid = new Set(selection.assets.map((a) => a.id));
-    for (let theme = 0; theme < 12; theme++) {
+    for (let theme = 0; theme < templates.length; theme++) {
       const objects = outskirts(theme);
       for (const [name] of objects)
         expect(valid.has(name.includes('.') ? name : 'prop.town.' + name)).toBe(true);

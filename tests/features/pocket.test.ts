@@ -40,7 +40,7 @@ describe('Pip’s fictional session', () => {
 describe('Pocket scenes', () => {
   it('keeps landings on land and all four approaches clear in each scene', () => {
     const paths = footprints.map((_, theme) => shoreline(theme, 400, 850));
-    expect(new Set(paths).size).toBe(12);
+    expect(new Set(paths).size).toBe(13);
     footprints.forEach((_, theme) => {
       for (let i = 0; i <= 100; i++) {
         const { left, right } = banks(theme, i / 100);
@@ -55,10 +55,11 @@ describe('Pocket scenes', () => {
       expect(banks(theme, 0.5)).toEqual({ left: 0, right: 1 });
     });
   });
-  it('has 12 distinct footprints spanning three phone screens on each axis', () => {
-    expect(templates).toHaveLength(12);
-    expect(footprints).toHaveLength(12);
-    expect(new Set(footprints.map((f) => f.join(','))).size).toBe(12);
+  it('has 13 distinct footprints spanning three phone screens on each axis', () => {
+    expect(templates).toHaveLength(13);
+    expect(footprints).toHaveLength(13);
+    expect(spaces[12]).toEqual({ name: 'Deepest secrets', theme: 12 });
+    expect(new Set(footprints.map((f) => f.join(','))).size).toBe(13);
     footprints.forEach(([w, h], i) => {
       expect(w === 3 && h === 3).toBe(true);
       for (const dir of ['north', 'east', 'south', 'west'] as const) {

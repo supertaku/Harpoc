@@ -15,6 +15,7 @@ export const footprints = [
   [3, 3, 0.21, 0.11, 0.11, 0.21],
   [3, 3, 0.18, 0.31, 0.19, 0.32],
   [3, 3, 0.06, 0.22, 0.22, 0.06],
+  [3, 3, 0.22, 0.22, 0.22, 0.22],
 ] as const;
 
 export const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x));
@@ -50,6 +51,7 @@ const inlets: readonly (readonly [0 | 1, number, number, number, boolean][])[] =
     [1, 0.64, 0.1, 0.17, false],
   ],
   [[0, 0.32, 0.11, 0.12, true]],
+  [],
 ];
 
 export function banks(theme: number, y: number) {
