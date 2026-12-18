@@ -1,6 +1,7 @@
 import { GamePress as Pressable, SakugaLayer } from './Sakuga';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   AccessibilityInfo,
   AppState,
   Linking,
@@ -16,7 +17,8 @@ import Constants from 'expo-constants';
 import * as Auth from 'expo-local-authentication';
 import * as Picker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
-import { SymbolLock } from '../demo/symbolLock';
+import * as SecureStore from 'expo-secure-store';
+import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
 import { SymbolPad } from './SymbolPad';
 import { DemoSession } from '../demo/session';
 import { Home } from './Home';
@@ -26,6 +28,15 @@ import { Pip, Speech, Emote } from './Speech';
 import { LockTown } from './LockTown';
 
 const evaluation = !!Constants.expoConfig?.extra?.harpocEvaluation;
+
+const key = 'harpoc.evaluation.lock.v1';
+const store = {
+  read: () => SecureStore.getItem(key),
+  write: (value: string) => SecureStore.setItem(key, value),
+};
+async function biometricsAvailable() {
+  return (await Auth.hasHardwareAsync()) && (await Auth.isEnrolledAsync());
+}
 
 function Lock({
   unlock,
@@ -150,21 +161,38 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   const active = useRef<DemoSession | undefined>(undefined);
   const [town, explore] = useState(false);
   const [busy, wait] = useState(false);
-  const [useSymbols, offerSymbols] = useState(false);
-  const [symbols] = useState(() => new SymbolLock());
-  const [pad, showPad] = useState(false);
+  const [method, chooseMethod] = useState<LockSetting>('device');
+  const [symbols, setSymbols] = useState<SymbolLock>();
+  const [pad, showPad] = useState<SymbolLock>();
+  const padRef = useRef<SymbolLock | undefined>(undefined);
+  const startPad = (value: SymbolLock) => {
+    padRef.current = value;
+    showPad(value);
+  };
   const closePad = useCallback(() => {
-    symbols.cancel();
-    showPad(false);
-  }, [symbols]);
-  useEffect(() => {
-    if (!session && evaluation) {
-      void Auth.getEnrolledLevelAsync()
-        .then((level) => offerSymbols(level === Auth.SecurityLevel.NONE))
-        .catch(() => offerSymbols(false));
-    }
-  }, [session]);
+    padRef.current?.cancel();
+    padRef.current = undefined;
+    showPad(undefined);
+  }, []);
   const [hint, say] = useState('');
+  useEffect(() => {
+    if (session || !evaluation) return;
+    let live = true;
+    async function restore() {
+      const saved = readLock(store);
+      const fresh =
+        saved.method === 'device' && (await Auth.getEnrolledLevelAsync()) === Auth.SecurityLevel.NONE;
+      if (!live) return;
+      chooseMethod(fresh ? 'symbols' : saved.method);
+      setSymbols(fresh ? new SymbolLock(store) : saved.lock);
+    }
+    void restore().catch(() => {
+      if (live) say('Couldn’t read lock settings. Tap to retry.');
+    });
+    return () => {
+      live = false;
+    };
+  }, [session]);
   const [photo, save] = useState<{ mark: string; id?: number }>();
   const lock = useCallback(() => {
     active.current?.clear();
@@ -204,32 +232,67 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     set(active.current);
     say('');
   }
+  async function switchMethod(next: 'biometrics' | 'symbols') {
+    if (!evaluation || busy || !active.current) return;
+    if (next === 'symbols') {
+      startPad(new SymbolLock(store));
+      return;
+    }
+    const current = active.current;
+    wait(true);
+    try {
+      if (!(await biometricsAvailable())) {
+        Alert.alert('Biometrics unavailable', 'Enroll a fingerprint or face in your phone settings first.');
+        return;
+      }
+      const result = await Auth.authenticateAsync({
+        promptMessage: 'Enable biometric unlock',
+        disableDeviceFallback: true,
+      });
+      if (result.success && active.current === current && AppState.currentState === 'active') {
+        store.write('biometrics');
+        chooseMethod('biometrics');
+        setSymbols(undefined);
+      }
+    } catch {
+      Alert.alert('Couldn’t switch locks', 'Your existing lock is unchanged.');
+    } finally {
+      wait(false);
+    }
+  }
   async function unlock() {
     if (busy) return;
     wait(true);
     try {
+      const saved = evaluation ? readLock(store) : { method: 'device' as const };
       const level = await Auth.getEnrolledLevelAsync();
       if (AppState.currentState !== 'active') return;
-      if (level === Auth.SecurityLevel.NONE) {
-        if (evaluation) {
-          offerSymbols(true);
-          showPad(true);
-        } else if (Platform.OS === 'android') {
-          await Linking.sendIntent('android.settings.SECURITY_SETTINGS');
-        } else {
-          await Linking.openSettings();
-        }
+      if (
+        evaluation &&
+        (saved.method === 'symbols' || (saved.method === 'device' && level === Auth.SecurityLevel.NONE))
+      ) {
+        const current = saved.method === 'symbols' ? saved.lock : new SymbolLock(store);
+        chooseMethod('symbols');
+        setSymbols(current);
+        startPad(current);
         return;
       }
-      offerSymbols(false);
+      if (
+        level === Auth.SecurityLevel.NONE ||
+        (saved.method === 'biometrics' && !(await biometricsAvailable()))
+      ) {
+        if (Platform.OS === 'android') await Linking.sendIntent('android.settings.SECURITY_SETTINGS');
+        else await Linking.openSettings();
+        return;
+      }
       const result = await Auth.authenticateAsync({
         promptMessage: 'Unlock Harpoc',
-        disableDeviceFallback: false,
+        disableDeviceFallback: saved.method === 'biometrics',
       });
       if (result.success) openSession();
       else say('Still locked. Tap the fingerprint to try again.');
     } catch {
-      say('I couldn’t reach your phone lock. Try again.');
+      say('Couldn’t unlock. Please try again.');
     } finally {
       wait(false);
     }
@@ -276,30 +339,20 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       <SakugaLayer>
         {!session ? (
           <View style={ui.fill}>
-            <Lock busy={busy} hint={hint} unlock={unlock} symbols={useSymbols ? symbols.mode : undefined} />
-            {evaluation && pad && (
-              <View
-                style={[
-                  ui.center,
-                  {
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    backgroundColor: '#25162770',
-                  },
-                ]}
-              >
-                <SymbolPad lock={symbols} onClose={closePad} onOpen={openSession} />
-              </View>
-            )}
+            <Lock
+              busy={busy}
+              hint={hint}
+              unlock={unlock}
+              symbols={method === 'symbols' ? symbols?.mode : undefined}
+            />
           </View>
         ) : (
           <>
             <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
               <Home
                 session={session}
+                method={method}
+                switchMethod={evaluation ? switchMethod : undefined}
                 lock={lock}
                 pick={pick}
                 photo={photo?.mark}
@@ -310,6 +363,29 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
             </View>
             {town && <Town leave={() => explore(false)} />}
           </>
+        )}
+        {evaluation && pad && (
+          <View
+            accessibilityViewIsModal
+            style={[
+              ui.center,
+              { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
+            ]}
+          >
+            <SymbolPad
+              lock={pad}
+              onClose={closePad}
+              onOpen={() => {
+                if (padRef.current !== pad) return;
+                chooseMethod('symbols');
+                setSymbols(pad);
+                if (active.current) {
+                  closePad();
+                  Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
+                } else openSession();
+              }}
+            />
+          </View>
         )}
       </SakugaLayer>
     </Still.Provider>

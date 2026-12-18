@@ -274,8 +274,8 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const available = height - insets.top - insets.bottom;
-  const compact = available < 710 || width < 360;
-  const rows = available >= 950 ? 3 : available >= 620 ? 2 : 1;
+  const compact = available < 745 || width < 360;
+  const rows = available >= 950 ? 3 : available >= 665 ? 2 : 1;
   const columns = Math.min(7, Math.max(3, Math.floor((width - 24) / 72)));
   const grid = useRef<FlatList<Choice>>(null);
   const [revision, setRevision] = useState(0);
@@ -313,10 +313,16 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header,{paddingTop:insets.top+6}]}>
         <View style={styles.headerCopy}>
-          <Text accessibilityRole="header" style={styles.title}>Style</Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.resident}>{residentLabel}</Text>
+          <View style={styles.titlePlate}>
+            <TownIcon name="outfit" size={25} color="#523B2F"/>
+            <Text accessibilityRole="header" style={styles.title}>Style</Text>
+          </View>
+          <View style={styles.namePlate}>
+            <View style={styles.pin}/>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={styles.resident}>{residentLabel}</Text>
+          </View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance"
           onPress={() => replaceDraft(resetAppearanceDraft(appearance, resetAppearance))} style={styles.reset}>
@@ -374,7 +380,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
           )}
         />
       </View>
-      <View style={styles.actions}>
+      <View style={[styles.actions,{paddingBottom:Math.max(12,insets.bottom+6)}]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel customization" onPress={onCancel} style={styles.cancelButton}>
           <TownIcon name="close"/>
         </Pressable>
@@ -396,9 +402,12 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#C6E9DF' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 10, gap: 12 },
-  headerCopy: { flex: 1 },
-  title: { color: palette.canvas, fontSize: 28, lineHeight: 34, fontWeight: '900', letterSpacing: -0.6 },
-  resident: { color: '#375D56', fontSize: 14, fontWeight: '600' },
+  headerCopy: { flex: 1, alignItems:'flex-start' },
+  titlePlate:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:14,paddingVertical:2,borderRadius:13,backgroundColor:'#FFDA78',borderWidth:2.5,borderBottomWidth:5,borderColor:'#51392D',transform:[{rotate:'-2deg'}],zIndex:1},
+  title: { color:'#47332B', fontSize:30,fontFamily:'Pixel',textShadowColor:'#FFF8C7',textShadowRadius:1,textShadowOffset:{width:0,height:2}},
+  namePlate:{marginLeft:14,marginTop:-4,flexDirection:'row',gap:8,alignItems:'center',paddingHorizontal:13,paddingTop:6,paddingBottom:4,backgroundColor:'#FFF9E8',borderRadius:10,borderWidth:2,borderBottomWidth:4,borderColor:'#51392D',maxWidth:'94%'},
+  pin:{height:8,width:8,borderRadius:4,backgroundColor:'#35A688'},
+  resident: {color:'#3F5143',fontSize:15,fontFamily:'Round',flexShrink:1},
   reset: { minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 18, backgroundColor: '#E7F6E9' },
   resetText: { color: palette.canvas, fontSize: 14, fontWeight: '800' },
   studio: { flex: 1, flexDirection: 'row', paddingHorizontal: 10, gap: 4 },

@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
-import { Animated, Easing, View } from 'react-native';
+import { slideOffset } from './tilt';
+import { Animated, Easing, View, Platform } from 'react-native';
 import { Canvas, Path } from '@shopify/react-native-skia';
 import { Accelerometer } from 'expo-sensors';
 import { Still } from './kit';
@@ -70,20 +71,31 @@ export function useTilt(active: boolean) {
   const [tilt] = useState(() => new Animated.ValueXY());
   useEffect(() => {
     if (!active) return;
-    let base: { x: number; y: number } | undefined;
-    Accelerometer.setUpdateInterval(100);
-    const subscription = Accelerometer.addListener(({ x, y }) => {
-      base ??= { x, y };
-      const limit = (n: number) => Math.max(-25, Math.min(25, n * 54));
-      Animated.timing(tilt, {
-        toValue: { x: limit(x - base.x), y: limit(base.y - y) },
-        duration: 115,
-        useNativeDriver: true,
-        isInteraction: false,
-      }).start();
-    });
+    let disposed = false;
+    let subscription: ReturnType<typeof Accelerometer.addListener> | undefined;
+    let previous = 0;
+    void Accelerometer.isAvailableAsync()
+      .then((available) => {
+        if (disposed || !available) return;
+        Accelerometer.setUpdateInterval(80);
+        subscription = Accelerometer.addListener(({ x }) => {
+          const target = slideOffset(x, Platform.OS === 'android');
+          if ((Math.abs(target - previous) < 2 && target !== 0) || previous === target) return;
+          previous = target;
+          Animated.spring(tilt.x, {
+            toValue: target,
+            stiffness: 150,
+            damping: 16,
+            mass: 0.86,
+            useNativeDriver: true,
+            isInteraction: false,
+          }).start();
+        });
+      })
+      .catch(() => {});
     return () => {
-      subscription.remove();
+      disposed = true;
+      subscription?.remove();
       tilt.stopAnimation();
       tilt.setValue({ x: 0, y: 0 });
     };

@@ -1,5 +1,5 @@
 import { memo, useContext, useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { Animated, View, StyleSheet } from 'react-native';
 import { pack, Sprite } from './Art';
 import { Still } from './Sakuga';
 import { passerAt, pedestrianLanes } from './locals';
@@ -9,6 +9,9 @@ import type { Vector2 } from '../../contracts/world';
 import { Emote } from './Speech';
 
 type Props = {
+  slide: Animated.ValueXY;
+  claimed: ReadonlySet<number>;
+  targets: React.RefObject<{ x: number; y: number; sprite: number }[]>;
   size: number;
   width: number;
   height: number;
@@ -21,6 +24,9 @@ type Props = {
 };
 
 export const Visitors = memo(function Visitors({
+  slide,
+  claimed,
+  targets,
   size,
   width,
   height,
@@ -33,16 +39,29 @@ export const Visitors = memo(function Visitors({
 }: Props) {
   const still = useContext(Still);
   const [tick, step] = useState(0);
-  const lanes = useMemo(() => pedestrianLanes(map, theme), [map, theme]);
+  const lanes = useMemo(
+    () => pedestrianLanes(map, theme).filter((l) => !claimed.has(l.look.sprite)),
+    [map, theme, claimed],
+  );
   useEffect(() => {
     if (!pack || paused) return;
     const timer = setInterval(() => step((n) => n + 1), still ? 180 : 115);
     return () => clearInterval(timer);
   }, [paused, still]);
-  if (!pack) return null;
+
   const t = still ? 0 : tick;
   const residents = Array.from(crowd.values());
   const people = lanes.map((l) => passerAt(l, t, width));
+  useEffect(() => {
+    targets.current = pack
+      ? people.map(({ x, y }, i) => ({
+          x: x * width,
+          y: y * height - size * 0.35,
+          sprite: lanes[i]!.look.sprite,
+        }))
+      : [];
+  }, [targets, people, lanes, width, height, size]);
+  if (!pack) return null;
   return (
     <View
       pointerEvents="none"
@@ -70,10 +89,14 @@ export const Visitors = memo(function Visitors({
             Math.abs(point.x * width - px) < 37 && py - point.y * height < 24 && py - point.y * height > -78,
         );
         return (
-          <View
-            key={i}
+          <Animated.View
+            key={look.sprite}
             style={{
               position: 'absolute',
+              transform: [
+                ...slide.getTranslateTransform(),
+                { rotate: slide.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }) },
+              ],
               left: Math.round(px - size / 2),
               top: Math.round(py - size),
             }}
@@ -111,7 +134,7 @@ export const Visitors = memo(function Visitors({
                 <Emote index={[0, 2, 3, 5, 6, 7][(i + Math.floor(t / 52)) % 6]!} size={24} />
               </View>
             )}
-          </View>
+          </Animated.View>
         );
       })}
     </View>

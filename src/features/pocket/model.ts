@@ -60,6 +60,9 @@ export type Friend = {
   sprite: number;
   badge: string;
   look?: Appearance;
+  // Public identity only. The note body stays in the session.
+  note?: boolean;
+  originRoom?: number;
 };
 
 const personal = 'piko@example.com';

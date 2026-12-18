@@ -43,6 +43,7 @@ export function SymbolPad({
   onOpen: () => void;
 }) {
   const [count, setCount] = useState(0);
+  const [error, fail] = useState(false);
   const [retry, setRetry] = useState(false);
   const [hold, setHold] = useState(lock.seconds(Date.now()));
   useEffect(() => {
@@ -58,7 +59,16 @@ export function SymbolPad({
     return () => clearInterval(timer);
   }, [hold]);
   function press(i: number) {
-    const result = lock.press(i, Date.now());
+    let result;
+    try {
+      result = lock.press(i, Date.now());
+      fail(false);
+    } catch {
+      lock.cancel();
+      setCount(0);
+      fail(true);
+      return;
+    }
     setCount(lock.count);
     setRetry(result === 'retry');
     setHold(lock.seconds(Date.now()));
@@ -78,7 +88,7 @@ export function SymbolPad({
   return (
     <View style={[ui.panel, ui.center, { width: '86%', maxWidth: 338, padding: 14, gap: 10 }]}>
       <Text accessibilityLiveRegion="polite" style={ui.name}>
-        {prompt}
+        {error ? 'Couldn’t save. Try again.' : prompt}
       </Text>
       <View style={ui.row} accessible accessibilityLabel={count + ' of 4 entered'}>
         {[0, 1, 2, 3].map((i) => (
@@ -130,7 +140,7 @@ export function SymbolPad({
         />
       </View>
       {lock.mode !== 'enter' && (
-        <Text style={[ui.sub, { textAlign: 'center' }]}>Demo code resets on app restart.</Text>
+        <Text style={[ui.sub, { textAlign: 'center' }]}>Remember this code. It stays on this phone.</Text>
       )}
     </View>
   );

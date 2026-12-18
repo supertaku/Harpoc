@@ -1,5 +1,5 @@
 import { GamePress as Pressable } from './Sakuga';
-import { useContext, useEffect, useState, useRef } from 'react';
+import { useContext, useMemo, useEffect, useState, useRef } from 'react';
 import { Alert, BackHandler, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
@@ -8,12 +8,13 @@ import { Accelerometer } from 'expo-sensors';
 import { type Direction, type Vector2 } from '../../contracts/world';
 import { type Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
+import type { LockSetting } from '../demo/symbolLock';
 import { type DemoSession } from '../demo/session';
 import { CreditsModal } from '../credits/CreditsModal';
 import { TownIcon } from '../../ui/TownIcon';
 import { Pip } from './Speech';
 import { PocketWorld } from './PocketWorld';
-import { AddLogin, BadgePicker, Details, Lookup, MakeSpace, Sheet, SpaceGrid } from './Forms';
+import { WriteNote, AddLogin, BadgePicker, Details, Lookup, MakeSpace, Sheet, SpaceGrid } from './Forms';
 import { appearance, pack } from './Art';
 import { Still, Button, ui, honey, mint, ink } from './kit';
 import { capacity, type Friend, locate, members, neighbor, sample, spaces, templates } from './model';
@@ -29,18 +30,21 @@ function visibleBadges() {
   }
 }
 const titles = {
-  search: 'Find a login',
+  search: 'Find a resident',
+  memory: 'Private note',
   add: 'New login',
   spaces: 'Spaces',
   create: 'New space',
   move: 'Move to',
-  help: 'Pip’s field guide',
+  help: 'Settings',
   detail: 'Login',
   badge: 'Floating badge',
   outfit: 'Style',
 };
 type Panel = keyof typeof titles;
 type Props = {
+  method: LockSetting;
+  switchMethod?: (method: 'symbols' | 'biometrics') => void;
   session: DemoSession;
   lock: () => void;
   town: () => void;
@@ -49,7 +53,7 @@ type Props = {
   pick: (id?: number) => void;
   hidden: boolean;
 };
-export function Home({ session, lock, town, photo, photoId, pick, hidden }: Props) {
+export function Home({ method, switchMethod, session, lock, town, photo, photoId, pick, hidden }: Props) {
   const still = useContext(Still);
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
@@ -59,6 +63,12 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
   const [rooms, change] = useState(spaces);
   const [room, visit] = useState(0);
   const [page, flip] = useState(0);
+  const [visitor, assign] = useState(40);
+  const [arriving, arrive] = useState<number>();
+  const claimed = useMemo(
+    () => new Set(all.filter((person) => person.originRoom === room).map((person) => person.sprite)),
+    [all, room],
+  );
   const [summon, beam] = useState<number>();
   const [follow, track] = useState<number>();
   const [positions, place] = useState<Record<string, Record<number, Vector2>>>({});
@@ -67,7 +77,7 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
   const [draft, dress] = useState<Appearance>();
   const [badge, setBadge] = useState('');
   const [credits, credit] = useState(false);
-  const [tilt, enable] = useState(false);
+  const [tilt, enable] = useState(true);
   const [blocked, block] = useState<Record<number, number>>({});
   const [note, say] = useState('');
   const firstPhoto = useRef(photoId === undefined ? photo : undefined);
@@ -128,7 +138,20 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
     }, 3200);
     return () => clearTimeout(release);
   }, [summon, room, panel, hidden]);
+  useEffect(() => {
+    if (arriving === undefined) return;
+    if (hidden || panel || summon !== arriving) {
+      arrive(undefined);
+      return;
+    }
+    const timeout = setTimeout(() => {
+      arrive(undefined);
+      open('detail');
+    }, 950);
+    return () => clearTimeout(timeout);
+  }, [arriving, hidden, panel, summon, focus]);
   function close() {
+    arrive(undefined);
     if (panel === 'add') firstPhoto.current = undefined;
     open(undefined);
     dress(undefined);
@@ -141,14 +164,22 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
     track(undefined);
     refocus((n) => n + 1);
   }
-  function choose(friend: Friend) {
+  function choose(friend: Friend, fromSearch = false) {
     if (session.remaining(friend.id)) return;
     const target = locate(all, friend, room);
     go(target.room, target.page);
     beam(friend.id);
     select(friend.id);
-    open('detail');
+    if (fromSearch && !still) arrive(friend.id);
+    else open('detail');
     if (!still) void Haptics.selectionAsync().catch(() => {});
+  }
+  function saveResident(friend: Friend) {
+    const next = [...all, friend];
+    update(next);
+    go(friend.space, locate(next, friend, friend.space).page);
+    beam(friend.id);
+    say('Added for this session.');
   }
   function replace(friend: Friend) {
     update((old) => old.map((item) => (item.id === friend.id ? friend : item)));
@@ -242,6 +273,11 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
           positions={positions[room] ?? {}}
           onMove={move}
           onTap={choose}
+          claimed={claimed}
+          onVisitor={(sprite) => {
+            assign(sprite);
+            open('memory');
+          }}
           blocked={blocked}
           paused={!!panel || hidden}
           tilt={tilt}
@@ -322,19 +358,27 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
           )}
           {!list.length && (
             <Text style={[ui.name, { padding: 10, borderRadius: 14, backgroundColor: '#FFFFEC' }]}>
-              Tap + or bring a friend here.
+              Tap a resident to leave a note.
             </Text>
           )}
           <View style={[ui.row, { gap: 20 }]}>
             <Button label="All spaces" icon="layers" onPress={() => open('spaces')} />
-            <Button label="Search all logins" icon="find" big tint={honey} onPress={() => open('search')} />
+            <Button
+              label="Search all residents"
+              icon="find"
+              big
+              tint={honey}
+              onPress={() => open('search')}
+            />
             <Button label="Add login" icon="add" onPress={() => open('add')} />
           </View>
         </View>
       </View>
       {panel && (
         <Sheet key={panel} title={panel === 'detail' ? f.name : titles[panel]} close={close}>
-          {panel === 'search' && <Lookup all={all} rooms={rooms} blocked={blocked} choose={choose} />}
+          {panel === 'search' && (
+            <Lookup all={all} rooms={rooms} blocked={blocked} choose={(friend) => choose(friend, true)} />
+          )}
           {panel === 'detail' && (
             <Details
               friend={f}
@@ -382,22 +426,38 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
               />
             </>
           )}
-          {panel === 'add' && (
-            <AddLogin
+          {panel === 'memory' && (
+            <WriteNote
+              ordinal={all.filter((person) => person.note).length + 1}
               session={session}
-              photo={firstPhoto.current}
-              pick={() => photoPicker()}
-              rooms={rooms}
-              initial={room}
               id={all.length}
-              save={(friend) => {
-                const next = [...all, friend];
-                update(next);
-                go(friend.space, locate(next, friend, friend.space).page);
-                beam(friend.id);
-                say('Added for this session.');
-              }}
+              sprite={visitor}
+              room={room}
+              save={saveResident}
             />
+          )}
+          {panel === 'add' && (
+            <>
+              <Pressable
+                style={[ui.button, ui.row, { backgroundColor: '#D5F5E3' }]}
+                onPress={() => {
+                  assign(1200 + all.length);
+                  open('memory');
+                }}
+              >
+                <TownIcon name="edit" color={ink} />
+                <Text style={ui.name}>Write a note instead</Text>
+              </Pressable>
+              <AddLogin
+                session={session}
+                photo={firstPhoto.current}
+                pick={() => photoPicker()}
+                rooms={rooms}
+                initial={room}
+                id={all.length}
+                save={saveResident}
+              />
+            </>
           )}
           {panel === 'spaces' && (
             <>
@@ -410,7 +470,7 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
                     town();
                   }}
                 />
-                <Text style={[ui.sub, ui.fill]}>Everyday shows all logins.</Text>
+                <Text style={[ui.sub, ui.fill]}>Everyday shows all residents.</Text>
                 <Button label="Create space" icon="add" tint={mint} onPress={() => open('create')} />
               </View>
               <SpaceGrid list={rooms} selected={room} choose={(i) => go(i)} />
@@ -430,8 +490,51 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
             <>
               <View style={ui.row}>
                 <Pip size={52} />
-                <Text style={[ui.name, ui.fill]}>Badges mark logins. Tap their owners to open them.</Text>
+                <Text style={[ui.name, ui.fill]}>Tap a passerby to leave a note.</Text>
               </View>
+              {switchMethod && (
+                <>
+                  <Text style={ui.name}>Unlock with</Text>
+                  <View style={ui.row}>
+                    {(['symbols', 'biometrics'] as const).map((option) => (
+                      <Pressable
+                        key={option}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: method === option }}
+                        accessibilityLabel={
+                          option === 'symbols'
+                            ? method === option
+                              ? 'Change symbol code'
+                              : 'Use symbols'
+                            : 'Use biometrics'
+                        }
+                        onPress={() => switchMethod(option)}
+                        style={[
+                          ui.button,
+                          ui.row,
+                          ui.fill,
+                          { backgroundColor: method === option ? mint : '#FFF' },
+                        ]}
+                      >
+                        <TownIcon
+                          name={option === 'symbols' ? 'lock' : 'fingerprint'}
+                          size={20}
+                          color={ink}
+                        />
+                        <Text style={ui.sub}>{option === 'symbols' ? 'Symbols' : 'Biometrics'}</Text>
+                        {method === option && <TownIcon name="done" size={16} color={ink} />}
+                      </Pressable>
+                    ))}
+                  </View>
+                  <Text style={ui.sub}>
+                    {method === 'symbols'
+                      ? 'Tap Symbols to change your code.'
+                      : method === 'device'
+                        ? 'Using your phone lock.'
+                        : 'Biometric unlock is on.'}
+                  </Text>
+                </>
+              )}
               <Text style={ui.sub}>
                 Search by email to find every app that uses it. The glowing pad brings your pick to the
                 center.
@@ -456,8 +559,7 @@ export function Home({ session, lock, town, photo, photoId, pick, hidden }: Prop
                 <Text style={ui.sub}>{showBadges ? 'Shown' : 'Hidden'}</Text>
               </Pressable>
               <Text style={ui.sub}>
-                Only use fictional details. Locking or leaving clears your changes. Questions are a demo
-                interaction.
+                Only use fictional details. Locking or leaving clears logins and notes.
               </Text>
               <View style={ui.row}>
                 <Button

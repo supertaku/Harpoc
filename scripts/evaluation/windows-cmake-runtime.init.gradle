@@ -54,6 +54,19 @@ gradle.beforeProject { project ->
     // Windows Ninja may shorten clang++.exe to CLANG_~1.EXE and omit libc++_shared from
     // CMake's generated shared-library link command. This eval-only flag explicitly links it.
     project.pluginManager.withPlugin("com.android.application") {
+        // The ignored native evaluation project can predate the current JS release.
+        project.androidComponents.finalizeDsl { android ->
+            if (android.defaultConfig.applicationId != "com.harpoc.app.uievaluation") {
+                throw new GradleException("Expected the isolated Harpoc evaluation package.")
+            }
+            def config = new groovy.json.JsonSlurper().parse(new File(project.rootProject.projectDir.parentFile, "app.json")).expo
+            android.defaultConfig.versionName = config.version
+            android.defaultConfig.versionCode = config.android.versionCode
+            // Separate lock testing from the owner's app and its persisted preferences.
+            if (System.getenv("HARPOC_EVALUATION_TEST_INSTALL") == "1") {
+                android.defaultConfig.applicationIdSuffix = ".locktest"
+            }
+        }
         addEvaluationCmakeStagingDirectory(project)
         addEvaluationCmakeLinkerFlag(project)
     }

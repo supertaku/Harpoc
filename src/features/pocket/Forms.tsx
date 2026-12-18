@@ -71,7 +71,7 @@ export function Lookup({
   const list = search(all, rooms, q);
   return (
     <>
-      <Field placeholder="Service, email or space" value={q} onChangeText={query} autoFocus />
+      <Field placeholder="Name, email or space" value={q} onChangeText={query} autoFocus />
       {!list.length && <Text style={ui.sub}>No matches. Try a shorter name.</Text>}
       {list.map((f) => (
         <Pressable
@@ -219,11 +219,25 @@ export function Details({
   }
   return (
     <>
-      <View style={ui.row}>
+      <View
+        style={[
+          ui.row,
+          {
+            backgroundColor: '#F9E9BE',
+            paddingHorizontal: 12,
+            borderRadius: 19,
+            borderColor: '#DAB983',
+            borderBottomWidth: 4,
+          },
+        ]}
+      >
+        <View style={{ marginTop: -12, paddingBottom: 9 }}>
+          <Sprite size={96} friend={friend} />
+        </View>
+        <Text style={[ui.name, ui.fill]}>{friend.identity}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Change badge" onPress={badge}>
           <Badge mark={friend.badge} />
         </Pressable>
-        <Text style={[ui.name, ui.fill]}>{friend.identity}</Text>
       </View>
       {!!question && !value && (
         <>
@@ -243,11 +257,17 @@ export function Details({
         </Text>
       )}
       <View style={ui.row}>
-        <Text style={[ui.field, ui.fill, { fontFamily: 'monospace', paddingVertical: 13 }]}>
+        <Text
+          style={[
+            ui.field,
+            ui.fill,
+            { fontFamily: friend.note ? 'Round' : 'monospace', paddingVertical: 13 },
+          ]}
+        >
           {value || '••••••••••'}
         </Text>
         <Button
-          label={value ? 'Hide password' : 'Reveal for 12 seconds'}
+          label={value ? (friend.note ? 'Hide note' : 'Hide password') : 'Reveal for 12 seconds'}
           icon={value ? 'hidden' : 'eyes'}
           disabled={!!question && !value && !answer.trim()}
           tint={honey}
@@ -255,7 +275,7 @@ export function Details({
         />
       </View>
       <View style={ui.row}>
-        <Text style={[ui.sub, ui.fill]}>{value ? 'Hides in 12s' : 'Demo login'}</Text>
+        <Text style={[ui.sub, ui.fill]}>{value ? 'Hides in 12s' : ''}</Text>
         <Button label="Choose badge" icon="photo" onPress={badge} />
         <Button label="Change appearance" icon="outfit" onPress={style} />
         <Button label="Move to space" icon="layers" onPress={move} />
@@ -388,7 +408,90 @@ export function AddLogin({
           <Text style={ui.sub}>Answers are case-sensitive. Three misses send me running for 60 seconds.</Text>
         </>
       )}
-      <Button label="Save demo login" icon="done" tint={mint} disabled={!valid} onPress={submit} />
+      <Button label="Save login" icon="done" tint={mint} disabled={!valid} onPress={submit} />
+    </>
+  );
+}
+
+export function WriteNote({
+  ordinal,
+  session,
+  id,
+  sprite,
+  room,
+  save,
+}: {
+  session: DemoSession;
+  id: number;
+  ordinal: number;
+  sprite: number;
+  room: number;
+  save: (friend: Friend) => void;
+}) {
+  const [body, write] = useState('');
+  const [label, name] = useState('');
+  const [guard, toggle] = useState(false);
+  const [question, ask] = useState('');
+  const [answer, respond] = useState('');
+  const valid = !!body.trim() && (!guard || !!(question.trim() && answer.trim()));
+  const owner: Friend = {
+    id,
+    space: room,
+    sprite,
+    name: label.trim() || 'Memory ' + ordinal,
+    identity: 'Private note',
+    badge: '✉',
+    note: true,
+    originRoom: room,
+  };
+  return (
+    <>
+      <View style={ui.row}>
+        <Sprite friend={owner} size={80} />
+        <View style={ui.fill}>
+          <Text style={ui.name}>A memory for this visit</Text>
+          <Text style={ui.sub}>Use fictional text. Locking or leaving clears it.</Text>
+        </View>
+      </View>
+      <Field placeholder="Visible nickname (optional)" value={label} maxLength={32} onChangeText={name} />
+      <Field
+        placeholder="Write a note"
+        value={body}
+        onChangeText={write}
+        multiline
+        maxLength={1500}
+        spellCheck={false}
+        autoCorrect={false}
+        style={{ height: 128, textAlignVertical: 'top', paddingTop: 12 }}
+      />
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: guard }}
+        style={ui.row}
+        onPress={() => toggle(!guard)}
+      >
+        <TownIcon name="question" color={ink} />
+        <Text style={[ui.name, ui.fill]}>Ask before revealing</Text>
+        <View style={[ui.button, { backgroundColor: guard ? mint : '#fff' }]}>
+          <TownIcon name={guard ? 'done' : 'add'} color={ink} />
+        </View>
+      </Pressable>
+      {guard && (
+        <>
+          <Field placeholder="Your question" value={question} onChangeText={ask} />
+          <Field placeholder="Your answer" secureTextEntry value={answer} onChangeText={respond} />
+        </>
+      )}
+      <Button
+        label="Save note"
+        tint={mint}
+        icon="done"
+        disabled={!valid}
+        onPress={() => {
+          if (valid && session.addNote(id, body, guard ? question : undefined, guard ? answer : undefined))
+            save(owner);
+        }}
+      />
     </>
   );
 }

@@ -1,6 +1,6 @@
 // Fictional data only. No persistence, global singleton or navigation state.
 type Entry = { password: string; question?: string; answer?: string };
-type RecordState = Entry & { misses: number; until: number };
+type RecordState = Omit<Entry, 'password'> & { value: string } & { misses: number; until: number };
 
 export class DemoSession {
   private records = new Map<number, RecordState>();
@@ -9,11 +9,20 @@ export class DemoSession {
     ids.forEach((id) => this.add(id, { password: 'Sample-' + (id + 1) + '-Mango!' }));
   }
 
+  addNote(id: number, body: string, question?: string, answer?: string) {
+    if (body.length > 1500) return false;
+    return this.store(id, body, { question, answer });
+  }
+
   add(id: number, entry: Entry) {
-    if (this.records.has(id) || !entry.password.trim() || !!entry.question?.trim() !== !!entry.answer?.trim())
+    return this.store(id, entry.password, entry);
+  }
+
+  private store(id: number, value: string, entry: Pick<Entry, 'question' | 'answer'>) {
+    if (this.records.has(id) || !value.trim() || !!entry.question?.trim() !== !!entry.answer?.trim())
       return false;
     this.records.set(id, {
-      password: entry.password,
+      value,
       question: entry.question?.trim(),
       answer: entry.answer?.trim(),
       misses: 0,
@@ -44,6 +53,6 @@ export class DemoSession {
       return { status: 'running' } as const;
     }
     record.misses = 0;
-    return { status: 'visible', value: record.password } as const;
+    return { status: 'visible', value: record.value } as const;
   }
 }

@@ -44,6 +44,8 @@ type Props = {
   tilt: boolean;
   paused: boolean;
   positions: Record<number, Vector2>;
+  claimed: ReadonlySet<number>;
+  onVisitor: (sprite: number) => void;
   onTap: (f: Friend) => void;
   onMove: (friend: Friend, p: Vector2, dir?: Direction) => void;
   onGo: (dir: Direction) => void;
@@ -66,6 +68,8 @@ export function PocketWorld({
   paused,
   positions,
   onTap,
+  claimed,
+  onVisitor,
   onMove,
   onGo,
   onSearch,
@@ -101,6 +105,15 @@ export function PocketWorld({
   }, []);
   const slide = useTilt(tilt && !paused && !still);
 
+  const targets = useRef<{ x: number; y: number; sprite: number }[]>([]);
+  const touch = useRef<Vector2 | undefined>(undefined);
+  const tiltX = useRef(0);
+  useEffect(() => {
+    const id = slide.x.addListener(({ value }) => {
+      tiltX.current = value;
+    });
+    return () => slide.x.removeListener(id);
+  }, [slide]);
   const points = friends.map((f, i) => {
     const [x, y] = spots[i]!;
     if (f.id === summon && !blocked[f.id]) return { x: 0.5, y: 0.51 };
@@ -146,12 +159,15 @@ export function PocketWorld({
       onResponderGrant={(e) => {
         const { pageX, pageY } = e.nativeEvent;
         travel.reset();
+        touch.current = { x: pageX, y: pageY };
         origin.current = { x: pageX - current.current.x, y: pageY - current.current.y };
         beginPinch(e);
       }}
       onResponderStart={beginPinch}
       onResponderMove={(e) => {
         const { touches, pageX, pageY } = e.nativeEvent;
+        if (touch.current && Math.hypot(pageX - touch.current.x, pageY - touch.current.y) > 9)
+          touch.current = undefined;
         if (touches.length >= 2) {
           beginPinch(e);
           const [a, b] = touches;
@@ -189,6 +205,22 @@ export function PocketWorld({
             );
           return;
         }
+        if (touch.current && !paused) {
+          const { x, y } = touch.current;
+          let best = Math.max(21, spriteSize * zoom.current * 0.46),
+            found: number | undefined;
+          for (const npc of targets.current) {
+            const distance = Math.hypot(
+              x - current.current.x - (npc.x + tiltX.current) * zoom.current,
+              y - current.current.y - npc.y * zoom.current,
+            );
+            if (distance < best) {
+              best = distance;
+              found = npc.sprite;
+            }
+          }
+          if (found !== undefined) onVisitor(found);
+        }
       }}
     >
       <Animated.View style={[StyleSheet.absoluteFill, travel.style]}>
@@ -217,6 +249,9 @@ export function PocketWorld({
             </Canvas>
           </View>
           <Visitors
+            slide={slide}
+            targets={targets}
+            claimed={claimed}
             size={spriteSize}
             theme={theme}
             width={width}
@@ -267,12 +302,12 @@ export function PocketWorld({
               pointerEvents="none"
               style={{ position: 'absolute', left: width / 2, top: height / 2 - 30 }}
             >
-              <Burst key={summon} />
+              <Burst key={focus + '-' + summon} />
             </View>
           )}
           {friends.map((friend, i) => (
             <Walker
-              key={friend.id}
+              key={friend.id === summon ? 'summon-' + focus : friend.id}
               point={points[i]!}
               zoom={zoom}
               camera={current}

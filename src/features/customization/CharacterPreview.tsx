@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Atlas, Canvas, FilterMode, Skia, useImage, type SkImage } from '@shopify/react-native-skia';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Group, Image, Canvas, FilterMode, useImage, type SkImage } from '@shopify/react-native-skia';
+import {PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Appearance } from '../../contracts/appearance';
 import type { AnimationDirection, AssetDefinition, AssetManifest } from '../../assets/types';
 import { resolveAppearance } from '../../assets/customization/resolveAppearance';
@@ -58,13 +58,15 @@ function PreviewSprite({ layer, body, anchor, scale, image }: {
     : placeCharacterLayer(body, definition, anchor, scale);
   const frame = placement.source ?? assetFrame(definition);
 
+  // Clip exactly one source frame. Scale in physical pixels, without a
+  // filtered intermediate view or any padding from the neighbouring frame.
+  const x=PixelRatio.roundToNearestPixel(placement.x),y=PixelRatio.roundToNearestPixel(placement.y);
   return (
-    <Atlas
-      image={image}
-      sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
-      transforms={[Skia.RSXform(scale, 0, placement.x, placement.y)]}
-      sampling={PIXEL_SAMPLING}
-    />
+    <Group clip={{x,y,width:frame.width*scale,height:frame.height*scale}}>
+      <Image image={image} x={x-frame.x*scale} y={y-frame.y*scale}
+        width={image.width()*scale} height={image.height()*scale}
+        fit="fill" sampling={PIXEL_SAMPLING}/>
+    </Group>
   );
 }
 
@@ -135,9 +137,10 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const anchor = { x: Math.round(stage.width / 2), y: Math.round(stage.height * 0.89) };
   const frame = body && assetFrame(body);
-  const scale = frame ? Math.max(1, Math.floor(Math.min(
-    (stage.width - 8) / frame.width, anchor.y / frame.height, 11,
-  ))) : 1;
+  const density=PixelRatio.get();
+  const scale = frame ? Math.max(1, Math.floor(density*Math.min(
+    (stage.width - 8) / frame.width, anchor.y / frame.height, 14,
+  )))/density : 1;
   function rotate(step: number) {
     const index = supportedDirections.findIndex((d) => d.direction === direction);
     setDirection(supportedDirections[(index + step + supportedDirections.length) % supportedDirections.length]!.direction);
@@ -203,5 +206,5 @@ const styles = StyleSheet.create({
   turn: { width: 48, height: 48, justifyContent: 'center', alignItems: 'center' },
   pose: { flex: 1, height: 48, justifyContent: 'center', alignItems: 'center', borderRadius: 22 },
   walking: { backgroundColor: palette.accentText },
-  poseText: { color: palette.canvas, fontWeight: '800', fontSize: 14 },
+  poseText: { color: palette.canvas, fontFamily: 'Round', fontSize: 15 },
 });

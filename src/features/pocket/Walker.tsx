@@ -70,6 +70,20 @@ export function Walker({
   const [pickup, count] = useState(0);
   const [pull] = useState(() => new Animated.Value(0));
   const [kick] = useState(() => new Animated.Value(0));
+  const [spawn] = useState(() => new Animated.Value(centered && !still ? 0 : 1));
+  useEffect(() => {
+    if (!centered || still) {
+      spawn.setValue(1);
+      return;
+    }
+    spawn.setValue(0);
+    const enter = Animated.sequence([
+      Animated.delay(90),
+      Animated.spring(spawn, { toValue: 1, damping: 11, stiffness: 160, mass: 0.7, useNativeDriver: true }),
+    ]);
+    enter.start();
+    return () => enter.stop();
+  }, [centered, still, spawn]);
   const [frame, tick] = useState(0);
   const running = seconds > 0;
   const [held, hold] = useState(false);
@@ -237,7 +251,15 @@ export function Walker({
         transform: [
           ...pos.getTranslateTransform(),
           ...(!running ? roam.offset.getTranslateTransform() : []),
-          ...(!walk && !centered ? tilt.getTranslateTransform() : []),
+          ...(!drag && !running && !centered ? tilt.getTranslateTransform() : []),
+          { translateY: spawn.interpolate({ inputRange: [0, 1], outputRange: [62, 0] }) },
+          { scale: spawn },
+          {
+            rotate:
+              drag || running || centered
+                ? '0deg'
+                : tilt.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }),
+          },
         ],
       }}
     >
