@@ -101,7 +101,9 @@ const draft =
     draft: true,
     prerelease: true,
     body: [
-      'Install the ARM64 APK below to try Harpoc Evaluation on Android.',
+      '[Download Harpoc Evaluation for Android 7+ (ARM64 APK)](https://github.com/' + repo + '/releases/download/' + tag + '/' + name + ')',
+      '**Enter `0109` each session.** Existing symbol or biometric checks still follow the public code.',
+      'Meet Pip, explore expanded scenery across twelve communities and watch groups react without talking over each other. Try the sharper Style preview. Tap Pip in town to mute effects or preview morning, afternoon, sunset and evening.',
       'This is a prototype. Use fictional data only. Logins and notes clear on lock or background. The symbol lock and its cooldown persist on this device. This build uses evaluation signing and is not a production vault.',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',

@@ -1,3 +1,6 @@
+import { EntryPad } from './EntryPad';
+import { DayClock } from './Lighting';
+import { play } from './audio';
 import { GamePress as Pressable, SakugaLayer } from './Sakuga';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -5,6 +8,7 @@ import {
   AccessibilityInfo,
   AppState,
   Linking,
+  Image,
   Platform,
   BackHandler,
   Text,
@@ -24,7 +28,7 @@ import { DemoSession } from '../demo/session';
 import { Home } from './Home';
 import { sample } from './model';
 import { Button, Still, cream, honey, ink, ui } from './kit';
-import { Pip, Speech, Emote } from './Speech';
+import { Speech, Emote } from './Speech';
 import { LockTown } from './LockTown';
 
 const evaluation = !!Constants.expoConfig?.extra?.harpocEvaluation;
@@ -38,17 +42,7 @@ async function biometricsAvailable() {
   return (await Auth.hasHardwareAsync()) && (await Auth.isEnrolledAsync());
 }
 
-function Lock({
-  unlock,
-  busy,
-  hint,
-  symbols,
-}: {
-  unlock: () => void;
-  busy: boolean;
-  hint: string;
-  symbols?: 'choose' | 'enter' | 'confirm';
-}) {
+function Lock({ unlock, busy, hint }: { unlock: () => void; busy: boolean; hint: string }) {
   const { width, height } = useWindowDimensions();
   const [line, set] = useState(0);
   const [talking, speak] = useState(false);
@@ -61,16 +55,14 @@ function Lock({
     if (hint) set(0);
   }, [hint]);
   const lines = [
-    symbols
-      ? symbols === 'enter'
-        ? 'Psst… remember our secret code?'
-        : 'Let’s pick a secret code together!'
+    evaluation
+      ? 'Your four digits, please.'
       : 'Psst… use your fingerprint or phone lock to see my secrets.',
-    'I’m Pip. I keep the town’s secrets.',
+    'I’m Pip. I know things.',
     'Looking for an app? Try searching by email.',
     'Watch for a chat by the food trucks.',
   ];
-  const size = Math.min(156, width * 0.36, height * 0.17);
+  const size = Math.min(194, width * 0.46, height * 0.193);
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
@@ -127,8 +119,12 @@ function Lock({
           style={{ alignItems: 'center', marginRight: width * 0.14 }}
         >
           <Speech large text={line === 0 && hint ? hint : lines[line]!} width={Math.min(width * 0.72, 298)} />
-          <View style={{ marginRight: width * 0.22, marginTop: -size * 0.12 }}>
-            <Pip size={size} roam talking={talking} />
+          <View style={{ marginRight: width * 0.22, marginTop: 1 }}>
+            <Image
+              source={require('../../../assets/pocket/pip-secret.png')}
+              resizeMode="contain"
+              style={{ width: size, height: size }}
+            />
             {talking && (
               <View style={{ position: 'absolute', left: -9, top: size * 0.17 }}>
                 <Emote index={[0, 5, 2, 3][line]!} />
@@ -136,10 +132,10 @@ function Lock({
             )}
           </View>
         </Pressable>
-        <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.18 }}>
+        <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button
-            label={symbols ? 'Unlock with a symbol code' : 'Unlock Harpoc with device authentication'}
-            icon={symbols ? 'lock' : 'fingerprint'}
+            label={evaluation ? 'Enter passcode' : 'Unlock Harpoc with device authentication'}
+            icon={evaluation ? 'lock' : 'fingerprint'}
             big
             tint={honey}
             disabled={busy}
@@ -162,7 +158,9 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   const [town, explore] = useState(false);
   const [busy, wait] = useState(false);
   const [method, chooseMethod] = useState<LockSetting>('device');
-  const [symbols, setSymbols] = useState<SymbolLock>();
+
+  const [entry, showEntry] = useState(false);
+  const cancelEntry = useCallback(() => showEntry(false), []);
   const [pad, showPad] = useState<SymbolLock>();
   const padRef = useRef<SymbolLock | undefined>(undefined);
   const startPad = (value: SymbolLock) => {
@@ -170,6 +168,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     showPad(value);
   };
   const closePad = useCallback(() => {
+    showEntry(false);
     padRef.current?.cancel();
     padRef.current = undefined;
     showPad(undefined);
@@ -180,11 +179,8 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     let live = true;
     async function restore() {
       const saved = readLock(store);
-      const fresh =
-        saved.method === 'device' && (await Auth.getEnrolledLevelAsync()) === Auth.SecurityLevel.NONE;
       if (!live) return;
-      chooseMethod(fresh ? 'symbols' : saved.method);
-      setSymbols(fresh ? new SymbolLock(store) : saved.lock);
+      chooseMethod(saved.method);
     }
     void restore().catch(() => {
       if (live) say('Couldn’t read lock settings. Tap to retry.');
@@ -228,12 +224,22 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   function openSession() {
     if (AppState.currentState !== 'active') return;
     closePad();
+    play('enter');
     active.current = new DemoSession(sample.map((item) => item.id));
     set(active.current);
     say('');
   }
-  async function switchMethod(next: 'biometrics' | 'symbols') {
+  async function switchMethod(next: LockSetting) {
     if (!evaluation || busy || !active.current) return;
+    if (next === 'device') {
+      try {
+        await SecureStore.deleteItemAsync(key);
+        chooseMethod('device');
+      } catch {
+        Alert.alert('Couldn’t update the lock');
+      }
+      return;
+    }
     if (next === 'symbols') {
       startPad(new SymbolLock(store));
       return;
@@ -252,7 +258,6 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       if (result.success && active.current === current && AppState.currentState === 'active') {
         store.write('biometrics');
         chooseMethod('biometrics');
-        setSymbols(undefined);
       }
     } catch {
       Alert.alert('Couldn’t switch locks', 'Your existing lock is unchanged.');
@@ -265,18 +270,17 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     wait(true);
     try {
       const saved = evaluation ? readLock(store) : { method: 'device' as const };
-      const level = await Auth.getEnrolledLevelAsync();
       if (AppState.currentState !== 'active') return;
-      if (
-        evaluation &&
-        (saved.method === 'symbols' || (saved.method === 'device' && level === Auth.SecurityLevel.NONE))
-      ) {
-        const current = saved.method === 'symbols' ? saved.lock : new SymbolLock(store);
-        chooseMethod('symbols');
-        setSymbols(current);
-        startPad(current);
+      if (evaluation && saved.method === 'device') {
+        openSession();
         return;
       }
+      if (evaluation && saved.method === 'symbols') {
+        chooseMethod('symbols');
+        startPad(saved.lock);
+        return;
+      }
+      const level = await Auth.getEnrolledLevelAsync();
       if (
         level === Auth.SecurityLevel.NONE ||
         (saved.method === 'biometrics' && !(await biometricsAvailable()))
@@ -336,58 +340,72 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   if (!ready && !error) return <View style={[ui.fill, { backgroundColor: cream }]} />;
   return (
     <Still.Provider value={still}>
-      <SakugaLayer>
-        {!session ? (
-          <View style={ui.fill}>
-            <Lock
-              busy={busy}
-              hint={hint}
-              unlock={unlock}
-              symbols={method === 'symbols' ? symbols?.mode : undefined}
-            />
-          </View>
-        ) : (
-          <>
-            <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
-              <Home
-                session={session}
-                method={method}
-                switchMethod={evaluation ? switchMethod : undefined}
-                lock={lock}
-                pick={pick}
-                photo={photo?.mark}
-                photoId={photo?.id}
-                town={() => explore(true)}
-                hidden={town}
+      <DayClock>
+        <SakugaLayer>
+          {!session ? (
+            <View style={ui.fill}>
+              <Lock busy={busy} hint={hint} unlock={evaluation ? () => showEntry(true) : unlock} />
+            </View>
+          ) : (
+            <>
+              <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
+                <Home
+                  session={session}
+                  method={method}
+                  switchMethod={evaluation ? switchMethod : undefined}
+                  lock={lock}
+                  pick={pick}
+                  photo={photo?.mark}
+                  photoId={photo?.id}
+                  town={() => explore(true)}
+                  hidden={town}
+                />
+              </View>
+              {town && <Town leave={() => explore(false)} />}
+            </>
+          )}
+          {evaluation && entry && !session && (
+            <View
+              accessibilityViewIsModal
+              style={[
+                ui.center,
+                { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
+              ]}
+            >
+              <EntryPad
+                cancel={cancelEntry}
+                accept={() => {
+                  cancelEntry();
+                  void unlock();
+                }}
               />
             </View>
-            {town && <Town leave={() => explore(false)} />}
-          </>
-        )}
-        {evaluation && pad && (
-          <View
-            accessibilityViewIsModal
-            style={[
-              ui.center,
-              { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
-            ]}
-          >
-            <SymbolPad
-              lock={pad}
-              onClose={closePad}
-              onOpen={() => {
-                if (padRef.current !== pad) return;
-                chooseMethod('symbols');
-                setSymbols(pad);
-                if (active.current) {
-                  closePad();
-                  Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
-                } else openSession();
-              }}
-            />
-          </View>
-        )}
-      </SakugaLayer>
+          )}
+          {evaluation && pad && (
+            <View
+              accessibilityViewIsModal
+              style={[
+                ui.center,
+                { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#25162770' },
+              ]}
+            >
+              <SymbolPad
+                lock={pad}
+                onClose={closePad}
+                onOpen={() => {
+                  if (padRef.current !== pad) return;
+                  chooseMethod('symbols');
+
+                  if (active.current) {
+                    closePad();
+                    Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
+                  } else openSession();
+                }}
+              />
+            </View>
+          )}
+        </SakugaLayer>
+      </DayClock>
     </Still.Provider>
   );
 }

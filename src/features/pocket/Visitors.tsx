@@ -1,12 +1,14 @@
 import { memo, useContext, useEffect, useMemo, useState } from 'react';
-import { Animated, View, StyleSheet } from 'react-native';
+import { Animated, View, StyleSheet, PixelRatio } from 'react-native';
 import { pack, Sprite } from './Art';
 import { Still } from './Sakuga';
-import { passerAt, pedestrianLanes } from './locals';
+import { pedestrianLanes } from './locals';
+import { socialParties, socialPartyAt } from './social';
 import type { WalkingMap } from './routes';
 import type { Crowd } from './useRoam';
 import type { Vector2 } from '../../contracts/world';
-import { Emote } from './Speech';
+import { ambientLine, type AmbientLine } from './conversations';
+import { Speech, Emote } from './Speech';
 
 type Props = {
   slide: Animated.ValueXY;
@@ -18,6 +20,7 @@ type Props = {
   theme: number;
   map: WalkingMap;
   paused: boolean;
+  quiet: boolean;
   crowd: Crowd;
   camera: React.RefObject<Vector2>;
   zoom: React.RefObject<number>;
@@ -33,35 +36,74 @@ export const Visitors = memo(function Visitors({
   theme,
   map,
   paused,
+  quiet,
   crowd,
   camera,
   zoom,
 }: Props) {
   const still = useContext(Still);
   const [tick, step] = useState(0);
-  const lanes = useMemo(
-    () => pedestrianLanes(map, theme).filter((l) => !claimed.has(l.look.sprite)),
-    [map, theme, claimed],
-  );
+  const parties = useMemo(() => socialParties(pedestrianLanes(map, theme), theme), [map, theme]);
   useEffect(() => {
     if (!pack || paused) return;
     const timer = setInterval(() => step((n) => n + 1), still ? 180 : 115);
     return () => clearInterval(timer);
   }, [paused, still]);
 
-  const t = still ? 0 : tick;
   const residents = Array.from(crowd.values());
-  const people = lanes.map((l) => passerAt(l, t, width));
+  const people = parties.flatMap((party) => socialPartyAt(party, tick, width, height, size, claimed, still));
+  const density = PixelRatio.get();
+  const spriteSize = (scale: number) =>
+    (32 * Math.max(1, Math.round((size * scale * density) / 32))) / density;
+  const onscreen = people
+    .filter(({ x, y }) => {
+      const u = x * width * zoom.current + camera.current.x,
+        v = y * height * zoom.current + camera.current.y;
+      return u >= -100 && u <= width / 3 + 100 && v >= -80 && v <= height / 3 + 150;
+    })
+    .sort((a, b) => a.y - b.y);
   useEffect(() => {
     targets.current = pack
-      ? people.map(({ x, y }, i) => ({
+      ? people.map(({ x, y, look, scale, hop }) => ({
           x: x * width,
-          y: y * height - size * 0.35,
-          sprite: lanes[i]!.look.sprite,
+          y: y * height - spriteSize(scale) * 0.35 - hop,
+          sprite: look.sprite,
         }))
       : [];
-  }, [targets, people, lanes, width, height, size]);
+  }, [targets, people, width, height, size, density]);
+  const bubbles: Vector2[] = [];
+  const [line, setLine] = useState<AmbientLine>();
+  const eligible = onscreen.filter(({ x, y, speech, emote, look }) => {
+    if (look.sprite !== line?.sprite && !speech && emote === undefined) return false;
+    const px = x * width,
+      py = y * height;
+    const z = zoom.current;
+    const u = px * z + camera.current.x, v = py * z + camera.current.y;
+    const margin = (speech || look.sprite === line?.sprite ? 59 : 14) * z;
+    if (u < margin || u > width / 3 - margin ||
+        v < 92 + (size + 40) * z || v > height / 3 - 80) return false;
+    const nearResident = residents.some(
+      ({ point }) =>
+        Math.abs(point.x * width - px) < 37 && py - point.y * height < 24 && py - point.y * height > -78,
+    );
+    if (nearResident || bubbles.some((point) => Math.abs(point.x - px) < 115 && Math.abs(point.y - py) < 69))
+      return false;
+    bubbles.push({ x: px, y: py });
+    return true;
+  });
+  const candidate = eligible.find((p) => p.speech);
+  useEffect(() => {
+    const next = candidate?.speech ? { sprite: candidate.look.sprite, text: candidate.speech } : undefined;
+    setLine((old) => ambientLine(old, next, tick, still || quiet));
+  }, [tick, still, quiet, candidate?.look.sprite, candidate?.speech]);
   if (!pack) return null;
+  const speaker = !quiet && line && eligible.find((p) => p.look.sprite === line.sprite);
+  const speaking = eligible.filter((p) => p !== speaker && p.emote !== undefined).slice(0, 2);
+  if (speaker && line) speaking.push({ ...speaker, speech: line.text });
+  const slideTransform = [
+    ...slide.getTranslateTransform(),
+    { rotate: slide.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }) },
+  ];
   return (
     <View
       pointerEvents="none"
@@ -69,74 +111,50 @@ export const Visitors = memo(function Visitors({
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
-      {lanes.map(({ look }, i) => {
-        const { x, y, walking, forward, vertical } = people[i]!;
+      {onscreen.map(({ look, x, y, walking, direction, frame, scale, hop, tilt }) => {
         const px = x * width,
           py = y * height;
-        const u = px * zoom.current + camera.current.x,
-          v = py * zoom.current + camera.current.y;
-        if (u < -100 || u > width / 3 + 100 || v < -80 || v > height / 3 + 150) return null;
-        const meeting =
-          !still &&
-          !walking &&
-          t % 52 < 18 &&
-          people.some(
-            (other, k) =>
-              i !== k && Math.abs(other.y - y) * height < 44 && Math.abs(other.x - x) * width < 88,
-          );
-        const near = residents.some(
-          ({ point }) =>
-            Math.abs(point.x * width - px) < 37 && py - point.y * height < 24 && py - point.y * height > -78,
-        );
+        const personSize = spriteSize(scale);
         return (
           <Animated.View
             key={look.sprite}
             style={{
               position: 'absolute',
-              transform: [
-                ...slide.getTranslateTransform(),
-                { rotate: slide.x.interpolate({ inputRange: [-54, 54], outputRange: ['-9deg', '9deg'] }) },
-              ],
-              left: Math.round(px - size / 2),
-              top: Math.round(py - size),
+              transform: slideTransform,
+              left: Math.round(px - personSize / 2),
+              top: Math.round(py - personSize),
             }}
           >
             <View
               style={{
                 position: 'absolute',
-                width: size * 0.52,
+                width: personSize * 0.52,
                 height: 6,
                 bottom: -1,
-                left: size * 0.24,
+                left: personSize * 0.24,
                 backgroundColor: '#271B323D',
                 borderRadius: 20,
               }}
             />
-            <Sprite
-              size={size}
-              friend={look}
-              direction={
-                walking && !still
-                  ? vertical
-                    ? forward
-                      ? 'south'
-                      : 'north'
-                    : forward
-                      ? 'east'
-                      : 'west'
-                  : 'south'
-              }
-              walking={walking && !still}
-              frame={i + (walking ? t : Math.floor(t / 7))}
-            />
-            {meeting && !near && (
-              <View style={{ position: 'absolute', left: size / 2 - 12, top: -24 }}>
-                <Emote index={[0, 2, 3, 5, 6, 7][(i + Math.floor(t / 52)) % 6]!} size={24} />
-              </View>
-            )}
+            <View style={{ transform: [{ translateY: -hop }, { rotate: `${tilt}deg` }] }}>
+              <Sprite size={personSize} friend={look} direction={direction} walking={walking} frame={frame} />
+            </View>
           </Animated.View>
         );
       })}
+      {speaking.map(({ look, x, y, scale, hop, speech, emote }) => (
+        <Animated.View
+          key={`speech-${look.sprite}`}
+          style={{
+            position: 'absolute',
+            left: Math.round(x * width - (speech ? 56 : 12)),
+            bottom: height - Math.round(y * height - spriteSize(scale) - hop + 3),
+            transform: slideTransform,
+          }}
+        >
+          {speech ? <Speech text={speech} width={112} /> : <Emote index={emote!} size={24} />}
+        </Animated.View>
+      ))}
     </View>
   );
 });

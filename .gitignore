@@ -3,7 +3,7 @@ node_modules/
 .tmp/
 dist/
 web-build/
-android/
+/android/
 ios/
 *.keystore
 *.jks
@@ -22,7 +22,10 @@ ios/
 /Harpoc Assets/
 /assets/premium/
 /assets/generated/premium/
+/assets/generated/character-hd/
 /assets/LimeZu/
 /LimeZu/
 /purchased-assets/
 /apks/*.apk
+/modules/*/android/build/
+/modules/*/android/.gradle/

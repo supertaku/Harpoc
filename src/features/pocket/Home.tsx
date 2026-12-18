@@ -1,3 +1,5 @@
+import { usePreview, useDaylight } from './Lighting';
+import { soundsEnabled, setSounds, play } from './audio';
 import { GamePress as Pressable } from './Sakuga';
 import { useContext, useMemo, useEffect, useState, useRef } from 'react';
 import { Alert, BackHandler, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
@@ -44,7 +46,7 @@ const titles = {
 type Panel = keyof typeof titles;
 type Props = {
   method: LockSetting;
-  switchMethod?: (method: 'symbols' | 'biometrics') => void;
+  switchMethod?: (method: LockSetting) => void;
   session: DemoSession;
   lock: () => void;
   town: () => void;
@@ -55,6 +57,8 @@ type Props = {
 };
 export function Home({ method, switchMethod, session, lock, town, photo, photoId, pick, hidden }: Props) {
   const still = useContext(Still);
+  const preview = usePreview(),
+    phase = useDaylight();
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const [all, update] = useState(() =>
@@ -77,6 +81,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
   const [draft, dress] = useState<Appearance>();
   const [badge, setBadge] = useState('');
   const [credits, credit] = useState(false);
+  const [audible, changeAudio] = useState(soundsEnabled);
   const [tilt, enable] = useState(true);
   const [blocked, block] = useState<Record<number, number>>({});
   const [note, say] = useState('');
@@ -158,6 +163,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
   }
   function go(index: number, p = 0) {
     close();
+    if (index !== room) play('travel');
     visit(index);
     flip(p);
     beam(undefined);
@@ -168,6 +174,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     if (session.remaining(friend.id)) return;
     const target = locate(all, friend, room);
     go(target.room, target.page);
+    play('arrive');
     beam(friend.id);
     select(friend.id);
     if (fromSearch && !still) arrive(friend.id);
@@ -196,6 +203,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     say(friend.name + ' → ' + rooms[dest]!.name);
   }
   function move(friend: Friend, p: Vector2, d?: Direction) {
+    play('drop');
     if (session.remaining(friend.id)) return;
     if (d) {
       transfer(friend, neighbor(room, d, rooms.length), arrival(d));
@@ -205,6 +213,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
     place((old) => ({ ...old, [room]: { ...old[room], [friend.id]: p } }));
   }
   function run() {
+    play('back');
     close();
     beam(undefined);
     block((old) => ({ ...old, [f.id]: session.remaining(f.id) }));
@@ -494,7 +503,7 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
               </View>
               {switchMethod && (
                 <>
-                  <Text style={ui.name}>Unlock with</Text>
+                  <Text style={ui.name}>After the passcode</Text>
                   <View style={ui.row}>
                     {(['symbols', 'biometrics'] as const).map((option) => (
                       <Pressable
@@ -530,11 +539,65 @@ export function Home({ method, switchMethod, session, lock, town, photo, photoId
                     {method === 'symbols'
                       ? 'Tap Symbols to change your code.'
                       : method === 'device'
-                        ? 'Using your phone lock.'
+                        ? 'No additional check.'
                         : 'Biometric unlock is on.'}
                   </Text>
+                  {method !== 'device' && (
+                    <Button onPress={() => switchMethod('device')} label="Use passcode only">
+                      <Text style={ui.sub}>Use passcode only</Text>
+                    </Button>
+                  )}
                 </>
               )}
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityLabel="Sound effects"
+                accessibilityState={{ checked: audible }}
+                style={[
+                  ui.row,
+                  ui.button,
+                  { backgroundColor: audible ? mint : undefined, paddingHorizontal: 14 },
+                ]}
+                onPress={() => {
+                  setSounds(!audible);
+                  changeAudio(!audible);
+                }}
+              >
+                <Text style={ui.title}>♫</Text>
+                <Text style={[ui.fill, ui.name]}>Sound effects</Text>
+                <Text style={ui.sub}>{audible ? 'On' : 'Off'}</Text>
+              </Pressable>
+              <View style={[ui.row, { justifyContent: 'space-between' }]}>
+                <Text style={ui.name}>Daylight</Text>
+                <Text style={ui.sub}>Tap to preview · 18s</Text>
+              </View>
+              <View style={[ui.row, { gap: 5 }]}>
+                {(['morning', 'afternoon', 'sunset', 'evening'] as const).map((period, i) => (
+                  <Pressable
+                    key={period}
+                    accessibilityRole="button"
+                    accessibilityLabel={'Preview ' + period}
+                    accessibilityState={{ selected: phase === period }}
+                    onPress={() => {
+                      close();
+                      preview(period);
+                    }}
+                    style={[
+                      ui.button,
+                      ui.fill,
+                      {
+                        backgroundColor: ['#FFEBB5', '#AEE4F5', '#FFA97F', '#344373'][i],
+                        borderColor: phase === period ? ink : '#C6B596',
+                        borderWidth: phase === period ? 2.5 : 1,
+                      },
+                    ]}
+                  >
+                    <Text style={[ui.sub, { fontSize: 12, color: i === 3 ? '#FFF8D8' : ink }]}>
+                      {['Morning', 'Afternoon', 'Sunset', 'Evening'][i]}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
               <Text style={ui.sub}>
                 Search by email to find every app that uses it. The glowing pad brings your pick to the
                 center.

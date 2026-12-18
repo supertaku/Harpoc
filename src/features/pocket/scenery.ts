@@ -295,7 +295,7 @@ const landmarks: Piece[][] = [
     ['petals', 83, 41, 7],
     ['gardenbird', 11, 61, 6],
     ['bush', 7, 63, 13],
-    ['picnic', 80, 77, 17],
+    ['picnic', 82, 69, 17],
     ['yellow', 90, 77, 6],
     ['sunflower', 17, 79, 6],
     ['wagon', 26, 80, 10],

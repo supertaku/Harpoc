@@ -6,6 +6,17 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Android evaluation 0.3.0 — 2026-12-18
+
+[ARM64 evaluation APK](https://github.com/supertaku/Harpoc/releases/download/v0.3.0-evaluation.1/Harpoc-v0.3.0-evaluation.1-arm64.apk) · [Product review](phase3/PRODUCT_REVIEW_0.3.md)
+
+- The phone clock selects morning, afternoon, sunset or evening. Settings can preview each for 18 seconds. Ground and props continue beyond the movement boundary in all twelve districts. Freestanding trees replace hard-edged copse tiles. Moonlight and local light pools sit below people and controls.
+- A 4× edge-preserving pass processes the existing character layers independently by frame. 75 definitions cover 3,600 directional idle and walk frame references. Distant crowds retain compact textures. This improves contours, with no new anatomical detail or motion frames. Private source sheets and generated textures remain ignored. Pip’s still HD portrait and launcher use the tangerine and locked book. His small town sprite retains its blink.
+- Families, pairs, colleagues and students share lanes. Smaller adult rigs stand in for children. Clothing, accessories and short exchanges suggest local jobs. One visible speaker has priority over ambient dialogue. Pip has the only speech on the lock screen. The Android feedback module plays short local cues with a mute preference. Sound was not verified by ear.
+- Public code `0109` precedes any previously configured symbol or biometric check in Evaluation. The regular app still requires device authentication. Demo data remains in memory and clears on lock or background. No real credential persistence was enabled.
+- TypeScript passed. Jest ran 48 suites, 364 tests passed and one was skipped. The premium validator accepted 351 definitions. An isolated on-device build exercised clean entry, town, edge panning, Settings, sunset and evening previews, search, card and Style. Those checks informed the final edge and dialogue adjustments. Tests cover the updated speaking cadence. The release installed over the previous evaluation and displayed the new Pip. Entering the code reached the existing symbol challenge. The separate QA package was removed. Private screenshots stay local.
+- Android build tools verified version code 3, Android API 24 minimum, ARM64 and the same v2 signing certificate as 0.2.0. APK size 62,711,811 bytes. SHA-256 `9dd2549383d1d2fe699da7b2b63429636b69079da57bea96288226bf3c72036b`.
+
 ## Android evaluation 0.2.0 — 2026-12-17
 
 Published [v0.2.0-evaluation.1](https://github.com/supertaku/Harpoc/releases/tag/v0.2.0-evaluation.1) from `6112c5a`. Android build-tools verified the APK signature and the connected phone reported version code 2. The public ARM64 download matched the 60,298,890-byte local APK with SHA-256 `e06df2acf49dc45690eced66cad4480b66aa956a5c81e69f2853d01a4d07108a`. The temporary lock-test package was removed. The [publishing skill](../.agents/skills/harpoc-publish-apk/SKILL.md) passed the skill-creator validator.

@@ -248,6 +248,13 @@ const evaluationConfigOutput = JSON.parse(configOutput);
 validateEvaluationConfig(evaluationConfigOutput);
 console.log(`Building evaluation fixture: ${evaluationConfigOutput.extra.harpocEvaluation.fixture}`);
 ensureEvaluationNativeProject();
+// Refresh only the launch icons when reusing an existing native project.
+const {setIconAsync}=await import('@expo/prebuild-config/build/plugins/icons/withAndroidIcons.js');
+const launcher=evaluationConfigOutput.android.adaptiveIcon;
+await setIconAsync(projectRoot,{
+  icon:evaluationConfigOutput.icon, foregroundImage:launcher.foregroundImage,
+  backgroundColor:launcher.backgroundColor,isAdaptive:true,
+});
 
 // Auto mode reuses a validated prepared pack and safely disables Premium when
 // private sources are absent, instead of rewriting this checkout's ignored PNGs.

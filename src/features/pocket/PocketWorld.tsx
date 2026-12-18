@@ -1,9 +1,9 @@
 import { GamePress as Pressable } from './Sakuga';
 import { useCallback, useContext, useRef, useState, useEffect, useMemo } from 'react';
 import { Animated, PixelRatio, View, StyleSheet, Text, type GestureResponderEvent } from 'react-native';
-import { Canvas, Path } from '@shopify/react-native-skia';
+
 import type { Vector2, Direction } from '../../contracts/world';
-import { Scene } from './Art';
+import { Scene, CloseUp } from './Art';
 import { reaction, type Meeting } from './conversations';
 import { useTravel, EdgePreview } from './EdgeTravel';
 import { Visitors } from './Visitors';
@@ -15,7 +15,7 @@ import { boundCamera, pinchStart, pinchCamera } from './camera';
 import { useEffectAt } from './Sakuga';
 import { nearestCell, walkingMap } from './routes';
 import type { Crowd } from './useRoam';
-import { footprints, ground, exitAt, shoreline } from './geography';
+import { footprints, ground, exitAt } from './geography';
 
 const spots = [
   [0.21, 0.41],
@@ -88,6 +88,7 @@ export function PocketWorld({
   // Both populations share the same integer multiple of the 32px source frame.
   const spriteSize = (32 * Math.max(1, Math.round((hitSize * 0.65 * density) / 32))) / density;
   const frame = { scene: { width, height }, viewport: { width: w, height: h } };
+  const [closeUp, detail] = useState(zoom.current > 1.04);
   const [cam] = useState(() => new Animated.ValueXY());
   const [scale] = useState(() => new Animated.Value(zoom.current));
   const current = useRef({ x: 0, y: 0 });
@@ -97,9 +98,14 @@ export function PocketWorld({
   const travel = useTravel(w, h, paused, enter, onGo);
   const map = useMemo(() => walkingMap(theme), [theme]);
   const [crowd] = useState<Crowd>(() => new Map());
+  const [dragging, setDragging] = useState<number>();
+  const nextGreeting = useRef(0);
   const [talk, setTalk] = useState<Meeting>();
   const sequence = useRef(theme);
   const greet = useCallback((a: number, b: number, manual = false) => {
+    const now = Date.now();
+    if (!manual && now < nextGreeting.current) return;
+    nextGreeting.current = now + 10500;
     const index = sequence.current++;
     setTalk((old) => (old && !manual ? old : { a, b, index, reply: false }));
   }, []);
@@ -122,6 +128,7 @@ export function PocketWorld({
   function pan(x: number, y: number) {
     const camera = boundCamera(frame, zoom.current, { x, y });
     zoom.current = camera.zoom;
+    detail(camera.zoom > 1.04);
     scale.setValue(camera.zoom);
     current.current = camera.translation;
     cam.setValue(current.current);
@@ -137,10 +144,7 @@ export function PocketWorld({
     const t = setTimeout(() => setTalk(talk.reply ? undefined : { ...talk, reply: true }), 1750);
     return () => clearTimeout(t);
   }, [talk]);
-  const edgePath = useMemo(
-    () => shoreline(theme, width / artScale, height / artScale),
-    [theme, width, height],
-  );
+
   function beginPinch({ nativeEvent: { touches } }: GestureResponderEvent) {
     if (touches.length < 2 || pinch.current) return;
     travel.reset();
@@ -243,118 +247,119 @@ export function PocketWorld({
             }}
           >
             <Scene theme={theme} width={width / artScale} height={height / artScale} paused={paused} />
-            <Canvas style={StyleSheet.absoluteFill}>
-              <Path path={edgePath} color={theme === 2 ? '#7066BC' : '#62D7E3'} />
-              <Path path={edgePath} color="#FFFAE1" style="stroke" strokeWidth={5} />
-            </Canvas>
           </View>
-          <Visitors
-            slide={slide}
-            targets={targets}
-            claimed={claimed}
-            size={spriteSize}
-            theme={theme}
-            width={width}
-            height={height}
-            map={map}
-            camera={current}
-            zoom={zoom}
-            paused={paused}
-            crowd={crowd}
-          />
-          {doors.map(([d, x, y, arrow]) => (
-            <Pressable
-              key={d}
-              accessibilityRole="button"
-              accessibilityLabel={labels[d]}
-              onPress={() => onGo(d)}
-              style={[
-                ui.center,
-                { position: 'absolute', left: x * width - 22, top: y * height - 22, width: 44, height: 44 },
-              ]}
-            >
-              <Text
-                style={[
-                  ui.name,
-                  {
-                    borderRadius: 12,
-                    color: ink,
-                    paddingHorizontal: 7,
-                    backgroundColor: '#FFF9E8DE',
-                    fontSize: 24,
-                  },
-                ]}
-              >
-                {arrow}
-              </Text>
-            </Pressable>
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Summon a resident"
-            onPress={onSearch}
-            style={{ position: 'absolute', left: width / 2 - 50, top: height / 2 - 23 }}
-          >
-            <Portal active={summon !== undefined} />
-          </Pressable>
-          {summon !== undefined && !still && (
-            <View
-              pointerEvents="none"
-              style={{ position: 'absolute', left: width / 2, top: height / 2 - 30 }}
-            >
-              <Burst key={focus + '-' + summon} />
-            </View>
-          )}
-          {friends.map((friend, i) => (
-            <Walker
-              key={friend.id === summon ? 'summon-' + focus : friend.id}
-              point={points[i]!}
-              zoom={zoom}
-              camera={current}
-              map={map}
-              crowd={crowd}
-              greet={greet}
+          <CloseUp.Provider value={closeUp}>
+            <Visitors
+              quiet={paused || dragging !== undefined || !!talk || summon !== undefined}
+              slide={slide}
+              targets={targets}
+              claimed={claimed}
+              size={spriteSize}
+              theme={theme}
               width={width}
               height={height}
-              size={spriteSize}
-              hitSize={hitSize}
-              onEdge={(dx, dy) => {
-                const old = current.current;
-                pan(old.x + dx, old.y + dy);
-                return { x: old.x - current.current.x, y: old.y - current.current.y };
-              }}
-              friend={friend}
-              showBadges={showBadges}
-              tilt={slide}
-              seconds={blocked[friend.id] ?? 0}
+              map={map}
+              camera={current}
+              zoom={zoom}
               paused={paused}
-              centered={friend.id === summon}
-              onTap={() => onTap(friend)}
-              chat={reaction(talk, friend.id)}
-              peer={talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point}
-              onDrop={(p) => {
-                const dir = exitAt(p);
-                if (dir) {
-                  onMove(friend, p, dir);
-                  return;
-                }
-                const next = ground(theme, p);
-                const locations = friends.map((f, k) => crowd.get(f.id)?.point ?? points[k]!);
-                const j = locations.findIndex(
-                  (q, k) =>
-                    k !== i &&
-                    !blocked[friends[k]!.id] &&
-                    Math.hypot((q.x - next.x) * width, (q.y - next.y) * height) < 77,
-                );
-                if (j >= 0) {
-                  const other = locations[j]!;
-                  greet(friend.id, friends[j]!.id, true);
-                  next.x = other.x + (other.x > 0.5 ? -78 : 78) / width;
-                }
-                onMove(friend, nearestCell(map, ground(theme, next)));
-              }}
+              crowd={crowd}
             />
-          ))}
+            {doors.map(([d, x, y, arrow]) => (
+              <Pressable
+                key={d}
+                accessibilityRole="button"
+                accessibilityLabel={labels[d]}
+                onPress={() => onGo(d)}
+                style={[
+                  ui.center,
+                  { position: 'absolute', left: x * width - 22, top: y * height - 22, width: 44, height: 44 },
+                ]}
+              >
+                <Text
+                  style={[
+                    ui.name,
+                    {
+                      borderRadius: 12,
+                      color: ink,
+                      paddingHorizontal: 7,
+                      backgroundColor: '#FFF9E8DE',
+                      fontSize: 24,
+                    },
+                  ]}
+                >
+                  {arrow}
+                </Text>
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Summon a resident"
+              onPress={onSearch}
+              style={{ position: 'absolute', left: width / 2 - 50, top: height / 2 - 23 }}
+            >
+              <Portal active={summon !== undefined} />
+            </Pressable>
+            {summon !== undefined && !still && (
+              <View
+                pointerEvents="none"
+                style={{ position: 'absolute', left: width / 2, top: height / 2 - 30 }}
+              >
+                <Burst key={focus + '-' + summon} />
+              </View>
+            )}
+            {friends.map((friend, i) => (
+              <Walker
+                key={friend.id === summon ? 'summon-' + focus : friend.id}
+                point={points[i]!}
+                zoom={zoom}
+                camera={current}
+                map={map}
+                crowd={crowd}
+                greet={greet}
+                width={width}
+                height={height}
+                size={spriteSize}
+                hitSize={hitSize}
+                onEdge={(dx, dy) => {
+                  const old = current.current;
+                  pan(old.x + dx, old.y + dy);
+                  return { x: old.x - current.current.x, y: old.y - current.current.y };
+                }}
+                friend={friend}
+                showBadges={showBadges}
+                tilt={slide}
+                seconds={blocked[friend.id] ?? 0}
+                paused={paused}
+                centered={friend.id === summon}
+                onTap={() => onTap(friend)}
+                drag={dragging === friend.id}
+                setDragging={setDragging}
+                chat={paused || dragging !== undefined ? undefined : reaction(talk, friend.id)}
+                peer={talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point}
+                onDrop={(p) => {
+                  const dir = exitAt(p);
+                  if (dir) {
+                    onMove(friend, p, dir);
+                    return;
+                  }
+                  const next = ground(theme, p);
+                  const locations = friends.map((f, k) => crowd.get(f.id)?.point ?? points[k]!);
+                  const j = locations.findIndex(
+                    (q, k) =>
+                      k !== i &&
+                      !blocked[friends[k]!.id] &&
+                      Math.hypot((q.x - next.x) * width, (q.y - next.y) * height) < 77,
+                  );
+                  if (j >= 0) {
+                    const other = locations[j]!;
+                    greet(friend.id, friends[j]!.id, true);
+                    next.x = other.x + (other.x > 0.5 ? -78 : 78) / width;
+                  }
+                  onMove(friend, nearestCell(map, ground(theme, next)));
+                }}
+              />
+            ))}
+          </CloseUp.Provider>
         </Animated.View>
       </Animated.View>
       {travel.pending && (

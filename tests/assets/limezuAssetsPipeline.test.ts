@@ -172,6 +172,7 @@ describe('LimeZu premium asset preparation', () => {
     const copiedFiles = [
       'scripts/assets/limezu-assets.mjs',
       'scripts/assets/pngRgbaCrop.mjs',
+      'scripts/assets/prepare-character-hd.mjs',
       'scripts/assets/limezu-selection.json',
       'src/assets/validation/manifest.ts',
       'assets/manifests/limezu.json',
@@ -219,6 +220,7 @@ describe('LimeZu premium asset preparation', () => {
     const copiedFiles = [
       'scripts/assets/limezu-assets.mjs',
       'scripts/assets/pngRgbaCrop.mjs',
+      'scripts/assets/prepare-character-hd.mjs',
       'scripts/assets/limezu-selection.json',
       'src/contracts/appearance.ts',
       'src/contracts/world.ts',

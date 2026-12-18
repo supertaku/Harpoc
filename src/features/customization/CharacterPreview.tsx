@@ -5,7 +5,7 @@ import type { Appearance } from '../../contracts/appearance';
 import type { AnimationDirection, AssetDefinition, AssetManifest } from '../../assets/types';
 import { resolveAppearance } from '../../assets/customization/resolveAppearance';
 import { assetFrame, placeAsset, placeCharacterLayer, type CharacterLayer } from '../../assets/rendering/placement';
-import { textureSourceFor } from '../../assets/textureSources';
+import { characterTextureFor } from '../../assets/characterTextures';
 import { MAX_TEXTURE_DECODED_RGBA_BYTES } from '../../assets/validation/manifest';
 import { resolveResidentAnimationFrames } from '../../engine/animation/residentAnimationFrames';
 import { applyMatchingAnimationLayers } from '../../engine/renderer/appearanceAnimation';
@@ -25,30 +25,32 @@ const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
 
 // Retain one decoded image per visible layer while the scrolling thumbnail
 // cache turns over. Never draw a half-loaded outfit, even after a shuffle.
-type Sheet = { path: string; image: SkImage };
+type Sheet = { path: string; image: SkImage; resolution: number };
 function SheetLoader({ providerId, layer, onReady }: {
   providerId: string;
   layer: CharacterLayer;
   onReady: (slot: string, sheet: Sheet) => void;
 }) {
-  const { dimensions, texturePath, id } = layer.definition;
-  const key = providerId + ':' + texturePath;
-  const withinLimit = dimensions.width * dimensions.height * 4 <= MAX_TEXTURE_DECODED_RGBA_BYTES;
+  const { texturePath } = layer.definition;
+  const texture = characterTextureFor(providerId, layer.definition);
+  const key = `${providerId}:${texturePath}:${texture.resolution}`;
+  const withinLimit = texture.width * texture.height * 4 <= MAX_TEXTURE_DECODED_RGBA_BYTES;
   const [cached] = useState(() => withinLimit ? appearancePreviewCache.get(key) : undefined);
-  const loaded = useImage(withinLimit && !cached ? textureSourceFor(providerId, id) ?? null : null);
+  const loaded = useImage(withinLimit && !cached ? texture.source ?? null : null);
   const image = cached ?? loaded;
   useEffect(() => {
     if (!image) return;
     if (!cached) appearancePreviewCache.set(key, image);
-    onReady(layer.layer, { path: texturePath, image });
-  }, [cached, image, key, layer.layer, onReady, texturePath]);
+    onReady(layer.layer, { path: texturePath, image, resolution: texture.resolution });
+  }, [cached, image, key, layer.layer, onReady, texturePath, texture.resolution]);
   return null;
 }
 
-function PreviewSprite({ layer, body, anchor, scale, image }: {
+function PreviewSprite({ layer, body, anchor, scale, image, resolution }: {
   scale: number;
   anchor: { x: number; y: number };
   image: SkImage;
+  resolution: number;
   layer: CharacterLayer;
   body: AssetDefinition;
 }) {
@@ -58,13 +60,13 @@ function PreviewSprite({ layer, body, anchor, scale, image }: {
     : placeCharacterLayer(body, definition, anchor, scale);
   const frame = placement.source ?? assetFrame(definition);
 
-  // Clip exactly one source frame. Scale in physical pixels, without a
-  // filtered intermediate view or any padding from the neighbouring frame.
+  // Clip exactly one logical frame. The generated atlas carries its own
+  // high-resolution edge detail, so nearest sampling keeps it crisp.
   const x=PixelRatio.roundToNearestPixel(placement.x),y=PixelRatio.roundToNearestPixel(placement.y);
   return (
     <Group clip={{x,y,width:frame.width*scale,height:frame.height*scale}}>
       <Image image={image} x={x-frame.x*scale} y={y-frame.y*scale}
-        width={image.width()*scale} height={image.height()*scale}
+        width={image.width()*scale/resolution} height={image.height()*scale/resolution}
         fit="fill" sampling={PIXEL_SAMPLING}/>
     </Group>
   );
@@ -164,6 +166,7 @@ export function CharacterPreview({ appearance, manifest, reduceMotion = false, p
               <PreviewSprite
                 key={appearancePreviewSpriteKey(manifest.pack.id, layer.layer, layer.definition.texturePath)}
                 image={sheets[layer.layer]!.image}
+                resolution={sheets[layer.layer]!.resolution}
                 layer={layer}
                 body={body}
                 anchor={anchor}

@@ -1,3 +1,8 @@
+import { createContext } from 'react';
+import { characterTextureFor } from '../../assets/characterTextures';
+import { Lighting } from './Lighting';
+import { grove, outskirts } from './outskirts';
+import { socialCostume } from './social';
 import { plans, materialAt, pathData, type Material } from './plans';
 import { memo, useContext, useEffect, useMemo, useState } from 'react';
 import { Image, View, StyleSheet } from 'react-native';
@@ -46,17 +51,51 @@ export function appearance(sprite: number) {
   );
   // Keep faces visible by default. All accessories remain available in the studio.
   const accessory = ['glasses', '', 'beanie', '', '', 'snapback'][sprite];
-  return { ...look, accessoryAssetIds: accessory ? ['character.accessory.' + accessory] : [] };
+  return socialCostume(sprite, {
+    ...look,
+    accessoryAssetIds: accessory ? ['character.accessory.' + accessory] : [],
+  });
 }
 
-function SpriteLayer({ source, rect, scale }: { source: number; rect: AssetRectangle; scale: number }) {
-  const image = useImage(source);
+export const CloseUp = createContext(false);
+// Share decoded layers between residents wearing the same outfit. Never decode one atlas per passerby.
+const sheets = new Map<number, Promise<SkImage | null>>();
+function loadSheet(source: number) {
+  let request = sheets.get(source);
+  if (!request) {
+    if (sheets.size >= 48) sheets.delete(sheets.keys().next().value!);
+    request = loadData(source, (data) => Skia.Image.MakeImageFromEncoded(data)).catch(() => null);
+    sheets.set(source, request);
+  }
+  return request;
+}
+function SpriteLayer({
+  source,
+  rect,
+  scale,
+  factor,
+}: {
+  source: number;
+  rect: AssetRectangle;
+  scale: number;
+  factor: number;
+}) {
+  const [image, ready] = useState<SkImage | null>(null);
+  useEffect(() => {
+    let active = true;
+    void loadSheet(source).then((value) => {
+      if (active) ready(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [source]);
   if (!image) return null;
   return (
     <Atlas
       image={image}
-      sprites={[Skia.XYWHRect(rect.x, rect.y, rect.width, rect.height)]}
-      transforms={[Skia.RSXform(scale, 0, ((32 - rect.width) * scale) / 2, 0)]}
+      sprites={[Skia.XYWHRect(rect.x * factor, rect.y * factor, rect.width * factor, rect.height * factor)]}
+      transforms={[Skia.RSXform(scale / factor, 0, ((32 - rect.width) * scale) / 2, 0)]}
       sampling={{ filter: FilterMode.Nearest }}
     />
   );
@@ -80,6 +119,7 @@ export const Sprite = memo(function Sprite({
     return pack && look ? resolveAppearance(look, pack).layers : [];
   }, [friend.look, friend.sprite]);
   const scale = size / 32;
+  const hd = useContext(CloseUp) || size >= 72;
   return (
     <View pointerEvents="none" style={{ width: size, height: size, overflow: 'hidden' }}>
       {pack && (
@@ -87,8 +127,18 @@ export const Sprite = memo(function Sprite({
           {layers.map(({ definition: a, layer }) => {
             const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
             const f = frames?.[frame % frames.length] ?? a.frame;
-            const source = textureSourceFor('limezu', a.id);
-            return f && source ? <SpriteLayer key={layer} source={source} rect={f} scale={scale} /> : null;
+            const { source, resolution } = hd
+              ? characterTextureFor('limezu', a)
+              : { source: textureSourceFor('limezu', a.id), resolution: 1 };
+            return f && source ? (
+              <SpriteLayer
+                key={layer + ':' + source}
+                source={source}
+                rect={f}
+                scale={scale}
+                factor={resolution}
+              />
+            ) : null;
           })}
         </Canvas>
       )}
@@ -154,6 +204,12 @@ export function Landmark(props: Placement) {
 }
 
 // Resolve each distinct texture once, then mount a complete static layer in one frame.
+function scenery(theme: number) {
+  const border = outskirts(theme),
+    props = propsFor(theme);
+  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)]
+    .flatMap((piece) => grove(piece, theme));
+}
 const Streets = memo(function Streets({
   theme,
   width,
@@ -163,7 +219,7 @@ const Streets = memo(function Streets({
   width: number;
   height: number;
 }) {
-  const pieces = useMemo(() => propsFor(theme), [theme]);
+  const pieces = useMemo(() => scenery(theme), [theme]);
   const [textures, set] = useState<Map<string, SkImage | null>>();
   useEffect(() => {
     let active = true;
@@ -298,7 +354,7 @@ function Paving({ theme, width, height }: { theme: number; width: number; height
   const tile = Skia.XYWHRect(0, 0, 20, 20);
   return (
     <Canvas style={StyleSheet.absoluteFill}>
-      <Group opacity={city ? 0.33 : 0.47} clip={{ x: 0, y: height * 0.18, width, height: height * 0.82 }}>
+      <Group opacity={city ? 0.33 : 0.47}>
         <Surface image={textures?.get(floor) ?? null} width={width} height={height} />
       </Group>
       {runs.map((run, n) => (
@@ -382,6 +438,7 @@ export const Scene = memo(function Scene({
   height: number;
   paused?: boolean;
 }) {
+  const dressing = useMemo(() => scenery(theme), [theme]);
   const animated =
     width > 240 &&
     pack &&
@@ -393,11 +450,8 @@ export const Scene = memo(function Scene({
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: d.sky || '#AADF99', overflow: 'hidden' }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: d.ground, overflow: 'hidden' }]}
     >
-      <View
-        style={{ position: 'absolute', top: '18%', bottom: 0, width: '100%', backgroundColor: d.ground }}
-      />
       <Paving key={theme} theme={theme} width={width} height={height} />
       {theme !== 4 &&
         theme !== 2 &&
@@ -432,7 +486,7 @@ export const Scene = memo(function Scene({
       {width > 240 ? (
         <Streets theme={theme} width={width} height={height} />
       ) : (
-        propsFor(theme)
+        dressing
           .filter(([, , , w]) => w >= 7)
           .map(([key, x, y, w], i) => {
             const id = key.includes('.') ? key : 'prop.town.' + key;
@@ -458,6 +512,7 @@ export const Scene = memo(function Scene({
           })
       )}
       {animated}
+      {width > 240 && <Lighting width={width} height={height} theme={theme} pieces={dressing} />}
     </View>
   );
 });

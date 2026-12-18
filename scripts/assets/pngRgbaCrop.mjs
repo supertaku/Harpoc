@@ -23,7 +23,7 @@ export function cropPngRgba(inputBytes, sourceRect) {
   return encodePngRgba(rect.width, rect.height, outputPixels);
 }
 
-function decodePngRgba(bytes) {
+export function decodePngRgba(bytes) {
   if (bytes.length < PNG_SIGNATURE.length || !bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
     throw new Error('Input is not a PNG file.');
   }
@@ -158,7 +158,7 @@ function validateRectangle(rect, imageWidth, imageHeight) {
   return { x, y, width, height };
 }
 
-function encodePngRgba(width, height, pixels) {
+export function encodePngRgba(width, height, pixels) {
   const rowBytes = width * 4;
   const filtered = Buffer.allocUnsafe((rowBytes + 1) * height);
   for (let row = 0; row < height; row += 1) {

@@ -781,6 +781,8 @@ async function main() {
     const mode = options.mode ?? 'auto';
     if (!['auto', 'premium', 'placeholder'].includes(mode)) throw new Error(`Unsupported mode ${JSON.stringify(mode)}.`);
     const result = await preparePremium(projectRoot, options, mode);
+    const {preparePremiumCharacterHd}=await import('./prepare-character-hd.mjs');
+    console.log('HD character definitions:',preparePremiumCharacterHd(projectRoot));
     console.log(result.message);
     return;
   }

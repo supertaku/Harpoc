@@ -40,3 +40,18 @@ const protests = [
   ['😴 Five more mins…', '🥱 Nap in progress!'],
 ] as const;
 export const protest = (id: number, turn: number) => protests[id % protests.length]![turn % 2]!;
+
+// One short ambient line, then at least six seconds of nonverbal activity.
+// Keep the speaker and wording stable even when the crowd changes order.
+export type AmbientLine = { sprite: number; text: string; start: number };
+export function ambientLine(
+  previous: AmbientLine | undefined,
+  candidate: { sprite: number; text: string } | undefined,
+  tick: number,
+  quiet: boolean,
+): AmbientLine | undefined {
+  if (quiet) return undefined;
+  if (previous && tick - previous.start < 18) return previous;
+  if (tick % 74 === 18 && candidate) return { ...candidate, start: tick };
+  return undefined;
+}

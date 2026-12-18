@@ -13,7 +13,7 @@ import {
   getHairOptions,
   randomizeCharacterAppearance,
 } from '../../assets/customization/characterCatalog';
-import { textureSourceFor } from '../../assets/textureSources';
+import { characterThumbnailTextureFor } from '../../assets/characterTextures';
 import { MAX_TEXTURE_DECODED_RGBA_BYTES } from '../../assets/validation/manifest';
 import { appearancePreviewCache } from './appearancePreviewCache';
 import { assetLabel } from './appearanceLabels';
@@ -24,6 +24,7 @@ import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { Artwork } from '../../ui/TownControls';
 
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
+const HD_SAMPLING = { filter: FilterMode.Linear };
 
 export interface AppearanceEditorProps {
   readonly residentLabel: string;
@@ -99,11 +100,13 @@ function ChoiceTile({
   readonly onPress: () => void;
 }) {
   const asset = choice.asset;
-  const cacheKey = asset ? `${providerId}:${asset.texturePath}` : '';
+  const texture = asset ? characterThumbnailTextureFor(providerId, asset) : undefined;
+  const resolution = texture?.resolution ?? 1;
+  const cacheKey = asset ? `${providerId}:${asset.texturePath}:${resolution}${resolution > 1 ? ':thumbnail' : ''}` : '';
   const [cachedImage] = useState(() => asset ? appearancePreviewCache.get(cacheKey) : undefined);
-  const estimatedDecodedBytes = asset ? asset.dimensions.width * asset.dimensions.height * 4 : Number.POSITIVE_INFINITY;
+  const estimatedDecodedBytes = texture ? texture.width * texture.height * 4 : Number.POSITIVE_INFINITY;
   const withinDecodeLimit = estimatedDecodedBytes <= MAX_TEXTURE_DECODED_RGBA_BYTES;
-  const source = asset && withinDecodeLimit && !cachedImage ? textureSourceFor(providerId, choice.id) ?? null : null;
+  const source = withinDecodeLimit && !cachedImage ? texture?.source ?? null : null;
   const loadedImage = useImage(source);
   const image = cachedImage ?? loadedImage;
   useEffect(() => {
@@ -143,13 +146,14 @@ function ChoiceTile({
       style={[styles.choice, styles.tile, selected && styles.choiceSelected]}
     >
       <View style={styles.thumbnail}>
-        {image && frame ? (
+        {image && frame && texture ? (
           <Canvas style={styles.thumbnailCanvas}>
             <Atlas
               image={image}
-              sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
-              transforms={[Skia.RSXform(scale, 0, left, top)]}
-              sampling={PIXEL_SAMPLING}
+              sprites={[Skia.XYWHRect((frame.x - texture.originX) * resolution,
+                (frame.y - texture.originY) * resolution, frame.width * resolution, frame.height * resolution)]}
+              transforms={[Skia.RSXform(scale / resolution, 0, left, top)]}
+              sampling={resolution > 1 ? HD_SAMPLING : PIXEL_SAMPLING}
             />
           </Canvas>
         ) : (

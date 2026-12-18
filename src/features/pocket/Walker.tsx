@@ -25,6 +25,8 @@ export function Walker({
   width,
   height,
   onTap,
+  drag,
+  setDragging,
   onDrop,
   tilt,
   seconds,
@@ -55,6 +57,8 @@ export function Walker({
   width: number;
   height: number;
   onTap: () => void;
+  drag: boolean;
+  setDragging: (id: number | undefined) => void;
   onDrop: (p: Vector2, dir?: Direction) => void;
   tilt: Animated.ValueXY;
   seconds: number;
@@ -66,7 +70,6 @@ export function Walker({
   const still = useContext(Still);
   const [pos] = useState(() => new Animated.ValueXY());
   const [direction, turn] = useState<Direction>('south');
-  const [drag, grab] = useState(false);
   const [pickup, count] = useState(0);
   const [pull] = useState(() => new Animated.Value(0));
   const [kick] = useState(() => new Animated.Value(0));
@@ -189,7 +192,7 @@ export function Walker({
   const end = () => {
     pos.setValue({ x: 0, y: 0 });
     hold(false);
-    grab(false);
+    setDragging(undefined);
     turn('south');
   };
   const speaking = drag || !!chat;
@@ -209,7 +212,7 @@ export function Walker({
       finger.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
       const d = delta(e);
       if (Math.hypot(d.x, d.y) < 7) return;
-      grab(true);
+      if (!drag) setDragging(friend.id);
       turn(heading(d.x, d.y));
       pos.setValue({ x: d.x / zoom.current, y: d.y / zoom.current });
     },
@@ -302,8 +305,10 @@ export function Walker({
           </Text>
         ) : drag ? (
           <Speech text={protest(friend.id, Math.max(0, pickup - 1))} width={148} />
+        ) : chat?.includes(' ') ? (
+          <Speech text={chat} width={114} />
         ) : chat ? (
-          <Speech text={chat} width={chat.includes(' ') ? 114 : 42} />
+          <Text style={{ fontSize: 21 }}>{chat}</Text>
         ) : showBadges ? (
           <Badge mark={friend.badge} />
         ) : null}

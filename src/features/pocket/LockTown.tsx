@@ -1,10 +1,10 @@
+import { Lighting } from './Lighting';
 import { memo, useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, PixelRatio } from 'react-native';
 import { Canvas, Group } from '@shopify/react-native-skia';
 import { Ambient, Landmark, pack, Sprite, Tiles } from './Art';
 import { Still } from './Sakuga';
-import { Speech, Emote } from './Speech';
-import { exchange } from './conversations';
+import { Emote } from './Speech';
 import { plaza, passers } from './plaza';
 
 type Size = { width: number; height: number };
@@ -25,9 +25,6 @@ function StreetLife({ width, height }: Size) {
   const round = Math.floor(frame / 49);
   const moment = frame % 49;
   const pair = [9, 23, 1, 20][round % 4]!;
-  const speaker = pair + (moment >= 17 ? 1 : 0);
-  const [cx, cy] = passers[speaker]!;
-  const text = exchange(round)[moment >= 17 ? 1 : 0];
   return (
     <>
       {passers.map(([x, y, span], i) => {
@@ -58,27 +55,16 @@ function StreetLife({ width, height }: Size) {
           </View>
         );
       })}
-      {!still && moment < 34 && (
-        <View
-          style={{
-            position: 'absolute',
-            left: Math.min(width - 114, Math.max(2, (cx * width) / 100 - 56)),
-            bottom: height * (1 - cy / 100) + size - 3,
-          }}
-        >
-          <Speech width={112} text={text} />
-        </View>
-      )}
       {!still &&
-        moment >= 34 &&
-        moment < 44 &&
+        moment >= 10 &&
+        moment < 24 &&
         [pair, pair + 1].map((j, k) => (
           <View
             key={j}
             style={{
               position: 'absolute',
               left: (passers[j]![0] * width) / 100 - 12,
-              bottom: height * (1 - cy / 100) + size - 2,
+              bottom: height * (1 - passers[j]![1] / 100) + size - 2,
             }}
           >
             <Emote index={[0, 3, 5, 6, 2][(round + k) % 5]!} size={24} />
@@ -120,6 +106,7 @@ export const LockTown = memo(function LockTown({ width, height }: Size) {
       </Canvas>
       <Ambient piece={['cat', 57, 31, 9]} width={width} height={height} paused={false} />
       <Ambient piece={['pigeon', 40, 72, 5]} width={width} height={height} paused={false} />
+      <Lighting width={width} height={height} pieces={plaza} plaza />
       <StreetLife width={width} height={height} />
     </View>
   );

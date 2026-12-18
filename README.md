@@ -1,12 +1,18 @@
 # Harpoc
 
+## [↓ Download Harpoc for Android · v0.3.0 APK](https://github.com/supertaku/Harpoc/releases/download/v0.3.0-evaluation.1/Harpoc-v0.3.0-evaluation.1-arm64.apk)
+
+**Passcode `0109`** · Android 7+ · ARM64 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.3.0-evaluation.1)
+
 Harpoc is a password manager prototype that presents service accounts as customizable residents in a pixel-art community. Use fictional details only. This evaluation app discards demo logins and changes on lock or background.
 
 ## Pocket spaces
 
-On first use, Harpoc Evaluation offers the phone lock when enrolled or asks you to choose four symbols and repeat them. Tap Pip → Settings to choose Symbols or Biometrics. Tap Symbols again to change the sequence. Biometric setup requires a successful phone prompt. The selected method and, when applicable, symbol sequence and cooldown are kept in Expo SecureStore. Three wrong attempts pause entry for one minute, even across app restarts. This four-symbol convenience lock is for the evaluation app only.
+Tap the lock and enter `0109` each session. The code is public. On a fresh install, it opens the evaluation directly. If you already use symbols or biometrics, the extra check stays on. Tap Pip in town to manage it in Settings. Your selected method, symbol sequence and one-minute pause after three wrong symbol attempts persist on the device.
 
-Tap Pip for a tip or use the fingerprint button to authenticate with the phone. The town on the lock screen has an independent cast of 48 anonymous passersby. Tap an unassigned pedestrian to give them a fictional note or select + → Write a note instead. The optional nickname is searchable. Notes stay in memory and clear on lock or background, just like fictional logins. Search by nickname, email, service or space. Select a result to watch the resident arrive on the pad, then use the eye to reveal its fictional password for 12 seconds. Try the plus button to add a demo login with an optional question. Three incorrect answers send that resident running for a minute.
+Each of the twelve communities follows the phone clock. In Settings, tap Morning, Afternoon, Sunset or Evening to preview the lighting for 18 seconds. Sound effects can be muted independently. Look for families, pairs of colleagues, students and runners. One character speaks at a time. Other characters respond with expressions and movement.
+
+Tap Pip on the lock screen for tips. Tap an unassigned pedestrian to give them a fictional note or select + → Write a note instead. The optional nickname is searchable. Notes stay in memory and clear on lock or background, just like fictional logins. Search by nickname, email, service or space. Select a result to watch the resident arrive on the pad, then use the eye to reveal its fictional password for 12 seconds. Try the plus button to add a demo login with an optional question. Three incorrect answers send that resident running for a minute.
 
 Open the layers button to pick or create a space. Each map spans three phone widths by three phone heights. Pinch to zoom. Pan past an edge and hold for the ring to fill to travel. Lift or pull back to cancel. Drag a resident toward an edge and hold to scroll. Drop beyond the edge to move. Everyday is an overview of all accounts, six at a time. Tap Pip in the village to switch login badges on or off, try tilt, read credits or explore the separate full town. Passersby have no login badges or data. The local visibility preference survives locking. The twelve themed scenes and lock plaza use the locally prepared premium pack, including the dialogue and reaction tiles. Pip is the only custom character. Without the pack, the demo keeps its controls and account badges on an unillustrated background.
 

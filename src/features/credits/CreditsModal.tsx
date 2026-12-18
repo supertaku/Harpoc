@@ -1,3 +1,4 @@
+import {play} from '../pocket/audio';
 import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { openCreditsLink } from './openCreditsLink';
 import { palette, radii } from '../../ui/theme';
@@ -12,7 +13,7 @@ export interface CreditsModalProps {
 export function CreditsModal({ visible, onClose, reduceMotion = false }: CreditsModalProps) {
   return (
     <Modal visible={visible} transparent animationType={reduceMotion ? 'none' : 'fade'} onRequestClose={onClose}>
-      <View style={styles.backdrop} accessibilityViewIsModal>
+      <View onTouchStart={()=>play()} style={styles.backdrop} accessibilityViewIsModal>
         <Pressable
           accessible={false}
           onPress={onClose}

@@ -25,10 +25,10 @@ export function Pip({
   const still = useContext(Still);
   const [tick, next] = useState(0);
   useEffect(() => {
-    if (still || !roam) return;
+    if (still) return;
     const id = setInterval(() => next((n) => (n + 1) % 88), 125);
     return () => clearInterval(id);
-  }, [still, roam]);
+  }, [still, roam, talking]);
   const sheet = useImage(require('../../../assets/pocket/pip.png'));
   const t = still || !roam || talking ? 0 : tick;
   const walking = (t >= 22 && t < 38) || (t >= 50 && t < 66);
@@ -37,7 +37,7 @@ export function Pip({
     ? 3 + (t % 4)
     : talking && !still && tick % 3 === 0
       ? 2
-      : t === 15 || t === 70
+      : !still && (tick === 15 || tick === 70)
         ? 1
         : 0;
   const x = Math.max(0, Math.min(16, t - 22, 66 - t)) * Math.min(42, size) * 0.054;
@@ -50,8 +50,8 @@ export function Pip({
         {sheet && (
           <Atlas
             image={sheet}
-            sprites={[Skia.XYWHRect(frame * 32, 0, 32, 32)]}
-            transforms={[Skia.RSXform(size / 32, 0, 0, 0)]}
+            sprites={[Skia.XYWHRect(frame * 64, 0, 64, 64)]}
+            transforms={[Skia.RSXform(size / 64, 0, 0, 0)]}
             sampling={{ filter: FilterMode.Nearest }}
           />
         )}

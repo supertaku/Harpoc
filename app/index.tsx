@@ -1,3 +1,5 @@
+import { play as playTap } from '../src/features/pocket/audio';
+import {Lighting} from '../src/features/pocket/Lighting';
 import { GamePress as Pressable } from '../src/features/pocket/Sakuga';
 import { Gate } from '../src/features/pocket/Gate';
 import { Button } from '../src/features/pocket/kit';
@@ -1069,6 +1071,7 @@ function CommunityPreview({leave}:{leave:()=>void}) {
             )}
           </View>
         </GestureDetector>
+        {!indoors && <Lighting width={viewport.width} height={viewport.height}/>}
       </View>
       {isTown && overview && <DistrictMap viewport={viewport} width={mapBounds.width} height={mapBounds.height}
         onJump={(point, span) => { jump.current = { ...point, span }; setOverview(false); }} />}
@@ -1149,7 +1152,7 @@ function CommunityPreview({leave}:{leave:()=>void}) {
         animationType={reduceMotion ? 'none' : 'fade'}
         onRequestClose={cancelAppearanceEditor}
       >
-        <View style={[styles.stylePage, { paddingTop: insets.top }]} accessibilityViewIsModal>
+        <View onTouchStart={() => playTap()} style={[styles.stylePage, { paddingTop: insets.top }]} accessibilityViewIsModal>
           {activeManifest && draftAppearance && editingResident && (
             <AppearanceEditor
               residentLabel={editingResident.serviceName + ' · ' + editingResident.accountLabel}
@@ -1174,7 +1177,7 @@ function CommunityPreview({leave}:{leave:()=>void}) {
         onRequestClose={closeResidentSearch}
       >
         <KeyboardAvoidingView style={styles.searchKeyboardAvoider} behavior="padding">
-        <View style={styles.searchModal} accessibilityViewIsModal>
+        <View onTouchStart={() => playTap()} style={styles.searchModal} accessibilityViewIsModal>
           <Pressable
             accessible={false}
             disabled={summonPending}
