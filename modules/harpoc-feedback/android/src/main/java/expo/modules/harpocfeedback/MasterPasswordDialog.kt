@@ -1,0 +1,255 @@
+package expo.modules.harpocfeedback
+
+import android.app.Activity
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputType
+import android.text.TextUtils
+import android.text.method.PasswordTransformationMethod
+import android.view.Gravity
+import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.widget.*
+import androidx.core.widget.doAfterTextChanged
+
+// Only opened on Android 12+. The edit buffers and visibility flags stay inside this window.
+internal class MasterPasswordDialog(
+  private val activity: Activity,
+  private val setup: Boolean,
+  private val done: (CharArray?) -> Unit,
+) : Dialog(activity) {
+  private val ink = Color.rgb(64, 44, 54)
+  private val muted = Color.rgb(106, 84, 82)
+  private val amber = Color.rgb(255, 208, 100)
+  private val cream = Color.rgb(255, 248, 228)
+  private val mint = Color.rgb(209, 245, 221)
+  private val green = Color.rgb(22, 94, 68)
+  private val neutral = Color.rgb(242, 230, 209)
+  private fun dp(n: Int) = (n * context.resources.displayMetrics.density + .5f).toInt()
+  private fun panel(fill: Int, radius: Int, border: Int = 0) = GradientDrawable().apply {
+    setColor(fill)
+    cornerRadius = dp(radius).toFloat()
+    if (border > 0) setStroke(dp(border), ink)
+  }
+
+  private fun label(copy: String, size: Int, bold: Boolean = false) = TextView(context).apply {
+    text = copy
+    textSize = size.toFloat()
+    setTextColor(ink)
+    if (bold) setTypeface(null, Typeface.BOLD)
+  }
+
+  private val body = LinearLayout(context).apply {
+    orientation = LinearLayout.VERTICAL
+    setPadding(dp(18), dp(16), dp(18), dp(18))
+    importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+    isSaveFromParentEnabled = false
+  }
+
+  private fun block(view: View, gap: Int = 0) {
+    body.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(gap) })
+  }
+
+  private inner class PasswordField(private val name: String, next: Boolean) {
+    val edit = EditText(context).apply {
+      isSaveEnabled = false
+      isSingleLine = true
+      inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+      imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or
+        (if (next) EditorInfo.IME_ACTION_NEXT else EditorInfo.IME_ACTION_DONE)
+      background = null
+      setTextColor(ink)
+      setHintTextColor(muted)
+      hint = name
+      textSize = 16f
+      setPadding(dp(14), dp(10), 0, dp(10))
+      minHeight = dp(52)
+    }
+    private val eye = ImageButton(context).apply {
+      background = panel(cream, 12)
+      filterTouchesWhenObscured = true
+      setOnClickListener { display(edit.transformationMethod != null) }
+    }
+
+    init {
+      val row = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(3), dp(5), dp(3))
+        background = panel(Color.WHITE, 16, 1)
+        addView(edit, LinearLayout.LayoutParams(0, -2, 1f))
+        addView(eye, dp(48), dp(48))
+      }
+      edit.setOnFocusChangeListener { _, focused ->
+        row.background = panel(Color.WHITE, 16, if (focused) 2 else 1)
+      }
+      display(false)
+      block(row, 10)
+    }
+
+    fun display(visible: Boolean) {
+      val start = edit.selectionStart
+      val end = edit.selectionEnd
+      edit.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
+      if (start >= 0 && end >= 0) edit.setSelection(start, end)
+      eye.setImageResource(if (visible) R.drawable.harpoc_eye_off else R.drawable.harpoc_eye)
+      eye.contentDescription = (if (visible) "Hide " else "Show ") + name.lowercase()
+    }
+  }
+
+  private lateinit var first: PasswordField
+  private var repeat: PasswordField? = null
+  private lateinit var submit: Button
+  private val checks = mutableListOf<TextView>()
+  private var finished = false
+
+  override fun onCreate(state: Bundle?) {
+    super.onCreate(state)
+    requestWindowFeature(Window.FEATURE_NO_TITLE)
+    window?.apply {
+      addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+      setHideOverlayWindows(true)
+      setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+      setDimAmount(.58f)
+      setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+      val width = activity.windowManager.currentWindowMetrics.bounds.width()
+      setLayout(minOf(dp(410), width - dp(28)), WindowManager.LayoutParams.WRAP_CONTENT)
+    }
+    val heading = LinearLayout(context).apply {
+      gravity = Gravity.CENTER_VERTICAL
+      val copy = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(label(if (setup) "NEW VAULT" else "WELCOME BACK", 12, true).apply {
+          setTextColor(green)
+          letterSpacing = .12f
+        })
+        addView(label(if (setup) "Master password" else "Open your vault", 22, true))
+      }
+      addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+      addView(ImageView(context).apply {
+        setImageResource(R.drawable.harpoc_autofill_pip)
+      }, dp(68), dp(68))
+    }
+    block(heading)
+    block(label(if (setup) "A longer phrase is safer. Keep it handy in case your phone lock changes."
+      else "Enter your master password to unlock Harpoc.", 15), 4)
+    first = PasswordField("Master password", setup)
+    if (setup) {
+      repeat = PasswordField("Confirm password", false)
+      addChecks("${MasterPasswordRules.MIN_LENGTH}+ characters", "Uppercase")
+      addChecks("Lowercase", "Number")
+      addChecks("Symbol (! # ?)", "Match")
+      checks.last().accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+      block(label("Uninstalling Harpoc erases this local vault.", 13).apply { setTextColor(muted) }, 10)
+    }
+
+    val actions = LinearLayout(context)
+    fun action(copy: String, weight: Float, click: () -> Unit) = Button(context).apply {
+      isAllCaps = false
+      text = copy
+      setTextColor(ink)
+      textSize = 16f
+      setTypeface(null, Typeface.BOLD)
+      background = panel(Color.WHITE, 16, 2)
+      minHeight = dp(52)
+      setPadding(dp(6), dp(8), dp(6), dp(8))
+      filterTouchesWhenObscured = true
+      setOnClickListener { click() }
+      actions.addView(this, LinearLayout.LayoutParams(0, -2, weight))
+    }
+    action("Cancel", 1f) { cancel() }
+    actions.addView(Space(context), dp(10), 1)
+    submit = action(if (setup) "Continue" else "Unlock", 1.4f) {
+      if (!finished && validate()) {
+        val text = first.edit.text
+        val value = CharArray(text.length) { text[it] }
+        finished = true
+        dismiss()
+        done(value)
+      }
+    }
+    block(actions, 16)
+    val scroll = ScrollView(context).apply {
+      background = panel(cream, 26, 3)
+      clipToOutline = true
+      addView(body)
+    }
+    setContentView(scroll)
+    first.edit.doAfterTextChanged { validate() }
+    repeat?.edit?.doAfterTextChanged { validate() }
+    first.edit.setOnEditorActionListener { _, action, _ ->
+      if (action == EditorInfo.IME_ACTION_NEXT) repeat?.edit?.requestFocus() == true else false
+    }
+    (repeat ?: first).edit.setOnEditorActionListener { _, action, _ ->
+      if (action != EditorInfo.IME_ACTION_DONE) false
+      else {
+        if (submit.isEnabled) submit.performClick()
+        else scroll.fullScroll(View.FOCUS_DOWN)
+        true
+      }
+    }
+    validate()
+    setOnDismissListener {
+      first.edit.text.clear()
+      repeat?.edit?.text?.clear()
+      if (!finished) {
+        finished = true
+        done(null)
+      }
+    }
+  }
+
+  private fun addChecks(left: String, right: String) {
+    val row = LinearLayout(context)
+    for (name in listOf(left, right)) {
+      val check = label(name, 13, true).apply {
+        tag = name
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(8), dp(6), dp(4), dp(6))
+      }
+      checks.add(check)
+      row.addView(check, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+      if (name == left) row.addView(Space(context), dp(6), 1)
+    }
+    block(row, if (checks.size == 2) 12 else 6)
+  }
+
+  private fun validate(): Boolean {
+    if (finished) return false
+    val text = first.edit.text
+    val allowed = if (setup) {
+      val rules = MasterPasswordRules.check(text)
+      val confirm = requireNotNull(repeat).edit.text
+      val match = text.isNotEmpty() && TextUtils.equals(text, confirm)
+      val results = listOf(rules.length, rules.uppercase, rules.lowercase, rules.number, rules.symbol, match)
+      checks.forEachIndexed { i, view ->
+        val met = results[i]
+        val mismatch = i == checks.lastIndex && confirm.isNotEmpty() && !met
+        val name = if (mismatch) "No match" else view.tag
+        view.text = (if (met) "✓  " else if (mismatch) "×  " else "○  ") + name
+        view.contentDescription = if (mismatch) "Passwords don’t match" else
+          "$name, " + if (met) "met" else "required"
+        view.setTextColor(if (met) green else muted)
+        view.background = panel(if (met) mint else if (mismatch) 0xffffdcd1.toInt() else neutral, 10)
+      }
+      rules.valid && match
+    } else text.isNotEmpty() // Existing vaults must remain accessible with their original password.
+    submit.isEnabled = allowed
+    submit.setTextColor(if (allowed) ink else muted)
+    submit.background = panel(if (allowed) amber else neutral, 16, if (allowed) 2 else 0)
+    return allowed
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (!hasFocus && ::first.isInitialized) {
+      first.display(false)
+      repeat?.display(false)
+    }
+  }
+}

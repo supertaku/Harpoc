@@ -128,7 +128,7 @@ const draft =
         name +
         ')',
       'Meet Pip the owl. Start with Home and three unassigned residents. Create, rename and remove spaces from 17 templates. Deleting a created space moves its residents home. Exiting a character permanently deletes its saved login or note.',
-      'On Android 12+, set a secure phone lock and make a master password of at least 15 characters. This local vault persists across locks and app restarts. Older Android devices have a temporary preview only, passcode `0109`.',
+      'On Android 12+, the new master password dialog checks each requirement as you type. Use at least 7 characters with uppercase and lowercase letters, a number and a symbol. Tap the eye to check either field. Existing vaults keep their original passwords. Older Android devices have a temporary preview only, passcode `0109`.',
       'Choose Harpoc in Android password settings, then save a login and link a verified native app. Confirm with a fingerprint or system screen lock and choose the account. Android 14+ also supports Credential Manager. Some apps and sign-in methods are incompatible.',
       '**Use fictional data for this prerelease.** Evaluation signing, no independent audit and no backup. Uninstalling erases the vault. Pictures are ordinary local files.',
       '[Compatibility and security notes](https://github.com/' + repo + '/blob/' + tag + '/docs/research/android-passwords.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',

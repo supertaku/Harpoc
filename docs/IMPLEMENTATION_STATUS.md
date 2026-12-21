@@ -6,6 +6,15 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Android evaluation 0.6.1 — 2026-12-21
+
+[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk)
+
+- Native setup and recovery use a Pip-themed dialog with individually masked fields and independent eye controls. The new setup policy checks for 7 or more characters, uppercase, lowercase, a decimal digit, punctuation or a symbol, and exact confirmation. Recovery still accepts the original password.
+- TypeScript, both asset validators, 16 Kotlin password rule checks and all 52 Jest suites passed (399 passed, 1 skipped).
+- On a disposable Android 14 emulator, upgraded 0.6.0 and confirmed that a password without a symbol reopened the original fictional account. Revealing a field and switching apps remasked it. In fresh setup, all six checklist items measured at least 60 px high at 320 dpi. Six matching characters and mismatched entries kept Continue disabled. Each eye revealed only its own field. Created a vault with exactly seven valid characters and reopened it separately with the password and a simulated fingerprint.
+- Signed ARM64 APK, version code 7, 38,178,529 bytes. Verified the v2 signature and matching 0.6.0 signer. SHA-256 `2ed574cc47dc5d34f9109e5c9e8d221b7d9c3ced234836cd83ff8a7c2132efe7`.
+
 ## Android evaluation 0.6.0 — 2026-12-21
 
 [Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk) · [Compatibility research](research/android-passwords.md) · [Storage and license notices](research/android-sqlcipher.md)

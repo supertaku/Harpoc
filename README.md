@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-key.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk"><img src="assets/pocket/pip-key.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk)
 
-**ARM64 · v0.6.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.0-evaluation.1)**
+**ARM64 · v0.6.1 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.1-evaluation.1)**
 
 Harpoc gives each login or note a character in a little pixel town. The new owl, Inspector Pip, shows you around. Tap the book on the lock screen to replay the tour.
 
@@ -10,7 +10,7 @@ Harpoc gives each login or note a character in a little pixel town. The new owl,
 
 ## Getting started
 
-1. On Android 12+, set up a secure phone lock, create a master password of at least 15 characters and follow the system verification prompt. Use your master password to reopen the vault if your phone lock changes. Android 7–11 supports only a temporary preview with code `0109`. Its entries disappear on lock.
+1. On Android 12+, set up a secure phone lock. Choose at least 7 characters with an uppercase letter, a lowercase letter, a number and a symbol. A longer phrase is safer. Tap the eye to check either entry. Once both match and all checks pass, tap **Continue** and follow the system prompt. Use your master password to reopen the vault if your phone lock changes. Android 7–11 supports only a temporary preview with code `0109`. Its entries disappear on lock.
 2. Start in Home with three empty characters. Tap one or tap **+**. Enter a service, username and password. Tap the eye to check your typing and **Customize** to preview the look, badge and face. A question is optional.
 3. Choose an image once. Still pictures open the square crop editor. GIFs keep their animation. The picker remembers your imported pictures and lets you move them between categories.
 4. Use **Spaces** to create and rename areas from 17 templates. Deleting a created area moves its characters and saved details to the first area. The original templates are always available.

@@ -37,6 +37,15 @@ The launcher now shows **Harpoc**. The isolated package and scheme still identif
 
 Set `HARPOC_VAULT_TEST=1` for an isolated Android development package with ID `com.harpoc.app.uievaluation.vaulttest`. It uses the same storage and authentication code as the Android 12+ release. Its shell-only VaultCheckActivity probes a disposable database. Set `HARPOC_VAULT_TEST=0` and rebuild before publishing. The helper rejects a package mismatch. A laboratory install and the distributed APK have separate keys and data. Only use fictional values. Do not change the user's password provider during inspection.
 
+### Master password checks
+
+Compile `tests/evaluation/MasterPasswordRulesTest.kt` alongside `modules/harpoc-feedback/android/src/main/java/expo/modules/harpocfeedback/MasterPasswordRules.kt` with the Kotlin JVM compiler. Run the resulting `expo.modules.harpocfeedback.MasterPasswordRulesTestKt` entry point.
+
+1. Upgrade a disposable Android 12+ vault created with a fictional password that lacks a symbol. Verify the original password opens the same vault. Cancel once and check that the dialog reopens with a blank, masked field.
+2. Start a fresh vault in an isolated emulator. Confirm that missing categories, six characters, and mismatched confirmation keep Continue disabled. Check all five indicators and the match indicator with a valid seven-character password.
+3. Toggle each eye separately. Confirm the other field stays masked, the cursor stays in place and both fields hide on focus loss. Avoid screenshots, logging field contents or saving UI dumps with visible text.
+4. Finish setup with system verification. Lock, reopen with the new password and test biometric unlock.
+
 ### Autofill checks
 
 The [test app source](../tests/evaluation/autofill-fixture) uses two native EditText fields, no network permissions and a status line that reports whether each field is filled. To reproduce the test, use a separate Android application project with namespace and application ID `com.harpoc.autofillfixture`, compile SDK 34 or later and the supplied manifest and Java activity in its main source set. Install only on the test emulator. Keep the masked password input type. Android can add a second `passwordAuto` hint and request both fields before either is focused.

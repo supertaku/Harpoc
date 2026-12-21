@@ -1,7 +1,6 @@
 package expo.modules.harpocfeedback
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.content.Context
 import android.hardware.biometrics.BiometricManager.Authenticators
@@ -10,14 +9,10 @@ import android.os.Build
 import android.os.CancellationSignal
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.text.InputType
 import android.util.AtomicFile
 import android.util.Base64
 import android.view.View
 import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.widget.EditText
-import android.widget.LinearLayout
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
@@ -116,44 +111,6 @@ internal object VaultKeys {
     a.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
   }
 
-  private fun password(a: Activity, setup: Boolean, done: (CharArray?) -> Unit) {
-    val dp = a.resources.displayMetrics.density
-    val box = LinearLayout(a).apply {
-      orientation = LinearLayout.VERTICAL
-      setPadding((22*dp).toInt(), 0, (22*dp).toInt(), 0)
-      importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
-    }
-    fun input(label: String) = EditText(a).apply {
-      hint = label
-      isSaveEnabled = false
-      inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-      imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_ACTION_DONE
-      box.addView(this)
-    }
-    val first = input("Master password")
-    val repeat = if (setup) input("Type it again") else null
-    val dialog = AlertDialog.Builder(a).setTitle(if (setup) "Make a private vault" else "Open your vault")
-      .setMessage(if (setup) "Use at least 15 characters. Keep this password safe in case your phone lock changes. Uninstalling erases this local vault." else "Use your master password to open this vault.")
-      .setView(box).setPositiveButton(if (setup) "Continue" else "Unlock", null)
-      .setNegativeButton("Cancel") { _, _ -> done(null) }.setOnCancelListener { done(null) }.create()
-    dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    dialog.window?.setHideOverlayWindows(true)
-    dialog.setOnDismissListener { first.text.clear(); repeat?.text?.clear() }
-    dialog.show()
-    dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
-      filterTouchesWhenObscured = true
-      setOnClickListener {
-        if (setup && (first.text.length < 15 || first.text.isBlank())) first.error = "Try a longer phrase."
-        else if (repeat != null && !android.text.TextUtils.equals(first.text, repeat.text)) repeat.error = "Those don’t match."
-        else {
-          val value = CharArray(first.text.length) { first.text[it] }
-          dialog.dismiss()
-          done(value)
-        }
-      }
-    }
-  }
-
   data class Opened(val key: ByteArray, val payload: String)
 
   fun open(a: Activity, setup: Boolean, recovery: Boolean, done: (Opened?) -> Unit) {
@@ -205,7 +162,7 @@ internal object VaultKeys {
           })
       } catch (_: Exception) { cancel() }
     }
-    if (setup || recovery) password(a, setup) { if (it == null) done(null) else unlock(it) }
+    if (setup || recovery) MasterPasswordDialog(a, setup) { if (it == null) done(null) else unlock(it) }.show()
     else unlock(null)
   }
 }
