@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk"><img src="assets/pocket/pip-key.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk)
 
-**ARM64 · v0.6.1 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.1-evaluation.1)**
+**ARM64 · v0.6.2 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.2-evaluation.1)**
 
 Harpoc gives each login or note a character in a little pixel town. The new owl, Inspector Pip, shows you around. Tap the book on the lock screen to replay the tour.
 

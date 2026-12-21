@@ -66,10 +66,20 @@ function sprite(frame) {
 }
 const sheet=new PNG({width:448,height:64});for(let i=0;i<7;i++) PNG.bitblt(sprite(i),sheet,0,0,64,64,i*64,0);
 fs.writeFileSync('assets/pocket/pip.png',PNG.sync.write(sheet));
-// Keep the portrait inside the Android launcher mask. Expo scales the foreground for each density.
-const portrait = PNG.sync.read(fs.readFileSync('assets/pocket/pip-key.png'));
-const side = Math.ceil(Math.max(portrait.width, portrait.height) * 1.56);
-const logo = new PNG({width: side, height: side});
-PNG.bitblt(portrait, logo, 0, 0, portrait.width, portrait.height,
-  Math.round((side - portrait.width) / 2), Math.round((side - portrait.height) / 2));
-fs.writeFileSync('assets/pocket/pip-icon.png',PNG.sync.write(logo));
+
+async function launcherIcons() {
+  const { generateImageAsync } = require('@expo/image-utils');
+  const { source } = await generateImageAsync({ projectRoot: process.cwd() }, {
+    src: 'assets/pocket/pip-logo.png', width: 448, height: 448,
+    resizeMode: 'contain', backgroundColor: 'transparent',
+  });
+  const portrait = PNG.sync.read(source);
+  // Keep the same visible portrait in a legacy circle and the 66dp center of a 108dp adaptive icon.
+  for (const [name, side] of [['pip-legacy', 512], ['pip-icon', 838]]) {
+    const logo = new PNG({ width: side, height: side });
+    const inset = (side - portrait.width) / 2;
+    PNG.bitblt(portrait, logo, 0, 0, portrait.width, portrait.height, inset, inset);
+    fs.writeFileSync('assets/pocket/' + name + '.png', PNG.sync.write(logo));
+  }
+}
+launcherIcons().catch(error => { console.error(error); process.exitCode = 1; });

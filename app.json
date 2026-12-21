@@ -3,9 +3,9 @@
     "name": "Harpoc",
     "slug": "harpoc",
     "scheme": "harpoc",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "orientation": "portrait",
-    "icon": "./assets/pocket/pip-icon.png",
+    "icon": "./assets/pocket/pip-legacy.png",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
@@ -22,7 +22,7 @@
     },
     "android": {
       "package": "com.harpoc.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/pocket/pip-icon.png",
         "backgroundColor": "#FFEDAC"

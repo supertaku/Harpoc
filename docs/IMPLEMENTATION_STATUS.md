@@ -6,6 +6,14 @@ The attached Master Implementation Plan is the scope source. This file records i
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
 
+## Android evaluation 0.6.2 — 2026-12-21
+
+[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk)
+
+- The launcher, startup screen and README use the new [Inspector Pip portrait](../assets/pocket/pip-logo.png). The sprite script generates separate legacy and adaptive icons. The guide and walking sprites are unchanged.
+- TypeScript and both asset validators passed. All 52 Jest suites passed, with 399 tests passing and one skipped. Checked the circular crop for each icon. On an Android 14 emulator, updated Harpoc from 0.6.0, inspected the new icon in the app drawer and opened the lock screen from it.
+- Verified the ARM64 APK (version code 8, 38,103,109 bytes) with the same v2 signer as 0.6.1. SHA-256 `99899e18fb8b7769a954cecd952eb84ac284b1ae8e1d97f41ba48e5cb87c1d68`.
+
 ## Android evaluation 0.6.1 — 2026-12-21
 
 [Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk)
