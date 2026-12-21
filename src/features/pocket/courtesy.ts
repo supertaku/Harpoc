@@ -11,6 +11,7 @@ export function restEnd({ lane, seed }: SocialParty, places: Piece[]) {
   for (const [id, x, y] of places) {
     if (
       !id.startsWith('building.') &&
+      !id.startsWith('furniture.') &&
       !['prop.bench.wood', 'seats', 'chair', 'picnic', 'stand', 'kiosk'].includes(id)
     )
       continue;

@@ -28,7 +28,7 @@ function kindFor(theme: number, slot: number): PartyKind {
   const kind = kinds[(slot * 7 + Math.floor(slot / 8) * 3 + theme) % kinds.length]!;
   if (theme === 8 && kind === 'friends') return 'students';
   if (theme === 4 && kind === 'students') return 'players';
-  if ([1, 2, 6, 9, 11].includes(theme) && kind === 'students') return 'colleagues';
+  if ([1, 2, 6, 9, 11, 13].includes(theme) && kind === 'students') return 'colleagues';
   return kind;
 }
 
@@ -57,6 +57,10 @@ const attire: readonly { outfits: readonly number[]; accessories: readonly strin
   { outfits: [1, 11, 21], accessories: ['beanie', ''] },
   { outfits: [8, 9, 17, 18], accessories: ['medical-mask', ''] },
   { outfits: [5, 12, 22], accessories: ['detective-hat', ''] },
+  { outfits: [5, 6, 22], accessories: ['glasses', ''] },
+  { outfits: [3, 4, 17], accessories: [''] },
+  { outfits: [1, 7, 19], accessories: ['beanie', ''] },
+  { outfits: [5, 12, 22], accessories: ['glasses', ''] },
 ];
 
 function outfitId(n: number) {
@@ -130,6 +134,10 @@ const onDuty: readonly (readonly [string, string])[] = [
   ['New painting?', 'Still drying.'],
   ['On call!', 'Vitals stable.'],
   ['Peace and quiet.', 'A lovely evening.'],
+  ['Meeting at ten.', 'I’ll be there.'],
+  ['Tea is ready.', 'Thank you!'],
+  ['Play it again?', 'From the top!'],
+  ['Look at that!', 'Beautiful, isn’t it?'],
 ];
 const smallTalk: Partial<Record<PartyKind, readonly [string, string, number]>> = {
   couple: ['Hold my hand?', 'Always.', 0],

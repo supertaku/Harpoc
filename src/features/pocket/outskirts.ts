@@ -1,5 +1,6 @@
 import type { Piece } from './scenery';
 import { materialAt } from './plans';
+import { isIndoor } from './indoor';
 
 // Set dressing beyond pedestrian limits. These sit behind the authored skyline
 // or in foreground clusters, with a gap at the four travel targets.
@@ -19,6 +20,7 @@ const borders = [
   ['building.town.sanctuary', 'pine', 'stoneangel', 'orchid', 'topiary', 'lanternpost'],
 ] as const;
 export function outskirts(theme: number): Piece[] {
+  if (isIndoor(theme)) return [];
   const [roof, tree, main, detail, stall, light] = borders[theme]!;
   const list: Piece[] = [];
   function add(id: string, x: number, y: number, w: number) {

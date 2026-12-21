@@ -127,10 +127,11 @@ const draft =
         '/' +
         name +
         ')',
-      '**First unlock: `0109`.** Tap Pip in town to choose biometric unlock. Tap the book on the lock screen to replay the tour.',
-      'Meet Inspector Pip in thirteen neighborhoods. Dress up a character, give them a photo face, or choose a bank badge. Tap a passerby to give them a login or a note.',
-      'On Android 12+, select Harpoc in Android autofill settings, then link a resident to a supported native app. Confirm each field. Website logins and logins with a question are excluded.',
-      'Use fictional data only. Logins, notes and app links clear on lock, process exit or five minutes away. Pictures are ordinary local app files. This prerelease uses evaluation signing and has no production vault.',
+      'Meet Pip the owl. Start with Home and three unassigned residents. Create, rename and remove spaces from 17 templates. Deleting a created space moves its residents home. Exiting a character permanently deletes its saved login or note.',
+      'On Android 12+, set a secure phone lock and make a master password of at least 15 characters. This local vault persists across locks and app restarts. Older Android devices have a temporary preview only, passcode `0109`.',
+      'Choose Harpoc in Android password settings, then save a login and link a verified native app. Confirm with a fingerprint or system screen lock and choose the account. Android 14+ also supports Credential Manager. Some apps and sign-in methods are incompatible.',
+      '**Use fictional data for this prerelease.** Evaluation signing, no independent audit and no backup. Uninstalling erases the vault. Pictures are ordinary local files.',
+      '[Compatibility and security notes](https://github.com/' + repo + '/blob/' + tag + '/docs/research/android-passwords.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
     ].join('\n\n'),

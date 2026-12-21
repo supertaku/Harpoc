@@ -26812,8 +26812,14 @@
       "sourcePack": "exteriors",
       "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Haunted_House_16x16.png",
       "outputAlias": "town/sanctuary.png",
-      "dimensions": { "width": 304, "height": 352 },
-      "anchor": { "x": 152, "y": 352 }
+      "dimensions": {
+        "width": 304,
+        "height": 352
+      },
+      "anchor": {
+        "x": 152,
+        "y": 352
+      }
     },
     {
       "id": "building.town.camper",
@@ -28399,8 +28405,16 @@
       "sourcePack": "interiors",
       "sourcePath": "4_User_Interface_Elements/UI_16x16.png",
       "outputAlias": "town/dialogue.png",
-      "dimensions": { "width": 12, "height": 15 },
-      "sourceRect": { "x": 2, "y": 202, "width": 12, "height": 15 }
+      "dimensions": {
+        "width": 12,
+        "height": 15
+      },
+      "sourceRect": {
+        "x": 2,
+        "y": 202,
+        "width": 12,
+        "height": 15
+      }
     },
     {
       "id": "environment.emotes.sheet",
@@ -29872,8 +29886,14 @@
       "sourcePack": "exteriors",
       "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Door_Treehouse.png",
       "outputAlias": "town/doortreehouse.png",
-      "dimensions": { "width": 224, "height": 32 },
-      "anchor": { "x": 112, "y": 32 }
+      "dimensions": {
+        "width": 224,
+        "height": 32
+      },
+      "anchor": {
+        "x": 112,
+        "y": 32
+      }
     },
     {
       "id": "environment.doorgarage.sheet",
@@ -29881,8 +29901,14 @@
       "sourcePack": "exteriors",
       "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Gas_Station_Door_1.png",
       "outputAlias": "town/doorgarage.png",
-      "dimensions": { "width": 960, "height": 32 },
-      "anchor": { "x": 480, "y": 32 }
+      "dimensions": {
+        "width": 960,
+        "height": 32
+      },
+      "anchor": {
+        "x": 480,
+        "y": 32
+      }
     },
     {
       "id": "environment.doorsanctuary.sheet",
@@ -29890,8 +29916,14 @@
       "sourcePack": "exteriors",
       "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Haunted_House_Door_Open_16x16.png",
       "outputAlias": "town/doorsanctuary.png",
-      "dimensions": { "width": 1536, "height": 64 },
-      "anchor": { "x": 768, "y": 64 }
+      "dimensions": {
+        "width": 1536,
+        "height": 64
+      },
+      "anchor": {
+        "x": 768,
+        "y": 64
+      }
     },
     {
       "id": "terrain.town.bankn",
@@ -30011,6 +30043,1476 @@
       "anchor": {
         "x": 8,
         "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.bookshelf",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_43.png",
+      "outputAlias": "interior/scene/furniture-indoor-bookshelf.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.shelf.blue",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_46.png",
+      "outputAlias": "interior/scene/furniture-indoor-shelf-blue.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.case",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_55.png",
+      "outputAlias": "interior/scene/furniture-indoor-case.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.case.walnut",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_69.png",
+      "outputAlias": "interior/scene/furniture-indoor-case-walnut.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.reading.desk",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_25.png",
+      "outputAlias": "interior/scene/furniture-indoor-reading-desk.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.desk.notes",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_9.png",
+      "outputAlias": "interior/scene/furniture-indoor-desk-notes.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.globe",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_34.png",
+      "outputAlias": "interior/scene/furniture-indoor-globe.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.noticeboard",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_33.png",
+      "outputAlias": "interior/scene/furniture-indoor-noticeboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.desk.checkout",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_49.png",
+      "outputAlias": "interior/scene/furniture-indoor-desk-checkout.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.desk.register",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_54.png",
+      "outputAlias": "interior/scene/furniture-indoor-desk-register.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.workstation",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_29.png",
+      "outputAlias": "interior/scene/furniture-indoor-workstation.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.workstation.mic",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_30.png",
+      "outputAlias": "interior/scene/furniture-indoor-workstation-mic.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.office.chair",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_38.png",
+      "outputAlias": "interior/scene/furniture-indoor-office-chair.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.meeting.chair",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_56.png",
+      "outputAlias": "interior/scene/furniture-indoor-meeting-chair.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.presentation",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_43.png",
+      "outputAlias": "interior/scene/furniture-indoor-presentation.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.office.picture",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/13_Conference_Hall_Singles/Conference_Hall_Singles_54.png",
+      "outputAlias": "interior/scene/furniture-indoor-office-picture.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.display",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_27.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-display.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.display.blue",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_28.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-display-blue.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.display.cream",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_32.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-display-cream.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.counter.left",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_20.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-counter-left.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.counter.right",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_21.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-counter-right.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ice.menu",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_13.png",
+      "outputAlias": "interior/scene/furniture-indoor-ice-menu.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.cafe.chair.east",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_76.png",
+      "outputAlias": "interior/scene/furniture-indoor-cafe-chair-east.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.cafe.chair.west",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_77.png",
+      "outputAlias": "interior/scene/furniture-indoor-cafe-chair-west.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.cafe.cups",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_101.png",
+      "outputAlias": "interior/scene/furniture-indoor-cafe-cups.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.cafe.cones",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/24_Ice_Cream_Shop_Singles/Ice_Cream_Shop_Singles_102.png",
+      "outputAlias": "interior/scene/furniture-indoor-cafe-cones.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.dining.table",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_310.png",
+      "outputAlias": "interior/scene/furniture-indoor-dining-table.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.chair.east",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_282.png",
+      "outputAlias": "interior/scene/furniture-indoor-chair-east.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.chair.west",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_286.png",
+      "outputAlias": "interior/scene/furniture-indoor-chair-west.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.meal",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_384.png",
+      "outputAlias": "interior/scene/furniture-indoor-meal.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.pasta",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_386.png",
+      "outputAlias": "interior/scene/furniture-indoor-pasta.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.salad",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_390.png",
+      "outputAlias": "interior/scene/furniture-indoor-salad.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.coffee",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_398.png",
+      "outputAlias": "interior/scene/furniture-indoor-coffee.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.kitchen.cabinet",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_121.png",
+      "outputAlias": "interior/scene/furniture-indoor-kitchen-cabinet.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.kitchen.sink",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_145.png",
+      "outputAlias": "interior/scene/furniture-indoor-kitchen-sink.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.fridge",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_158.png",
+      "outputAlias": "interior/scene/furniture-indoor-fridge.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.coffee.machine",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_177.png",
+      "outputAlias": "interior/scene/furniture-indoor-coffee-machine.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.kitchen.shelf",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_127.png",
+      "outputAlias": "interior/scene/furniture-indoor-kitchen-shelf.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.dessert.display",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_406.png",
+      "outputAlias": "interior/scene/furniture-indoor-dessert-display.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.computer.desk",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_22.png",
+      "outputAlias": "interior/scene/furniture-indoor-computer-desk.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.computer.desk.plain",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_23.png",
+      "outputAlias": "interior/scene/furniture-indoor-computer-desk-plain.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.flowers",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_50.png",
+      "outputAlias": "interior/scene/furniture-indoor-flowers.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.cabinet",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_39.png",
+      "outputAlias": "interior/scene/furniture-indoor-cabinet.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.sideboard",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_55.png",
+      "outputAlias": "interior/scene/furniture-indoor-sideboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.armchair",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_92.png",
+      "outputAlias": "interior/scene/furniture-indoor-armchair.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.cabinet.glass",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/2_Living_Room_Singles/Living_Room_Singles_91.png",
+      "outputAlias": "interior/scene/furniture-indoor-cabinet-glass.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.piano",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_29.png",
+      "outputAlias": "interior/scene/furniture-indoor-piano.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.drums",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_37.png",
+      "outputAlias": "interior/scene/furniture-indoor-drums.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.guitar",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_45.png",
+      "outputAlias": "interior/scene/furniture-indoor-guitar.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.guitar.electric",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_51.png",
+      "outputAlias": "interior/scene/furniture-indoor-guitar-electric.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.harp",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_57.png",
+      "outputAlias": "interior/scene/furniture-indoor-harp.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.speaker",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_43.png",
+      "outputAlias": "interior/scene/furniture-indoor-speaker.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.microphone",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_62.png",
+      "outputAlias": "interior/scene/furniture-indoor-microphone.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.keyboard",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_173.png",
+      "outputAlias": "interior/scene/furniture-indoor-keyboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.piano.stool",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/6_Music_and_Sport/Music_and_Sport_Singles_25.png",
+      "outputAlias": "interior/scene/furniture-indoor-piano-stool.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.museum.bench",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_36.png",
+      "outputAlias": "interior/scene/furniture-indoor-museum-bench.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.museum.vase",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_56.png",
+      "outputAlias": "interior/scene/furniture-indoor-museum-vase.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.museum.vase.pink",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_60.png",
+      "outputAlias": "interior/scene/furniture-indoor-museum-vase-pink.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.painting.landscape",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_95.png",
+      "outputAlias": "interior/scene/furniture-indoor-painting-landscape.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.painting.abstract",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_110.png",
+      "outputAlias": "interior/scene/furniture-indoor-painting-abstract.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.painting.wave",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_114.png",
+      "outputAlias": "interior/scene/furniture-indoor-painting-wave.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.statue",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_256.png",
+      "outputAlias": "interior/scene/furniture-indoor-statue.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.artifact",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_273.png",
+      "outputAlias": "interior/scene/furniture-indoor-artifact.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.fossil.case",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_342.png",
+      "outputAlias": "interior/scene/furniture-indoor-fossil-case.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.fossil",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_351.png",
+      "outputAlias": "interior/scene/furniture-indoor-fossil.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.museum.sign",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_341.png",
+      "outputAlias": "interior/scene/furniture-indoor-museum-sign.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.red",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-red.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 64,
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.blue",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-blue.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 112,
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.patch",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-patch.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 128,
+        "y": 112,
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.sofa.red",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-sofa-red.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 96,
+        "y": 176,
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.curtain.red",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-curtain-red.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 112,
+        "y": 704,
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.curtain.open",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-curtain-open.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 128,
+        "y": 784,
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.meeting.table",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-meeting-table.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 544,
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.table.beige",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-table-beige.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 96,
+        "y": 544,
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.green",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-green.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 0,
+        "y": 704,
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.library",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-library.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 192,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.cafe",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-cafe.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 128,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.office",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-office.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 480,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.home",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-home.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 384,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.studio",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-studio.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 288,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.museum",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-museum.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 80,
+        "y": 96,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.library",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-library.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 192,
+        "y": 224,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.cafe",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-cafe.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 384,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.office",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-office.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 96,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.home",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-home.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 352,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.studio",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-studio.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 192,
+        "y": 160,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.museum",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-museum.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 224,
+        "width": 16,
+        "height": 32
       }
     }
   ],

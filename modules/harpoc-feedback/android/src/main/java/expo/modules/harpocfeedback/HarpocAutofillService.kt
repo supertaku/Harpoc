@@ -16,7 +16,6 @@ import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
-import android.view.View
 import android.view.WindowManager
 import android.view.autofill.AutofillManager
 import android.view.autofill.AutofillValue
@@ -24,34 +23,6 @@ import android.widget.RemoteViews
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-
-// Android can prefetch a response before focus arrives. Each visible, explicitly
-// hinted field gets its own empty dataset and its own approval. Skip ambiguous forms.
-internal fun loginFields(structure: AssistStructure): List<FillField> {
-  val matches = mutableListOf<FillField>()
-  fun visit(node: AssistStructure.ViewNode) {
-    if (node.visibility != View.VISIBLE || node.webDomain != null || node.htmlInfo != null ||
-      node.className?.contains("WebView", ignoreCase = true) == true) return
-    if (node.isEnabled && node.autofillType == View.AUTOFILL_TYPE_TEXT) {
-      val hints = node.autofillHints?.toSet() ?: emptySet()
-      val id = node.autofillId
-      if (id != null) {
-        when {
-          // Android TextView appends passwordAuto to masked fields. Still require
-          // an explicit current-password hint and reject other roles (e.g. newPassword).
-          View.AUTOFILL_HINT_PASSWORD in hints &&
-            hints.all { it == View.AUTOFILL_HINT_PASSWORD || it == "passwordAuto" } ->
-            matches.add(FillField(id, true))
-          hints.isNotEmpty() && hints.all { it == View.AUTOFILL_HINT_USERNAME || it == View.AUTOFILL_HINT_EMAIL_ADDRESS } ->
-            matches.add(FillField(id, false))
-        }
-      }
-    }
-    for (i in 0 until node.childCount) visit(node.getChildAt(i))
-  }
-  for (i in 0 until structure.windowNodeCount) visit(structure.getWindowNodeAt(i).rootViewNode)
-  return matches.groupBy { it.password }.values.mapNotNull { it.singleOrNull() }
-}
 
 class HarpocAutofillService : AutofillService() {
   override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
@@ -61,6 +32,7 @@ class HarpocAutofillService : AutofillService() {
       val structure = request.fillContexts.lastOrNull()?.structure ?: return@runCatching null
       val packageName = structure.activityComponent?.packageName ?: return@runCatching null
       if (cancellationSignal.isCanceled) return@runCatching null
+      if (VaultAccess.enabled(this)) return@runCatching VaultFill.offer(this, packageName, loginFields(structure))
       val offers = loginFields(structure).flatMap { AutofillSession.offers(this, packageName, it) }
       if (offers.isEmpty()) return@runCatching null
       val builder = FillResponse.Builder()

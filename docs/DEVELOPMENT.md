@@ -33,10 +33,14 @@ On Windows, the evaluation builder accepts `HARPOC_JAVA_HOME` and `HARPOC_ANDROI
 
 The launcher now shows **Harpoc**. The isolated package and scheme still identify evaluation builds. The builder writes launch resources into the release variant after checking native identity. On Windows it requests extracted ARM64 libraries for compatibility with Android images that translate ARM64 code.
 
+### Android vault checks
+
+Set `HARPOC_VAULT_TEST=1` for an isolated Android development package with ID `com.harpoc.app.uievaluation.vaulttest`. It uses the same storage and authentication code as the Android 12+ release. Its shell-only VaultCheckActivity probes a disposable database. Set `HARPOC_VAULT_TEST=0` and rebuild before publishing. The helper rejects a package mismatch. A laboratory install and the distributed APK have separate keys and data. Only use fictional values. Do not change the user's password provider during inspection.
+
 ### Autofill checks
 
 The [test app source](../tests/evaluation/autofill-fixture) uses two native EditText fields, no network permissions and a status line that reports whether each field is filled. To reproduce the test, use a separate Android application project with namespace and application ID `com.harpoc.autofillfixture`, compile SDK 34 or later and the supplied manifest and Java activity in its main source set. Install only on the test emulator. Keep the masked password input type. Android can add a second `passwordAuto` hint and request both fields before either is focused.
 
-Start the fixture after linking it. Pick the resident, cancel and verify both fields stay empty. Approve each field separately and check for “Both fields filled”. Lock Harpoc and freshly launch the fixture to verify the resident is no longer offered.
+Start the fixture after linking it. Pick the resident, cancel and verify both fields stay empty. Approve the form with a fresh fingerprint and the correct character. Check for “Both fields filled”. Lock Harpoc, close its process and relaunch the linked client. Verify that the offer needs a new authentication and never unlocks the town. Test the Credential Manager button on Android 14+. Unlink and check a fresh request offers no login.
 
 Use a disposable Android 12+ environment with a native test app containing focused, visible text fields with explicit username and password hints. Choose Harpoc in Android autofill settings and link a fictional login to the test package. Check cancellation, approval for each field, manual lock and background expiry. Never capture password values in test output. See [Android service authentication](https://developer.android.com/identity/autofill/autofill-services#auth) and [ephemeral results](https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET).

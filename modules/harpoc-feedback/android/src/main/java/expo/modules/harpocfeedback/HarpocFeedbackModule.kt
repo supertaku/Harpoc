@@ -10,6 +10,7 @@ import android.media.AudioManager
 import android.media.SoundPool
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import expo.modules.kotlin.Promise
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -50,6 +51,30 @@ class HarpocFeedbackModule : Module() {
       }
       Unit
     }
+    Function("vaultMode") {
+      val c = appContext.reactContext
+      when {
+        c == null -> "unsupported"
+        !VaultAccess.enabled(c) -> "off"
+        VaultStore.exists(c) -> "open"
+        else -> "create"
+      }
+    }
+    AsyncFunction("openVault") { setup: Boolean, recovery: Boolean, promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null || !VaultAccess.enabled(a)) promise.resolve(null)
+      else a.runOnUiThread {
+        VaultKeys.open(a, setup, recovery) { result ->
+          if (result == null) promise.resolve(null)
+          else promise.resolve(mapOf("token" to VaultAccess.start(a, result), "payload" to result.payload))
+        }
+      }
+    }
+    Function("saveVault") { token: String, payload: String ->
+      appContext.reactContext?.let { VaultAccess.save(it, token, payload) } ?: false
+    }
+    Function("vaultActive") { token: String -> VaultAccess.active(token) }
+    Function("closeVault") { token: String -> VaultAccess.close(token) }
     Function("beginAutofillSession") {
       if (Build.VERSION.SDK_INT >= 31) AutofillSession.begin() else null
     }
@@ -76,22 +101,38 @@ class HarpocFeedbackModule : Module() {
     Function("openAutofillSettings") {
       val context = appContext.reactContext
       if (context == null || Build.VERSION.SDK_INT < 31) false else runCatching {
-        context.startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE,
-          Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val uri = Uri.parse("package:${context.packageName}")
+        fun settings(action: String) = context.startActivity(
+          Intent(action,uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        if (Build.VERSION.SDK_INT >= 34) {
+          runCatching { settings("android.settings.CREDENTIAL_PROVIDER") }
+            .getOrElse { settings(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE) }
+        } else settings(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE)
         true
       }.getOrDefault(false)
     }
-    OnActivityEntersBackground { if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(true) }
+    OnActivityEntersBackground {
+      VaultAccess.background(true)
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(true)
+    }
     OnActivityEntersForeground {
+      VaultAccess.background(false)
       // Keep the last visible login out of the task switcher during the return window.
       appContext.currentActivity?.let { activity ->
-        if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(false)
-        else activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        activity.runOnUiThread {
+          if (VaultAccess.enabled(activity)) VaultKeys.secure(activity)
+          if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(false)
+          else activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
       }
       if (Build.VERSION.SDK_INT >= 31) AutofillSession.background(false)
     }
-    OnActivityDestroys { if (Build.VERSION.SDK_INT >= 31) AutofillSession.clear() }
+    OnActivityDestroys {
+      VaultAccess.close()
+      if (Build.VERSION.SDK_INT >= 31) AutofillSession.clear()
+    }
     OnDestroy {
+      VaultAccess.close()
       if (Build.VERSION.SDK_INT >= 31) AutofillSession.clear()
       pool?.release()
       pool = null

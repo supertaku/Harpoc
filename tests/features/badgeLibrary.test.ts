@@ -5,12 +5,15 @@ import {
   badgeCategory,
   bankMarks,
   clearRemovedImages,
-  importBadgeImage,
+  chooseBadgeImage,
+  discardBadgeImage,
+  saveBadgeImage,
   isBadgeImage,
   moveSavedImage,
   removeSavedImage,
   savedImages,
 } from '../../src/features/pocket/badgeLibrary';
+import { centerCrop, panCrop, zoomCrop } from '../../src/features/pocket/badgeCrop';
 
 jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(async () => ({
@@ -43,8 +46,9 @@ jest.mock('expo-file-system', () => {
     size = 2048;
     md5 = 'ab'.repeat(16);
     async base64() {
-      return '/9j/';
+      return this.name?.endsWith('.gif') ? 'R0lGODlh' : '/9j/';
     }
+    async write() {}
     copy(target: File) {
       target.create();
     }
@@ -67,14 +71,22 @@ describe('badge library', () => {
   });
 
   it('crops, reuses, moves and retires art without invalidating a live face', async () => {
-    const uri = (await importBadgeImage('photos'))!;
+    const crop = new Uint8Array([1, 2, 3]);
+    new File('file:///cache/art.jpg').create();
+    const photo = (await chooseBadgeImage())!;
+    expect(photo.extension).toBe('jpeg');
+    expect(savedImages('photos')).toEqual([]);
+    const uri = await saveBadgeImage('photos', photo, crop);
+    expect(new File(photo.uri).exists).toBe(false);
+    expect(uri).toMatch(/\.png$/);
     expect(launchImageLibraryAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        allowsEditing: true,
-        aspect: [1, 1],
+        allowsEditing: false,
+        quality: 1,
       }),
     );
-    expect(await importBadgeImage('photos')).toBe(uri);
+    new File('file:///cache/art.jpg').create();
+    expect(await saveBadgeImage('photos', (await chooseBadgeImage())!, crop)).toBe(uri);
     expect(savedImages('photos')).toEqual([uri]);
     moveSavedImage(uri, 'banking');
     clearRemovedImages();
@@ -83,8 +95,47 @@ describe('badge library', () => {
     expect(badgeCategory(uri)).toBe('banking');
     removeSavedImage(uri);
     expect(savedImages('banking')).toEqual([]);
+    clearRemovedImages([undefined, uri]);
     expect(new File(uri).exists).toBe(true);
     clearRemovedImages();
     expect(new File(uri).exists).toBe(false);
+  });
+
+  it('recognizes a GIF automatically and saves its original format without cropping', async () => {
+    new File('file:///cache/art.gif').create();
+    jest.mocked(launchImageLibraryAsync).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///cache/art.gif', width: 320, height: 320 }],
+    });
+    const gif = (await chooseBadgeImage())!;
+    expect(gif.extension).toBe('gif');
+    const saveCrop = jest.spyOn(File.prototype, 'write');
+    const uri = await saveBadgeImage('fun', gif);
+    expect(saveCrop).not.toHaveBeenCalled();
+    saveCrop.mockRestore();
+    expect(uri).toMatch(/\.gif$/);
+    expect(savedImages('fun')).toEqual([uri]);
+    removeSavedImage(uri);
+    clearRemovedImages();
+  });
+
+  it('discards an image without adding it to the collection if cropping is cancelled', async () => {
+    new File('file:///cache/art.jpg').create();
+    const photo = (await chooseBadgeImage())!;
+    discardBadgeImage(photo);
+    expect(new File(photo.uri).exists).toBe(false);
+    expect(savedImages('photos')).toEqual([]);
+  });
+
+  it('pans and magnifies a square crop without leaving the image bounds', () => {
+    const size = { width: 600, height: 400 };
+    const crop = centerCrop(size);
+    expect(crop).toEqual({ x: 100, y: 0, side: 400 });
+    expect(panCrop(size, crop, -1000, 1000, 200)).toEqual({ x: 200, y: 0, side: 400 });
+    const close = zoomCrop(size, crop, 2);
+    expect(close).toEqual({ x: 200, y: 100, side: 200 });
+    expect(panCrop(size, close, 50, -50, 200)).toEqual({ x: 150, y: 150, side: 200 });
+    expect(zoomCrop(size, close, 20).side).toBe(100);
+    expect(zoomCrop(size, close, 0.05).side).toBe(400);
   });
 });

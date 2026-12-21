@@ -37,6 +37,7 @@ import { Still } from './kit';
 import { designs, details, propsFor, type Piece } from './scenery';
 import { ENVIRONMENT_ANIMATIONS } from '../../engine/animation/environmentAnimations';
 import { buildingDoors, doorFrame } from './doors';
+import { indoorScenes } from './indoor';
 
 export const pack = limezuAssetProvider ? (raw as unknown as AssetManifest) : undefined;
 export function appearance(sprite: number) {
@@ -286,6 +287,8 @@ export function Landmark(props: Placement & { paused?: boolean }) {
 
 // Resolve each distinct texture once, then mount a complete static layer in one frame.
 function scenery(theme: number) {
+  const indoor = indoorScenes[theme];
+  if (indoor) return [...indoor.rugs, ...propsFor(theme), ...(indoor.food ?? [])];
   const border = outskirts(theme),
     props = propsFor(theme);
   return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)].flatMap(
@@ -349,7 +352,8 @@ function PlacedImage({
   const base = (height * y) / 100;
   return (
     <Group>
-      {!key.startsWith('building.') && key !== 'hoops' && key !== 'soccer' && (
+      {!key.startsWith('building.') && !key.startsWith('furniture.indoor.rug.') &&
+        key !== 'hoops' && key !== 'soccer' && (
         <Oval
           x={left + sw * 0.16}
           y={base - Math.min(4, sh * 0.08)}
@@ -438,6 +442,39 @@ function Surface({ image, width, height }: { image: SkImage | null; width: numbe
       />
     </Rect>
   ) : null;
+}
+
+function InteriorFloor({ theme, width, height }: { theme: number; width: number; height: number }) {
+  const scene = indoorScenes[theme]!;
+  const wall = useImage(sourceFor('terrain.indoor.wall.' + scene.wall));
+  const tile = width > 240 ? 20 : 7;
+  const wallHeight = tile * 2;
+  const bands = [
+    { x: 0, y: height * 0.235 - wallHeight, width, height: wallHeight },
+    { x: 0, y: height * 0.858, width: width * 0.43, height: wallHeight },
+    { x: width * 0.57, y: height * 0.858, width: width * 0.43, height: wallHeight },
+  ];
+  return (
+    <Canvas style={StyleSheet.absoluteFill}>
+      <Rect x={0} y={0} width={width} height={height} color="#382F42" />
+      <Group clip={{ x: 0, y: height * 0.19, width, height: height * 0.71 }}>
+        <Rect x={0} y={height * 0.19} width={width} height={height * 0.71} color={scene.ground} />
+        <Tiles id={'terrain.indoor.floor.' + scene.floor} width={width} height={height} />
+      </Group>
+      {bands.map((band, i) => (
+        <Rect key={i} {...band} color="#806B5D">
+          {wall && <ImageShader image={wall} tx="repeat" ty="repeat" fit="fill"
+            rect={Skia.XYWHRect(0, band.y, tile, wallHeight)} sampling={{ filter: FilterMode.Nearest }} />}
+        </Rect>
+      ))}
+      {[0, width * 0.97].map((x) => (
+        <Group key={x}>
+          <Rect x={x} y={height * 0.235} width={width * 0.03} height={height * 0.21} color="#776777" />
+          <Rect x={x} y={height * 0.555} width={width * 0.03} height={height * 0.303} color="#776777" />
+        </Group>
+      ))}
+    </Canvas>
+  );
 }
 
 const surfaces: Record<Material, [string, string, string]> = {
@@ -576,22 +613,25 @@ export const Scene = memo(function Scene({
   paused?: boolean;
 }) {
   const still = useContext(Still);
+  const indoor = indoorScenes[theme];
   const dressing = useMemo(() => scenery(theme), [theme]);
   const animated =
+    !indoor &&
     width > 240 &&
     pack &&
     details[theme]?.map((piece, i) => (
       <Ambient key={piece[0] + i} piece={piece} width={width} height={height} paused={paused} />
     ));
-  if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: designs[theme]!.ground }]} />;
-  const d = designs[theme]!;
+  const groundColor = indoor?.ground ?? designs[theme]!.ground;
+  if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: groundColor }]} />;
   return (
     <View
       pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: d.ground, overflow: 'hidden' }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: groundColor, overflow: 'hidden' }]}
     >
-      <Paving key={theme} theme={theme} width={width} height={height} />
-      {theme !== 4 &&
+      {indoor ? <InteriorFloor theme={theme} width={width} height={height} /> :
+        <Paving key={theme} theme={theme} width={width} height={height} />}
+      {!indoor && theme !== 4 &&
         theme !== 2 &&
         theme !== 12 &&
         width > 240 &&
@@ -651,7 +691,7 @@ export const Scene = memo(function Scene({
           })
       )}
       {animated}
-      {width > 240 && <Lighting width={width} height={height} theme={theme} pieces={dressing} />}
+      {!indoor && width > 240 && <Lighting width={width} height={height} theme={theme} pieces={dressing} />}
     </View>
   );
 });

@@ -1,10 +1,26 @@
 # Implementation status
 
-The attached Master Implementation Plan is the scope source. This file records implementation and verification evidence only. Harpoc is an Expo prototype, not a working password manager and not ready for production.
+The attached Master Implementation Plan is the scope source. This file records implementation and verification evidence only. Harpoc is an Android evaluation build. Production signing, recovery testing and independent security review remain open.
 
 [Phase 3 implementation status](phase3/IMPLEMENTATION_STATUS.md) records the current Android toolchain, physical-device setup, and independent UI/UX evaluation evidence.
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
+
+## Android evaluation 0.6.0 — 2026-12-21
+
+[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk) · [Compatibility research](research/android-passwords.md) · [Storage and license notices](research/android-sqlcipher.md)
+
+- Inspector Pip is an owl in the launcher, guide, lock screen, neighborhood and protected autofill request. Home starts with three empty residents. Create areas from 17 templates, including a library, café, office, music studio, cozy home and museum. The local artwork selection has 442 definitions. The lock plaza uses 18 passers instead of 48.
+- Users can add empty residents, rename a space and delete a created space while retaining every template. Its occupants move home. Dragging to the exit or choosing a group opens a separate permanent-deletion warning. Exit all affects one area. The queue animation supports cancellation.
+- The login editor previews a resident, shows and hides a password, searches installed apps and supports later password changes. One media picker preserves animated GIFs and opens a square cropper for stills.
+- Android 12+ uses a local SQLCipher database, master password and an authentication-bound Android Keystore key. The independent laboratory package verified SQLCipher 4.22.0 on an Android 14 emulator, including a Unicode round trip, wrong-key and tamper rejection, and no plaintext markers in the database files. The setup flow required a successful protected operation and rejected an unauthorized decrypt. Older Android versions have a temporary preview.
+- A separate Android client requested a linked fictional account after process termination on the emulator. Username and masked password were filled together in the unhinted form. Android Credential Manager also returned a password credential after a separate fingerprint prompt and account confirmation. A protected request did not open the town.
+- Read-only inspection found a POCO running Android 16 with both Android services and Google selected. The fictional fixture installed. Android canceled the separate lab install. The owner opted for emulator-only testing afterward. No personal accounts or provider settings were changed. Direct Facebook, Instagram and TikTok sign-in compatibility remains unconfirmed.
+- TypeScript and both asset validators passed. All 52 Jest suites passed, with 399 tests passing and one skipped. The native matcher passed 30 standalone cases. The lab build reopened the same fictional vault with both fingerprint and master password after a cosmetic seed validation fix. A wrong master password left the vault locked. Existing residents using a removed gallery picture retain their image.
+- Created a Library on the emulator, deleted the instance and checked that its three occupants joined the original four residents in Home. The saved login remained present and the Library template remained available for future use.
+
+- The test client received no Harpoc suggestion for one-time codes, registration or ambiguous forms. Canceling Exit all retained the login and residents. Removing two selected empty residents left the saved login intact.
+- The signed ARM64 APK (version code 6, 38,175,653 bytes, SHA-256 `f811a2a436b4be3172cfc9885fdf9ad6a1c2ba3090d229fde30431075dbd4686`) passed v2 signature verification and matched the prior signer. Its manifest disables backup and has no Internet or overlay permission. On Android 14, created a vault, saved a fictional login, linked the fixture, stopped the process and confirmed both fields filled on a native form without hints. Credential Manager returned a credential after a separate confirmation. Fingerprint and master password each reopened the vault with the login intact.
 
 ## Android evaluation 0.5.0 — 2026-12-18
 

@@ -1,6 +1,6 @@
 # Security design
 
-Status: requirements and trust boundaries are recorded; implementation is pending.
+The Android 12+ evaluation build implements the first local vault. The [compatibility review](research/android-passwords.md) describes its trust boundaries and [verification record](IMPLEMENTATION_STATUS.md). Use fictional accounts during evaluation.
 
 ## Security boundary
 
@@ -12,9 +12,11 @@ Real credential persistence is disabled until a native build proves encrypted da
 
 ## Authentication and key lifecycle
 
-The final KDF, key wrapping, vault key format, and biometric key access remain undecided pending native verification. The reviewed `react-native-libsodium` binding does not document mobile Argon2 password derivation, and Bitwarden's SDK does not document an Expo integration surface. Master-password recovery is local only. Biometric unlock may access a device-protected vault key and must fall back to the master password when the OS credential is unavailable or invalidated. Locking or backgrounding must revoke the vault session and clear secrets from application state.
+For Android, SQLCipher uses a random 256-bit database key. A non-exportable Android Keystore key wraps the database key with AES-GCM. Each use needs an Android biometric or system device credential. A master password of at least 15 characters protects a separate AES-GCM recovery envelope with PBKDF2-HMAC-SHA256, 600,000 iterations and a 128-bit salt. Envelopes are local and authenticated by role. The raw database key remains native. Sessions are cleared on manual lock, process destruction or five minutes away. External fills require a new verification even during that window.
 
-## Verification required
+All resident-authored secrets pass through the protected session and native storage. A serialized vault document crosses the local bridge during unlock and save. A lock drops JS session references and zeros the active native key. Runtime-managed string copies cannot be guaranteed erased. Autofill rechecks the destination and uses an OS-mediated result. The gallery is separate, unencrypted local app storage. Android network access, overlays, screenshots of the vault and backups are disabled in the distributed build.
+
+## Further verification required for production
 
 - Wrong-password rejection and tamper detection with the selected native crypto.
 - Database inspection showing no plaintext credential values.

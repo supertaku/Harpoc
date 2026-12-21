@@ -63,7 +63,11 @@ gradle.beforeProject { project ->
             android.defaultConfig.versionName = config.version
             android.defaultConfig.versionCode = config.android.versionCode
             // Separate lock testing from the owner's app and its persisted preferences.
-            if (System.getenv("HARPOC_EVALUATION_TEST_INSTALL") == "1") {
+            if (System.getenv("HARPOC_VAULT_TEST") == "1") {
+                android.defaultConfig.applicationIdSuffix = ".vaulttest"
+                android.buildTypes.release.minifyEnabled = false
+                android.buildTypes.release.shrinkResources = false
+            } else if (System.getenv("HARPOC_EVALUATION_TEST_INSTALL") == "1") {
                 android.defaultConfig.applicationIdSuffix = ".locktest"
             }
         }

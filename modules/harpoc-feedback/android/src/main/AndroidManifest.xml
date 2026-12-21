@@ -12,10 +12,21 @@
     </intent>
   </queries>
   <application>
+    <service android:name="expo.modules.harpocfeedback.HarpocCredentialProvider"
+      android:exported="true" android:enabled="@bool/harpoc_credentials"
+      android:label="@string/app_name" android:permission="android.permission.BIND_CREDENTIAL_PROVIDER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.credentials.CredentialProviderService"/>
+      </intent-filter>
+      <meta-data android:name="android.credentials.provider" android:resource="@xml/harpoc_credentials"/>
+    </service>
+    <activity android:name="expo.modules.harpocfeedback.CredentialChoiceActivity"
+      android:exported="false" android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"/>
     <service
       android:name="expo.modules.harpocfeedback.HarpocAutofillService"
       android:exported="true"
-      android:label="Harpoc"
+      android:label="@string/app_name"
       android:permission="android.permission.BIND_AUTOFILL_SERVICE">
       <intent-filter>
         <action android:name="android.service.autofill.AutofillService" />
@@ -23,6 +34,9 @@
       <meta-data android:name="android.autofill"
         android:resource="@xml/harpoc_autofill" />
     </service>
+    <activity android:name="expo.modules.harpocfeedback.VaultFillActivity"
+      android:exported="false" android:excludeFromRecents="true"
+      android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
     <activity
       android:name="expo.modules.harpocfeedback.AutofillApprovalActivity"
       android:exported="false"

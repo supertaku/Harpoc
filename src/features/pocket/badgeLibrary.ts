@@ -81,19 +81,23 @@ export function moveSavedImage(uri: string, category: BadgeCategory) {
 export function removeSavedImage(uri: string) {
   const name = imageName(uri);
   if (!name) return;
-  // A resident can still refer to this file for the current unlocked session.
+  // A saved resident can still refer to this file after it leaves the picker.
   for (const { id } of badgeCategories) {
     const entry = new File(categoryFolder(id), name);
     if (entry.exists) entry.delete();
   }
 }
 
-// On a new unlocked session, no previous residents can reference removed art.
-export function clearRemovedImages() {
+// Retire a file only when neither the gallery nor any saved resident uses it.
+export function clearRemovedImages(references: readonly (string | undefined)[] = []) {
   try {
     const folder = images();
     if (!folder.exists) return;
     const kept = new Set<string>();
+    for (const uri of references) {
+      const name = uri && imageName(uri);
+      if (name) kept.add(name);
+    }
     for (const { id } of badgeCategories) {
       const category = categoryFolder(id);
       if (!category.exists) continue;
@@ -107,14 +111,21 @@ export function clearRemovedImages() {
   }
 }
 
-// Persist only art selected by the user, in a generic category without any
-// connection to resident names, account identifiers or vault data.
-export async function importBadgeImage(category: BadgeCategory, animated = false) {
+export type BadgeImageDraft = {
+  uri: string;
+  extension: 'jpeg' | 'png' | 'gif';
+};
+
+const maxGifBytes = 3 * 1024 * 1024;
+const maxPhotoBytes = 12 * 1024 * 1024;
+
+export async function chooseBadgeImage(): Promise<BadgeImageDraft | undefined> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    quality: animated ? 1 : 0.8,
-    allowsEditing: !animated,
-    aspect: [1, 1],
+    // Android preserves GIF frames only with the original quality and no
+    // system editing. Still images go to Harpoc's own crop screen instead.
+    quality: 1,
+    allowsEditing: false,
     exif: false,
   });
   if (result.canceled || !result.assets[0]) return;
@@ -125,9 +136,9 @@ export async function importBadgeImage(category: BadgeCategory, animated = false
     if (
       !asset.width ||
       !asset.height ||
-      asset.width * asset.height > 12_000_000 ||
+      asset.width * asset.height > 24_000_000 ||
       !source.size ||
-      source.size > 3 * 1024 * 1024
+      source.size > maxPhotoBytes
     )
       throw new Error('Photo too large');
     const data = await source.base64();
@@ -138,17 +149,51 @@ export async function importBadgeImage(category: BadgeCategory, animated = false
         : data.startsWith('/9j/')
           ? 'jpeg'
           : undefined;
-    if (!extension || (extension === 'gif' && asset.width * asset.height > 1024 * 1024))
+    if (!extension || (extension === 'gif' && (source.size > maxGifBytes || asset.width * asset.height > 1024 * 1024)))
       throw new Error('Unsupported photo');
+    return { uri: source.uri, extension };
+  } catch (error) {
+    discardBadgeImage({ uri: source.uri, extension: 'jpeg' });
+    throw error;
+  }
+}
+
+export function discardBadgeImage(draft: BadgeImageDraft) {
+  const source = new File(draft.uri);
+  try {
+    if (source.exists) source.delete();
+  } catch {
+    // The selected image is temporary cache art and can be discarded later.
+  }
+}
+
+// Persist only art selected by the user, in a generic category without any
+// connection to resident names, account identifiers or vault data. GIFs are
+// copied byte-for-byte, while still images use the exact crop the user chose.
+export async function saveBadgeImage(category: BadgeCategory, draft: BadgeImageDraft, crop?: Uint8Array) {
+  const source = new File(draft.uri);
+  let cropped: File | undefined;
+  try {
+    let selected = source;
+    let extension = draft.extension;
+    if (extension !== 'gif') {
+      if (!crop?.length) throw new Error('Choose a crop first');
+      cropped = new File(source.uri + '.crop.png');
+      cropped.create({ overwrite: true });
+      await cropped.write(crop);
+      selected = cropped;
+      extension = 'png';
+    }
     const folder = images();
     folder.create({ intermediates: true, idempotent: true });
-    const key = source.md5?.toLowerCase();
+    const key = selected.md5?.toLowerCase();
     if (!key) throw new Error('Photo unavailable');
     const target = new File(folder, key + '.' + extension);
-    if (!target.exists) await source.copy(target);
+    if (!target.exists) await selected.copy(target);
     moveSavedImage(target.uri, category);
     return target.uri;
   } finally {
-    source.delete();
+    discardBadgeImage(draft);
+    if (cropped?.exists) cropped.delete();
   }
 }

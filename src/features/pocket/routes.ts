@@ -4,11 +4,13 @@ import { findPath, type NavigationGrid } from '../../engine/pathfinding/navigati
 import { materialAt } from './plans';
 import { banks } from './geography';
 import { propsFor, details } from './scenery';
+import { isIndoor } from './indoor';
 
 // Tall rooftops cover more than the default square prop footprint.
 const tallBuildings: Record<string, number> = {};
 for (const { id, dimensions } of manifest.assets) {
   if (id.startsWith('building.')) tallBuildings[id] = Math.max(1, dimensions.height / dimensions.width);
+  if (id.startsWith('furniture.')) tallBuildings[id] = dimensions.height / dimensions.width;
 }
 
 // Room coordinates are normalized so zoom and phone size never change a route.
@@ -17,7 +19,7 @@ export function walkingMap(theme: number) {
     rows = 99;
   const cells: Vector2[] = [],
     stops: Vector2[] = [];
-  const objects = [...propsFor(theme), ...details[theme]!].filter(
+  const objects = [...propsFor(theme), ...(isIndoor(theme) ? [] : details[theme]!)].filter(
     ([name, , , w]) => name !== 'hoops' && name !== 'soccer' && w >= 2.1,
   );
   const blocked = Array.from({ length: columns * rows }, (_, i) => {

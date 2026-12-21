@@ -1,28 +1,28 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.5.0-evaluation.1/Harpoc-v0.5.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-key.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-key.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.5.0-evaluation.1/Harpoc-v0.5.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk)
 
-**Android 7+ · ARM64 · v0.5.0**<br>
-**Passcode `0109`** · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.5.0-evaluation.1)
+**ARM64 · v0.6.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.0-evaluation.1)**
 
-Harpoc turns each login or note into a character you can dress up and find in a little pixel town.
+Harpoc gives each login or note a character in a little pixel town. The new owl, Inspector Pip, shows you around. Tap the book on the lock screen to replay the tour.
 
-**Use made-up details only.** This prerelease keeps logins, notes, outfits and app links in memory. Locking, closing the process or spending five minutes away clears them. Imported artwork and preferences stay on the device. Real vault storage remains disabled.
+**Use fictional accounts for this prerelease.** The Android vault is local and evaluation-signed. There is no backup or independent security audit. Keep your master password safe. Removing the app or clearing its storage erases the vault. Imported pictures are ordinary local files. Use non-sensitive images.
 
-## Meet Inspector Pip
+## Getting started
 
-Pip introduces the town on first launch. Tap the book on the lock screen to replay the tour. On first use enter `0109`. Tap Pip in town to choose biometrics or add a symbol sequence. Biometric mode goes straight to the system prompt on the next unlock. The public code cannot bypass it.
-
-- Tap **+** or a passerby to give a character a password or a note. **Customize** opens clothing, faces and badges. A question is optional. Three wrong answers send the resident away for a minute.
-- Tap a badge to browse [bank and wallet icons](assets/pocket/badges/README.md), apps, symbols and your own pictures. Pick a category, crop a photo or add an animated GIF. Imported images are reusable after locking. They are stored as ordinary local app files, so choose non-sensitive images. You can move them between categories or remove them. A face doubles as its own badge on the map.
-- Search by name, email or space. Pick a result to summon its resident. The eye reveals a password or note for 12 seconds. Leaving hides it immediately.
-- Open **Spaces** to visit **Deepest secrets**, a moonlit sanctuary with reflecting pools. Like the other twelve spaces it groups characters visually and has no extra security. Look for Inspector Pip, a puppy and a cat or bird in each neighborhood.
+1. On Android 12+, set up a secure phone lock, create a master password of at least 15 characters and follow the system verification prompt. Use your master password to reopen the vault if your phone lock changes. Android 7–11 supports only a temporary preview with code `0109`. Its entries disappear on lock.
+2. Start in Home with three empty characters. Tap one or tap **+**. Enter a service, username and password. Tap the eye to check your typing and **Customize** to preview the look, badge and face. A question is optional.
+3. Choose an image once. Still pictures open the square crop editor. GIFs keep their animation. The picker remembers your imported pictures and lets you move them between categories.
+4. Use **Spaces** to create and rename areas from 17 templates. Deleting a created area moves its characters and saved details to the first area. The original templates are always available.
+5. Add empty characters with **People**. Drag a resident to the exit or select a group with **Exit**. Confirming deletion removes the characters and their saved logins or notes. **Exit all** affects the current area.
 
 ## Android autofill
 
-On Android 12 or newer, tap Pip → **Open Android autofill settings** and choose Harpoc. Open a login, tap **Link app** and verify the app name and package. In the linked app, tap a username or password field and select the resident. Approve each field separately. Return to Harpoc within five minutes to keep the session.
+On Android 12+, tap Pip → **Open Android autofill settings**, then select Harpoc. Android 14+ also supports password requests through Credential Manager. Check your device's preferred password service.
 
-Only explicitly linked native apps with supported sign-in hints are eligible. Browser pages, WebViews, notes and logins with a reveal question are excluded. Harpoc checks the app signature and requests an [ephemeral Android dataset](https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET) after confirmation. It does not save credentials entered in other apps.
+Save a login and tap **Link app**. Search by name or package, verify the installed app, then confirm the link. Open a compatible native sign-in form and choose Harpoc. When Pip peeks in, verify with your fingerprint or system screen lock and select the resident. A fresh verification is required even if Harpoc is already open.
+
+Only explicitly linked native apps with a matching signing certificate are eligible. Support depends on the individual login screen. Browser pages, WebViews, OTP fields, registration forms, notes and question-protected records are excluded. Harpoc doesn't submit forms or save credentials from another app. See [the Android compatibility review](docs/research/android-passwords.md).
 
 ## Quiet Hours
 
@@ -30,23 +30,11 @@ Only explicitly linked native apps with supported sign-in hints are eligible. Br
 
 Tap the **moon beside the lock** for silent taps, slower walks and a gentler arrival. Tap Pip → **Daily schedule** to choose start and end times in 15-minute steps. The schedule starts off. The suggested hours run from 22:00 to 07:00 local time. A manual change lasts until the next scheduled change. Pip puts on headphones and real-world lighting continues.
 
-Use **Account marker** in the badge editor to distinguish repeated services with a symbol and color. Try the two Gmail residents. Markers appear above residents, in search and on the card. Like other evaluation edits they clear on lock. Turning off login badges also hides markers on the map.
+Use **Account marker** to distinguish repeated services with a symbol and color. Turning off login badges also hides markers on the map.
 
 ## Pocket spaces
 
-The thirteen communities follow the phone clock. Pinch to zoom, then pan past an edge and hold to travel. Lift or pull back to cancel. Drag a resident past an edge to move them. Everyday shows all accounts, six at a time. Tap Pip for settings, artwork credits and the separate full town. The supplied private artwork powers animated doors, local wildlife, conversations and passersby. Without the pack, the controls remain available on a plain background.
-
-## Current state
-
-- Expo SDK 58 and React Native app shell with Expo Router.
-- Tiled community with bounded pan/pinch, pathfinding, fictional resident movement, animation, selection, and drag/drop.
-- Manifest-based providers, semantic asset registry, category fallbacks, two generated development packs, and an optional local LimeZu pack.
-- Skia Atlas rendering with manifest frames, anchors, character layer order, offsets, and map-referenced tile/object textures.
-- A 30×48 premium community map and 14×12 furnished shared-home scene, with doorway navigation and a three-frame wall-candle loop when the LimeZu pack is ready.
-- An in-memory character studio with an assembled directional idle/walk preview, reduced-motion support, and adult skin, eyes, hair, full-outfit, and selected accessory options. Appearance persistence is not implemented.
-- M9 remains partial. Pocket search, summoning, questions and reveals run only against fictional in-memory records. Full M9 depends on M6/M7.
-- Real credential persistence remains disabled pending native encrypted-storage and protected-key verification. No protected media storage, family sharing or SSO is implemented.
-- Earlier evaluation builds were tested on an authorized Android phone. See the implementation status for the checks performed on this release. The local generated `android/` directory is ignored by Git and evaluation-only; this is not a production Android build, and iOS evaluation builds are unsupported.
+Pinch to zoom, then pan past an edge and hold to travel. Lift or pull back to cancel. Drag a resident past an edge to move them. Interiors include a library, café, office, home, music studio and museum. Tap Pip for settings and artwork credits.
 
 See [implementation status](docs/IMPLEMENTATION_STATUS.md), the [Phase 3 status](docs/phase3/IMPLEMENTATION_STATUS.md), the [Phase 2 status](docs/phase2/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md), and [known limitations](docs/KNOWN_LIMITATIONS.md).
 
@@ -67,7 +55,7 @@ See [development commands and build profiles](docs/DEVELOPMENT.md) before runnin
 
 ## Asset development
 
-`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 355 semantic definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
+`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 442 semantic definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
 
 To build explicit JavaScript exports:
 
@@ -82,4 +70,4 @@ The manifest contract and integration limits are documented in [ASSET_MANIFEST_S
 
 ## Security
 
-The renderer and prototype do not handle credentials. Real credential persistence must remain disabled until native encrypted storage and protected key access are verified. Read [SECURITY_DESIGN.md](docs/SECURITY_DESIGN.md) before implementing vault behavior.
+The game renderer receives visual data only. See the [security design](docs/SECURITY_DESIGN.md), [SQLCipher notices](docs/research/android-sqlcipher.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).

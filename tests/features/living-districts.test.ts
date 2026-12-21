@@ -6,6 +6,7 @@ import { materialAt } from '../../src/features/pocket/plans';
 import { grove, outskirts } from '../../src/features/pocket/outskirts';
 import { evaluationPasscode } from '../../src/features/pocket/passcode';
 import { templates } from '../../src/features/pocket/model';
+import { indoorScenes } from '../../src/features/pocket/indoor';
 import selection from '../../scripts/assets/limezu-selection.json';
 describe('Living districts', () => {
   it('holds one speaker through crowd changes, yields to interaction, then leaves quiet time', () => {
@@ -51,11 +52,12 @@ describe('Living districts', () => {
   it('has edge dressing on every side of all districts using only the selected pack', () => {
     const valid = new Set(selection.assets.map((a) => a.id));
     for (let theme = 0; theme < templates.length; theme++) {
-      const objects = outskirts(theme);
+      const objects = indoorScenes[theme]?.edge ?? outskirts(theme);
       for (const [name] of objects)
         expect(valid.has(name.includes('.') ? name : 'prop.town.' + name)).toBe(true);
       expect(objects.some(([, x]) => x < 6) && objects.some(([, x]) => x > 94)).toBe(true);
-      expect(objects.some(([, , y]) => y < 12) && objects.some(([, , y]) => y > 90)).toBe(true);
+      expect(objects.some(([, , y]) => y < (indoorScenes[theme] ? 24 : 12)) &&
+        objects.some(([, , y]) => y > (indoorScenes[theme] ? 80 : 90))).toBe(true);
     }
   });
 });

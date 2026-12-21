@@ -1,4 +1,5 @@
 import { materialAt } from './plans';
+import { indoorScenes } from './indoor';
 // x, baseline and width are percentages of the scene. The lawn remains clear for touch targets.
 export type Piece = [string, number, number, number];
 export const designs: { sky: string; ground: string; path: string; pieces: Piece[] }[] = [
@@ -971,6 +972,8 @@ const widthLimit: Record<string, number> = {
   catch: 2.4,
 };
 export function propsFor(theme: number) {
+  const indoor = indoorScenes[theme];
+  if (indoor) return [...indoor.pieces, ...indoor.edge].sort((a, b) => a[2] - b[2]);
   const depth = ([name, , base]: Piece) => (name === 'hoops' || name === 'soccer' ? 0 : base);
   const base = designs[theme]!.pieces.map(
     ([id, x, y, w]): Piece => [id, x, y, y < 26 || y > 90 || id === 'hoops' ? w : w * 0.68],

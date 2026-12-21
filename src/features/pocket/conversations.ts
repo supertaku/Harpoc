@@ -39,7 +39,16 @@ const protests = [
   ['😯 Wet paint!', '🙈 My masterpiece!'],
   ['😴 Five more mins…', '🥱 Nap in progress!'],
 ] as const;
-export const protest = (id: number, turn: number) => protests[id % protests.length]![turn % 2]!;
+const funnyProtests = [
+  'My legs! My LEGS!', 'This is kidnapping!', 'I am not luggage!', 'My hair looked perfect!',
+  'I left the stove on!', 'Wrong Uber!', 'Tell my cat I love her!', 'I have rights!',
+];
+export function protest(id: number, turn: number) {
+  const phrase = turn % 4;
+  if (phrase === 0) return 'AAAAAAA!';
+  if (phrase === 3) return funnyProtests[id % funnyProtests.length]!;
+  return protests[id % protests.length]![phrase - 1]!;
+}
 
 // One short ambient line, then at least six seconds of nonverbal activity.
 // Keep the speaker and wording stable even when the crowd changes order.

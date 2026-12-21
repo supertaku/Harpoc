@@ -15,6 +15,7 @@ export function useTravel(
   paused: boolean,
   enter: React.RefObject<Direction | undefined>,
   onGo: (d: Direction) => void,
+  available: (d: Direction) => boolean,
 ) {
   const still = useContext(Still);
   const [arrival] = useState(enter.current);
@@ -34,7 +35,7 @@ export function useTravel(
   function track(delta: Vector2) {
     if (committed.current || paused) return;
     const intent = edgeIntent(delta, active.current);
-    if (!intent) {
+    if (!intent || !available(intent.dir)) {
       withdrawn.current =
         Math.max(Math.abs(delta.x), Math.abs(delta.y)) >= 32
           ? (active.current?.dir ?? withdrawn.current)

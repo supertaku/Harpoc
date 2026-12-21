@@ -6,5 +6,15 @@ group = 'expo.modules.harpocfeedback'
 version = '1.0.0'
 android {
   namespace "expo.modules.harpocfeedback"
-  defaultConfig { versionCode 1; versionName '1.0.0' }
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+}
+
+dependencies {
+  implementation 'net.zetetic:sqlcipher-android:4.22.0'
+  implementation 'androidx.sqlite:sqlite:2.7.0'
+  implementation 'androidx.credentials:credentials:1.6.0'
 }

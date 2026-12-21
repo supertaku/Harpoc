@@ -17,6 +17,7 @@ import { useEffectAt } from './Sakuga';
 import { nearestCell, walkingMap } from './routes';
 import type { Crowd } from './useRoam';
 import { footprints, ground, exitAt } from './geography';
+import { ExitDropZone, isExitDrop } from './Exits';
 
 const spots = [
   [0.21, 0.41],
@@ -43,9 +44,9 @@ type Props = {
   follow?: number;
   blocked: Record<number, number>;
   paused: boolean;
+  canTravel: boolean;
   positions: Record<number, Vector2>;
-  claimed: ReadonlySet<number>;
-  onVisitor: (sprite: number) => void;
+  onExit: (f: Friend) => void;
   onTap: (f: Friend) => void;
   onMove: (friend: Friend, p: Vector2, dir?: Direction) => void;
   onGo: (dir: Direction) => void;
@@ -67,8 +68,8 @@ export function PocketWorld({
   paused,
   positions,
   onTap,
-  claimed,
-  onVisitor,
+  onExit,
+  canTravel,
   onMove,
   onGo,
   onSearch,
@@ -95,7 +96,7 @@ export function PocketWorld({
   const origin = useRef({ x: 0, y: 0 });
   const pinch = useRef<ReturnType<typeof pinchStart> | undefined>(undefined);
   const emit = useEffectAt();
-  const travel = useTravel(w, h, paused, enter, onGo);
+  const travel = useTravel(w, h, paused || !canTravel, enter, onGo, (d) => !!labels[d]);
   const map = useMemo(() => walkingMap(theme), [theme]);
   const [crowd] = useState<Crowd>(() => new Map());
   const [dragging, setDragging] = useState<number>();
@@ -116,8 +117,6 @@ export function PocketWorld({
   useEffect(() => {
     if (quietHours || summon !== undefined) setTalk(undefined);
   }, [quietHours, summon]);
-  const targets = useRef<{ x: number; y: number; sprite: number }[]>([]);
-  const touch = useRef<Vector2 | undefined>(undefined);
   const points = friends.map((f, i) => {
     const [x, y] = spots[i]!;
     if (f.id === summon && !blocked[f.id]) return { x: 0.5, y: 0.51 };
@@ -161,15 +160,12 @@ export function PocketWorld({
       onResponderGrant={(e) => {
         const { pageX, pageY } = e.nativeEvent;
         travel.reset();
-        touch.current = { x: pageX, y: pageY };
         origin.current = { x: pageX - current.current.x, y: pageY - current.current.y };
         beginPinch(e);
       }}
       onResponderStart={beginPinch}
       onResponderMove={(e) => {
         const { touches, pageX, pageY } = e.nativeEvent;
-        if (touch.current && Math.hypot(pageX - touch.current.x, pageY - touch.current.y) > 9)
-          touch.current = undefined;
         if (touches.length >= 2) {
           beginPinch(e);
           const [a, b] = touches;
@@ -207,22 +203,6 @@ export function PocketWorld({
             );
           return;
         }
-        if (touch.current && !paused) {
-          const { x, y } = touch.current;
-          let best = Math.max(21, spriteSize * zoom.current * 0.46),
-            found: number | undefined;
-          for (const npc of targets.current) {
-            const distance = Math.hypot(
-              x - current.current.x - npc.x * zoom.current,
-              y - current.current.y - npc.y * zoom.current,
-            );
-            if (distance < best) {
-              best = distance;
-              found = npc.sprite;
-            }
-          }
-          if (found !== undefined) onVisitor(found);
-        }
       }}
     >
       <Animated.View style={[StyleSheet.absoluteFill, travel.style]}>
@@ -248,21 +228,14 @@ export function PocketWorld({
           </View>
           <CloseUp.Provider value={closeUp}>
             <Visitors
-              arriving={summon !== undefined}
-              quiet={quietHours || paused || dragging !== undefined || !!talk || summon !== undefined}
-              targets={targets}
-              claimed={claimed}
               size={spriteSize}
               theme={theme}
               width={width}
               height={height}
               map={map}
-              camera={current}
-              zoom={zoom}
               paused={paused}
-              crowd={crowd}
             />
-            {doors.map(([d, x, y, arrow]) => (
+            {canTravel && doors.filter(([d]) => labels[d]).map(([d, x, y, arrow]) => (
               <Pressable
                 key={d}
                 accessibilityRole="button"
@@ -337,9 +310,13 @@ export function PocketWorld({
                     : reaction(talk, friend.id)?.split(quietHours ? ' ' : '\n')[0]
                 }
                 peer={talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point}
-                onDrop={(p) => {
+                onDrop={(p, finger) => {
+                  if (isExitDrop(finger, w, h)) {
+                    onExit(friend);
+                    return;
+                  }
                   const dir = exitAt(p);
-                  if (dir) {
+                  if (dir && canTravel && labels[dir]) {
                     onMove(friend, p, dir);
                     return;
                   }
@@ -366,6 +343,7 @@ export function PocketWorld({
       {travel.pending && (
         <EdgePreview key={travel.pending.since} request={travel.pending} name={labels[travel.pending.dir]} />
       )}
+      {dragging !== undefined && !paused && <ExitDropZone />}
     </View>
   );
 }

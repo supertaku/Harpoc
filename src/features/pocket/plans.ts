@@ -1,6 +1,7 @@
 // Coordinates are percentages of the whole district. At the default camera the
 // visible square in this coordinate system spans roughly 30..70 on both axes.
 export type Point = [number, number];
+import { indoorScenes } from './indoor';
 export type Material =
   | 'path'
   | 'road'
@@ -313,6 +314,18 @@ export const plans: Strip[][] = [
     glass(4, [34, 50], [66, 50]),
   ],
 ];
+
+// Indoor flooring spans the whole room, with the rugs marking additional gathering areas.
+for (const [index, scene] of Object.entries(indoorScenes)) {
+  if (!scene) continue;
+  plans[Number(index)] = [
+    slab('wood', [0, 19], [100, 19], [100, 90], [0, 90]),
+    ...scene.rugs.map(([, x, y, width]) => slab('path',
+      [x - width / 2, y - width * 0.3], [x + width / 2, y - width * 0.3],
+      [x + width / 2, y], [x - width / 2, y],
+    )),
+  ];
+}
 
 export function pathData(strip: Strip, width: number, height: number) {
   return (

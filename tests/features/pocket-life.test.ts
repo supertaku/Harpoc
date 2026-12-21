@@ -7,10 +7,12 @@ import { nearHome, nearestCell, walkingMap, planWalk } from '../../src/features/
 import { pedestrianLanes, passerAt, animalLanes } from '../../src/features/pocket/locals';
 import { reaction, protest } from '../../src/features/pocket/conversations';
 import { passers, plaza } from '../../src/features/pocket/plaza';
-import { sample } from '../../src/features/pocket/model';
+import { sample, templates } from '../../src/features/pocket/model';
 import { materialAt, plans, pathData } from '../../src/features/pocket/plans';
 import { propsFor } from '../../src/features/pocket/scenery';
 import { buildingDoors, doorFrame } from '../../src/features/pocket/doors';
+import { indoorScenes, isIndoor } from '../../src/features/pocket/indoor';
+import { findPath } from '../../src/engine/pathfinding/navigationGrid';
 
 describe('Pocket camera', () => {
   const viewport = { width: 390, height: 840 };
@@ -43,10 +45,10 @@ describe('Pocket camera', () => {
 });
 
 describe('Pocket landmarks and roaming', () => {
-  it('draws thirteen distinct street plans at full and thumbnail sizes', () => {
+  it('draws distinct scene plans at full and thumbnail sizes', () => {
     for (const width of [100, 600]) {
       const shapes = plans.map((plan) => plan.map((s) => pathData(s, width, width * 2)).join(' '));
-      expect(new Set(shapes).size).toBe(13);
+      expect(new Set(shapes).size).toBe(templates.length);
     }
     expect(materialAt(5, 0.63, 0.43)).toBe('wood');
     expect(materialAt(5, 0.68, 0.43)).toBe('water');
@@ -105,7 +107,7 @@ describe('Pocket landmarks and roaming', () => {
   });
   it('uses an authored animated door in every district and keeps every frame inside the selected sheet', () => {
     for (const theme of footprints.keys())
-      expect(propsFor(theme).some(([name]) => buildingDoors[name])).toBe(true);
+      expect(propsFor(theme).some(([name]) => isIndoor(theme) ? name === 'interior.door.entry.wood' : !!buildingDoors[name])).toBe(true);
     for (const doors of Object.values(buildingDoors)) {
       for (const door of doors) {
         const asset = selection.assets.find((entry) => entry.id === door.sheet);
@@ -118,6 +120,23 @@ describe('Pocket landmarks and roaming', () => {
       }
     }
   });
+  it('connects the indoor entrances around furniture and keeps diners seated beside the tables', () => {
+    for (const [key, scene] of Object.entries(indoorScenes)) {
+      if (!scene) continue;
+      expect(ids.has('terrain.indoor.floor.' + scene.floor)).toBe(true);
+      expect(ids.has('terrain.indoor.wall.' + scene.wall)).toBe(true);
+      for (const [name] of [...scene.rugs, ...(scene.food ?? [])]) expect(ids.has(name)).toBe(true);
+      const map = walkingMap(Number(key));
+      const center = nearestCell(map, { x: 0.5, y: 0.53 });
+      for (const point of [{ x: 0.5, y: 0.25 }, { x: 0.5, y: 0.82 }, { x: 0.05, y: 0.5 }, { x: 0.95, y: 0.5 }]) {
+        expect(findPath(map.grid, center, nearestCell(map, point))?.length).toBeGreaterThan(0);
+      }
+      for (const { x, y, direction } of scene.diners ?? []) {
+        expect(scene.pieces).toContainEqual(['furniture.indoor.chair.' + direction, x, y - 0.45, 3.1]);
+      }
+    }
+    expect(indoorScenes[9]?.diners?.length).toBeGreaterThan(6);
+  });
 });
 
 describe('Public plaza and conversations', () => {
@@ -126,18 +145,20 @@ describe('Public plaza and conversations', () => {
     for (const [name] of plaza) expect(ids.has(name.includes('.') ? name : 'prop.town.' + name)).toBe(true);
     expect(ids.has('environment.dialogue.sheet')).toBe(true);
     expect(ids.has('environment.emotes.sheet')).toBe(true);
-    expect(passers.length).toBeGreaterThanOrEqual(40);
+    expect(passers.length).toBeGreaterThanOrEqual(10);
+    expect(passers.length).toBeLessThanOrEqual(20);
     for (const [x, y, span] of passers) {
       expect(Math.min(x, x + span)).toBeGreaterThan(0);
       expect(Math.max(x, x + span)).toBeLessThan(100);
       expect(y > 0 && y < 100).toBe(true);
     }
   });
-  it('gives each seeded resident two distinct, repeatable pickup responses', () => {
-    expect(new Set(sample.map((f) => protest(f.id, 0))).size).toBe(sample.length);
+  it('cycles through a scream and distinct, repeatable pickup responses', () => {
+    expect(new Set(sample.map((f) => protest(f.id, 1))).size).toBe(sample.length);
     for (const f of sample) {
-      expect(protest(f.id, 1)).not.toBe(protest(f.id, 0));
-      expect(protest(f.id, 2)).toBe(protest(f.id, 0));
+      expect(protest(f.id, 0)).toBe('AAAAAAA!');
+      expect(protest(f.id, 2)).not.toBe(protest(f.id, 1));
+      expect(protest(f.id, 4)).toBe(protest(f.id, 0));
     }
   });
   it('trades speaking roles and never gives bystanders a line', () => {

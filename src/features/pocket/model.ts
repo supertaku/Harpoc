@@ -2,6 +2,7 @@ import type { Direction } from '../../contracts/world';
 import type { Appearance } from '../../contracts/appearance';
 
 export function neighbor(room: number, direction: Direction, count: number) {
+  if (count <= 1) return 0;
   const column = room % 3;
   const row = Math.floor(room / 3);
   const rows = Math.ceil((count - column) / 3);
@@ -30,15 +31,24 @@ export const templates = [
   { name: 'Sunset pier', mark: '🏝️', tint: '#9BECE7' },
   { name: 'Market day', mark: '🍋', tint: '#FFDAA1' },
   { name: 'Pine camp', mark: '⛺', tint: '#B9DEC7' },
-  { name: 'Campus', mark: '🎓', tint: '#C3DCFD' },
-  { name: 'Sugar lane', mark: '🍦', tint: '#FFCEE0' },
+  { name: 'Library', mark: '📚', tint: '#E9D1AE' },
+  { name: 'Café', mark: '🍽️', tint: '#FFCEE0' },
   { name: 'Mushroom wood', mark: '🍄', tint: '#E9CCFF' },
   { name: 'Rescue bay', mark: '🚒', tint: '#FFBEA8' },
   { name: 'Moonlit sanctuary', mark: '🔐', tint: '#C6B7EC' },
+  { name: 'Office', mark: '💼', tint: '#D0DFED' },
+  { name: 'Cozy home', mark: '🏠', tint: '#F2D6A8' },
+  { name: 'Music studio', mark: '🎹', tint: '#DBCBF2' },
+  { name: 'Museum', mark: '🏛️', tint: '#EDDAA9' },
 ];
 
 export type Space = { name: string; theme: number };
 export const spaces: Space[] = [
+  { name: 'Home', theme: 14 },
+];
+
+// Legacy fictional fixture, used only by explicitly requested sample sessions and tests.
+export const sampleSpaces: Space[] = [
   { name: 'Everyday', theme: 0 },
   { name: 'Banking', theme: 1 },
   { name: 'Apps & mail', theme: 2 },
@@ -73,6 +83,8 @@ export type Friend = {
   look?: Appearance;
   // Public identity only. The note body stays in the session.
   note?: boolean;
+  // An unassigned character carries neither a login nor a note.
+  empty?: boolean;
   originRoom?: number;
   originSprite?: number;
 };
@@ -100,7 +112,7 @@ export const sample: Friend[] = [
 export function search(all: Friend[], rooms: Space[], query: string) {
   const terms = query.trim().toLowerCase().split(/\s+/);
   return all.filter((friend) => {
-    const haystack = [friend.identity, friend.name, rooms[friend.space]?.name, 'Everyday']
+    const haystack = [friend.identity, friend.name, rooms[friend.space]?.name]
       .join(' ')
       .toLowerCase();
     return terms.every((term) => haystack.includes(term));
@@ -108,12 +120,12 @@ export function search(all: Friend[], rooms: Space[], query: string) {
 }
 
 export function members(all: Friend[], index: number) {
-  return index === 0 ? all : all.filter((item) => item.space === index);
+  return all.filter((item) => item.space === index);
 }
 
 export const capacity = 6;
-export function locate(all: Friend[], friend: Friend, current: number) {
-  const room = current === 0 ? 0 : friend.space;
+export function locate(all: Friend[], friend: Friend, _current: number) {
+  const room = friend.space;
   const list = members(all, room);
   return { room, page: Math.floor(list.findIndex((f) => f.id === friend.id) / capacity) };
 }

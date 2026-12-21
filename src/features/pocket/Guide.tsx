@@ -31,14 +31,14 @@ const pages = [
   },
   {
     title: 'A hand signing in',
-    copy: 'Choose Harpoc for autofill and link a login to an app. When you sign in, your character will pop up and ask to fill it.',
+    copy: 'Pick Harpoc for autofill and link your login to an app. When I peek in, verify it’s you and choose a character to fill it.',
     art: require('../../../assets/pocket/pip-fill.png'),
     icon: 'done',
     tint: mint,
   },
 ] as const;
 
-const visited = () => new File(Paths.document, 'pip-tour-v1');
+const visited = () => new File(Paths.document, 'pip-tour-owl-v2');
 export function firstVisit() {
   try {
     return !visited().exists;

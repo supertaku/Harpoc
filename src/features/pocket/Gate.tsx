@@ -27,13 +27,19 @@ import * as SecureStore from 'expo-secure-store';
 import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
 import { SymbolPad } from './SymbolPad';
 import { DemoSession } from '../demo/session';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { Home } from './Home';
-import { sample } from './model';
 import { Button, Still, cream, honey, ink, ui } from './kit';
 import { Speech, Emote } from './Speech';
 import { LockTown } from './LockTown';
 
 const evaluation = !!Constants.expoConfig?.extra?.harpocEvaluation;
+type VaultMode = 'off' | 'unsupported' | 'create' | 'open';
+const vault = requireOptionalNativeModule<{
+  vaultMode?(): VaultMode;
+  openVault(setup: boolean, recovery: boolean): Promise<{ token: string; payload: string } | null>;
+  closeVault(token: string): void;
+}>('HarpocFeedback');
 
 const key = 'harpoc.evaluation.lock.v1';
 const store = {
@@ -45,12 +51,16 @@ async function biometricsAvailable() {
 }
 
 function Lock({
+  mode,
+  recover,
   unlock,
   busy,
   hint,
   biometric,
   guide,
 }: {
+  mode: VaultMode;
+  recover: () => void;
   unlock: () => void;
   busy: boolean;
   hint: string;
@@ -71,6 +81,9 @@ function Lock({
     if (hint) set(0);
   }, [hint]);
   const lines = [
+    mode === 'create' ? 'Tap the lock to start your vault.' :
+    mode === 'unsupported' ? 'Your vault needs Android 12 or newer.' :
+    mode === 'off' && evaluation && Platform.OS === 'android' ? 'Temporary visit only. Android 12+ saves logins.' :
     biometric ? 'Tap the fingerprint to come in.' : 'Your four digits, please.',
     'I’m Pip. I know things.',
     'Looking for an app? Try searching by email.',
@@ -80,6 +93,13 @@ function Lock({
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
+      {mode === 'open' && (
+        <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
+          <Button label="Use master password" onPress={recover} disabled={busy}>
+            <Text style={[ui.sub, { paddingHorizontal: 10 }]}>Use master password</Text>
+          </Button>
+        </View>
+      )}
       <View style={{ position: 'absolute', right: 14, bottom: safe.bottom + 18 }}>
         <Button icon="guide" label="Replay Pip’s guide" onPress={guide} disabled={busy} />
       </View>
@@ -151,7 +171,7 @@ function Lock({
         </Pressable>
         <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button
-            label={biometric ? 'Unlock with biometrics' : 'Enter passcode'}
+            label={mode === 'create' ? 'Create private vault' : biometric ? 'Unlock with biometrics' : 'Enter passcode'}
             icon={biometric ? 'fingerprint' : 'lock'}
             big
             tint={honey}
@@ -165,6 +185,7 @@ function Lock({
 }
 
 export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }> }) {
+  const [mode, setMode] = useState<VaultMode>(() => vault?.vaultMode?.() ?? 'off');
   const [ready, error] = useFonts({
     Pixel: require('@expo-google-fonts/pixelify-sans/700Bold/PixelifySans_700Bold.ttf'),
     Round: require('@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf'),
@@ -198,7 +219,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   }, []);
   const [hint, say] = useState('');
   useEffect(() => {
-    if (session || !evaluation) return;
+    if (session || !evaluation || mode !== 'off') return;
     let live = true;
     async function restore() {
       const saved = readLock(store);
@@ -211,7 +232,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     return () => {
       live = false;
     };
-  }, [session]);
+  }, [session, mode]);
   const lock = useCallback(() => {
     active.current?.clear();
     active.current = undefined;
@@ -236,7 +257,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       }
       clearTimeout(timer);
       timer = undefined;
-      if (!away.resume(Date.now())) lock();
+      if (!away.resume(Date.now()) || (active.current?.persistent && !active.current.active)) lock();
       else active.current?.setAutofillBackground(false);
       cover(false);
     });
@@ -259,7 +280,8 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     if (AppState.currentState !== 'active') return;
     closePad();
     play('enter');
-    active.current = new DemoSession(sample.map((item) => item.id));
+    active.current = new DemoSession([]);
+    active.current.addEmptyResidents(0, 3);
     active.current.activateAutofill();
     set(active.current);
     say('');
@@ -340,6 +362,39 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       wait(false);
     }
   }
+  async function unlockVault(recovery = false) {
+    if (busy || !vault || mode === 'unsupported') return;
+    wait(true);
+    say('Opening your vault…');
+    let token: string | undefined;
+    try {
+      const result = await vault.openVault(mode === 'create', recovery);
+      if (!result) throw new Error();
+      token = result.token;
+      if (AppState.currentState !== 'active') throw new Error('App inactive');
+      const next = DemoSession.fromVault(result.token, result.payload);
+      next.activateAutofill();
+      active.current = next;
+      set(next);
+      say('');
+      play('enter');
+    } catch (error) {
+      if (token) vault.closeVault(token);
+      if (token) {
+        // Only fixed, non-sensitive reasons. Never render parser exceptions or payloads.
+        const causes = ['App inactive', 'Protected vault locked', 'Protected vault unavailable', 'Invalid resident ID', 'Invalid resident properties', 'Invalid resident name',
+          'Invalid blank resident', 'Invalid resident identity', 'Invalid resident badge', 'Invalid resident type',
+          'Invalid resident space', 'Invalid resident sprite', 'Invalid resident marker', 'Invalid resident origin', 'Invalid resident outfit',
+          'Invalid vault record', 'Invalid vault rooms', 'Invalid vault binding', 'Incomplete vault records',
+          'Invalid vault identifier counter', 'Invalid vault data', 'Could not initialize protected Home'];
+        const cause = error instanceof Error && causes.includes(error.message) ? error.message : 'Couldn’t read vault';
+        say(cause + '. No changes made.');
+      } else say(mode === 'create' ? 'Still locked. Check your phone lock and try again.' : 'Still locked. Try again or use your master password.');
+    } finally {
+      setMode(vault.vaultMode?.() ?? 'unsupported');
+      wait(false);
+    }
+  }
   if (!ready && !error) return <Launch />;
   return (
     <Still.Provider value={still}>
@@ -350,11 +405,13 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
               <Guide close={dismissGuide} />
             ) : !session ? (
               <Lock
+                mode={mode}
+                recover={() => void unlockVault(true)}
                 busy={busy}
                 hint={hint}
-                unlock={() => void unlock()}
+                unlock={() => mode === 'off' ? void unlock() : void unlockVault()}
                 guide={() => showGuide(true)}
-                biometric={!evaluation || method === 'biometrics'}
+                biometric={mode === 'open' || !evaluation || method === 'biometrics'}
               />
             ) : (
               <>
@@ -362,7 +419,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                   <Home
                     session={session}
                     method={method}
-                    switchMethod={evaluation ? switchMethod : undefined}
+                    switchMethod={evaluation && !session.persistent ? switchMethod : undefined}
                     lock={lock}
                     town={() => explore(true)}
                     hidden={town || covered}

@@ -6,6 +6,7 @@ import {
   search,
   spaces,
   sample,
+  sampleSpaces,
   members,
   locate,
 } from '../../src/features/pocket/model';
@@ -40,7 +41,7 @@ describe('Pip’s fictional session', () => {
 describe('Pocket scenes', () => {
   it('keeps landings on land and all four approaches clear in each scene', () => {
     const paths = footprints.map((_, theme) => shoreline(theme, 400, 850));
-    expect(new Set(paths).size).toBe(13);
+    expect(new Set(paths).size).toBe(templates.length);
     footprints.forEach((_, theme) => {
       for (let i = 0; i <= 100; i++) {
         const { left, right } = banks(theme, i / 100);
@@ -55,11 +56,10 @@ describe('Pocket scenes', () => {
       expect(banks(theme, 0.5)).toEqual({ left: 0, right: 1 });
     });
   });
-  it('has 13 distinct footprints spanning three phone screens on each axis', () => {
-    expect(templates).toHaveLength(13);
-    expect(footprints).toHaveLength(13);
-    expect(spaces[12]).toEqual({ name: 'Deepest secrets', theme: 12 });
-    expect(new Set(footprints.map((f) => f.join(','))).size).toBe(13);
+  it('has one fresh Home and a distinct footprint for each available template', () => {
+    expect(footprints).toHaveLength(templates.length);
+    expect(spaces).toEqual([{ name: 'Home', theme: 14 }]);
+    expect(new Set(footprints.map((f) => f.join(','))).size).toBe(templates.length);
     footprints.forEach(([w, h], i) => {
       expect(w === 3 && h === 3).toBe(true);
       for (const dir of ['north', 'east', 'south', 'west'] as const) {
@@ -80,12 +80,15 @@ describe('Pocket scenes', () => {
       }
     }
   });
+  it('keeps a single starting room within the available space', () => {
+    for (const dir of ['north', 'east', 'south', 'west'] as const) expect(neighbor(0, dir, 1)).toBe(0);
+  });
   it('searches across identities and locates the right page without cloning residents', () => {
-    expect(search(sample, spaces, 'bank')).toHaveLength(3);
-    expect(search(sample, spaces, ' STUDIO@ gmail ')).toEqual([sample[5]]);
-    expect(search(sample, spaces, 'piko@').length).toBeGreaterThan(3);
-    expect(locate(sample, sample[14]!, 0)).toEqual({ room: 0, page: 2 });
+    expect(search(sample, sampleSpaces, 'bank')).toHaveLength(3);
+    expect(search(sample, sampleSpaces, ' STUDIO@ gmail ')).toEqual([sample[5]]);
+    expect(search(sample, sampleSpaces, 'piko@').length).toBeGreaterThan(3);
+    expect(locate(sample, sample[14]!, 0)).toEqual({ room: 11, page: 0 });
     expect(locate(sample, sample[14]!, 1)).toEqual({ room: 11, page: 0 });
-    expect(members(sample, 0)).toHaveLength(sample.length);
+    expect(members(sample, 0)).toHaveLength(0);
   });
 });

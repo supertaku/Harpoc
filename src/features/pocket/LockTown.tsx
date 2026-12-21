@@ -33,7 +33,7 @@ function StreetLife({ width, height }: Size) {
     (32 * Math.max(1, Math.round((Math.min(width * 0.093, height * 0.044) * density) / 32))) / density;
   const round = Math.floor(frame / 49);
   const moment = frame % 49;
-  const pair = [9, 23, 1, 20][round % 4]!;
+  const pair = [6, 15, 1, 13][round % 4]!;
   return (
     <>
       {passers.map(([x, y, span], i) => {
@@ -44,7 +44,7 @@ function StreetLife({ width, height }: Size) {
         const t = Math.min(1, (time % half) / steps);
         const moving = !still && !!span && t < 1;
         const pos = x + span * (returning ? 1 - t : t);
-        const east = span ? span > 0 !== returning : [1, 9, 14, 20, 23].includes(i);
+        const east = span ? span > 0 !== returning : [1, 6, 9, 13, 15].includes(i);
         return (
           <View
             key={i}

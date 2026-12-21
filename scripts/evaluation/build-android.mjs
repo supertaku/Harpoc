@@ -270,7 +270,7 @@ resource("drawable", "harpoc_launch.xml", `<layer-list xmlns:android="http://sch
   <item android:gravity="center" android:width="192dp" android:height="192dp" android:drawable="@mipmap/ic_launcher_foreground"/>
 </layer-list>`);
 resource("values", "harpoc.xml", `<resources>
-  <string name="app_name">Harpoc</string>
+  <string name="app_name">${process.env.HARPOC_VAULT_TEST === '1' ? 'Harpoc Vault Lab' : 'Harpoc'}</string>
   <color name="splashscreen_background">${launcher.backgroundColor}</color>
   <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
@@ -288,6 +288,23 @@ resource("values-v31", "harpoc.xml", `<resources>
   </style>
 </resources>`);
 
+// Both variants are offline. Only the isolated laboratory APK includes a probe activity.
+const lab = process.env.HARPOC_VAULT_TEST === '1';
+writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml'),
+  `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove"/>
+    <application>
+      ${lab ? '<activity android:name="expo.modules.harpocfeedback.VaultCheckActivity" android:exported="true" android:permission="android.permission.DUMP"/>' : ''}
+      <activity android:name=".MainActivity">
+        <intent-filter tools:node="removeAll"/>
+        <intent-filter>
+          <action android:name="android.intent.action.MAIN"/>
+          <category android:name="android.intent.category.LAUNCHER"/>
+        </intent-filter>
+      </activity>
+    </application>
+  </manifest>`);
 // Auto mode reuses a validated prepared pack and safely disables Premium when
 // private sources are absent, instead of rewriting this checkout's ignored PNGs.
 runNode(["--experimental-strip-types", assetPipeline, "prepare", "--mode=auto"]);

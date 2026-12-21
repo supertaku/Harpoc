@@ -17,49 +17,57 @@ function sprite(frame) {
   ellipse(x+10,y-5,5,5,'outline');ellipse(x+10,y-5,4,4,'gold');rect(x+8,y-7,2,2,'shine');
   ellipse(x+13,y-10,3,1,'leaf');
  }
- function lens(x,y){
-  ellipse(x,y,7,5,'glass');rect(x-7,y-5,15,5,'glass');
-  rect(x-4,y-3,3,2,'glint');rect(x-5,y-1,2,2,'glint');
+ const walking = frame >= 3;
+ const step = walking ? frame - 3 : 0;
+ const bob = walking ? [0,2,0,2][step] : 0;
+ const shift = walking ? 3 : 0;
+ const stride = walking ? [-3,0,3,0][step] : 0;
+ for (const [x,dir] of [[18,1],[36,-1]]) {
+  const fx = x + stride * dir;
+  const fy = 57 - (stride * dir < 0 ? 3 : 0);
+  oval(fx + 5, fy, 7, 4, 'outline','gold');
+  rect(fx+4,fy,1,2,'shadow');rect(fx+7,fy,1,2,'shadow');
  }
- if(frame<3){
-  // Pear-shaped body, tiny rounded ears and broad, square muzzle.
-  oval(32,46,20,16,'outline','mid');ellipse(32,43,17,13,'fur');
-  oval(20,18,6,7,'outline','shadow');ellipse(20,17,3,4,'mid');
-  oval(44,18,6,7,'outline','shadow');ellipse(44,17,3,4,'mid');
-  oval(32,29,21,17,'outline','fur');ellipse(29,24,16,10,'light');
-  ellipse(19,33,3,2,'blush');ellipse(45,33,3,2,'blush');
-  if(frame===1){rect(20,27,5,2,'dark');rect(39,27,5,2,'dark')}
-  else {rect(21,25,4,5,'dark');rect(39,25,4,5,'dark');dot(22,25,'cream');dot(40,25,'cream')}
-  oval(32,35,11,7,'outline','light');ellipse(32,36,8,5,'cream');
-  rect(27,33,3,2,'dark');rect(34,33,3,2,'dark');
-  if(frame===2){ellipse(32,39,3,3,'dark');rect(31,40,3,1,'blush')}else {rect(31,37,2,2,'shadow');rect(29,39,6,1,'shadow')}
-  // Paws hold a tiny locked keepsake.
-  rect(23,46,18,13,'outline');rect(25,47,14,10,'gold');rect(27,48,10,2,'shine');
-  ellipse(32,51,2,2,'dark');rect(31,52,2,3,'dark');
-  oval(21,49,5,6,'outline','fur');oval(43,49,5,6,'outline','fur');
-  rect(17,58,10,3,'outline');rect(37,58,10,3,'outline');
-  fedora(32,18);rect(13,23,38,3,'glass');lens(22,27);lens(42,27);
-  if(frame===1){rect(22,24,4,1,'cream');rect(42,24,4,1,'cream')}
-  rect(25,47,14,10,'felt');rect(26,47,12,2,'brim');rect(25,51,14,2,'gold');
-  ellipse(32,52,4,4,'gold');ellipse(32,51,1,1,'glass');rect(31,52,2,2,'glass');
- } else {
-  const beat=frame-3, bob=beat%2, stride=[-3,0,3,0][beat];
-  for(const [x,s] of [[18,1],[26,-1],[40,-1],[47,1]]){let xx=x+stride*s;rect(xx,49+bob,7,10,'outline');rect(xx+1,49+bob,5,7,'shadow');rect(xx-1,57+bob,8,3,'outline')}
-  oval(31,39+bob,23,15,'outline','mid');ellipse(28,35+bob,19,10,'fur');ellipse(21,32+bob,9,4,'light');
-  oval(43,23+bob,5,6,'outline','shadow');ellipse(43,22+bob,2,3,'mid');
-  oval(47,32+bob,13,12,'outline','fur');ellipse(46,27+bob,9,6,'light');
-  oval(54,37+bob,8,6,'outline','light');ellipse(55,37+bob,5,3,'cream');rect(57,35+bob,3,2,'dark');
-  rect(49,29+bob,4,5,'dark');dot(50,29+bob,'cream');ellipse(49,36+bob,2,2,'blush');
-  oval(23,38+bob,14,14,'outline','coat');rect(11,42+bob,24,3,'band');
-  rect(22,42+bob,5,3,'gold');rect(15,30+bob,12,2,'shine');
-  fedora(41,21+bob);rect(37,26+bob,22,3,'glass');lens(52,30+bob);
+ oval(32,42+bob,19,16,'outline','coat');
+ ellipse(32,45+bob,11,10,'mid');
+ for (const dir of [-1,1]) {
+   const w = 32 + dir * (walking && step%2 ? 19 : 16);
+   oval(w,44+bob,7,9,'outline','shadow');
+   rect(w-3,42+bob,6,2,'fur');
  }
+ rect(16,49+bob,32,3,'band');rect(28+shift,48+bob,8,5,'gold');
+ rect(31+shift,49+bob,2,3,'band');
+ const y=30+bob;
+ for (const dir of [-1,1]) {
+  const ear=32+dir*20;
+  for(let i=0;i<14;i++) rect(ear-i,12+bob+i,i*2+1,1,'outline');
+ }
+ oval(32,y,24,16,'outline','shadow');
+ for(const dir of [-1,1]) {
+   const x=32+shift+dir*10;
+   ellipse(x,y+1,11,11,'cream');
+   ellipse(x,y+6,5,2,'blush');
+   ellipse(x,y-1,9,9,'glass');
+   ellipse(x,y-1,7,7,'cream');
+   if(frame===1){rect(x-4,y,9,2,'dark');rect(x-3,y-1,7,1,'dark')}
+   else {
+    ellipse(x+shift/3,y-1,6,6,'mid');ellipse(x+shift/3,y-2,5,5,'dark');
+    rect(x-3+shift/3,y-5,3,3,'shine');dot(x+2,y+1,'cream');
+   }
+ }
+ rect(29+shift,y-1,7,2,'glass');
+ for(let i=0;i<(frame===2?8:6);i++){
+  const r=Math.max(0,4-Math.floor(i*0.8));
+  rect(32+shift-r,y+2+i,r*2+1,1,i>4?'shadow':'gold');
+ }
+ rect(30+shift,y+3,4,1,'shine');
+ fedora(32+shift,18+bob);
  return p;
 }
 const sheet=new PNG({width:448,height:64});for(let i=0;i<7;i++) PNG.bitblt(sprite(i),sheet,0,0,64,64,i*64,0);
 fs.writeFileSync('assets/pocket/pip.png',PNG.sync.write(sheet));
 // Keep the portrait inside the Android launcher mask. Expo scales the foreground for each density.
-const portrait = PNG.sync.read(fs.readFileSync('assets/pocket/pip-secret.png'));
+const portrait = PNG.sync.read(fs.readFileSync('assets/pocket/pip-key.png'));
 const side = Math.ceil(Math.max(portrait.width, portrait.height) * 1.56);
 const logo = new PNG({width: side, height: side});
 PNG.bitblt(portrait, logo, 0, 0, portrait.width, portrait.height,

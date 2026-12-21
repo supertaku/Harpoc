@@ -1,13 +1,13 @@
 import { markers } from './model';
 import { isBadgeImage } from './badgeLibrary';
 import { GamePress as Pressable } from './Sakuga';
-import { View, Text, StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { AppState, View, Text, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { Image as Picture } from 'expo-image';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { Canvas, Path } from '@shopify/react-native-skia';
 import { Still } from './Sakuga';
 export { Still } from './Sakuga';
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 
 export const ink = '#47332B',
   cream = '#FFF9E8',
@@ -111,6 +111,23 @@ export function Field(props: TextInputProps) {
       {...props}
       style={[ui.field, props.style]}
     />
+  );
+}
+
+export function PasswordField(props: TextInputProps) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') setVisible(false);
+    });
+    return () => subscription.remove();
+  }, []);
+  return (
+    <View style={ui.row}>
+      <Field {...props} style={[ui.fill, props.style]} secureTextEntry={!visible} spellCheck={false} textContentType="none" />
+      <Button label={visible ? 'Hide password' : 'Show password'} icon={visible ? 'hidden' : 'eyes'}
+        onPress={() => setVisible(!visible)} />
+    </View>
   );
 }
 

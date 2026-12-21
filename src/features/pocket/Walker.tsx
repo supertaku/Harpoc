@@ -59,7 +59,7 @@ export function Walker({
   onTap: () => void;
   drag: boolean;
   setDragging: (id: number | undefined) => void;
-  onDrop: (p: Vector2, dir?: Direction) => void;
+  onDrop: (p: Vector2, finger: Vector2) => void;
   seconds: number;
   paused: boolean;
   centered: boolean;
@@ -110,8 +110,14 @@ export function Walker({
     quiet,
   );
   const walk = running || drag || !!roam.direction;
-  const bob = useFloat(!paused && !drag && !quiet, 1100 + friend.sprite * 100);
+  const bob = useFloat(!paused && !drag && !quiet, 1100 + (friend.sprite % 6) * 100);
   const screen = useWindowDimensions();
+  useEffect(() => {
+    if (!drag) return;
+    count(0);
+    const timer = setInterval(() => count((n) => n + 1), 1300);
+    return () => clearInterval(timer);
+  }, [drag]);
   useEffect(() => {
     if (still || paused) {
       pull.setValue(0);
@@ -128,7 +134,6 @@ export function Walker({
     });
     spring.start();
     if (!drag) return () => spring.stop();
-    count((n) => n + 1);
     const tug = (toValue: number) =>
       Animated.timing(kick, {
         toValue,
@@ -238,7 +243,7 @@ export function Walker({
       }
       const px = roam.agent.point.x + d.x / zoom.current / width,
         py = roam.agent.point.y + d.y / zoom.current / height;
-      onDrop({ x: px, y: py });
+      onDrop({ x: px, y: py }, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
     },
   };
   return (
@@ -308,17 +313,17 @@ export function Walker({
             💨 {seconds}s
           </Text>
         ) : drag ? (
-          <Speech text={protest(friend.id, Math.max(0, pickup - 1))} width={148} />
+          <Speech text={protest(friend.id, pickup)} width={148} />
         ) : chat?.includes(' ') ? (
           <Speech text={chat} width={114} />
         ) : chat ? (
           <Text style={{ fontSize: 21 }}>{chat}</Text>
-        ) : showBadges && separateHead ? (
+        ) : showBadges && !friend.empty && separateHead ? (
           <BadgeMarker marker={friend.marker} />
-        ) : showBadges ? (
+        ) : showBadges && !friend.empty ? (
           <Badge mark={friend.badge} marker={friend.marker} />
         ) : null}
-        {!chat && !drag && ((showBadges && !separateHead) || running) && (
+        {!chat && !drag && ((showBadges && !friend.empty && !separateHead) || running) && (
           <View
             style={{
               width: 8,

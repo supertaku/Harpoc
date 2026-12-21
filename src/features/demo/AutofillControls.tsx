@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, AppState, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import type { Friend } from '../pocket/model';
 import { residentPortrait } from '../pocket/Art';
-import { Button, cream, ink, mint, ui } from '../pocket/kit';
+import { Button, Field, cream, ink, mint, ui } from '../pocket/kit';
 import { nativeAutofill, type AutofillApp } from './autofill';
 import type { DemoSession } from './session';
 
@@ -32,7 +32,10 @@ export function AutofillSettings() {
 
 export function AutofillControls({ session, friend }: { session: DemoSession; friend: Friend }) {
   const [apps, showApps] = useState<AutofillApp[] | undefined>();
+  const [query, search] = useState('');
   const [, refresh] = useState(0);
+  const filter = query.trim().toLowerCase();
+  const matches = apps?.filter((app) => (app.label + ' ' + app.packageName).toLowerCase().includes(filter));
   const binding = session.autofillBinding(friend.id);
   if (!session.autofillAvailable || friend.note) return null;
   if (session.question(friend.id)) {
@@ -42,14 +45,16 @@ export function AutofillControls({ session, friend }: { session: DemoSession; fr
     showApps(undefined);
     Alert.alert(
       'Link this app?',
-      `${friend.name} will offer login details to ${app.label} (${app.packageName}) until Harpoc locks.`,
+      session.persistent
+        ? `Confirm this is the official app you intend to sign in to. Harpoc will save the link to ${app.label} (${app.packageName}) for future autofill.`
+        : `${friend.name} will offer login details to ${app.label} (${app.packageName}) until Harpoc locks.`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Link app',
           onPress: async () => {
             const portrait = await residentPortrait(friend).catch(() => '');
-            if (!session.autofillAvailable) return;
+            if (AppState.currentState !== 'active' || !session.autofillAvailable) return;
             if (session.bindAutofill(friend.id, friend.name, friend.identity, app, portrait))
               refresh((n) => n + 1);
             else
@@ -74,7 +79,10 @@ export function AutofillControls({ session, friend }: { session: DemoSession; fr
         <Button
           label={binding ? 'Change linked app' : 'Link app for autofill'}
           tint={mint}
-          onPress={() => showApps(session.autofillApps())}
+          onPress={() => {
+            search('');
+            showApps(session.autofillApps());
+          }}
         >
           <Text style={[ui.sub, { paddingHorizontal: 16 }]}>{binding ? 'Change app' : 'Link app'}</Text>
         </Button>
@@ -82,8 +90,8 @@ export function AutofillControls({ session, friend }: { session: DemoSession; fr
           <Button
             label="Unlink autofill app"
             onPress={() => {
-              session.unbindAutofill(friend.id);
-              refresh((n) => n + 1);
+              if (session.unbindAutofill(friend.id)) refresh((n) => n + 1);
+              else Alert.alert('Couldn’t unlink this app', 'Please try again while Harpoc is unlocked.');
             }}
           >
             <Text style={[ui.sub, { paddingHorizontal: 16 }]}>Unlink</Text>
@@ -106,9 +114,10 @@ export function AutofillControls({ session, friend }: { session: DemoSession; fr
             }}
           >
             <Text style={ui.title}>Choose an app</Text>
-            <Text style={ui.sub}>Check the package name before linking.</Text>
-            <ScrollView>
-              {apps?.map((app) => (
+            <Text style={ui.sub}>Check the package name and confirm that this is the real app for your account.</Text>
+            <Field placeholder="Search installed apps" value={query} onChangeText={search} spellCheck={false} />
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {matches?.map((app) => (
                 <Pressable
                   key={app.packageName}
                   accessibilityRole="button"
@@ -120,6 +129,7 @@ export function AutofillControls({ session, friend }: { session: DemoSession; fr
                 </Pressable>
               ))}
               {!apps?.length && <Text style={ui.sub}>No supported installed apps found.</Text>}
+              {!!apps?.length && !matches?.length && <Text style={ui.sub}>No matching apps.</Text>}
             </ScrollView>
             <Button label="Cancel linking app" onPress={() => showApps(undefined)}>
               <Text style={ui.sub}>Cancel</Text>
