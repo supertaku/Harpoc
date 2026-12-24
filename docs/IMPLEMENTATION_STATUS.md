@@ -1,233 +1,106 @@
 # Implementation status
 
-The attached Master Implementation Plan is the scope source. This file records implementation and verification evidence only. Harpoc is an Android evaluation build. Production signing and an independent security review remain open.
+What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-[Phase 3 implementation status](phase3/IMPLEMENTATION_STATUS.md) records the current Android toolchain, physical-device setup, and independent UI/UX evaluation evidence.
+**Today:** version 0.7.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
 
-The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
+## Clean-up after 0.7.0 — 2026-12-24
 
-## Android evaluation 0.7.0 — 2026-12-24
+No feature, saved data format or visible wording changed. No new APK was published.
 
-[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk) · [Video](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-video.mp4)
+- Removed the first community town. It had not been reachable since the smaller places replaced it. Its maps, simulation, renderer and search went with it, along with other unused code, six unused pictures and the unused `expo-sensors` package.
+- Split the largest files by purpose and moved repeated code into shared helpers. See [Architecture](ARCHITECTURE.md).
+- Rewrote the documents in plain language and removed finished task notes.
 
-Plan: working passwords, clear screens, and a livelier town. Specs are in `.scratch/working-passwords/`, `.scratch/sound-motion/` and `.scratch/promo-video/`. All device checks used made-up logins on a throwaway Android 14 emulator. The gate in ADR 0001 is unchanged: real logins wait for the owner's decision.
-
-- **Filling:** any screen that looks like a sign-in can offer "Fill with Harpoc". The first use in an app or site asks which login to use, and can remember it. Apps are rechecked by signing certificate. Website addresses are accepted only from known browsers over https and matched with a bundled public suffix list.
-- **Saving:** offers to save a new login or update a changed password. When Android blocks the save screen, a short message asks the person to open Harpoc.
-- **Everyday tools:** copy with a one-minute clear, a password maker, full editing, Recently deleted for 30 days.
-- **Saved format 2:** several apps and sites per login, a revision number that rejects outdated writes, and the same checks in Kotlin and TypeScript. Version 1 data opens and converts on the next save.
-- **Backup:** one locked file, checked before it reports success. A restore is read and checked in full before anything is replaced.
-- **Master password:** 12 or more characters for new setups, common ones refused. Older ones still open the vault. A wrong one says so and lets the person try again.
-- **Town:** six redesigned rooms, characters who sit and nap, sounds, and movement. Sounds and movement each have a switch, and Android's reduced motion setting is respected. A login saved for a café, trip or bookshop can offer to build its place.
-- **Pip:** rebuilt as a Blender model from code ([pip-model.py](../scripts/assets/pip-model.py), [pip_acts.py](../scripts/assets/pip_acts.py)), matched to his earlier portrait. One model makes his 16 animated acts, still pictures, launcher icons and 64px town sprite. The app plays the acts at 12 drawings a second; `PipView.kt` plays them on the fill and save screens. With movement off, each act shows one still drawing.
-
-Automatic checks: TypeScript passed. Jest: 56 suites, 521 tests passed, 1 skipped. Kotlin: 57 site rules, 71 shared vault samples, 22 master password rules, 15 backup files and 47 sign-in form cases passed. Asset validators passed for 126 placeholder, 126 alternate and 641 premium definitions.
-
-Checked on the emulator with the lab build:
-
-- Setup refused a weak password and a mismatch. A wrong master password left the vault locked and the right one opened it. Stopping the app during setup allowed setup again.
-- Filling a separate test app, remembering the choice, saving a new login, updating a changed one, search and copy all worked. A reused password became its own login and left the other one alone.
-- Stopping the app at three moments during a save lost nothing. A save slower than the approval window kept what was typed and worked on the second try. The vault also survived a sudden emulator shutdown.
-- After removing and resetting the phone lock, the fingerprint route stayed closed. Both the lock screen and the fill screen explained why and led to the master password. A login waiting to be saved was offered again after opening. A new phone key was then made, and filling and saving worked again.
-- Backup, restore, a master password change, Quiet Hours, sounds off and movement off worked. Opening panels no longer rebuilds the town: 0 rebuilds over three panels.
-- SQLCipher 4.22.0 reopened, rejected a wrong key and tampering, and left no plaintext markers.
-
-Not checked: filling websites in a current Chrome, real social and banking apps, and other phone brands. The emulator's Chrome is too old, and the owner's phone has no screen lock. There has been no outside security audit.
-
-Signed ARM64 APK, version code 9, 49,784,235 bytes, with the same v2 signer as 0.6.2. SHA-256 `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc`.
-
-## Android evaluation 0.6.2 — 2026-12-21
-
-[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk)
-
-- The launcher, startup screen and README use the new [Inspector Pip portrait](../assets/pocket/pip-logo.png). The sprite script generates separate legacy and adaptive icons. The guide and walking sprites are unchanged.
-- TypeScript and both asset validators passed. All 52 Jest suites passed, with 399 tests passing and one skipped. Checked the circular crop for each icon. On an Android 14 emulator, updated Harpoc from 0.6.0, inspected the new icon in the app drawer and opened the lock screen from it.
-- Verified the ARM64 APK (version code 8, 38,103,109 bytes) with the same v2 signer as 0.6.1. SHA-256 `99899e18fb8b7769a954cecd952eb84ac284b1ae8e1d97f41ba48e5cb87c1d68`.
-
-## Android evaluation 0.6.1 — 2026-12-21
-
-[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.1-evaluation.1/Harpoc-v0.6.1-evaluation.1-arm64.apk)
-
-- Native setup and recovery use a Pip-themed dialog with individually masked fields and independent eye controls. The new setup policy checks for 7 or more characters, uppercase, lowercase, a decimal digit, punctuation or a symbol, and exact confirmation. Recovery still accepts the original password.
-- TypeScript, both asset validators, 16 Kotlin password rule checks and all 52 Jest suites passed (399 passed, 1 skipped).
-- On a disposable Android 14 emulator, upgraded 0.6.0 and confirmed that a password without a symbol reopened the original fictional account. Revealing a field and switching apps remasked it. In fresh setup, all six checklist items measured at least 60 px high at 320 dpi. Six matching characters and mismatched entries kept Continue disabled. Each eye revealed only its own field. Created a vault with exactly seven valid characters and reopened it separately with the password and a simulated fingerprint.
-- Signed ARM64 APK, version code 7, 38,178,529 bytes. Verified the v2 signature and matching 0.6.0 signer. SHA-256 `2ed574cc47dc5d34f9109e5c9e8d221b7d9c3ced234836cd83ff8a7c2132efe7`.
-
-## Android evaluation 0.6.0 — 2026-12-21
-
-[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.6.0-evaluation.1/Harpoc-v0.6.0-evaluation.1-arm64.apk) · [Compatibility research](research/android-passwords.md) · [Storage and license notices](research/android-sqlcipher.md)
-
-- Inspector Pip is an owl in the launcher, guide, lock screen, neighborhood and protected autofill request. Home starts with three empty residents. Create areas from 17 templates, including a library, café, office, music studio, cozy home and museum. The local artwork selection has 442 definitions. The lock plaza uses 18 passers instead of 48.
-- Users can add empty residents, rename a space and delete a created space while retaining every template. Its occupants move home. Dragging to the exit or choosing a group opens a separate permanent-deletion warning. Exit all affects one area. The queue animation supports cancellation.
-- The login editor previews a resident, shows and hides a password, searches installed apps and supports later password changes. One media picker preserves animated GIFs and opens a square cropper for stills.
-- Android 12+ uses a local SQLCipher database, master password and an authentication-bound Android Keystore key. The independent laboratory package verified SQLCipher 4.22.0 on an Android 14 emulator, including a Unicode round trip, wrong-key and tamper rejection, and no plaintext markers in the database files. The setup flow required a successful protected operation and rejected an unauthorized decrypt. Older Android versions have a temporary preview.
-- A separate Android client requested a linked fictional account after process termination on the emulator. Username and masked password were filled together in the unhinted form. Android Credential Manager also returned a password credential after a separate fingerprint prompt and account confirmation. A protected request did not open the town.
-- Read-only inspection found a POCO running Android 16 with both Android services and Google selected. The fictional fixture installed. Android canceled the separate lab install. The owner opted for emulator-only testing afterward. No personal accounts or provider settings were changed. Direct Facebook, Instagram and TikTok sign-in compatibility remains unconfirmed.
-- TypeScript and both asset validators passed. All 52 Jest suites passed, with 399 tests passing and one skipped. The native matcher passed 30 standalone cases. The lab build reopened the same fictional vault with both fingerprint and master password after a cosmetic seed validation fix. A wrong master password left the vault locked. Existing residents using a removed gallery picture retain their image.
-- Created a Library on the emulator, deleted the instance and checked that its three occupants joined the original four residents in Home. The saved login remained present and the Library template remained available for future use.
-
-- The test client received no Harpoc suggestion for one-time codes, registration or ambiguous forms. Canceling Exit all retained the login and residents. Removing two selected empty residents left the saved login intact.
-- The signed ARM64 APK (version code 6, 38,175,653 bytes, SHA-256 `f811a2a436b4be3172cfc9885fdf9ad6a1c2ba3090d229fde30431075dbd4686`) passed v2 signature verification and matched the prior signer. Its manifest disables backup and has no Internet or overlay permission. On Android 14, created a vault, saved a fictional login, linked the fixture, stopped the process and confirmed both fields filled on a native form without hints. Credential Manager returned a credential after a separate confirmation. Fingerprint and master password each reopened the vault with the login intact.
-
-## Android evaluation 0.5.0 — 2026-12-18
-
-[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.5.0-evaluation.1/Harpoc-v0.5.0-evaluation.1-arm64.apk) · [Setup and limitations](../README.md#android-autofill)
-
-- Inspector Pip introduces logins, notes, summoning and autofill on first use. The lock-screen book replays the guide. A gold launch theme and matching React loading screen cover native startup and font loading. The launcher label is Harpoc and the isolated package ID is unchanged.
-- New and existing characters can hold notes or logins. Creation supports a wardrobe, photo faces, markers and service badges. An empty optional question does not block saving. An incomplete pair prompts before discarding it. Nine Philippine bank and wallet icons are included with [source links](../assets/pocket/badges/README.md).
-- The picker imports a square crop or an unedited GIF. Ordinary local app files store user-selected art and its category. Removing an image drops its category immediately and cleans up its file on the next unlock. The world sees only public art references. The same photo used as a head and badge appears once on the map.
-- The thirteenth space is a moonlit sanctuary for Deepest secrets. It uses the same access rules as other spaces. Pip and two pets walk through each map and the lock plaza. Door animation uses the supplied local sheets. Accelerometer controls are gone.
-- With biometrics selected, the next unlock goes straight to system authentication. An explicit lock clears the in-memory session. Switching apps conceals the current reveal and allows a return under five minutes. Resume checks the time even when Android suspends JS timers.
-- The Android 12+ AutofillService uses explicit package links with signing-certificate checks, field-by-field confirmation, a resident portrait and ephemeral results. Native session expiry uses elapsed time. It ignores websites, WebViews, notes and question-protected logins. The service does not save credentials. Real vault persistence remains gated by ADR 0001.
-- TypeScript, both asset validators and all 52 Jest suites passed. 380 tests passed and one was skipped. The local selection has 355 definitions. Automated coverage includes the return deadline, session clearing, autofill binding restrictions, walkable routes and door frames.
-- On an isolated Android 14 emulator with ARM64 translation, checked the first launch, guide replay, passcode, fingerprint setup, direct biometric unlock, customization, photo cropping, photo heads and sanctuary. A short app switch preserved the open card. After 304 seconds away the same process returned to the fingerprint lock. Physical phones and real accounts were not used.
-- Verified the installed APK against the separate [Android autofill fixture](../tests/evaluation/autofill-fixture). Canceling left both fields empty. Approving a masked password and then a username filled both. A fresh fixture launch after manual lock offered neither field. The service handles prefetch before focus and Android’s additional `passwordAuto` hint.
-- Release candidate `v0.5.0-evaluation.1` uses the 0.4.0 signing certificate, package `com.harpoc.app.uievaluation`, version code 5, minimum API 24 and ARM64. Verified APK Signature Scheme v2, backups disabled and the system autofill permission. APK size is 39,001,396 bytes. SHA-256 is `66aad1ca7739694ad7880b4a9806376bc05dceb5a30fa524fa16a21a613fd8ba`.
-
-## Android evaluation 0.4.0 — 2026-12-18
-
-[Download the Android evaluation](https://github.com/supertaku/Harpoc/releases/download/v0.4.0-evaluation.1/Harpoc-v0.4.0-evaluation.1-arm64.apk) · [Quiet Hours and markers](../README.md#quiet-hours)
-
-- The moon toggles Quiet Hours. Pip wears headphones, ambient speech and audio stop, the arrival pad glows and the selected resident fades in. The stored sound preference remains independent. Daily scheduling is optional, supports midnight and uses 15-minute steps. Manual changes under a schedule expire at its next boundary. Only display preferences and times are stored for this feature.
-- Automatic lighting reads the local device clock at launch, on resume and every 15 seconds aligned to the clock. The four transitions are 05:00, noon, 17:00 and 19:00. An 18-second preview clears automatically, on backgrounding or when leaving the town session. The lighting schedule does not depend on Quiet Hours.
-- Passersby favor the end of a walkable lane nearest a storefront or resting place. Some keep strolling. The seated poses come from both six-frame side views in the private adult sheet crops. The renderer checks the arrival pad and resident positions when moving groups. Other residents avoid routes across nearby badges. Short lanes can still leave people close together.
-- Five optional color and symbol markers distinguish similar badges on the map, in search and on the card. Both save forms explain session clearing. The fixed public code remains `0109`. Real credential persistence remains disabled.
-- A separate Android 0.4 test install verified the moon switch, a 22:15 schedule edit, manual override and persistence after a cold start, Pip's lock portrait, two Gmail search results, and changing the work diamond to a star. The device showed afternoon lighting at 14:26 local time. Later refinements added both seated directions, adjusted crowd overlap, gave Pip a small sign and clarified automatic lighting. The test install was removed. Sound was not auditioned. No phone clock or audio settings were changed. Captures are local and ignored.
-
-- TypeScript passed. All 49 Jest suites passed with 370 passing tests and one skip. The premium validator accepted 351 definitions. Build tools verified the v2 signature against the existing evaluation signer, version code 4, minimum API 24 and ARM64. The APK is 65,683,625 bytes with SHA-256 `9e67635a94742b9b5b9633d532b26f6679fabf0edbbdd22981cc9af972fea4bb`.
-
-## Android evaluation 0.3.0 — 2026-12-18
-
-[ARM64 evaluation APK](https://github.com/supertaku/Harpoc/releases/download/v0.3.0-evaluation.1/Harpoc-v0.3.0-evaluation.1-arm64.apk) · [Product review](phase3/PRODUCT_REVIEW_0.3.md)
-
-- The phone clock selects morning, afternoon, sunset or evening. Settings can preview each for 18 seconds. Ground and props continue beyond the movement boundary in all twelve districts. Freestanding trees replace hard-edged copse tiles. Moonlight and local light pools sit below people and controls.
-- A 4× edge-preserving pass processes the existing character layers independently by frame. 75 definitions cover 3,600 directional idle and walk frame references. Distant crowds retain compact textures. This improves contours, with no new anatomical detail or motion frames. Private source sheets and generated textures remain ignored. Pip’s still HD portrait and launcher use the tangerine and locked book. His small town sprite retains its blink.
-- Families, pairs, colleagues and students share lanes. Smaller adult rigs stand in for children. Clothing, accessories and short exchanges suggest local jobs. One visible speaker has priority over ambient dialogue. Pip has the only speech on the lock screen. The Android feedback module plays short local cues with a mute preference. Sound was not verified by ear.
-- Public code `0109` precedes any previously configured symbol or biometric check in Evaluation. The regular app still requires device authentication. Demo data remains in memory and clears on lock or background. No real credential persistence was enabled.
-- TypeScript passed. Jest ran 48 suites, 364 tests passed and one was skipped. The premium validator accepted 351 definitions. An isolated on-device build exercised clean entry, town, edge panning, Settings, sunset and evening previews, search, card and Style. Those checks informed the final edge and dialogue adjustments. Tests cover the updated speaking cadence. The release installed over the previous evaluation and displayed the new Pip. Entering the code reached the existing symbol challenge. The separate QA package was removed. Private screenshots stay local.
-- Android build tools verified version code 3, Android API 24 minimum, ARM64 and the same v2 signing certificate as 0.2.0. APK size 62,711,811 bytes. SHA-256 `9dd2549383d1d2fe699da7b2b63429636b69079da57bea96288226bf3c72036b`.
-
-## Android evaluation 0.2.0 — 2026-12-17
-
-Published [v0.2.0-evaluation.1](https://github.com/supertaku/Harpoc/releases/tag/v0.2.0-evaluation.1) from `6112c5a`. Android build-tools verified the APK signature and the connected phone reported version code 2. The public ARM64 download matched the 60,298,890-byte local APK with SHA-256 `e06df2acf49dc45690eced66cad4480b66aa956a5c81e69f2853d01a4d07108a`. The temporary lock-test package was removed. The [publishing skill](../.agents/skills/harpoc-publish-apk/SKILL.md) passed the skill-creator validator.
-
-- Pip’s settings switch between a confirmed four-symbol sequence and enrolled biometric authentication. Evaluation persists lock configuration, misses and cooldown in Expo SecureStore. An unreadable setting keeps the gate closed. This is a convenience lock for the prototype. It does not unlock a real vault. Logins and notes remain fictional and in memory.
-- Public pedestrians can be given notes. Their visible identity and appearance follow them into search and the detail card. The note body and optional question and answer stay in the session and the local form. Note content is excluded from search, navigation and world state. Backgrounding and locking clear the session.
-- Both kinds of resident slide and lean with horizontal tilt. Search plays the portal effect before opening a card with the selected resident. Style uses nearest-neighbour sampling, a physical-pixel scale, a title plate and a nickname tag. No new character artwork was generated.
-- TypeScript passed and Jest ran 46 suites with 343 passing tests and one skip. A separate Android package ending in `.locktest` verified first setup, note assignment, lookup, reveal, Style, the unavailable-biometric message, and successful symbol entry following a force-stop and cold launch. Captures in the ignored local `.tmp/` folder include `memory-restart.png`, `memory-read.png`, `memory-style.png` and `memory-login.png`. The Style actions received an additional navigation inset after review. The test device lacks enrolled biometrics. Physical tilt direction still needs a hands-on check. Automated tests cover direction, bounds, persistence, cooldown and note privacy.
-- The release helper rejects the test package and verifies the draft upload before publishing. Evaluation uses the isolated application ID and evaluation signing. Only the compiled APK belongs in GitHub Releases. Private asset packs stay outside source control.
-
-## Pocket spaces — 2026-12-17 (earlier evaluation)
-
-The new entry screen uses Expo Local Authentication with phone credential fallback. The prototype is limited to fictional data. The session clears on lock or background. No vault key, SQLCipher startup proof, encrypted media storage, persistent accounts or production unlock path is implemented. The question is a demonstration interaction with a per-account, session-only cooldown.
-
-- The Everyday overview pages through 15 seeded logins six at a time. Search supports services, spaces and shared email identities. Selecting a result summons its resident to the central pad. The eye reveals the fictional password for 12 seconds. Three misses disable selection and search for that resident for 60 seconds.
-- Twelve larger-than-screen templates support custom names, directed travel, pan, edge scrolling and moving a resident. Each map now spans three viewport widths and three heights at base scale, superseding the original two-viewport limit. Each layout places 63–87 scenery items and supports 34–57 public pedestrians. This includes 8–13 pedestrian lanes through the center. A local on/off setting in Pip’s guide controls the login badges and stores only that preference. The optional premium pack provides character layers, town buildings, props and ambient animations. The existing full town is a separate sandbox. It does not receive login data.
-- Badges support initials, emoji, service marks and an in-memory picker demo. Opening the picker clears edits. The picker copy is removed from the app cache after reading. Use only non-private photos. Pip is the only original character. Its [sprite source](../scripts/assets/pip-sprites.cjs) produces the walking, idle, blinking and talking frames and the launcher icon. Without the private pack, the demo uses an unillustrated background and badges.
-- TypeScript passed. Both development manifests validated with 126 entries each. Premium validation passed with 351 definitions. Jest passed 339 tests across 45 suites with one skip. This included the session, lookup, scene bounds, shoreline and reciprocal transitions with extra user-created spaces.
-- The locked market and boardwalk use a fixed public cast of 48 with no account props. A larger animated Pip and a backed Harpoc sign sit above the boardwalk. Both the lock and the pocket scenes use the Interiors UI sheet for speech. The motion code adapts Sakuga ring, star, puff, burst and easing effects for Skia and React Native. See the [MIT license](../assets/pocket/Sakuga-LICENSE). Reduced motion suppresses the walking, struggle and tap effects.
-- Each street plan defines its own geometry for paving and navigation. The park wraps around a lake, the pier branches over water, and the campground switchback crosses a river. Other plans include a meadow fork, diagonal boulevard, docking rings, track, vendor aisles, campus quad, café terraces, stepping stones and a rescue apron. Entrances still allow movement in all four directions. Public pedestrians and account holders now share a single pixel-aligned sprite size. Only the interactive residents have expanded touch targets.
-- The default camera scale is 0.82×. Pinch zoom holds the scene point under the moving midpoint, fits the whole scene at the lower limit and carries zoom across spaces. Roaming uses a walkable grid with routing around the summon pad, shore and landmarks. Residents trade lines, face each other and react to being picked up. A 1.05-second edge hold previews the next space and allows release or pullback to cancel. Tests cover the camera bounds, 12 layouts, route segments, all public plaza assets, dialogue turns and distinct pickup responses for the seeded cast.
-- On the connected Android device, the OS reported no enrolled device lock. Evaluation checks enrollment when the lock button is tapped. It requires setup and confirmation of a four-symbol sequence on devices without enrollment. Lock and background clear partial input. Version 0.2.0 supersedes the original process-only symbol sequence and cooldown. Errors and cancellation of device authentication keep the app locked. Successful biometric authentication remains unverified.
-
-- Android review on the revised boardwalk confirmed code setup, confirmation, relock, an incorrect sequence being rejected and the correct one opening Everyday. A fresh process asked to set up a new sequence. GPT-6.1 Terra reviewed lock and town captures. Follow-up changes sharpened the symbols, moved the title away from the status bar, removed faded NPCs, adjusted paths around tall buildings and joined path borders. The newest captures are `boardwalk.png`, `boardwalk-pad.png` and `boardwalk-start.png` in the ignored local `.tmp/` directory.
-
-- The [arm64 evaluation APK](../android/app/build/outputs/apk/release/app-release.apk) built with the dense town fixture and installed over the isolated evaluation package. Earlier on-device checks showed the Pip lock, the superseded guest entry, 12 space cards, bank results above the keyboard, BDO on the central pad, masked detail and question form. A drag moved Gmail into Banking and followed it through the exit. The revised renderer samples one frame per layer using Skia Atlas and whole physical pixels. Captures in the ignored `.tmp/` folder include `guest.png`, `wide.png`, `wide-cross.png`, `atlasfind.png` and `verified-summon.png`. Earlier captures precede the final camera adjustment. Follow-up Android checks captured a tap on Pip with the ring and stars, the new public plaza, a held resident leaning away with a protest, and a two-finger change of zoom in both directions. Releasing an edge pull left Everyday active. Holding through the Banking preview crossed into that room. Hiding badges survived lock and fresh guest entry, then badges were restored. Screenshots from these checks include `plaza-tap.png`, `plaza-drag1.png`, `busy-lock.png`, `busy-return.png`, `busy-ring.png` and `busy-bank-zoom.png`. The final renderer loads unique scenery textures before mounting the static layer. `streets-start.png` records the fresh guest launch with paving and both storefronts visible before any panel interaction. [Local Android gallery](../.tmp/Harpoc-communities.html) contains the 12 final template views and requires the ignored local screenshots. The 60-second expiry was tested in Jest. Physical tilt, GIF playback, a complete on-device question run and iOS remain unverified.
-
-## Living town — 2026-12-13
-
-The [standalone Android evaluation APK](../apks/Harpoc-Living-Town-Evaluation-arm64.apk) uses the dense fixture of 120 fictional Residents. The default camera fits about 17 tiles along the short axis of the evaluation phone. Tap the area name to see the 16 destinations. Select a Resident and tap a bench, shop, performance or garden feature to request a visit. Home opens the shared room from the north house. Either home doorway also leads there, and Outside returns through the corresponding door.
-
-The hand-authored 160 × 213 map has 16,881 connected walkable cells, 65 crossings and 223 visit locations. Windrise to the north, Willow Lake to the west, East End to the east and Gull Key to the south share the town's navigation grid. Residents walk across the former perimeter without changing scenes or identity. A visible selected Resident crossing a boundary prompts a short camera move when the user is not gesturing. The outermost bounds remain finite. The long pier is the walkable connection to Gull Key.
-
-The private selection covers 350 definitions on 349 image paths. Each of the 36 building assets appears once. The selected adult layers include sitting, reading and phone frames. Nearby Residents can turn, greet, reply and dance together. The simulation checks nearby pairs twice a second, limits new routes to one per tick and reserves single-occupant entrances. Seventeen autonomous destinations use timed exterior visits with a brief hidden interval. Only the two shared-home doors switch to a furnished interior. The renderer clips the last steps at each sill, plays the matched opening and closing frames, and keeps hidden visitors out of hit testing. Free pedestrian routes can still cross each other.
-
-Find, Style and Home are icon buttons along the right edge. In the overview, Find sits above the map to leave all destination pins accessible. The bottom account card, Example Video fixture and demo reveal controls have been removed. Example Garden maintains the same dense population. Find still summons a Resident.
-
-Style opens a full-screen page for the selected Resident or the nearest available Resident to the center of the camera. Preview the look between the part controls, turn left or right, and toggle walking. The scrolling grid shows the active part. Apply confirms an in-memory change for one Resident. Cancel and Android Back discard the draft. World simulation pauses during editing. The preview waits for all layers to load and respects reduced motion.
-
-The versioned changes contain map and asset metadata. Purchased PNGs, generated art, APKs and phone captures remain local and ignored by Git. The full private selection would occupy about 35.4 MiB as uncompressed RGBA, excluding framework and GPU overhead. This is an estimate, not a device memory limit. The evaluation build does not enable credential persistence or change the production profile or vault gate. See the [verification report](TEST_REPORT.md) for device checks and test coverage.
-
-## Community expansion — 2026-12-13
-
-The private [Android evaluation build](../apks/Harpoc-Community-Expansion-Evaluation-arm64.apk) uses the dense fixture of 120 fictional Residents. The 120 × 165 town covers 7.5 times the area of the original 44 × 60 map and has 10,233 connected walkable cells, 60 crossings and 148 visit destinations. Tap the current district at upper left, then tap a label or a location to visit. Search and summon still use Market Square. The two home entrances lead to the same furnished room. Other buildings serve as landmarks and outdoor destinations.
-
-The private catalog uses 262 definitions across 261 image paths, including 25 buildings, 107 props and 22 environmental sheets. The renderer draws to a viewport-sized canvas. It batches terrain, reuses culled scenery between updates and caches a 640 × 880 overview. Simulation favors nearby destinations and limits path starts to one per tick in this town. Search uses a virtualized list with static Resident portraits. The sample reveal stays inside the evaluation component. No vault access, credential persistence or production configuration changed.
-
-TypeScript, asset validation and 41 Jest suites passed (294 passed, one skipped). See [test evidence](TEST_REPORT.md) for the limits of this run. On-device checks covered all 12 destinations across iterations, keyboard-open search, a summon from the overview, drag and drop, the wardrobe and the shared home. Corrections include district-specific camera framing, additional harbor water behind the controls, northern district labels and selection badge layering.
-
-## Market square evaluation — 2026-12-12
-
-The private Android evaluation build uses 36 fictional residents. Tap the town title to switch between the full map and the plaza. Select a resident and tap a market stall, apple tree, bench or fountain to send them there. Dragging lifts the sprite and outlines the destination in mint or red. Open Home to visit the furnished room, then try the books or tea table. Style opens the wardrobe. The overflow menu contains pack switching and credits.
-
-Find account opens a list before typing. Hold the demo control to view a synthetic password and release to hide it. Tapping a result name summons the existing resident. Only the evaluation component constructs a sample password. No vault integration, real credential retrieval, clipboard writes or new persistence were added.
-
-The map has 127 depth-layer objects, two streets and four crossings. The simulation derives stopping points from prop footprints, reserves destinations, varies pace and favorite activities, and staggers meetings using anonymous group numbers. Members turn toward nearby companions. Residents can still cross paths or briefly overlap. Vehicles are parked. Static scenery elements are reused between resident updates. Motion stops during search, customization, credits, backgrounding and reduced motion.
-
-Design references included [villager routines](https://stardewdb.wiki/tools/villager-schedules) for recurring meetups and [Bitwarden vault search](https://bitwarden.com/help/searching-vault/) for direct lookup. See [the device report](TEST_REPORT.md) for build identity, measured performance and limits.
-
-## Current implementation
-
-- The app uses Expo SDK `~58.1.2`, React Native `0.88.2`, React `19.3.0`, TypeScript `~6.0.3`, Expo Router `~58.0.35`, and React Native Skia `2.14.0`. See `package.json` for the complete dependency list.
-- M0 provides the Expo Router shell, strict TypeScript configuration, Skia, Reanimated, and Gesture Handler integration. Phase 3 verified an isolated Android evaluation APK and authorized-phone UI captures; production-native identity and security remain unverified. The local generated, Git-ignored `android/` project is evaluation-only, so default Android builds fail closed.
-- M1 provides validated manifest-backed providers, semantic resolution and category fallbacks, generated `placeholder` and synthetic `alternate` packs, and an optional local LimeZu provider with static Metro texture mappings. The selected local subset contains 262 definitions backed by 261 unique processed PNGs. The built-in packs retain generated customization variants.
-- M2 loads Tiled scenes through the existing map loader and renderer. Alongside the development map, the current build has a 120×165 Premium community and a 14×12 furnished shared home with controlled entrances, scene-specific spawn points, resident re-seeding, and cross-scene focus/summon handling. Basic rendering and selected journeys have device captures; broader rendering states and gesture behavior remain unverified.
-- M3 provides a navigation grid and A* pathfinding, deterministic resident simulation, fictional residents seeded at walkable spawn-adjacent tiles, bounded animation-frame work, background pause/resume, and position publication capped at 30 Hz.
-- M4 provides deterministic directional animation selection and synchronized layered playback, manifest-derived hit bounds, resident selection, activated drag/drop with walkable-tile snapping and invalid-drop recovery, sticky pinch ownership, and accessible resident labels/actions. P2-M15 adds one exact-sheet-guarded three-frame wall-candle loop in the Premium home; it pauses off-screen and when AppState is inactive, and reduced motion holds frame zero. Gesture arbitration and screen-reader traversal have not been exercised on a device.
-- M5-A provides a display-only `Appearance` contract and pure manifest-backed resolver with compatible fallbacks. M5-B adds generated customization options to both development packs and an adult-only LimeZu studio with an assembled four-direction idle/walk preview. Confirmed appearances remain in app memory per fictional Resident across asset-pack switches; fixture defaults are deterministic and separate. The preview cache is bounded, animation pauses in the background, and reduced motion freezes frame zero; no appearance persistence or device accessibility validation is implemented.
-- M2-D loads unique tile and tile-object textures referenced by the active Tiled map, resolves provider fallbacks under the original map asset IDs, deduplicates shared texture paths, and retains active images separately from the bounded reuse cache.
-- M5-C retains currently active Appearance texture images separately from the bounded reuse cache and prunes them when the active appearance catalog changes.
-- M9 provides a partial fictional-only demo: search ranks the existing in-memory Residents by display-safe service/account labels, selects an available tile in the map-defined Central plaza, and requests atomic relocation of the existing Resident. Acknowledgement state prevents replay after remount, defers focus until the viewport is ready, and rejects a late drag command while summoning is pending. It does not search authorized vault account metadata, open an Account, retrieve a Credential, or complete M9; those behaviors remain gated on M6/M7.
-- M15-A adds `npm run validate:assets` for the checked-in development packs. P2 adds `npm run validate:premium-assets` and the deterministic private-source preparation pipeline; these validate metadata, declared files, and selected source/output hashes but do not decode image content or verify device rendering.
-- The LimeZu subset includes 33 exterior definitions, 13 interior definitions, 75 adult character definitions, and 3 environmental animation sheets. Its source release versions are unverified. The three-frame wall candle uses a 48×32 PNG in the Premium shared home; it is not general GIF support. Public distribution of the dynamic character catalog needs rights-holder clarification.
-- Only fictional in-memory resident data is used. No account or credential CRUD, vault, authentication flow, database schema/repository, family/SSO management, identity-image/GIF import, or encrypted backup is implemented.
-- Real credential persistence remains disabled. SQLCipher is configured in `app.json`, but its presence in a native binary and protected key access have not been verified. No credentials, vault, or persistence repositories are implemented.
-- The original LimeZu source and generated Premium images are local and excluded by `.gitignore`. This checkout has Git metadata and the first commit is an initial project import; older implementation history is unavailable. Built-in `placeholder` and `alternate` packs still use original generated development art. Fresh checkouts without the ignored private sources keep Premium disabled through automatic preparation.
-
-## Milestones
-
-| Milestone | Status | Evidence or remaining work |
+| Check | Before | After |
 | --- | --- | --- |
-| M0 Foundation and technical validation | IN_PROGRESS | Expo shell, Router, Skia, Reanimated, Gesture Handler, strict TypeScript, and an isolated Android evaluation APK/device launch are verified. Production native builds, iOS evaluation, and native security compatibility remain unverified. |
-| M1 Asset abstraction and development assets | PARTIAL | Providers, manifests, validator, generated packs and customization variants, texture mappings, rendering metadata, animation catalogs, local LimeZu subset and bounded caches exist. Source-version confirmation, public distribution clearance, and native rendering remain. |
-| M2 Community map and world rendering | PARTIAL | Tiled JSON loading, map-referenced tile/object texture loading, Premium community and shared-home scenes, Skia composition, culling, depth/foreground ordering, camera controls, focus, and position-only resident projection exist. Basic device rendering is captured; broader rendering and gesture validation remain. |
-| M3 Resident simulation | PARTIAL | Navigation grid, A*, deterministic movement/idle behavior, fictional spawn seeding, bounded scheduling, and lifecycle pause/resume exist. The 36-resident Android sample is documented below. Large-vault performance remains unmeasured. |
-| M4 Animation and resident interaction | PARTIAL | Directional idle/walk playback, layered frame synchronization, the Premium-home wall-candle loop, selection, drag/drop, invalid recovery, pinch ownership, and accessible resident labels/actions exist. More environmental/interaction animations and screen-reader validation remain. |
-| M5 Character customization | PARTIAL | Generated options in both development packs, a manifest-driven editor and assembled directional preview, and per-Resident in-memory confirmed appearances are implemented. Persistence and device accessibility/visual validation remain unavailable. |
-| M6 Encrypted vault and authentication | BLOCKED | Keep real credential writes disabled until native encrypted storage and protected key access are verified. No vault or authentication flow is implemented. |
-| M7 Credential management and dialogue | NOT_STARTED | No account or credential feature is implemented. Any future prototype data must be fictional and in memory until the M6 gate passes. |
-| M8 Custom identity images and GIFs | NOT_STARTED | Import, validation, protected media storage, and identity-image rendering are absent. |
-| M9 Search and resident summoning | PARTIAL | Fictional in-memory display-label search and atomic relocation of an existing Resident to an available Central plaza tile are implemented. Authorized vault-account search, account opening, credential retrieval, and remaining M9 acceptance criteria are absent and gated on M6/M7. |
-| M10 Families and authentication relationships | NOT_STARTED | Family, email-identity, and SSO relationship features are absent. |
-| M11 Database, migrations, and reliability | BLOCKED | No database schema, repository, or migrations exist. Work depends on the native vault security gate. |
-| M12 Encrypted backup and recovery | BLOCKED | No backup or recovery implementation exists. Work depends on a verified vault key lifecycle. |
-| M13 UI/UX and accessibility | PARTIAL | Selected-state announcements, accessible resident controls, reduced-motion behavior, scene navigation, and map interaction are present. Account journeys, accessible list/search retrieval, and broader accessibility validation remain. |
-| M14 Performance and resource management | PARTIAL | Viewport culling, Atlas rendering, bounded texture caching, capped simulation/pathfinding work, and off-screen animation suspension are present. Cache figures are estimates; device benchmarks are unavailable. |
-| M15 Asset readiness and integration tooling | PARTIAL | Versioned manifests, providers, composition, Tiled loading, map-referenced textures, animation definitions, fallbacks, local asset preparation and validation, and a Premium-home ambient loop exist. Source-version confirmation, public distribution clearance, and native visual/performance validation remain. |
+| Test suites | 56 | 34 |
+| Tests passed | 521, 1 skipped | 330, 1 skipped |
+| Android JavaScript bundle | 6.9 MB | 5.6 MB |
 
-## Verification evidence
+There are fewer tests because 22 suites covered only the removed town. They were in `tests/interaction`, `simulation`, `world` and `features/resident-search`, plus five from `renderer` and one each from `assets`, `features/customization` and `features/evaluation`. The skipped test needs permission to make symbolic links on Windows.
 
-See [TEST_REPORT.md](TEST_REPORT.md) for issue-scoped test counts, the latest full Jest run, typecheck/export results, and their limits. Focused test counts overlap and must not be added to the full run. The following counts and export sizes are the historical Phase 2 post-M15 snapshot, not current-remediation totals: 35 Jest suites passed with 248 tests and one skipped; typecheck and both asset validators passed. Placeholder export: 2,015 modules/86 assets, 4,739,355 total bytes, with a 4,702,689-byte Hermes bundle. Premium export: 2,107 modules/178 assets, 5,048,548 total bytes, with a 4,801,875-byte Hermes bundle. Those JavaScript/Hermes exports are separate from the Phase 3 evaluation APK.
+TypeScript, both artwork checks and all Kotlin rules passed: 57 website, 71 saved format, 22 master password, 47 sign-in form and 15 backup.
 
-### Engineering review remediation — 2026-12-12
+A lab build ran on a clean Android 14 emulator with made-up data. These worked: the guide and back button, vault setup, adding a login, dressing up, a note with a secret question, the warning for an unfinished question, all 17 place previews, building a place, deleting and restoring a login, leaving and returning, locking, a wrong and a right master password, and opening with the phone lock after a restart.
 
-- Full Jest: **39 suites passed; 283 tests passed, 1 skipped (284 total)**. The Windows symlink case is the skipped test.
-- TypeScript: `npm run typecheck` passed. Development validation passed for 126 `placeholder` and 126 `alternate` assets; Premium validation passed for 93 definitions.
-- The disposable no-art lifecycle covered automatic disablement, maintained `npm test` behavior, and optional provider absence. Pipeline regressions verify a partial or unavailable private source pack does not delete existing ignored Premium PNGs.
-- `npm run android:evaluation` rebuilt [the evaluation APK](../android/app/build/outputs/apk/release/app-release.apk) (52,606,588 bytes). `aapt` confirms package `com.harpoc.app.uievaluation`, label `Harpoc Evaluation`, and `arm64-v8a`; backup remains disabled. The APK installed and launched on the authorized phone. After unlocking the phone, captures confirmed the neighborhood UI, Find overlay, and no results for query `z`; screenshots are local and Git-ignored under `.tmp/phase3/evidence/engineering-review/`.
-- This smoke run does not verify every scene, physical gestures, accessibility, performance, production signing, SQLCipher runtime presence, or protected key access.
+Not repeated for this clean-up: filling and saving in other apps, backup and restore, the Undo button, and the number and symbol pads shown on older Android.
 
-## Environment and delivery limits
+## Plan milestones
 
-- The starting workspace for the initial import had no app implementation or Git repository. The current checkout has a Git repository whose first commit is an initial project import, so prior implementation history is unavailable. `Harpoc Assets/` and `assets/generated/premium/` are ignored local inputs and outputs.
-- The standard sandbox could not reach `registry.npmjs.org`; dependency installation used the managed elevated path.
-- The Phase 2 environment did not have Android SDK, Java, ADB, EAS CLI, or iOS build tools. Phase 3 provisioned a local JDK 17 and Android SDK/ADB; evaluation build and device evidence are tracked in [Phase 3 implementation status](phase3/IMPLEMENTATION_STATUS.md). This remediation rebuilt the evaluation APK, installed it, and verified the main screen, Find overlay, and one-letter search behavior after the phone was unlocked.
-- `npm audit` reported three moderate advisories through `expo -> @expo/fingerprint -> minimatch@10.2.6`. The suggested Expo SDK 52 downgrade is incompatible with the selected SDK; no safe compatible update has been verified.
-- Public distribution still needs rights-holder clarification for the dynamic LimeZu character catalog, and dependency/license-notice review remains. Supplied licenses require attribution and restrict redistribution of the art as an asset.
-- For this engineering review, coding was assigned to GPT-6 Luna Max and independent review to GPT-6.3 Astra High, as requested. The runtime exposes those model labels but does not provide separate identity attestation. This does not establish native security or production readiness.
+| Milestone | State | What remains |
+| --- | --- | --- |
+| M0 Foundation | Done for Android evaluation | Production signing and iOS |
+| M1 Artwork system | Done | Confirm pack versions and public rights |
+| M2 Town and places | Done, as 17 separate places | More phones and screen sizes |
+| M3 Characters walking about | Done | Long-run performance |
+| M4 Animation and touch | Done | Screen reader checks |
+| M5 Dressing up | Done, and saved | Accessibility checks |
+| M6 Vault and unlocking | Built for Android 12+ | Outside review, more devices, owner's decision under [ADR 0001](adr/0001-fail-closed-vault-feasibility.md) |
+| M7 Logins and notes | Done | — |
+| M8 Own pictures and GIFs | Done | Pictures are not encrypted |
+| M9 Search and calling over | Done | — |
+| M10 Families and single sign-on | Not started | — |
+| M11 Storage and upgrades | Done as one encrypted document | More upgrade tests on real phones |
+| M12 Backup and restore | Done | Outside review |
+| M13 Design and accessibility | Partly done | TalkBack, large text and touch checks |
+| M14 Performance | Partly done | Longer tests on slower phones |
+| M15 Artwork tools | Done | — |
 
-The Phase 3 evaluation APK and phone launch are verified, but they do not establish production readiness, vault security, native credential protection, or performance. See [development commands](DEVELOPMENT.md) for the local build-profile guards and supported commands.
+## Waiting for a person
 
-## Phase 3 baseline setup
+- Fill and save in a current Chrome on a real phone, and in real apps with test accounts.
+- Try pinch, sounds, GIF pictures, TalkBack and large text on a real phone.
+- Decide on an outside security review, a production signing key and real logins.
+- Ask LimeZu about public distribution.
 
-Phase 3 has **1/18 milestones fully complete**. The isolated `com.harpoc.app.uievaluation` APK is installed on the authorized Android phone; its manifest disables backup and production app configuration is unchanged. GPT-6.3 Astra (`persistent` reasoning), as requested, completed the partial baseline review and identified gaps that keep fixture, visual and navigation milestones partial. Earlier device evidence covers empty, 10-, 36- and 120-resident fixtures, selected identity, shared-home return and keyboard-open dense search. The clean full-screen small-fixture layout is captured on-device, and Find opens the resident-search modal. Physical pinch, missing account/credential/family/SSO workflows, accessibility, performance and final review remain outstanding. The app is not production ready.
+## Releases
+
+All are ARM64, share one signing certificate and use the package `com.harpoc.app.uievaluation`. Each was checked with Android's build tools for its signature. Every APK is on the [releases page](https://github.com/supertaku/Harpoc/releases).
+
+| Version | Date | Code | Size in bytes | SHA-256 |
+| --- | --- | --- | ---: | --- |
+| 0.7.0 | 2026-12-24 | 9 | 49,784,235 | `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc` |
+| 0.6.2 | 2026-12-21 | 8 | 38,103,109 | `99899e18fb8b7769a954cecd952eb84ac284b1ae8e1d97f41ba48e5cb87c1d68` |
+| 0.6.1 | 2026-12-21 | 7 | 38,178,529 | `2ed574cc47dc5d34f9109e5c9e8d221b7d9c3ced234836cd83ff8a7c2132efe7` |
+| 0.6.0 | 2026-12-21 | 6 | 38,175,653 | `f811a2a436b4be3172cfc9885fdf9ad6a1c2ba3090d229fde30431075dbd4686` |
+| 0.5.0 | 2026-12-18 | 5 | 39,001,396 | `66aad1ca7739694ad7880b4a9806376bc05dceb5a30fa524fa16a21a613fd8ba` |
+| 0.4.0 | 2026-12-18 | 4 | 65,683,625 | `9e67635a94742b9b5b9633d532b26f6679fabf0edbbdd22981cc9af972fea4bb` |
+| 0.3.0 | 2026-12-18 | 3 | 62,711,811 | `9dd2549383d1d2fe699da7b2b63429636b69079da57bea96288226bf3c72036b` |
+| 0.2.0 | 2026-12-17 | 2 | 60,298,890 | `e06df2acf49dc45690eced66cad4480b66aa956a5c81e69f2853d01a4d07108a` |
+
+### 0.7.0
+
+**Added:** filling in apps and websites, saving and updating logins, copying, a password maker, full editing, Recently deleted, backup and restore, saved format 2, a 12-character master password rule, six redesigned rooms, sounds, and the new Pip.
+
+**Automatic checks:** 521 tests passed and 1 was skipped, in 56 suites. All Kotlin rules and artwork checks passed.
+
+**Checked on an Android 14 emulator with the lab build:**
+
+- Setup refused a weak password and a mismatch. Stopping the app during setup allowed setup again.
+- Filling a test app, remembering the choice, saving a new login, updating one, search and copy worked. A reused password became its own login.
+- Stopping the app at three moments during a save lost nothing. The vault also survived a sudden emulator shutdown.
+- After the phone lock was removed and reset, the master password opened the vault, a new phone key was made, and filling and saving worked again.
+- Backup, restore, changing the master password, Quiet Hours, and turning sounds and movement off worked.
+- Opening three panels redrew the town 0 times.
+- SQLCipher 4.22.0 reopened its data, refused a wrong key and a changed file, and left no plain text.
+
+**Not checked:** websites in a current Chrome, because the emulator's version is too old. Also real social and banking apps, and other phone brands.
+
+### Earlier versions
+
+| Version | What it added | Evidence |
+| --- | --- | --- |
+| 0.6.2 | Pip's portrait on the launcher and startup screen | 399 tests. Updated from 0.6.0 on an emulator. |
+| 0.6.1 | New master password dialog with an eye for each box | 399 tests. An older password still opened the vault after an upgrade. |
+| 0.6.0 | First encrypted vault, autofill and Credential Manager, 17 places, deleting characters | 399 tests. Filled a test app after a restart. One-time code, sign-up and unclear forms were left alone. |
+| 0.5.0 | Pip's guide, own pictures, five-minute return, fingerprint opening, first autofill | 380 tests. After 304 seconds away, the app locked. |
+| 0.4.0 | Quiet Hours, lighting by the phone's clock, stickers | 370 tests |
+| 0.3.0 | Sharper characters, groups, sounds, times of day | 364 tests |
+| 0.2.0 | Symbol lock, notes, first public release | 343 tests |
+
+Before 0.2.0, private builds on 12 and 13 December tried one large town with up to 120 made-up characters. That town is now removed.
+
+### Performance samples
+
+These are short samples of the removed large town on a Xiaomi 2311DRK48G with Android 16. They don't describe the current app: a 12-second sample drew 2,100 frames, half within 7 ms and 95% within 11 ms, and used about 495 MB of memory. No long or low-end test has been done.

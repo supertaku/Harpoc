@@ -44,38 +44,24 @@ On Android 7 to 11, Harpoc is only a preview (code `0109`). Nothing you type the
 - The sky follows your phone's clock.
 - Tap the moon for Quiet Hours, or set a daily schedule in Settings.
 
-More: [known limitations](docs/KNOWN_LIMITATIONS.md), [security design](docs/SECURITY_DESIGN.md), [implementation status](docs/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md).
-
-## Development
-
-Dependencies are installed in this workspace. Use these project scripts:
+## For developers
 
 ```sh
+npm install
 npm start
 npm run typecheck
 npm test
-npm run validate:assets
 ```
 
-When the private LimeZu sources are present and Premium mode has been prepared, also run `npm run validate:premium-assets`.
+The town's artwork is bought from [LimeZu](https://limezu.itch.io/) and isn't in this repository. Without it, the app and tests still run with plain backgrounds.
 
-See [development commands and build profiles](docs/DEVELOPMENT.md) before running native builds. In this checkout, use `npm run android:evaluation` for the isolated Android evaluation APK; default Android and evaluation iOS commands fail closed on the evaluation-only native identity.
-
-## Asset development
-
-`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 641 definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
-
-To build explicit JavaScript exports:
-
-```sh
-npm run export:android:placeholder -- --output-dir .tmp/phase2/export-placeholder
-npm run export:android:premium -- --output-dir .tmp/phase2/export-premium
-```
-
-`auto` mode chooses the premium pack when the private source directory is available and generates a disabled premium registry otherwise. Premium mode fails when required source files are absent. Direct `npx expo ...` commands bypass npm lifecycle hooks; the standard npm `start`, `android`, `ios`, export, and `test` flows prepare assets automatically. Do not publish selected artwork or a public source archive until the catalog distribution terms are clarified.
-
-The manifest contract and integration limits are documented in [ASSET_MANIFEST_SPEC.md](docs/ASSET_MANIFEST_SPEC.md) and [PREMIUM_ASSET_INTEGRATION.md](docs/PREMIUM_ASSET_INTEGRATION.md). The app-accessible credits list LimeZu and the official Exteriors/Interiors pages.
-
-## Security
-
-The game renderer receives visual data only. See the [security design](docs/SECURITY_DESIGN.md), [SQLCipher notices](docs/research/android-sqlcipher.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).
+| Read this | To learn about |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | How the app is put together, and the saved data |
+| [Security design](docs/SECURITY_DESIGN.md) | Keys, encryption, backups and what they protect against |
+| [Filling in passwords](docs/AUTOFILL.md) | When Harpoc offers a login, and when it never does |
+| [Development](docs/DEVELOPMENT.md) | Commands, Android builds and device checks |
+| [Artwork](docs/ASSETS.md) | Pictures, their rules and licences, and how Pip is made |
+| [Known limitations](docs/KNOWN_LIMITATIONS.md) | What doesn't work or hasn't been tested |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | What is built, test results and releases |
+| [Glossary](GLOSSARY.md) | The words we use on screen and in code |

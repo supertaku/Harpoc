@@ -141,7 +141,7 @@ const draft =
       ].join('\n'),
       'New master passwords need 12 or more letters. If you already use Harpoc, your old one still opens it. Install this over the version you have to keep your logins. You need Android 12 or newer; Android 7 to 11 only gets a preview with the code `0109`.',
       '**Please use made-up logins for now.** This is an early test version, signed with a test key, and nobody outside the project has checked its security. Removing the app removes your logins, so make a backup.',
-      '[Compatibility and security notes](https://github.com/' + repo + '/blob/' + tag + '/docs/research/android-passwords.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
+      '[How filling works](https://github.com/' + repo + '/blob/' + tag + '/docs/AUTOFILL.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
     ].join('\n\n'),

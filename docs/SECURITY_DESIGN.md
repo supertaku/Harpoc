@@ -1,37 +1,97 @@
 # Security design
 
-The Android 12+ evaluation build implements the first local vault. The [compatibility review](research/android-passwords.md) describes its trust boundaries and [verification record](IMPLEMENTATION_STATUS.md). Use fictional accounts during evaluation.
+Harpoc keeps logins in an encrypted vault on an Android 12 or newer phone. **No outside expert has reviewed it. Use made-up logins.** [ADR 0001](adr/0001-fail-closed-vault-feasibility.md) sets the rule: no real logins until the owner decides that the native checks are enough.
 
-## Security boundary
+## What we protect, and from whom
 
-Credential values and vault keys belong only in the security core and protected persistence adapters. The renderer, world simulation, global nonsecret state, route parameters, analytics, and logs receive no secrets. UI flows request a secret through a short-lived reveal operation and clear it when dismissed, copied, timed out, or the vault locks.
+**Protect:** the master password, vault key, passwords, notes, secret answers and backups. Also names, usernames, and which apps and sites someone uses. Characters' positions and looks matter less.
 
-## Storage gate
+| Threat | What Harpoc does |
+| --- | --- |
+| Someone picks up the phone | A fresh fingerprint, face or phone lock check opens the vault. It locks by hand, when the process ends, or after five minutes away. |
+| Someone copies the app's files | The database is encrypted with a random 256-bit key. That key is stored only in wrapped form. |
+| Someone guesses at a stolen backup | New master passwords need 12 or more characters. Guessing is slowed by 600,000 rounds of PBKDF2. |
+| A build without real encryption | Harpoc checks for SQLCipher before touching the database, and refuses to continue without it. |
+| A changed or damaged database or backup | Both carry integrity checks. A bad file is refused, never repaired or replaced silently. |
+| A look-alike app or website | Apps are matched by signing certificate and websites by real domain. See [Filling](AUTOFILL.md). |
+| A crash or power cut while saving | Saves are transactions, and setup uses a temporary name until it is complete. |
+| A secret left on screen or in the clipboard | Reveals end by themselves. Copies are marked sensitive and cleared after 60 seconds. |
+| A harmful or huge picture | Pictures are limited in size. Stills are cropped to a square. |
 
-Real credential persistence is disabled until a native build proves encrypted database support and protected key access. Startup must check for SQLCipher before using the database; Expo documents that SQLite may ignore `PRAGMA key` when SQLCipher is absent. A failed check must leave vault creation, import, and credential writes unavailable. The selected SDK 58 SQLCipher and key-handling findings are recorded in [expo security feasibility](research/expo-security-feasibility.md).
+**Outside what an app can stop:** a hacked phone or operating system, a spying keyboard or screen reader, someone reading memory on a rooted phone, being forced to unlock, and an app the person chooses to fill. Swapping in an older, genuine copy of the database is not detected either.
 
-## Authentication and key lifecycle
+## Keys
 
-For Android, SQLCipher uses a random 256-bit database key. A non-exportable Android Keystore key wraps the database key with AES-GCM. Each use needs an Android biometric or system device credential. A master password protects a separate AES-GCM recovery envelope with PBKDF2-HMAC-SHA256, 600,000 iterations and a 128-bit salt. New master passwords need at least 12 characters and must not be common, repeated or simple sequences. This replaced the earlier seven-character symbol rule because a backup file can be guessed at offline. Older master passwords still open the vault, but must be changed before a backup can be made. After recovery with the master password, a new phone key replaces a destroyed one. Recovery accepts the original password regardless of current setup rules. Envelopes are local and authenticated by role. The raw database key remains native. Sessions are cleared on manual lock, process destruction or five minutes away. External fills require a new verification even during that window.
+1. The **database key** is 32 random bytes. It stays in Kotlin.
+2. The **device envelope** is that key locked with AES-256-GCM by a phone key in Android Keystore. The phone key can't be exported, and each use needs a strong biometric or the phone lock.
+3. The **master envelope** is the same database key locked with AES-256-GCM by a key made from the master password: PBKDF2-HMAC-SHA256, 600,000 rounds, random 16-byte salt.
 
-All resident-authored secrets pass through the protected session and native storage. A serialized vault document crosses the local bridge during unlock and save. A lock drops JS session references and zeros the active native key. Runtime-managed string copies cannot be guaranteed erased. Autofill rechecks the destination and uses an OS-mediated result. The gallery is separate, unencrypted local app storage. Android network access, overlays, screenshots of the vault and backups are disabled in the distributed build.
+Each envelope is tied to its role (`device` or `recovery`), so one can't stand in for the other. Both live in `vault-keys-v1` in the no-backup folder.
 
-## Filling, saving and backup
+**Setup** first tests SQLCipher on a throwaway database. It then proves that Keystore refuses to work without approval. Only then does it create a vault.
 
-- **Matching.** An app matches by package and signing certificate. A website matches by registrable domain, using a bundled public suffix list, only when a browser on the pinned certificate list reports an https address. Any other claimed address is shown as unverified and never matched or remembered.
-- **Saving.** Android first asks whether to save. The typed login stays in process memory for at most two minutes. Harpoc writes it only after a fresh lock check and a second confirmation on its own protected screen.
-- **One writer at a time.** The vault document carries a revision number. An outdated write is refused, then reloaded, so a login saved from another app is not overwritten by the open town.
-- **Interrupted saves.** If the phone dies in the middle of a save, the next opening puts the last complete copy back. Setup builds the database under a temporary name and renames it when complete, so a setup that was cut short can simply be done again.
-- **Reused passwords.** A new app or site is joined to an existing login only when that login has no app or site yet and its name matches. Otherwise Harpoc offers a separate login, so one update can't replace another account's password.
-- **Same checks on both sides.** Kotlin and TypeScript validate the document against shared good and bad samples in `tests/vault-samples`.
-- **Backup.** One file holds the vault document and imported pictures, encrypted with AES-256-GCM under a PBKDF2-HMAC-SHA256 key (600,000 rounds, new salt every time). The header is authenticated. The file is decrypted and compared before Harpoc offers to save it, then read back and hashed after writing. A restore is fully checked before one atomic replacement.
-- **Clipboard.** Copies are marked sensitive and cleared after 60 seconds while the process is alive.
-- **Laboratory package.** Only `com.harpoc.app.uievaluation.vaulttest` allows screen capture and writes a fixed reason code to the log. Neither contains a name, username or password.
+**Changing the phone lock** can destroy the phone key. The master password still opens the vault. Harpoc then makes a new phone key under a second name (`harpoc.vault.1` or `harpoc.vault.2`) and drops the old one only after the new envelope is written. Cancelling leaves a working key alone.
 
-## Further verification required for production
+**Changing the master password** needs a fingerprint or phone lock check first. The new envelope is tested before it is trusted, and the old one is put back if that test fails.
 
-- Wrong-password rejection and tamper detection with the selected native crypto.
-- Database inspection showing no plaintext credential values.
-- SQLCipher availability check on each supported platform and build profile.
-- Lock, background, biometric fallback, migration, and restore failure scenarios.
-- Logs and state inspection confirming that secrets never enter the world engine or persisted nonsecret store.
+### Master password rules
+
+New ones need 12 or more characters and can't be common, repeated or simple sequences. Older master passwords, from when the rule was seven characters with a symbol, still open the vault but must be changed before making a backup. Nobody can reset a master password, and it can't bring back deleted files.
+
+## Database
+
+Harpoc uses `net.zetetic:sqlcipher-android:4.22.0` with `androidx.sqlite:sqlite:2.7.0`. The older `android-database-sqlcipher` library is deprecated.
+
+- Every connection checks `cipher_version` before reading the schema. After the key is set, it checks `cipher_status`, that page checksums (`cipher_use_hmac`) are on, and that the header is encrypted.
+- The key uses SQLCipher's raw key format. It is never written into an SQL statement.
+- Memory cleaning is on, temporary data stays in memory, and SQLCipher logging is off.
+- Reads and writes run SQLCipher's integrity check and SQLite's `quick_check`. A missing or damaged database is never silently recreated, and SQLCipher's automatic delete of damaged files is turned off.
+- The lab test covers reopening, updates, a wrong key, tampering, and a search for plain text in the files.
+
+The check matters because SQLite ignores `PRAGMA key` without an error when SQLCipher is missing, and would then save plain text. `app.json` also turns on SQLCipher for Expo SQLite, but the vault does not use Expo SQLite.
+
+Sources: [SQLCipher API](https://www.zetetic.net/sqlcipher/sqlcipher-api/), [Android integration guide](https://www.zetetic.net/sqlcipher/sqlcipher-for-android-community/), [Android binding](https://github.com/sqlcipher/sqlcipher-android), [Expo SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [Android Keystore](https://developer.android.com/privacy-and-security/keystore), [biometric sign-in](https://developer.android.com/identity/sign-in/biometric-auth), [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+
+## While the vault is open
+
+- The app holds the decrypted document in JavaScript memory. Locking drops it and fills the native key with zeros. JavaScript, Java and Kotlin text can't be reliably wiped, so copies may stay in memory for a while.
+- Each fill or save asks for its own fresh check, even if the town is open. It gets its own short-lived copy of the logins and never opens the town.
+- A secret question adds a step before showing a login. Three wrong answers mean a one-minute wait. It is a reminder to slow down, not extra encryption.
+
+## Saving
+
+- The typed login from another app stays in memory for at most two minutes. It is written only after a fresh check and a tap on Save.
+- `revision` stops an old copy from overwriting a newer one.
+- If the phone dies during a save, the next opening goes back to the last complete copy.
+- A new app or site joins an existing login only when that login has none yet and the name matches. Otherwise Harpoc offers a separate login, so an update can't replace another account's password.
+
+## Backup
+
+One file holds the vault document and imported pictures.
+
+- It is encrypted with AES-256-GCM. Its key comes from the master password with PBKDF2-HMAC-SHA256, 600,000 rounds and a new salt every time. The header is protected too.
+- Before offering to save, Harpoc opens the file it made and compares it. After writing, it reads the file back and checks its hash.
+- A restore is opened and checked in full, then replaces everything in one step. A bad file never touches saved logins.
+- Limits: 48 MB of pictures and 90 MB for the file.
+- A wrong password and a damaged file give the same message, because the two can't be told apart.
+
+## The app package
+
+- The release has no internet or overlay permission, Android backup is off, and protected screens block screenshots and overlays.
+- Only the lab package `com.harpoc.app.uievaluation.vaulttest` allows screenshots and logs fixed reason codes. Neither the codes nor the logs hold a name, username or password.
+- The vault runs only in the evaluation and lab packages. The production package id is not enabled.
+- Imported pictures are ordinary, unencrypted app files. People should not import private images.
+
+## Before real logins
+
+- An outside security review, and a private production signing key with a plan for moving people over.
+- Checks on more phones and Android versions: lock, background, fingerprint changes, upgrades and restores.
+- A look through logs and saved files on a real phone to confirm no secret appears.
+- A rule for detecting an older copy of the database, or a decision to accept that risk.
+- For iOS: its own storage, keys and tests. Nothing there is built.
+
+Options looked at and not used: [react-native-libsodium](https://github.com/serenity-kit/react-native-libsodium) (no password hashing on phones, not tested with React Native 0.88) and [Bitwarden's SDK](https://contributing.bitwarden.com/architecture/sdk/) (meant for Bitwarden's own apps).
+
+## Licences
+
+SQLCipher Community Edition is BSD-style and its notice must ship with the app. Keep [the SQLCipher licence](licenses/sqlcipher.txt), [the Android binding licence](licenses/sqlcipher-android.txt) and [Apache 2.0](licenses/apache-2.0.txt), which covers AndroidX SQLite and Android source. SQLite and LibTomCrypt are public domain. The domain list is under MPL 2.0 and carries its notice inside the file.

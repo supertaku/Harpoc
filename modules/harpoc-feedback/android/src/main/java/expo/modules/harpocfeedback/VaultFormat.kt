@@ -6,7 +6,7 @@ import org.json.JSONObject
 internal data class SavedLogin(val id: Int, val name: String, val identity: String, val password: String,
   val portrait: String, val apps: List<AppTarget>, val sites: List<String>)
 
-// The saved document, version 2. These checks mirror parseVault in src/features/demo/session.ts,
+// The saved document, version 2. These checks mirror parseVault in src/features/demo/vaultDocument.ts,
 // and both sides run tests/vault-samples/samples.json. Accepting something here that the app
 // rejects would lock a person out of their logins, so change both together.
 internal object VaultFormat {
