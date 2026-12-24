@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { parseVault } from '../../src/features/demo/session';
+import { parseVault } from '../../src/features/demo/vaultDocument';
 import { markers, templates } from '../../src/features/pocket/model';
 import samples from '../vault-samples/samples.json';
 

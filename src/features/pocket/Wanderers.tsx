@@ -1,13 +1,14 @@
-import { useContext, useEffect, useState, memo } from 'react';
+import { useContext, memo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Atlas, FilterMode, Skia, useImage } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
 import type { Lane } from './locals';
 import { passerAt } from './locals';
-import { Ambient } from './Art';
+import { Ambient } from './Scene';
 import { Pip } from './Speech';
 import { Still } from './Sakuga';
 import { useQuiet } from './QuietHours';
+import { useTicks } from './hooks';
 
 type Props = {
   lanes: readonly Lane[];
@@ -41,12 +42,7 @@ const Puppy = memo(function Puppy({ size, frame, left }: { size: number; frame: 
 export const Wanderers = memo(function Wanderers({ lanes, width, height, size, paused, theme = 0, petsOnly = false }: Props) {
   const still = useContext(Still);
   const { active: quiet } = useQuiet();
-  const [tick, next] = useState(0);
-  useEffect(() => {
-    if (still || paused) return;
-    const timer = setInterval(() => next((n) => n + 1), quiet ? 220 : 130);
-    return () => clearInterval(timer);
-  }, [still, paused, quiet]);
+  const tick = useTicks(quiet ? 220 : 130, !still && !paused);
   return (
     <View
       pointerEvents="none"

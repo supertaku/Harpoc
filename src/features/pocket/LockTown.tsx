@@ -1,11 +1,14 @@
 import { useQuiet } from './QuietHours';
 import { Lighting } from './Lighting';
-import { memo, useContext, useEffect, useState } from 'react';
+import { memo, useContext } from 'react';
 import { View, StyleSheet, PixelRatio } from 'react-native';
 import { Group } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
-import { Landmark, pack, Sprite, Tiles } from './Art';
+import { Landmark, Tiles } from './Scene';
+import { Sprite } from './Sprite';
+import { pack } from './wardrobe';
 import { wardrobe } from './model';
+import { useTicks } from './hooks';
 import { Still } from './Sakuga';
 import { Emote } from './Speech';
 import { plaza, passers } from './plaza';
@@ -24,12 +27,7 @@ const animalRoutes: Lane[] = [
 function StreetLife({ width, height }: Size) {
   const still = useContext(Still);
   const { active: quiet } = useQuiet();
-  const [frame, tick] = useState(0);
-  useEffect(() => {
-    if (still) return;
-    const timer = setInterval(() => tick((n) => n + 1), quiet ? 220 : 120);
-    return () => clearInterval(timer);
-  }, [still, quiet]);
+  const frame = useTicks(quiet ? 220 : 120, !still);
   const density = PixelRatio.get();
   const size =
     (32 * Math.max(1, Math.round((Math.min(width * 0.093, height * 0.044) * density) / 32))) / density;

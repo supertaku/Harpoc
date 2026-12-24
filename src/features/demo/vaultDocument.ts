@@ -1,0 +1,165 @@
+import type { AutofillApp } from './autofill';
+import { markers, spaces, templates, type Friend, type Space } from '../pocket/model';
+
+export type RecordState = { value: string; question?: string; answer?: string; note: boolean; misses: number; until: number };
+export type LoginLinks = { portrait: string; apps: AutofillApp[]; sites: string[] };
+// Kotlin applies the same rules in VaultFormat.kt. Both run tests/vault-samples/samples.json.
+export type VaultDocument = {
+  version: 2;
+  revision: number;
+  friends: Friend[];
+  rooms: Space[];
+  records: [number, RecordState][];
+  links: [number, LoginLinks][];
+  nextId: number;
+};
+
+function emptyVault(): VaultDocument {
+  return { version: 2, revision: 0, friends: [], rooms: [...spaces], records: [], links: [], nextId: 0 };
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function isIndex(value: unknown, limit = 2_147_483_647): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < limit;
+}
+
+export function isText(value: unknown): value is string {
+  return typeof value === 'string' && !!value.trim();
+}
+
+function onlyKeys(value: Record<string, unknown>, keys: string[]) {
+  return Object.keys(value).every((key) => keys.includes(key));
+}
+
+function validAppearance(value: unknown) {
+  if (value === undefined) return true;
+  if (!isObject(value)) return false;
+  return onlyKeys(value, [
+    'id', 'bodyAssetId', 'topAssetId', 'pantsAssetId', 'footwearAssetId', 'eyeAssetId', 'outfitAssetId',
+    'hairAssetIds', 'accessoryAssetIds', 'paletteSelections',
+  ]) && ['id', 'bodyAssetId', 'topAssetId', 'pantsAssetId', 'footwearAssetId'].every(
+    (key) => typeof value[key] === 'string',
+  ) && ['eyeAssetId', 'outfitAssetId'].every(
+    (key) => value[key] === undefined || typeof value[key] === 'string',
+  ) && ['hairAssetIds', 'accessoryAssetIds'].every((key) => {
+    const list = value[key];
+    return list === undefined || (Array.isArray(list) && list.every((item) => typeof item === 'string'));
+  }) && (value.paletteSelections === undefined ||
+    (isObject(value.paletteSelections) && Object.values(value.paletteSelections).every((item) => typeof item === 'string')));
+}
+
+const sitePattern = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
+
+// Shape only. The list of shared web endings lives in Kotlin and is never needed to open logins.
+export function isSite(value: unknown): value is string {
+  return typeof value === 'string' && sitePattern.test(value) && !/^[0-9]+$/.test(value.slice(value.lastIndexOf('.') + 1));
+}
+
+function isApp(value: unknown): value is AutofillApp {
+  return isObject(value) && isText(value.packageName) && isText(value.label) && isText(value.signers);
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+export function parseVault(payload: string): VaultDocument {
+  const data: unknown = JSON.parse(payload);
+  if (isObject(data) && Object.keys(data).length === 0) return emptyVault();
+  if (
+    !isObject(data) || (data.version !== 1 && data.version !== 2) ||
+    !Array.isArray(data.friends) || !Array.isArray(data.rooms) || !data.rooms.length ||
+    !Array.isArray(data.records) || !Array.isArray(data.version === 1 ? data.bindings : data.links) ||
+    (data.version === 2 && (!isCount(data.revision) ||
+      !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId'])))
+  ) throw new Error('Invalid vault data');
+  const latest = data.version === 2;
+
+  const rooms = data.rooms;
+  const ids = new Set<number>();
+  if (!rooms.every((room) => isObject(room) && onlyKeys(room, ['name', 'theme']) &&
+      isText(room.name) && isIndex(room.theme, templates.length)))
+    throw new Error('Invalid vault rooms');
+  for (const friend of data.friends) {
+    if (!isObject(friend) || !isIndex(friend.id) || ids.has(friend.id)) throw new Error('Invalid resident ID');
+    if (!onlyKeys(friend, ['id', 'name', 'identity', 'space', 'sprite', 'badge', 'head', 'marker', 'look',
+      'note', 'empty', 'originRoom', 'originSprite', ...(latest ? ['deletedAt'] : [])])) throw new Error('Invalid resident properties');
+    if (!isText(friend.name)) throw new Error('Invalid resident name');
+    if (friend.empty === true) {
+      if (friend.identity !== '' || friend.badge !== '' || !!friend.note || friend.deletedAt !== undefined) throw new Error('Invalid blank resident');
+    } else {
+      if (!isText(friend.identity)) throw new Error('Invalid resident identity');
+      if (!isText(friend.badge)) throw new Error('Invalid resident badge');
+    }
+    if ((friend.empty !== undefined && typeof friend.empty !== 'boolean') ||
+      (friend.note !== undefined && typeof friend.note !== 'boolean')) throw new Error('Invalid resident type');
+    if (!isIndex(friend.space, rooms.length)) throw new Error('Invalid resident space');
+    // The sprite is a cosmetic random seed. Older lab builds allowed seeds
+    // outside the signed index range. Never lose a login over a missing outfit.
+    if (!isIndex(friend.sprite)) friend.sprite = 10_000 + (friend.id % 1_000_000);
+    if ((friend.head !== undefined && typeof friend.head !== 'string') ||
+      (friend.marker !== undefined && !isIndex(friend.marker, markers.length))) throw new Error('Invalid resident marker');
+    if (friend.originRoom !== undefined && !isIndex(friend.originRoom, rooms.length)) throw new Error('Invalid resident origin');
+    if (friend.originSprite !== undefined && !isIndex(friend.originSprite)) friend.originSprite = friend.sprite;
+    if (friend.deletedAt !== undefined && (!isCount(friend.deletedAt) || !friend.deletedAt)) throw new Error('Invalid resident type');
+    if (!validAppearance(friend.look)) throw new Error('Invalid resident outfit');
+    ids.add(friend.id);
+  }
+  const records = new Map<number, RecordState>();
+  for (const pair of data.records) {
+    if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid vault record');
+    const [id, record] = pair;
+    if (
+      !isIndex(id) || !ids.has(id) || records.has(id) || !isObject(record) ||
+      !isText(record.value) || typeof record.note !== 'boolean' ||
+      (record.question !== undefined && !isText(record.question)) ||
+      (record.answer !== undefined && !isText(record.answer)) ||
+      !!record.question !== !!record.answer || !isIndex(record.misses, 3) ||
+      typeof record.until !== 'number' || !Number.isSafeInteger(record.until) || record.until < 0
+    ) throw new Error('Invalid vault record');
+    records.set(id, record as RecordState);
+  }
+  if (data.friends.some((friend) => friend.empty
+    ? records.has(friend.id)
+    : !!friend.note !== records.get(friend.id)?.note))
+    throw new Error('Incomplete vault records');
+  if ((latest || data.nextId !== undefined) &&
+      (!isIndex(data.nextId, 2_147_483_648) || [...ids].some((id) => id >= (data.nextId as number))))
+    throw new Error('Invalid vault identifier counter');
+  const linked = new Set<number>();
+  const claim = (id: unknown) => {
+    const record = isIndex(id) ? records.get(id) : undefined;
+    if (!record || record.note || record.question || linked.has(id as number)) throw new Error('Invalid vault link');
+    linked.add(id as number);
+  };
+  if (!latest) {
+    // Harpoc 0.6 kept one app per login. Nothing is written until the next save succeeds.
+    const links = (data.bindings as unknown[]).map((pair): [number, LoginLinks] => {
+      if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid vault link');
+      const [id, app] = pair;
+      claim(id);
+      if (!isApp(app) || typeof (app as Partial<LoginLinks>).portrait !== 'string') throw new Error('Invalid vault link');
+      const { packageName, label, signers } = app;
+      return [id, { portrait: (app as unknown as LoginLinks).portrait, apps: [{ packageName, label, signers }], sites: [] }];
+    });
+    return {
+      version: 2, revision: 0, friends: data.friends, rooms: data.rooms as Space[], records: data.records, links,
+      nextId: (data.nextId as number | undefined) ?? Math.max(-1, ...ids) + 1,
+    };
+  }
+  for (const pair of data.links as unknown[]) {
+    if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Invalid vault link');
+    const [id, link] = pair;
+    claim(id);
+    if (!isObject(link) || !onlyKeys(link, ['portrait', 'apps', 'sites']) || typeof link.portrait !== 'string' ||
+      !Array.isArray(link.apps) || !Array.isArray(link.sites) ||
+      !link.apps.every((app) => isApp(app) && onlyKeys(app, ['packageName', 'label', 'signers'])) ||
+      new Set(link.apps.map((app) => app.packageName)).size !== link.apps.length ||
+      !link.sites.every(isSite) || new Set(link.sites).size !== link.sites.length
+    ) throw new Error('Invalid vault link');
+  }
+  return data as unknown as VaultDocument;
+}

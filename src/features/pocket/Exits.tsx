@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Text, View, StyleSheet, useWindowDimensions } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
 import type { Friend } from './model';
-import { Sprite } from './Art';
+import { Sprite } from './Sprite';
 import { Still, Wide, ui, cream, ink, mint, rose } from './kit';
 import { play } from './audio';
 import { GamePress as Pressable } from './Sakuga';

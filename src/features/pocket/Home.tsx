@@ -1,10 +1,8 @@
-import { useQuiet, MoonButton, quietPip } from './QuietHours';
+import { useQuiet } from './QuietHours';
 import { play } from './audio';
-import { GamePress as Pressable } from './Sakuga';
 import { useCallback, useContext, useEffect, useState, useRef } from 'react';
-import { AppState, BackHandler, Image, View, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { AppState, View, useWindowDimensions, StyleSheet } from 'react-native';
 import { Alert } from './Ask';
-import Animated, { FadeInDown, FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { words } from '../../copy';
@@ -15,26 +13,31 @@ import type { LockSetting } from '../demo/symbolLock';
 import { phoneTools } from '../demo/autofill';
 import { maxNewResidents, type DemoSession } from '../demo/session';
 import { CreditsModal } from '../credits/CreditsModal';
-import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
-import { Pip, Speech } from './Speech';
-import { PipSays, PipHead } from './PipSays';
-import { PipActor, type Act } from './PipActor';
+import { PipSays } from './PipSays';
+import type { Act } from './PipActor';
+import { Toast, type Notice } from './Toast';
+import { AddTabs, BottomBar, isAddKind, Pager, TopBar } from './HomeBars';
+import { LockChoice } from './LockChoice';
 import { PocketWorld } from './PocketWorld';
-import { BadgePicker, MakeSpace, SpaceGrid } from './Forms';
+import { BadgePicker } from './BadgePicker';
+import { MakeSpace, SpaceGrid } from './Places';
 import { AddLogin, Details, WriteNote } from './Login';
 import { MyLogins, RecentlyDeleted } from './MyLogins';
 import { Backup, needsBackup } from './Backup';
 import { Settings } from './Settings';
 import { readSetup, readyToFill } from './FillSetup';
 import { Sheet } from './Sheet';
-import { appearance, pack, residentPortrait } from './Art';
-import { Still, Button, Field, Tile, Wide, ui, honey, mint, ink, cream } from './kit';
+import { residentPortrait } from './Sprite';
+import { appearance, pack } from './wardrobe';
+import { Still, Field, Tile, Wide, ui, honey, mint } from './kit';
 import { guessBadge, placeToBuild, plainKey } from './guess';
 import { capacity, type Friend, locate, members, neighbor, templates, wardrobe } from './model';
 import { arrival } from './geography';
 import { clearRemovedImages } from './badgeLibrary';
 import { DepartureLine, ExitPicker, ExitWarning } from './Exits';
 import { choose as remember, chosen } from './prefs';
+import { refused } from './refused';
+import { useBack } from './hooks';
 
 // Which character holds what stays in the unlocked session, never in saved preferences.
 const titles = {
@@ -95,9 +98,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const [badge, setBadge] = useState('');
   const [head, setHead] = useState<string>();
   const [credits, credit] = useState(false);
-  const [toast, setToast] = useState<{ text: string; key: number; act?: Act; button?: { label: string; go: () => void } }>();
+  const [toast, setToast] = useState<Notice & { key: number }>();
   const serial = useRef(0);
-  const say = useCallback((text: string, act?: Act, button?: { label: string; go: () => void }) =>
+  const say = useCallback((text: string, act?: Act, button?: Notice['button']) =>
     setToast({ text, button, act, key: ++serial.current }), []);
   const [searching, seek] = useState(false);
   const [settingsAt, openSettingsAt] = useState<'fill'>();
@@ -175,17 +178,12 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     const timer = setTimeout(() => void redraw(), 1500);
     return () => clearTimeout(timer);
   }, [redraw]);
-  useEffect(() => {
-    if (hidden) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (exitRequest) requestExit(undefined);
-      else if (departing) depart(undefined);
-      else if (panel) leave();
-      else lock();
-      return true;
-    });
-    return () => sub.remove();
-  });
+  useBack(() => {
+    if (exitRequest) requestExit(undefined);
+    else if (departing) depart(undefined);
+    else if (panel) leave();
+    else lock();
+  }, !hidden);
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state !== 'active') {
@@ -195,8 +193,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       // What someone was typing waits behind the cover. A sign-in screen may have saved something meanwhile.
       if (state === 'active') {
         if (session.refresh()) {
-          update(session.friends);
-          change(session.rooms);
+          sync();
           void redraw();
         }
         recheck((n) => n + 1);
@@ -226,6 +223,10 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     }, 950);
     return () => clearTimeout(timeout);
   }, [arriving, hidden, panel, summon, focus]);
+  function sync() {
+    update(session.friends);
+    change(session.rooms);
+  }
   function leave() {
     if (!typed.current) return close();
     Alert.alert(words.leaveTitle, words.leaveBody, [
@@ -250,6 +251,13 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     track(undefined);
     refocus((n) => n + 1);
   }
+  // Show someone who was just added, changed or brought back, standing on the circle.
+  function present(friend: Friend) {
+    const next = session.friends;
+    update(next);
+    go(friend.space, locate(next, friend).page);
+    beam(friend.id);
+  }
   function choose(friend: Friend, fromSearch = false) {
     if (session.remaining(friend.id)) return;
     const target = locate(all, friend);
@@ -267,10 +275,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     if (!still && !quiet) void Haptics.selectionAsync().catch(() => {});
   }
   function saveResident(friend: Friend) {
-    const next = session.friends;
-    update(next);
-    go(friend.space, locate(next, friend).page);
-    beam(friend.id);
+    present(friend);
     select(friend.id);
     play('save');
     if (!still && !quiet) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -284,27 +289,19 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   function build(friend: Friend, theme: number) {
     const { name } = templates[theme]!;
     const dest = session.rooms.length;
-    if (!session.createRoom({ name, theme })) {
-      if (!session.active) lock();
-      else Alert.alert('Not saved', words.notSaved);
-      return;
-    }
-    change(session.rooms);
-    update(session.friends);
+    if (!session.createRoom({ name, theme })) return refused(session, lock);
+    sync();
     // They may have been changed or deleted while the question was up.
     const mover = session.friends.find(({ id }) => id === friend.id);
-    if (mover && !session.replaceFriend({ ...mover, space: dest })) return Alert.alert('Not saved', words.notSaved);
-    const next = session.friends;
-    update(next);
-    go(dest, mover ? locate(next, { ...mover, space: dest }).page : 0);
-    if (mover) beam(mover.id);
+    if (mover && !session.replaceFriend({ ...mover, space: dest })) return refused(session, lock);
+    if (mover) present({ ...mover, space: dest });
+    else go(dest);
     play('save');
     say(mover ? words.builtPlace(mover.name, name) : `${name} is ready!`, 'cheer');
   }
   function replace(friend: Friend) {
     if (!session.replaceFriend(friend)) {
-      if (!session.active) lock();
-      else Alert.alert('Not saved', words.notSaved);
+      refused(session, lock);
       return false;
     }
     update(session.friends);
@@ -312,11 +309,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     return true;
   }
   function remove(ids: number[]) {
-    if (!session.deleteResidents(ids)) {
-      if (!session.active) lock();
-      else Alert.alert('Not deleted', words.notSaved);
-      return;
-    }
+    if (!session.deleteResidents(ids)) return refused(session, lock, 'Not deleted');
     const kept = session.persistent ? all.filter((friend) => ids.includes(friend.id) && !friend.empty) : [];
     const next = session.friends;
     update(next);
@@ -355,22 +348,15 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     remove(ids);
   }
   function populate() {
-    if (!canAdd || !session.addEmptyResidents(room, Number(quantity))) {
-      if (!session.active) lock();
-      else Alert.alert('Not saved', words.notSaved);
-      return;
-    }
+    if (!canAdd || !session.addEmptyResidents(room, Number(quantity))) return refused(session, lock);
     update(session.friends);
     go(room, Math.floor((members(session.friends, room).length - 1) / capacity));
     play('arrive');
     say(Number(quantity) === 1 ? 'Someone new moved in!' : `${quantity} new characters moved in!`, 'hello');
   }
   function rename() {
-    if (!session.renameRoom(room, roomName)) {
-      if (!session.active) lock();
-      else Alert.alert('Try another name', 'You already have a place with that name.');
-      return;
-    }
+    if (!session.renameRoom(room, roomName))
+      return refused(session, lock, 'Try another name', 'You already have a place with that name.');
     change(session.rooms);
     close();
   }
@@ -379,13 +365,8 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     Alert.alert(`Delete ${space.name}?`,
       `Nobody gets lost. Everyone here, with their logins and notes, moves to ${rooms[0]!.name}.`,
       [{ text: 'Keep it', style: 'cancel' }, { text: 'Delete place', style: 'destructive', onPress: () => {
-        if (!session.deleteRoom(room)) {
-          if (!session.active) lock();
-          else Alert.alert('Not deleted', words.notSaved);
-          return;
-        }
-        change(session.rooms);
-        update(session.friends);
+        if (!session.deleteRoom(room)) return refused(session, lock, 'Not deleted');
+        sync();
         place({});
         zoom.current = 0.82;
         enter.current = undefined;
@@ -501,50 +482,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           }}
           labels={{ north: next('north'), south: next('south'), west: next('west'), east: next('east') }}
         />
-        <View
-          pointerEvents="box-none"
-          style={[
-            ui.row,
-            {
-              position: 'absolute',
-              top: safe.top + 10,
-              left: 16,
-              right: 16,
-              justifyContent: 'space-between',
-            },
-          ]}
-        >
-          <View>
-            <Button label="Settings" onPress={() => open('help')}>
-              {quiet ? <Image source={quietPip} style={{ width: 42, height: 42 }} /> : <Pip size={42} />}
-            </Button>
-            {shush && quiet && !panel && (
-              <View pointerEvents="none" style={{ position: 'absolute', left: -8, top: 49 }}>
-                <Speech text="Shhh…" width={68} />
-              </View>
-            )}
-          </View>
-          <Pressable
-            accessibilityLabel={'Places. You’re in ' + space.name}
-            accessibilityRole="button"
-            onPress={() => open('spaces')}
-            style={[ui.button, ui.row, { paddingHorizontal: 12, flexShrink: 1, backgroundColor: theme.tint }]}
-          >
-            <Text
-              style={[ui.title, { fontSize: 21, flexShrink: 1, textAlign: 'center' }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={0.62}
-            >
-              {space.name}
-            </Text>
-            <TownIcon name="down" size={17} color={ink} />
-          </Pressable>
-          <View style={[ui.row, { gap: 6 }]}>
-            <MoonButton />
-            <Button label="Lock Harpoc" icon="lock" onPress={lock} />
-          </View>
-        </View>
+        <TopBar place={space.name} tint={theme.tint} shush={shush && quiet && !panel} settings={() => open('help')} places={() => open('spaces')} lock={lock} />
         <View
           pointerEvents="box-none"
           style={{
@@ -556,33 +494,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
             gap: 12,
           }}
         >
-          {pages > 8 ? (
-            <View style={[ui.row, { backgroundColor: '#FFF9E8', borderRadius: 17, padding: 4 }]}>
-              <Button label="Previous page" icon="previous" disabled={page === 0} onPress={() => go(room, page - 1)} />
-              <Text style={ui.name}>{page + 1} / {pages}</Text>
-              <Button label="Next page" icon="next" disabled={page === pages - 1} onPress={() => go(room, page + 1)} />
-            </View>
-          ) : pages > 1 && (
-            <View style={ui.row}>
-              {Array.from({ length: pages }, (_, i) => (
-                <Pressable
-                  key={i}
-                  accessibilityRole="button"
-                  accessibilityLabel={'Page ' + (i + 1)}
-                  onPress={() => go(room, i)}
-                  hitSlop={10}
-                  style={{
-                    height: 12,
-                    width: i === page ? 30 : 12,
-                    borderRadius: 7,
-                    borderWidth: 1.5,
-                    borderColor: ink,
-                    backgroundColor: i === page ? honey : 'white',
-                  }}
-                />
-              ))}
-            </View>
-          )}
+          <Pager page={page} pages={pages} go={(p) => go(room, p)} />
           {step && (
             <View style={{ width: '100%', maxWidth: 430 }}>
               <PipSays float size={66} text={step.text}>
@@ -593,18 +505,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               </PipSays>
             </View>
           )}
-          <View style={{ width: '100%', maxWidth: 430, gap: 8, padding: 8, borderRadius: 26, borderWidth: 2.5, borderBottomWidth: 6, borderColor: ink, backgroundColor: cream }}>
-            <Pressable accessibilityRole="search" accessibilityLabel="Find a login" onPress={() => openLogins(true)}
-              style={[ui.field, ui.row, { minHeight: 48, borderRadius: 17 }]}>
-              <TownIcon name="find" size={20} color="#735949" />
-              <Text style={[ui.name, { color: '#735949' }]}>Find a login</Text>
-            </Pressable>
-            <View style={[ui.row, { gap: 6 }]}>
-              <Tab icon="home" label="Town" on onPress={() => refocus((n) => n + 1)} />
-              <Tab icon="list" label="My logins" onPress={() => openLogins()} />
-              <Tab icon="add" label="Add" tint={honey} onPress={() => openAdd()} />
-            </View>
-          </View>
+          <BottomBar find={() => openLogins(true)} town={() => refocus((n) => n + 1)} logins={() => openLogins()} add={() => openAdd()} />
         </View>
       </View>
       {panel && (
@@ -615,10 +516,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           )}
           {panel === 'bin' && (
             <RecentlyDeleted session={session} changed={() => session.active ? update(session.friends) : lock()} restored={(friend) => {
-              const next = session.friends;
-              update(next);
-              go(friend.space, locate(next, friend).page);
-              beam(friend.id);
+              present(friend);
               play('arrive');
               say(words.restored(friend.name), 'cheer');
             }} />
@@ -662,7 +560,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               }} />
             </>
           )}
-          {(panel === 'add' || panel === 'memory' || panel === 'populate' || panel === 'create') && (
+          {isAddKind(panel) && (
             <AddTabs on={panel} go={(next) => { typed.current = false; open(next); }} only={!!visitor} />
           )}
           {panel === 'memory' && (
@@ -733,13 +631,8 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
             <MakeSpace
               rooms={rooms}
               save={(r) => {
-                if (!session.createRoom(r)) {
-                  if (!session.active) lock();
-                  else Alert.alert('Not saved', words.notSaved);
-                  return;
-                }
-                change(session.rooms);
-                update(session.friends);
+                if (!session.createRoom(r)) return refused(session, lock);
+                sync();
                 go(rooms.length);
               }}
             />
@@ -750,61 +643,13 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
                 credits={() => credit(true)} tour={tour} safety={
                   <>
                     <Backup session={session} restored={() => {
-                      update(session.friends);
-                      change(session.rooms);
+                      sync();
                       place({});
                       visit(0);
                       flip(0);
                       void redraw();
                     }} />
-              {switchMethod && (
-                <>
-                  <Text style={ui.name}>Opening Harpoc</Text>
-                  <View style={ui.row}>
-                    {(['symbols', 'biometrics'] as const).map((option) => (
-                      <Pressable
-                        key={option}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected: method === option }}
-                        accessibilityLabel={
-                          option === 'symbols'
-                            ? method === option
-                              ? 'Change my symbols'
-                              : 'Use symbols'
-                            : 'Use fingerprint or face'
-                        }
-                        onPress={() => switchMethod(option)}
-                        style={[
-                          ui.button,
-                          ui.row,
-                          ui.fill,
-                          { backgroundColor: method === option ? mint : '#FFF' },
-                        ]}
-                      >
-                        <TownIcon
-                          name={option === 'symbols' ? 'lock' : 'fingerprint'}
-                          size={20}
-                          color={ink}
-                        />
-                        <Text style={ui.sub}>{option === 'symbols' ? 'Symbols' : 'Fingerprint'}</Text>
-                        {method === option && <TownIcon name="done" size={16} color={ink} />}
-                      </Pressable>
-                    ))}
-                  </View>
-                  <Text style={ui.sub}>
-                    {method === 'symbols'
-                      ? 'Enter your passcode, then your symbols.'
-                      : method === 'device'
-                        ? 'Use your four digits.'
-                        : 'Your fingerprint or face opens Harpoc.'}
-                  </Text>
-                  {method !== 'device' && (
-                    <Button onPress={() => switchMethod('device')} label="Use passcode only">
-                      <Text style={ui.sub}>Use passcode only</Text>
-                    </Button>
-                  )}
-                </>
-              )}
+                    {switchMethod && <LockChoice method={method} pick={switchMethod} />}
                   </>
                 } />
             </>
@@ -814,36 +659,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       {exitRequest && <ExitWarning friends={list.filter((friend) => exitRequest.ids.includes(friend.id))} room={space.name}
         all={exitRequest.all} cancel={() => requestExit(undefined)} confirm={startExit} />}
       {departing && <DepartureLine friends={departing} finish={finishExit} cancel={() => depart(undefined)} />}
-      {toast && (
-        <Animated.View
-          key={toast.key}
-          entering={still ? undefined : FadeInUp.springify().damping(14).stiffness(200)}
-          exiting={still ? undefined : FadeOutUp.duration(160)}
-          pointerEvents="box-none"
-          style={{ position: 'absolute', top: safe.top + 68, left: 14, right: 14, alignItems: 'center', zIndex: 60 }}
-        >
-          <View accessibilityLiveRegion="polite" style={[ui.row, { gap: 6, maxWidth: 460, minHeight: 58, paddingLeft: 7, paddingRight: 14, borderRadius: 20,
-            borderWidth: 2.5, borderBottomWidth: 5, borderColor: ink, backgroundColor: cream }]}>
-            {/* For the happy moments all of Pip hops up, taller than the note itself. */}
-            {toast.act ? (
-              <View style={{ width: 74, height: 46 }}>
-                <View style={{ position: 'absolute', left: -9, bottom: -6 }}><PipActor act={toast.act} then="guard" size={92} /></View>
-              </View>
-            ) : <PipHead size={46} beat={toast.text} />}
-            {toast.act && toast.button ? (
-              <View style={{ flexShrink: 1, paddingVertical: 9, gap: 7 }}>
-                <Text style={[ui.name, { fontSize: 15 }]}>{toast.text}</Text>
-                <Wide tint={honey} label={toast.button.label} onPress={toast.button.go} />
-              </View>
-            ) : (
-              <>
-                <Text style={[ui.name, { flexShrink: 1, fontSize: 15 }]}>{toast.text}</Text>
-                {toast.button && <Wide plain label={toast.button.label} onPress={toast.button.go} />}
-              </>
-            )}
-          </View>
-        </Animated.View>
-      )}
+      {toast && <Toast key={toast.key} text={toast.text} act={toast.act} button={toast.button} />}
       <CreditsModal visible={credits} onClose={() => credit(false)} reduceMotion={still} />
     </View>
   );
@@ -853,32 +669,3 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
 const backTo: Partial<Record<Panel, Panel>> = {
   bin: 'logins', exit: 'logins', badge: 'detail', move: 'detail', rename: 'spaces', create: 'spaces',
 };
-
-function Tab({ icon, label, on, tint, onPress }: { icon: TownGlyph; label: string; on?: boolean; tint?: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={[ui.center, ui.fill, { minHeight: 56, gap: 1, borderRadius: 17, borderWidth: tint ? 2 : 0, borderColor: ink,
-        backgroundColor: tint ?? (on ? '#D9F5E8' : 'transparent') }]}>
-      <TownIcon name={icon} size={23} color={ink} />
-      <Text style={[ui.sub, { color: ink }]} maxFontSizeMultiplier={1.3}>{label}</Text>
-    </Pressable>
-  );
-}
-
-const kinds = [['add', 'lock', 'Login'], ['memory', 'edit', 'Note'], ['populate', 'skin', 'Characters'], ['create', 'map', 'Place']] as const;
-function AddTabs({ on, go, only }: { on: Panel; go: (panel: Panel) => void; only: boolean }) {
-  const still = useContext(Still);
-  return (
-    <Animated.View entering={still ? undefined : FadeInDown.duration(200)} style={[ui.row, { gap: 6 }]}>
-      {kinds.slice(0, only ? 2 : 4).map(([panel, icon, label]) => (
-        <Pressable key={panel} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on === panel }}
-          onPress={() => { if (on !== panel) go(panel); }}
-          style={[ui.center, ui.fill, { minHeight: 58, borderRadius: 15, borderWidth: on === panel ? 2 : 1,
-            borderColor: on === panel ? ink : '#DCC8A7', backgroundColor: on === panel ? mint : '#FFFDF4' }]}>
-          <TownIcon name={icon} size={20} color={ink} />
-          <Text style={[ui.sub, { fontSize: 12, color: ink }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
-        </Pressable>
-      ))}
-    </Animated.View>
-  );
-}

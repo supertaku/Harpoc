@@ -9,14 +9,15 @@ import { words } from '../../copy';
 import { phoneTools } from '../demo/autofill';
 import type { DemoSession } from '../demo/session';
 import { play } from './audio';
-import { Sprite } from './Art';
+import { Sprite } from './Sprite';
 import { FillsIn } from './FillsIn';
 import { guessBadge, guessPlace, plainKey } from './guess';
-import { ResidentCustomization, ResidentPreview, type ResidentLook } from './Forms';
+import { DressUpRow, type ResidentLook } from './DressUp';
 import { GamePress } from './Sakuga';
 import { Badge, Button, Field, PasswordField, Still, Tile, Wide, honey, ink, mint, ui } from './kit';
 import { templates, type Friend, type Space } from './model';
 import { PasswordMaker } from './PasswordMaker';
+import { refused } from './refused';
 import { Reveal } from './Sheet';
 
 // Tells the panel that leaving now would lose something typed.
@@ -199,8 +200,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
             : !waiting && <Wide icon="question" label="Stop asking the secret question" onPress={() => {
               const result = session.removeQuestion(friend.id, accepted);
               if (result === 'removed') { accept(''); changed('No more questions.'); }
-              else if (!session.active) lock();
-              else Alert.alert('Not saved', words.notSaved);
+              else refused(session, lock);
             }} />}
           <Wide icon="bin" tint="#FFE3DD" label={friend.note ? 'Delete note' : 'Delete login'} onPress={remove} />
         </Animated.View>
@@ -227,9 +227,8 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
     const ok = session.edit(friend.id, friend.note
       ? { name, password: secret }
       : { name, identity, ...(secret.trim() ? { password: secret } : {}) });
-    if (ok) return saved();
-    if (!session.active) lock();
-    else Alert.alert('Not saved', words.notSaved);
+    if (ok) saved();
+    else refused(session, lock);
   }
   return (
     <>
@@ -263,16 +262,33 @@ function Labelled({ label, children }: { label: string; children: React.ReactNod
   return <View style={{ gap: 4 }}><Text style={ui.sub}>{label}</Text>{children}</View>;
 }
 
-function AskQuestion({ save, cancel, fills }: { save: (question: string, answer: string) => void; cancel: () => void; fills: boolean }) {
+// A question only they can answer, while it is being typed.
+function useQuestion() {
   const [question, ask] = useState('');
   const [answer, reply] = useState('');
+  const [on, toggle] = useState(false);
+  return { question, ask, answer, reply, on, toggle };
+}
+type Question = ReturnType<typeof useQuestion>;
+
+function QuestionFields({ question, ask, answer, reply }: Pick<Question, 'question' | 'ask' | 'answer' | 'reply'>) {
+  return (
+    <>
+      <Field placeholder="Your question" value={question} onChangeText={ask} spellCheck={false} />
+      <Field placeholder="Your secret answer" secureTextEntry value={answer} onChangeText={reply} spellCheck={false} textContentType="none" />
+    </>
+  );
+}
+
+function AskQuestion({ save, cancel, fills }: { save: (question: string, answer: string) => void; cancel: () => void; fills: boolean }) {
+  const secret = useQuestion();
   return (
     <>
       <Text style={ui.name}>Pick a question only you can answer.</Text>
       <Text style={ui.sub}>{fills ? words.questionStopsFill : 'I’ll ask before showing this note.'} Three wrong answers means a one minute break.</Text>
-      <Field placeholder="Your question" value={question} onChangeText={ask} spellCheck={false} />
-      <Field placeholder="Your secret answer" secureTextEntry value={answer} onChangeText={reply} spellCheck={false} textContentType="none" />
-      <Wide icon="done" tint={mint} label="Save question" disabled={!question.trim() || !answer.trim()} onPress={() => save(question, answer)} />
+      <QuestionFields {...secret} />
+      <Wide icon="done" tint={mint} label="Save question" disabled={!secret.question.trim() || !secret.answer.trim()}
+        onPress={() => save(secret.question, secret.answer)} />
       <Wide plain label="Cancel" onPress={cancel} />
     </>
   );
@@ -291,16 +307,13 @@ function Tick({ on, label, toggle }: { on: boolean; label: string; toggle: (on: 
   );
 }
 
-function Guard({ on, toggle, question, ask, answer, reply, note }: {
-  on: boolean; toggle: (on: boolean) => void; question: string; ask: (s: string) => void; answer: string; reply: (s: string) => void; note?: boolean;
-}) {
+function Guard({ secret, note }: { secret: Question; note?: boolean }) {
   return (
     <>
-      <Tick on={on} toggle={toggle} label="Ask a secret question first" />
-      {on && (
+      <Tick on={secret.on} toggle={secret.toggle} label="Ask a secret question first" />
+      {secret.on && (
         <>
-          <Field placeholder="Your question" value={question} onChangeText={ask} spellCheck={false} />
-          <Field placeholder="Your secret answer" secureTextEntry value={answer} onChangeText={reply} spellCheck={false} textContentType="none" />
+          <QuestionFields {...secret} />
           {!note && <Text style={ui.sub}>{words.questionStopsFill}</Text>}
         </>
       )}
@@ -309,13 +322,18 @@ function Guard({ on, toggle, question, ask, answer, reply, note }: {
 }
 
 // Half a question protects nothing, so ask before dropping it.
-function withQuestion(on: boolean, question: string, answer: string, save: (guarded: boolean) => void) {
+function withQuestion({ on, question, answer }: Question, save: (guarded: boolean) => void) {
   if (!on || (!question.trim() && !answer.trim())) return save(false);
   if (question.trim() && answer.trim()) return save(true);
   Alert.alert('Finish your secret question?', 'It needs both a question and an answer.', [
     { text: 'Finish it', style: 'cancel' },
     { text: 'Save without it', onPress: () => save(false) },
   ]);
+}
+
+function notSaved(session: DemoSession) {
+  play('oops');
+  Alert.alert('Not saved', session.active ? words.notSaved : words.locked);
 }
 
 export function AddLogin({ session, rooms, initial, id, save, initialFriend, touched, sprite, all }: {
@@ -334,14 +352,11 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
   const [name, setName] = useState('');
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
-  const [question, ask] = useState('');
-  const [answer, reply] = useState('');
-  const [guard, toggle] = useState(false);
+  const secret = useQuestion();
   const [making, make] = useState(false);
   const [more, expand] = useState(false);
   const [look, style] = useState<ResidentLook>({ sprite: initialFriend?.sprite ?? sprite, look: initialFriend?.look, badge: plainKey });
   const [ownIcon, pickedIcon] = useState(false);
-  const [customizing, customize] = useState(false);
   const [placed, place] = useState<number>();
   const space = placed ?? (initialFriend ? initial : guessPlace(name, rooms) ?? initial);
   const valid = !!(name.trim() && identity.trim() && password.trim() && look.badge.trim());
@@ -356,30 +371,21 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
     .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([value]) => value);
   function submit() {
     if (!valid) return;
-    withQuestion(guard, question, answer, (guarded) => {
-      if (session.add(id, guarded ? { password, question, answer } : { password }, friend)) {
-        touched(false);
-        setPassword('');
-        reply('');
-        save(friend);
-      } else {
-        play('oops');
-        Alert.alert('Not saved', session.active ? words.notSaved : words.locked);
-      }
+    const { question, answer } = secret;
+    withQuestion(secret, (guarded) => {
+      if (!session.add(id, guarded ? { password, question, answer } : { password }, friend)) return notSaved(session);
+      touched(false);
+      setPassword('');
+      secret.reply('');
+      save(friend);
     });
   }
   return (
     <>
-      {customizing && <ResidentCustomization friend={friend} change={(next) => {
+      <DressUpRow friend={friend} change={(next) => {
         if (next.badge !== look.badge) pickedIcon(true);
         style(next);
-      }} done={() => customize(false)} />}
-      <View style={ui.row}>
-        <ResidentPreview friend={friend} />
-        <Button label="Dress up" icon="outfit" tint={honey} onPress={() => customize(true)}>
-          <Text style={[ui.sub, { paddingHorizontal: 12, paddingBottom: 4 }]}>Dress up</Text>
-        </Button>
-      </View>
+      }} />
       <Labelled label="What is it for?">
         <Field placeholder="Facebook, my bank, email…" accessibilityLabel="Name" value={name} onChangeText={(s) => {
           setName(s);
@@ -421,7 +427,7 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
               </GamePress>
             ))}
           </View>
-          <Guard on={guard} toggle={toggle} question={question} ask={ask} answer={answer} reply={reply} />
+          <Guard secret={secret} />
         </Animated.View>
       )}
     </>
@@ -440,11 +446,8 @@ export function WriteNote({ ordinal, session, id, sprite, room, save, initialFri
 }) {
   const [body, write] = useState('');
   const [label, name] = useState('');
-  const [guard, toggle] = useState(false);
-  const [question, ask] = useState('');
-  const [answer, reply] = useState('');
+  const secret = useQuestion();
   const [look, style] = useState<ResidentLook>({ sprite: initialFriend?.sprite ?? sprite, look: initialFriend?.look, badge: '✉' });
-  const [customizing, customize] = useState(false);
   const valid = !!body.trim() && !!look.badge.trim();
   useEffect(() => touched(!!(body || label)), [touched, body, label]);
   const owner: Friend = {
@@ -453,31 +456,22 @@ export function WriteNote({ ordinal, session, id, sprite, room, save, initialFri
   };
   return (
     <>
-      {customizing && <ResidentCustomization friend={owner} change={style} done={() => customize(false)} />}
-      <View style={ui.row}>
-        <ResidentPreview friend={owner} size={80} />
-        <Button label="Dress up" icon="outfit" tint={honey} onPress={() => customize(true)}>
-          <Text style={[ui.sub, { paddingHorizontal: 12, paddingBottom: 4 }]}>Dress up</Text>
-        </Button>
-      </View>
+      <DressUpRow friend={owner} change={style} size={80} />
       <Labelled label="Name (optional)"><Field placeholder="Wi-Fi at home, locker code…" accessibilityLabel="Name" value={label} maxLength={32} onChangeText={name} /></Labelled>
       <Labelled label="Note">
         <Field placeholder="Write anything you want kept safe" accessibilityLabel="Note" value={body} onChangeText={write} multiline maxLength={1500}
           spellCheck={false} autoCorrect={false} style={{ height: 128, textAlignVertical: 'top', paddingTop: 12 }} />
       </Labelled>
-      <Guard on={guard} toggle={toggle} question={question} ask={ask} answer={answer} reply={reply} note />
+      <Guard secret={secret} note />
       <Wide tint={mint} icon="done" label="Save note" disabled={!valid} onPress={() => {
         if (!valid) return;
-        withQuestion(guard, question, answer, (guarded) => {
-          if (session.addNote(id, body, guarded ? question : undefined, guarded ? answer : undefined, owner)) {
-            touched(false);
-            write('');
-            reply('');
-            save(owner);
-          } else {
-            play('oops');
-            Alert.alert('Not saved', session.active ? words.notSaved : words.locked);
-          }
+        const { question, answer } = secret;
+        withQuestion(secret, (guarded) => {
+          if (!session.addNote(id, body, guarded ? question : undefined, guarded ? answer : undefined, owner)) return notSaved(session);
+          touched(false);
+          write('');
+          secret.reply('');
+          save(owner);
         });
       }} />
     </>

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
-import { Animated, BackHandler, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
 import { TownIcon } from '../../ui/TownIcon';
@@ -7,6 +7,7 @@ import { Button, cream, honey, ink, mint, ui } from './kit';
 import { GamePress, Still, Subtle } from './Sakuga';
 import { PipActor } from './PipActor';
 import { LockTown } from './LockTown';
+import { useBack } from './hooks';
 
 const pages = [
   {
@@ -65,14 +66,7 @@ export function Guide({ close }: { close: () => void }) {
   const quiet = useContext(Subtle);
   const [entry] = useState(() => new Animated.Value(1));
   const size = Math.min(265, width * 0.62, height * 0.31);
-  useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (index) turn(index - 1);
-      else close();
-      return true;
-    });
-    return () => back.remove();
-  }, [index, close]);
+  useBack(() => (index ? turn(index - 1) : close()));
   useEffect(() => {
     if (still || quiet) {
       entry.setValue(1);

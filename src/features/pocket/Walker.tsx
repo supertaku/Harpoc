@@ -13,12 +13,13 @@ import { Badge, BadgeMarker, Still, ui, ink } from './kit';
 import { heading, type Friend } from './model';
 import { protest } from './conversations';
 import { Speech } from './Speech';
-import { Sprite } from './Art';
+import { Sprite } from './Sprite';
 import { Flourish } from './Sakuga';
 import { useRoam, type Crowd } from './useRoam';
 import type { WalkingMap } from './routes';
 import { useFloat } from './Motion';
 import { useHeld } from './held';
+import { useTicks } from './hooks';
 
 export function Walker({
   friend,
@@ -96,7 +97,6 @@ export function Walker({
     enter.start();
     return () => enter.stop();
   }, [centered, still, spawn, quiet]);
-  const [frame, tick] = useState(0);
   const running = seconds > 0;
   const [held, hold] = useState(false);
   const roam = useRoam(
@@ -171,11 +171,7 @@ export function Walker({
     }, 32);
     return () => clearInterval(timer);
   }, [drag, onEdge, screen.width, screen.height, pos]);
-  useEffect(() => {
-    if (still || paused) return;
-    const timer = setInterval(() => tick((n) => n + 1), drag ? 65 : walk ? 95 : 690);
-    return () => clearInterval(timer);
-  }, [walk, drag, still, paused]);
+  const frame = useTicks(drag ? 65 : walk ? 95 : 690, !still && !paused);
   useEffect(() => {
     if (!running || still || paused) return;
     const move = (a: number, b: number) =>

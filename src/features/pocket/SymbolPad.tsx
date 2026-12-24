@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Image, FilterMode, useImage } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
-import { Text, View, BackHandler } from 'react-native';
+import { Text, View } from 'react-native';
 import type { SymbolLock } from '../demo/symbolLock';
 import { textureSourceFor } from '../../assets/textureSources';
-import { Button, ui, ink, cream, honey } from './kit';
+import { Button, Dots, ui, honey } from './kit';
+import { useBack } from './hooks';
 import { GamePress } from './Sakuga';
 
 const charms = [
@@ -47,13 +48,7 @@ export function SymbolPad({
   const [error, fail] = useState(false);
   const [retry, setRetry] = useState(false);
   const [hold, setHold] = useState(lock.seconds(Date.now()));
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      onClose();
-      return true;
-    });
-    return () => sub.remove();
-  }, [onClose]);
+  useBack(onClose);
   useEffect(() => {
     if (!hold) return;
     const timer = setInterval(() => setHold(lock.seconds(Date.now())), 500);
@@ -91,21 +86,7 @@ export function SymbolPad({
       <Text accessibilityLiveRegion="polite" style={ui.name}>
         {error ? 'Couldn’t save. Try again.' : prompt}
       </Text>
-      <View style={ui.row} accessible accessibilityLabel={count + ' of 4 entered'}>
-        {[0, 1, 2, 3].map((i) => (
-          <View
-            key={i}
-            style={{
-              width: 16,
-              height: 16,
-              borderRadius: 8,
-              backgroundColor: i < count ? ink : cream,
-              borderWidth: 2,
-              borderColor: ink,
-            }}
-          />
-        ))}
-      </View>
+      <Dots count={count} />
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, width: '100%' }}
       >

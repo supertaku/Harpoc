@@ -141,6 +141,17 @@ export function Wide({ label, icon, tint, onPress, disabled, plain }: {
   );
 }
 
+// How much of a four-part code is in, without showing any of it.
+export function Dots({ count, empty = '#FFF' }: { count: number; empty?: string }) {
+  return (
+    <View accessible accessibilityLabel={count + ' of 4 entered'} style={[ui.row, { justifyContent: 'center', gap: 14, paddingBottom: 4 }]}>
+      {[0, 1, 2, 3].map((i) => (
+        <View key={i} style={{ height: 17, width: 17, borderColor: ink, borderWidth: 2, borderRadius: 9, backgroundColor: i < count ? ink : empty }} />
+      ))}
+    </View>
+  );
+}
+
 export function Field(props: TextInputProps) {
   return (
     <TextInput

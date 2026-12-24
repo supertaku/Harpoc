@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import {
@@ -10,6 +10,7 @@ import {
 import { Canvas } from '../../ui/Canvas';
 import { textureSourceFor } from '../../assets/textureSources';
 import { Bubble } from './PipSays';
+import { useTicks } from './hooks';
 import { Still } from './Sakuga';
 import { ui } from './kit';
 
@@ -35,12 +36,7 @@ export function Pip({
   facingLeft?: boolean;
 }) {
   const still = useContext(Still);
-  const [tick, next] = useState(0);
-  useEffect(() => {
-    if (still || hold) return;
-    const id = setInterval(() => next((n) => (n + 1) % 88), 125);
-    return () => clearInterval(id);
-  }, [still, roam, talking, hold]);
+  const tick = useTicks(125, !still && !hold) % 88;
   const sheet = useImage(require('../../../assets/pocket/pip.png'));
   const t = still || !roam || talking ? 0 : tick;
   const walking = !still && (moving ?? ((t >= 22 && t < 38) || (t >= 50 && t < 66)));

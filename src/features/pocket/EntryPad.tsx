@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, View, Text, useWindowDimensions } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import { GamePress } from './Sakuga';
-import { Button, ui, ink, honey, mint } from './kit';
+import { Button, Dots, ui, honey, mint } from './kit';
+import { useBack } from './hooks';
 import { evaluationPasscode } from './passcode';
 import { play } from './audio';
 export function EntryPad({ cancel, accept }: { cancel: () => void; accept: () => void }) {
@@ -9,16 +10,8 @@ export function EntryPad({ cancel, accept }: { cancel: () => void; accept: () =>
   const [length, show] = useState(0);
   const [miss, wrong] = useState(false);
   const { height } = useWindowDimensions();
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      cancel();
-      return true;
-    });
-    return () => {
-      sub.remove();
-      digits.current = '';
-    };
-  }, [cancel]);
+  useBack(cancel);
+  useEffect(() => () => { digits.current = ''; }, []);
   function press(digit: number) {
     wrong(false);
     digits.current += digit;
@@ -40,25 +33,7 @@ export function EntryPad({ cancel, accept }: { cancel: () => void; accept: () =>
       <Text accessibilityLiveRegion="polite" style={[ui.title, { textAlign: 'center', fontSize: 25 }]}>
         {miss ? 'Try again' : 'Enter passcode'}
       </Text>
-      <View
-        accessible
-        accessibilityLabel={length + ' of 4 entered'}
-        style={[ui.row, { justifyContent: 'center', gap: 14, paddingBottom: 4 }]}
-      >
-        {[0, 1, 2, 3].map((i) => (
-          <View
-            key={i}
-            style={{
-              height: 17,
-              width: 17,
-              borderColor: ink,
-              borderWidth: 2,
-              borderRadius: 9,
-              backgroundColor: i < length ? ink : miss ? '#FEA297' : '#FFF',
-            }}
-          />
-        ))}
-      </View>
+      <Dots count={length} empty={miss ? '#FEA297' : '#FFF'} />
       {[
         [1, 2, 3],
         [4, 5, 6],

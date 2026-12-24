@@ -4,7 +4,8 @@ import { useCallback, useContext, useRef, useState, useEffect, useMemo } from 'r
 import { Animated, PixelRatio, View, StyleSheet, Text, type GestureResponderEvent } from 'react-native';
 
 import type { Vector2, Direction } from '../../contracts/world';
-import { Scene, CloseUp } from './Art';
+import { Scene } from './Scene';
+import { CloseUp } from './Sprite';
 import { reaction, type Meeting } from './conversations';
 import { useTravel, EdgePreview } from './EdgeTravel';
 import { Visitors } from './Visitors';
