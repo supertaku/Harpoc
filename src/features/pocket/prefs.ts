@@ -2,7 +2,8 @@ import { File, Paths } from 'expo-file-system';
 
 // Tiny on/off choices kept as empty files, so Android's own Harpoc screens can read them too.
 // Never store anything about a login here.
-export type Choice = 'quiet-buttons' | 'calm-motion' | 'hide-resident-badges' | 'first-steps-done';
+export type Choice = 'quiet-buttons' | 'calm-motion' | 'hide-resident-badges' | 'first-steps-done'
+  | 'lock-right-away' | 'lock-one-minute' | 'list-first';
 
 export function chosen(name: Choice) {
   try {

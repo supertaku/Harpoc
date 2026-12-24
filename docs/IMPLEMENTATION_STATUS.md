@@ -2,7 +2,55 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.7.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.8.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+
+## Version 0.8.0 — 2026-12-25
+
+The owner's enhancement plan, steps A to F. The saved format moved to version 3; versions 1 and 2 still open.
+
+**Added**
+
+- **All 17 places redrawn**, each with its own zones, day and night light, and things to do: slides, swings, picnics, dinner tables, beds, fishing, basketball, meetings, a piano and more. The layouts are in `src/features/pocket/maps/`.
+- **Characters use them** and share wordless moments such as a missed high five or an umbrella in the rain. Choices are random and never use a login, note or badge.
+- **A new place comes with free characters**, as many as its activities need.
+- **Bring passwords in** from Google or Bitwarden. The file is read on the phone, repeats are left out, and Harpoc offers to delete the file afterwards.
+- **How do I…?** One searchable page of questions with playable demos made from the real screens. The welcome uses them too.
+- **Safety:** password check-up, practising the master password, a reminder sheet to print, taking logins out, a choice of when Harpoc locks, and a report without private details.
+- **The app starts empty.** The made-up logins are only in `tests/helpers`.
+
+**Fixed during the emulator review**
+
+- In long panels, everything below a certain height could be seen but not tapped. Reanimated's `entering` kept the panel's first size. `Arrive` replaces it, and a test guards the rule.
+- The town redrew every small picture at every step. Each strip is now drawn once and moved. See the numbers below.
+- The call-over pad kept Android drawing 60 times a second behind an open panel.
+- Building a second Meadow was refused. It is now called Meadow 2.
+- After a phone restart or an app update, Harpoc could say that filling was not set up when it was. Android answers "no" until its filling service has loaded, so Harpoc now loads it first. The wrong message was seen twice in the lab build and not since the change, but that exact state could not be recreated to prove the fix.
+- With another password app chosen, Android 14 could offer to save Harpoc's master password in that app, even though the box was marked as not fillable. This was also in 0.7.0. The box now has no fill type, so Android skips it.
+- The printed reminder sheet ran onto a second page. Long place names were cut off on signposts. A backup without notes said "and 0 notes".
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| TypeScript | Passed |
+| App tests | 632 passed, 1 skipped, in 40 suites. The skipped one needs permission to make symbolic links on Windows |
+| Artwork | Both checks passed, 788 definitions |
+| Kotlin rules, run on Android 14 | 84 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup |
+
+Speed on the emulator, in a town with 15 characters:
+
+| | Before | After |
+| --- | ---: | ---: |
+| Late frames | 55% | about 1% |
+| Middle frame time | 34 ms | 23 ms |
+| Main thread use | 78% | 27% |
+| Frames drawn in 4 s behind an open panel | about 240 | 2 |
+
+**Worked in a lab build** on a clean Android 14 emulator, with made-up logins: the welcome and its demos, setup, bringing in a password file and deleting it, all 17 places, searching, copying, the check-up, a note with a secret question, dressing up, dragging a character to the bin, deleting, a backup and restore with a wrong and then the right password, taking logins out, practising the master password, the reminder sheet, filling both boxes in another app and remembering that app, lock timing, How do I…? with its search, and turning movement off.
+
+**The release APK itself** was installed over 0.7.0 on the emulator. The old login and its password were still there, and the old master password opened it. A new install starts with free characters and no logins. With another password app chosen, Android no longer asked it about the master password.
+
+**Not checked:** a real phone, Chrome, saving a login from another app, TalkBack, large text, and password files made by the real apps. The import tests use made-up files in each app's layout. The three people who should try it without help have not done so yet.
 
 ## Clean-up after 0.7.0 — 2026-12-24
 
@@ -60,6 +108,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.8.0 | 2026-12-25 | 10 | 43,317,298 | `aea857d84403e4df6ef3ab1ab3906828ab460be3741d2b42c98b82895b64f59e` |
 | 0.7.0 | 2026-12-24 | 9 | 49,784,235 | `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc` |
 | 0.6.2 | 2026-12-21 | 8 | 38,103,109 | `99899e18fb8b7769a954cecd952eb84ac284b1ae8e1d97f41ba48e5cb87c1d68` |
 | 0.6.1 | 2026-12-21 | 7 | 38,178,529 | `2ed574cc47dc5d34f9109e5c9e8d221b7d9c3ced234836cd83ff8a7c2132efe7` |

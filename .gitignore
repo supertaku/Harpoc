@@ -13,6 +13,7 @@ ios/
 *.pem
 *.key
 *.sqlcipher
+*.harpoc
 *.harpoc-backup
 .env*
 !.env.example

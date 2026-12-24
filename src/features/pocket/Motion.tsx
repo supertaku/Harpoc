@@ -67,9 +67,9 @@ export function useFloat(active: boolean, duration = 1400) {
   return y;
 }
 
-export function Portal({ active }: { active: boolean }) {
+export function Portal({ active, paused }: { active: boolean; paused: boolean }) {
   const { active: quiet } = useQuiet();
-  const y = useFloat(!quiet);
+  const y = useFloat(!quiet && !paused);
   return (
     <View style={{ width: 100, height: 52, alignItems: 'center', justifyContent: 'center' }}>
       {active && quiet && (

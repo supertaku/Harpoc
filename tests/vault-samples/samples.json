@@ -3,7 +3,7 @@
   {
    "name": "everything",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -83,7 +83,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -154,7 +166,7 @@
   {
    "name": "whole number written with a decimal point",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -234,7 +246,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -303,9 +327,9 @@
    }
   },
   {
-   "name": "no links at all",
+   "name": "longest extra details",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -385,127 +409,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      1,
-      {
-       "value": "Pretend-2",
-       "note": false,
-       "question": "Fruit?",
-       "answer": "Mango",
-       "misses": 2,
-       "until": 1766000000000
-      }
-     ],
-     [
-      2,
-      {
-       "value": "Pretend note\nsecond line",
-       "note": true,
-       "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      4,
-      {
-       "value": "Pretend-4",
-       "note": false,
-       "misses": 0,
-       "until": 0
-      }
-     ]
-    ],
-    "links": [],
-    "nextId": 9
-   }
-  },
-  {
-   "name": "largest character number",
-   "doc": {
-    "version": 2,
-    "revision": 7,
-    "friends": [
-     {
-      "id": 0,
-      "name": "Mail",
-      "identity": "sam@example.com",
-      "badge": "📧",
-      "space": 0,
-      "sprite": 3,
-      "marker": 2,
-      "look": {
-       "id": "x",
-       "bodyAssetId": "b",
-       "topAssetId": "t",
-       "pantsAssetId": "p",
-       "footwearAssetId": "f",
-       "hairAssetIds": [
-        "h"
-       ],
-       "paletteSelections": {
-        "hair": "red"
-       }
-      }
-     },
-     {
-      "id": 1,
-      "name": "Riddle",
-      "identity": "riddle@example.com",
-      "badge": "🔐",
-      "space": 1,
-      "sprite": 10004,
-      "originRoom": 0,
-      "originSprite": 2
-     },
-     {
-      "id": 2,
-      "name": "Locker",
-      "identity": "Private note",
-      "badge": "✉",
-      "space": 0,
-      "sprite": 1,
-      "note": true
-     },
-     {
-      "id": 2147483646,
-      "name": "New friend 4",
-      "identity": "",
-      "badge": "",
-      "space": 0,
-      "sprite": 5,
-      "empty": true
-     },
-     {
-      "id": 4,
-      "name": "Old shop",
-      "identity": "sam",
-      "badge": "🛒",
-      "space": 0,
-      "sprite": 5,
-      "deletedAt": 1766000000000
-     }
-    ],
-    "rooms": [
-     {
-      "name": "Home",
-      "theme": 14
-     },
-     {
-      "name": "Museum",
-      "theme": 16
-     }
-    ],
-    "records": [
-     [
-      0,
-      {
-       "value": "Pretend \"quoted\" \\ 測試🔐",
-       "note": false,
-       "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -570,13 +486,11 @@
       }
      ]
     ],
-    "nextId": 2147483647
+    "nextId": 9
    }
-  }
- ],
- "bad": [
+  },
   {
-   "name": "version from the future",
+   "name": "a login with no extras",
    "doc": {
     "version": 3,
     "revision": 7,
@@ -727,9 +641,9 @@
    }
   },
   {
-   "name": "version as text",
+   "name": "no links at all",
    "doc": {
-    "version": "2",
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -809,7 +723,151 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
        "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "largest character number",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 2147483646,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -874,13 +932,16 @@
       }
      ]
     ],
-    "nextId": 9
+    "nextId": 2147483647
    }
-  },
+  }
+ ],
+ "bad": [
   {
-   "name": "missing revision",
+   "name": "version from the future",
    "doc": {
-    "version": 2,
+    "version": 4,
+    "revision": 7,
     "friends": [
      {
       "id": 0,
@@ -959,7 +1020,1982 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
        "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "empty extra details",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": " ",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "extra details too long",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "extra details on a note",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0,
+       "memo": "x"
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "change date of zero",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 0,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "change date as text",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": "1",
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "no earlier passwords in the list",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": []
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "too many earlier passwords",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "x",
+         "replacedAt": 1
+        },
+        {
+         "value": "x",
+         "replacedAt": 1
+        },
+        {
+         "value": "x",
+         "replacedAt": 1
+        },
+        {
+         "value": "x",
+         "replacedAt": 1
+        },
+        {
+         "value": "x",
+         "replacedAt": 1
+        },
+        {
+         "value": "x",
+         "replacedAt": 1
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "empty earlier password",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "earlier password without a date",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\""
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "unknown earlier password detail",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000,
+         "by": "x"
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "version as text",
+   "doc": {
+    "version": "3",
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "missing revision",
+   "doc": {
+    "version": 3,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1030,7 +3066,7 @@
   {
    "name": "negative revision",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": -1,
     "friends": [
      {
@@ -1110,7 +3146,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1181,7 +3229,7 @@
   {
    "name": "revision as text",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": "7",
     "friends": [
      {
@@ -1261,7 +3309,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1332,7 +3392,7 @@
   {
    "name": "unknown part",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -1412,7 +3472,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1482,9 +3554,9 @@
    }
   },
   {
-   "name": "old bindings in version 2",
+   "name": "old bindings in version 3",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -1564,7 +3636,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1636,7 +3720,7 @@
   {
    "name": "missing next number",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -1716,7 +3800,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1786,7 +3882,7 @@
   {
    "name": "next number already used",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -1866,7 +3962,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -1937,7 +4045,7 @@
   {
    "name": "no places",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2008,7 +4116,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2079,7 +4199,7 @@
   {
    "name": "unknown place design",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2159,7 +4279,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2230,7 +4362,7 @@
   {
    "name": "place name of spaces",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2310,7 +4442,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2381,7 +4525,7 @@
   {
    "name": "extra place detail",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2462,7 +4606,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2533,7 +4689,7 @@
   {
    "name": "repeated character",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2613,7 +4769,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2684,7 +4852,7 @@
   {
    "name": "character number as text",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2764,7 +4932,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2835,7 +5015,7 @@
   {
    "name": "character number with a fraction",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -2915,7 +5095,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -2986,7 +5178,7 @@
   {
    "name": "character name missing",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3065,7 +5257,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3136,7 +5340,7 @@
   {
    "name": "character name of odd spaces",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3216,7 +5420,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3287,7 +5503,7 @@
   {
    "name": "username as number",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3367,7 +5583,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3438,7 +5666,7 @@
   {
    "name": "no icon",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3518,7 +5746,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3589,7 +5829,7 @@
   {
    "name": "place that does not exist",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3669,7 +5909,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3740,7 +5992,7 @@
   {
    "name": "unknown sticker",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3820,7 +6072,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -3891,7 +6155,7 @@
   {
    "name": "photo is null",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -3972,7 +6236,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4043,7 +6319,7 @@
   {
    "name": "unknown character detail",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4124,7 +6400,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4195,7 +6483,7 @@
   {
    "name": "bad outfit",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4275,7 +6563,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4346,7 +6646,7 @@
   {
    "name": "blank character with a username",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4426,7 +6726,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4497,7 +6809,7 @@
   {
    "name": "blank character that was deleted",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4578,7 +6890,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4649,7 +6973,7 @@
   {
    "name": "deleted date of zero",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4729,7 +7053,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4800,7 +7136,7 @@
   {
    "name": "deleted date as text",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -4880,7 +7216,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -4951,7 +7299,7 @@
   {
    "name": "login without a password",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5062,7 +7410,7 @@
   {
    "name": "empty password",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5142,7 +7490,19 @@
        "value": "",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5213,7 +7573,7 @@
   {
    "name": "password for nobody",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5293,7 +7653,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5331,7 +7703,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ]
     ],
@@ -5373,7 +7757,7 @@
   {
    "name": "password for a blank character",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5453,7 +7837,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5491,7 +7887,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ]
     ],
@@ -5533,7 +7941,7 @@
   {
    "name": "two passwords for one login",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5613,7 +8021,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5651,7 +8071,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ]
     ],
@@ -5693,7 +8125,7 @@
   {
    "name": "note kind does not match",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5773,7 +8205,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5844,7 +8288,7 @@
   {
    "name": "question without an answer",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -5924,7 +8368,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -5994,7 +8450,7 @@
   {
    "name": "too many misses",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6074,7 +8530,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6145,7 +8613,7 @@
   {
    "name": "wait time as text",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6225,7 +8693,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6296,7 +8776,7 @@
   {
    "name": "link on a note",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6376,7 +8856,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6455,7 +8947,7 @@
   {
    "name": "link on a login with a question",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6535,7 +9027,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6614,7 +9118,7 @@
   {
    "name": "link on nobody",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6694,7 +9198,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6773,7 +9289,7 @@
   {
    "name": "two links for one login",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -6853,7 +9369,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -6946,7 +9474,7 @@
   {
    "name": "same app twice",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7026,7 +9554,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7102,7 +9642,7 @@
   {
    "name": "app without a certificate",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7182,7 +9722,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7253,7 +9805,7 @@
   {
    "name": "unknown app detail",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7333,7 +9885,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7405,7 +9969,7 @@
   {
    "name": "link without a picture",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7485,7 +10049,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7555,7 +10131,7 @@
   {
    "name": "site \"https://example.com\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7635,7 +10211,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7705,7 +10293,7 @@
   {
    "name": "site \"Example.com\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7785,7 +10373,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -7855,7 +10455,7 @@
   {
    "name": "site \"example\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -7935,7 +10535,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8005,7 +10617,7 @@
   {
    "name": "site \"example.com/\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8085,7 +10697,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8155,7 +10779,7 @@
   {
    "name": "site \"-a.com\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8235,7 +10859,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8305,7 +10941,7 @@
   {
    "name": "site \"a..com\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8385,7 +11021,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8455,7 +11103,7 @@
   {
    "name": "site \"10.0.0.1\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8535,7 +11183,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8605,7 +11265,7 @@
   {
    "name": "site \"münchen.de\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8685,7 +11345,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8755,7 +11427,7 @@
   {
    "name": "site \" a.com\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8835,7 +11507,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -8905,7 +11589,7 @@
   {
    "name": "site \"a.com\\n\"",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -8985,7 +11669,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -9055,7 +11751,7 @@
   {
    "name": "same site twice",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -9135,7 +11831,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -9206,7 +11914,7 @@
   {
    "name": "site as number",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -9286,7 +11994,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -9732,7 +12452,7 @@
   {
    "name": "missing outfit number",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -9811,7 +12531,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -9879,7 +12611,7 @@
     "nextId": 9
    },
    "result": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -9959,7 +12691,19 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
-       "until": 0
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
       }
      ],
      [
@@ -10030,7 +12774,7 @@
   {
    "name": "outfit number too large",
    "doc": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -10110,6 +12854,654 @@
        "value": "Pretend \"quoted\" \\ 測試🔐",
        "note": false,
        "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   },
+   "result": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 10004,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  },
+  {
+   "name": "bad earlier outfit",
+   "doc": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": -1
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   },
+   "result": {
+    "version": 3,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 10004
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
+       "until": 0,
+       "memo": "PIN 0000\nPretend answer: 芒果",
+       "changedAt": 1766000000000,
+       "oldPasswords": [
+        {
+         "value": "Pretend-old \"2\"",
+         "replacedAt": 1766000000000
+        },
+        {
+         "value": " Pretend-old-1 ",
+         "replacedAt": 1700000000000
+        }
+       ]
+      }
+     ],
+     [
+      1,
+      {
+       "value": "Pretend-2",
+       "note": false,
+       "question": "Fruit?",
+       "answer": "Mango",
+       "misses": 2,
+       "until": 1766000000000
+      }
+     ],
+     [
+      2,
+      {
+       "value": "Pretend note\nsecond line",
+       "note": true,
+       "misses": 0,
+       "until": 0
+      }
+     ],
+     [
+      4,
+      {
+       "value": "Pretend-4",
+       "note": false,
+       "misses": 0,
+       "until": 0
+      }
+     ]
+    ],
+    "links": [
+     [
+      0,
+      {
+       "portrait": "aGk=",
+       "apps": [
+        {
+         "packageName": "com.example.mail",
+         "label": "Mail",
+         "signers": "ab12"
+        },
+        {
+         "packageName": "com.example.other",
+         "label": "Mail",
+         "signers": "ab12"
+        }
+       ],
+       "sites": [
+        "example.com",
+        "xn--mnchen-3ya.de"
+       ]
+      }
+     ],
+     [
+      4,
+      {
+       "portrait": "",
+       "apps": [],
+       "sites": []
+      }
+     ]
+    ],
+    "nextId": 9
+   }
+  }
+ ],
+ "upgrade": [
+  {
+   "name": "version 2",
+   "doc": {
+    "version": 2,
+    "revision": 7,
+    "friends": [
+     {
+      "id": 0,
+      "name": "Mail",
+      "identity": "sam@example.com",
+      "badge": "📧",
+      "space": 0,
+      "sprite": 3,
+      "marker": 2,
+      "look": {
+       "id": "x",
+       "bodyAssetId": "b",
+       "topAssetId": "t",
+       "pantsAssetId": "p",
+       "footwearAssetId": "f",
+       "hairAssetIds": [
+        "h"
+       ],
+       "paletteSelections": {
+        "hair": "red"
+       }
+      }
+     },
+     {
+      "id": 1,
+      "name": "Riddle",
+      "identity": "riddle@example.com",
+      "badge": "🔐",
+      "space": 1,
+      "sprite": 10004,
+      "originRoom": 0,
+      "originSprite": 2
+     },
+     {
+      "id": 2,
+      "name": "Locker",
+      "identity": "Private note",
+      "badge": "✉",
+      "space": 0,
+      "sprite": 1,
+      "note": true
+     },
+     {
+      "id": 3,
+      "name": "New friend 4",
+      "identity": "",
+      "badge": "",
+      "space": 0,
+      "sprite": 5,
+      "empty": true
+     },
+     {
+      "id": 4,
+      "name": "Old shop",
+      "identity": "sam",
+      "badge": "🛒",
+      "space": 0,
+      "sprite": 5,
+      "deletedAt": 1766000000000
+     }
+    ],
+    "rooms": [
+     {
+      "name": "Home",
+      "theme": 14
+     },
+     {
+      "name": "Museum",
+      "theme": 16
+     }
+    ],
+    "records": [
+     [
+      0,
+      {
+       "value": "Pretend \"quoted\" \\ 測試🔐",
+       "note": false,
+       "misses": 0,
        "until": 0
       }
      ],
@@ -10178,7 +13570,7 @@
     "nextId": 9
    },
    "result": {
-    "version": 2,
+    "version": 3,
     "revision": 7,
     "friends": [
      {
@@ -10237,7 +13629,7 @@
       "identity": "sam",
       "badge": "🛒",
       "space": 0,
-      "sprite": 10004,
+      "sprite": 5,
       "deletedAt": 1766000000000
      }
     ],
@@ -10326,307 +13718,6 @@
     "nextId": 9
    }
   },
-  {
-   "name": "bad earlier outfit",
-   "doc": {
-    "version": 2,
-    "revision": 7,
-    "friends": [
-     {
-      "id": 0,
-      "name": "Mail",
-      "identity": "sam@example.com",
-      "badge": "📧",
-      "space": 0,
-      "sprite": 3,
-      "marker": 2,
-      "look": {
-       "id": "x",
-       "bodyAssetId": "b",
-       "topAssetId": "t",
-       "pantsAssetId": "p",
-       "footwearAssetId": "f",
-       "hairAssetIds": [
-        "h"
-       ],
-       "paletteSelections": {
-        "hair": "red"
-       }
-      }
-     },
-     {
-      "id": 1,
-      "name": "Riddle",
-      "identity": "riddle@example.com",
-      "badge": "🔐",
-      "space": 1,
-      "sprite": 10004,
-      "originRoom": 0,
-      "originSprite": -1
-     },
-     {
-      "id": 2,
-      "name": "Locker",
-      "identity": "Private note",
-      "badge": "✉",
-      "space": 0,
-      "sprite": 1,
-      "note": true
-     },
-     {
-      "id": 3,
-      "name": "New friend 4",
-      "identity": "",
-      "badge": "",
-      "space": 0,
-      "sprite": 5,
-      "empty": true
-     },
-     {
-      "id": 4,
-      "name": "Old shop",
-      "identity": "sam",
-      "badge": "🛒",
-      "space": 0,
-      "sprite": 5,
-      "deletedAt": 1766000000000
-     }
-    ],
-    "rooms": [
-     {
-      "name": "Home",
-      "theme": 14
-     },
-     {
-      "name": "Museum",
-      "theme": 16
-     }
-    ],
-    "records": [
-     [
-      0,
-      {
-       "value": "Pretend \"quoted\" \\ 測試🔐",
-       "note": false,
-       "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      1,
-      {
-       "value": "Pretend-2",
-       "note": false,
-       "question": "Fruit?",
-       "answer": "Mango",
-       "misses": 2,
-       "until": 1766000000000
-      }
-     ],
-     [
-      2,
-      {
-       "value": "Pretend note\nsecond line",
-       "note": true,
-       "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      4,
-      {
-       "value": "Pretend-4",
-       "note": false,
-       "misses": 0,
-       "until": 0
-      }
-     ]
-    ],
-    "links": [
-     [
-      0,
-      {
-       "portrait": "aGk=",
-       "apps": [
-        {
-         "packageName": "com.example.mail",
-         "label": "Mail",
-         "signers": "ab12"
-        },
-        {
-         "packageName": "com.example.other",
-         "label": "Mail",
-         "signers": "ab12"
-        }
-       ],
-       "sites": [
-        "example.com",
-        "xn--mnchen-3ya.de"
-       ]
-      }
-     ],
-     [
-      4,
-      {
-       "portrait": "",
-       "apps": [],
-       "sites": []
-      }
-     ]
-    ],
-    "nextId": 9
-   },
-   "result": {
-    "version": 2,
-    "revision": 7,
-    "friends": [
-     {
-      "id": 0,
-      "name": "Mail",
-      "identity": "sam@example.com",
-      "badge": "📧",
-      "space": 0,
-      "sprite": 3,
-      "marker": 2,
-      "look": {
-       "id": "x",
-       "bodyAssetId": "b",
-       "topAssetId": "t",
-       "pantsAssetId": "p",
-       "footwearAssetId": "f",
-       "hairAssetIds": [
-        "h"
-       ],
-       "paletteSelections": {
-        "hair": "red"
-       }
-      }
-     },
-     {
-      "id": 1,
-      "name": "Riddle",
-      "identity": "riddle@example.com",
-      "badge": "🔐",
-      "space": 1,
-      "sprite": 10004,
-      "originRoom": 0,
-      "originSprite": 10004
-     },
-     {
-      "id": 2,
-      "name": "Locker",
-      "identity": "Private note",
-      "badge": "✉",
-      "space": 0,
-      "sprite": 1,
-      "note": true
-     },
-     {
-      "id": 3,
-      "name": "New friend 4",
-      "identity": "",
-      "badge": "",
-      "space": 0,
-      "sprite": 5,
-      "empty": true
-     },
-     {
-      "id": 4,
-      "name": "Old shop",
-      "identity": "sam",
-      "badge": "🛒",
-      "space": 0,
-      "sprite": 5,
-      "deletedAt": 1766000000000
-     }
-    ],
-    "rooms": [
-     {
-      "name": "Home",
-      "theme": 14
-     },
-     {
-      "name": "Museum",
-      "theme": 16
-     }
-    ],
-    "records": [
-     [
-      0,
-      {
-       "value": "Pretend \"quoted\" \\ 測試🔐",
-       "note": false,
-       "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      1,
-      {
-       "value": "Pretend-2",
-       "note": false,
-       "question": "Fruit?",
-       "answer": "Mango",
-       "misses": 2,
-       "until": 1766000000000
-      }
-     ],
-     [
-      2,
-      {
-       "value": "Pretend note\nsecond line",
-       "note": true,
-       "misses": 0,
-       "until": 0
-      }
-     ],
-     [
-      4,
-      {
-       "value": "Pretend-4",
-       "note": false,
-       "misses": 0,
-       "until": 0
-      }
-     ]
-    ],
-    "links": [
-     [
-      0,
-      {
-       "portrait": "aGk=",
-       "apps": [
-        {
-         "packageName": "com.example.mail",
-         "label": "Mail",
-         "signers": "ab12"
-        },
-        {
-         "packageName": "com.example.other",
-         "label": "Mail",
-         "signers": "ab12"
-        }
-       ],
-       "sites": [
-        "example.com",
-        "xn--mnchen-3ya.de"
-       ]
-      }
-     ],
-     [
-      4,
-      {
-       "portrait": "",
-       "apps": [],
-       "sites": []
-      }
-     ]
-    ],
-    "nextId": 9
-   }
-  }
- ],
- "upgrade": [
   {
    "name": "version 1",
    "doc": {
@@ -10755,7 +13846,7 @@
     ]
    },
    "result": {
-    "version": 2,
+    "version": 3,
     "friends": [
      {
       "id": 0,
@@ -11013,7 +14104,7 @@
     ]
    },
    "result": {
-    "version": 2,
+    "version": 3,
     "friends": [
      {
       "id": 0,
@@ -11163,7 +14254,7 @@
     "bindings": []
    },
    "result": {
-    "version": 2,
+    "version": 3,
     "friends": [],
     "rooms": [
      {

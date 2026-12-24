@@ -4,11 +4,11 @@ Harpoc's town uses pixel art bought from LimeZu. The bought files are private an
 
 | Pack | What it is | In Git |
 | --- | --- | --- |
-| `limezu` | 641 selected definitions, backed by 639 pictures | Only the list, never the pictures |
+| `limezu` | 788 selected definitions, backed by 785 pictures | Only the list, never the pictures |
 | `placeholder` | Generated development pictures, 126 definitions | Yes |
 | `alternate` | A second generated pack that proves a pack can be swapped, 126 definitions | Yes |
 
-The LimeZu selection has 255 character, 149 prop, 109 furniture, 53 animated scenery, 37 building, 37 ground and 1 interior definition.
+The LimeZu selection has 255 character, 211 prop, 142 furniture, 87 animated scenery, 54 ground, 38 building and 1 interior definition.
 
 ## Where files live
 

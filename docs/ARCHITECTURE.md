@@ -23,7 +23,7 @@ Drawing code never sees secrets. The renderer gets a character's id, name, look 
 3. `LockScreen.tsx` is only the picture in front. It has no access to the session.
 4. `Home.tsx` runs the town once the vault is open. It decides which place, page and panel is showing.
 
-Leaving the app starts a five-minute window. Coming back sooner keeps the vault open. `returnWindow.ts` compares clock times on return because Android can pause timers. The native side keeps its own five-minute limit and wipes the key. Locking by hand closes both at once.
+Leaving the app starts a window of five minutes, one minute or no time at all, as chosen in Settings. Coming back sooner keeps the vault open. `returnWindow.ts` compares clock times on return because Android can pause timers. The native side reads the same choice, keeps its own limit and wipes the key. When Harpoc itself opens another screen, such as the file picker, the limit is five minutes (`VaultAccess.errand`). Locking by hand closes both at once.
 
 ## Main modules
 
@@ -31,18 +31,29 @@ Leaving the app starts a five-minute window. Coming back sooner keeps the vault 
 
 | File | Job |
 | --- | --- |
-| `vaultDocument.ts` | The saved format: its types, checks and version 1 upgrade. |
+| `vaultDocument.ts` | The saved format: its types, checks and upgrades from versions 1 and 2. |
 | `session.ts` | Every change to logins, notes, characters and places. Each change goes through one `commit` that checks and saves the whole document before memory changes. |
 | `autofill.ts` | The typed bridge to the native module. |
 | `symbolLock.ts` | The symbol sequence for the older-Android preview. Three misses mean a 60-second wait. |
-| `returnWindow.ts` | The five-minute return rule. |
+| `returnWindow.ts` | How long Harpoc stays open after leaving it. |
+| `checkup.ts` | Which passwords are used twice, easy to guess or old. |
+
+### Bringing logins in (`src/features/import`)
+
+| File | Job |
+| --- | --- |
+| `table.ts` | Reads a password file exactly as written. |
+| `logins.ts` | Matches columns, tidies names and websites, and says which two logins are the same account. |
+| `arrange.ts` | Finds each newcomer a place, an icon and a look. |
+| `apps.ts` | The steps for getting a file out of each app. |
+| `BringIn.tsx`, `Parade.tsx` | The screens. The file's contents live only while they are open. |
 
 ### Town (`src/features/pocket`)
 
 | Files | Job |
 | --- | --- |
 | `PocketWorld`, `Walker`, `Wanderers`, `Visitors`, `EdgeTravel` | One place on screen: panning, zooming, walking, dragging and leaving over an edge. |
-| `Scene`, `Sprite`, `pictures`, `scenery`, `indoor`, `plans`, `outskirts`, `doors`, `Lighting` | Drawing a place, a character, and the light at this time of day. |
+| `Scene`, `Sprite`, `pictures`, `scenery`, `indoor`, `plans`, `maps/`, `doors`, `Lighting` | Drawing a place, a character, and the light at this time of day. |
 | `routes`, `useRoam`, `locals`, `plaza`, `social`, `conversations`, `seededRandom` | Where people walk, who stands together and what they say. |
 | `Login`, `MyLogins`, `PasswordMaker`, `FillsIn`, `FillSetup`, `Backup`, `Settings` | The panels. |
 | `HomeBars`, `Toast`, `Sheet`, `Ask`, `kit`, `hooks`, `refused` | Shared controls, messages and helpers. |
@@ -65,6 +76,8 @@ Leaving the app starts a five-minute window. Coming back sooner keeps the vault 
 | `HarpocAutofillService`, `HarpocCredentialProvider`, `VaultFillActivity`, `SaveLoginActivity` | Android's entry points for filling and saving. |
 | `SignInReader`, `LoginFields`, `SiteRules`, `Browsers`, `InstalledApps` | Reading a sign-in form and deciding who it belongs to. |
 | `Backups`, `BackupCodec` | The locked backup file. |
+| `PasswordFiles`, `PasswordTable` | Opening and deleting another app's password file, and taking logins out as one. |
+| `ReminderSheet` | Prints a page with empty lines to fill in by hand. |
 | `MasterPasswordDialog`, `MasterPasswordRules`, `PasswordMaker`, `Clipboard` | Master password, new passwords and copying. |
 | `FillSetup`, `FillCheck` | The setup checklist, and a fixed reason code for the last sign-in screen. |
 | `PipScene`, `PipView`, `Sounds` | What people see and hear on the fill and save screens. |
@@ -81,10 +94,10 @@ The vault is one SQLCipher database, `harpoc-vault.db`, in Android's no-backup f
 CREATE TABLE vault_state (id INTEGER PRIMARY KEY CHECK (id = 1), payload BLOB NOT NULL)
 ```
 
-The single row holds the whole document as JSON, format version 2:
+The single row holds the whole document as JSON, format version 3:
 
 ```text
-{ version: 2, revision, friends, rooms, records, links, nextId }
+{ version: 3, revision, friends, rooms, records, links, nextId }
 ```
 
 | Field | Meaning |
@@ -92,7 +105,7 @@ The single row holds the whole document as JSON, format version 2:
 | `revision` | Goes up by one with each save. |
 | `friends` | Characters: `id`, `name`, `identity` (username or email), `space` (index into `rooms`), `sprite`, `badge`, and optional `head`, `marker`, `look`, `note`, `empty`, `originRoom`, `originSprite`, `deletedAt`. |
 | `rooms` | Places: `name` and `theme`, one of 17 templates. At least one must exist. |
-| `records` | `[id, { value, question?, answer?, note, misses, until }]`. `value` is the password or the note. |
+| `records` | `[id, { value, question?, answer?, note, misses, until, memo?, changedAt?, oldPasswords? }]`. `value` is the password or the note. `memo` holds extra details, up to 10,000 characters. `oldPasswords` keeps the last five, newest first, as `{ value, replacedAt }`. Notes have none of these three. |
 | `links` | `[id, { portrait, apps: [{ packageName, label, signers }], sites: ["example.com"] }]`. Where a login may be filled. |
 | `nextId` | The next character id. Ids are never reused. |
 
@@ -100,7 +113,8 @@ Rules worth knowing:
 
 - **Saves can't overwrite newer data.** The store compares `revision` inside the same transaction. A save answers `saved`, `stale` or `failed`. After `stale`, the app reloads. It also checks when it comes back to the front, because the fill screen can save too.
 - **Kotlin and TypeScript apply the same checks.** This repetition is deliberate: the fill screen reads the vault without starting the app. Both run `tests/vault-samples/samples.json`, so change both together.
-- **Version 1 still opens.** It allowed one app per login. It is converted in memory and written as version 2 on the next save. A failed conversion changes nothing.
+- **Versions 1 and 2 still open.** Version 1 allowed one app per login. Version 2 had no extra details or earlier passwords. They are converted in memory and written as version 3 on the next save. A failed conversion changes nothing. An older Harpoc can't open version 3.
+- **Free characters** come with every new place, enough to use its activities. Deleting a place sends them away, while its logins and notes move to the first place.
 - **Blank characters** have no record. **Notes**, blank characters and logins with a secret question can't have links.
 - **A site** is a lower-case ASCII host with a dot, and never a path, port or full address. The saved-file check looks only at this shape, so a newer domain list can never stop old logins from opening.
 - **An app** appears once per login. Several logins may share an app or site.
@@ -115,7 +129,7 @@ There are no tables for families, email identities or single sign-on. Those idea
 | --- | --- | --- |
 | Wrapped database keys | `vault-keys-v1`, no-backup folder | Yes |
 | Imported pictures and their groups | `resident-images`, app documents | No |
-| Switches such as `quiet-buttons`, `calm-motion`, `hide-resident-badges`, `first-steps-done`, `pip-tour-owl-v2` | Empty marker files, app documents | No |
+| Switches such as `quiet-buttons`, `calm-motion`, `hide-resident-badges`, `first-steps-done`, `lock-right-away`, `lock-one-minute`, `list-first`, `pip-tour-owl-v2` | Empty marker files, app documents | No |
 | Quiet Hours times | `quiet-hours-v1.json`, app documents | No |
 | Preview lock on older Android | SecureStore, `harpoc.evaluation.lock.v1` | Yes |
 | Last sign-in screen result | `fill-check`, one fixed code with no names | No |

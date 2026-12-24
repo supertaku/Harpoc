@@ -93880,6 +93880,2474 @@
         "x": 38,
         "y": 41
       }
+    },
+    {
+      "id": "prop.town.archslide",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_2.png",
+      "outputAlias": "town/archslide.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.bars",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_4.png",
+      "outputAlias": "town/bars.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.tubes",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_19.png",
+      "outputAlias": "town/tubes.png",
+      "dimensions": {
+        "width": 96,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "id": "environment.butterflyblue.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_butterfly.png",
+      "outputAlias": "town/butterflyblue.png",
+      "dimensions": {
+        "width": 64,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.butterflyred.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_butterfly_3.png",
+      "outputAlias": "town/butterflyred.png",
+      "dimensions": {
+        "width": 64,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.hearth.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_chimney.png",
+      "outputAlias": "interior/scene/hearth.png",
+      "dimensions": {
+        "width": 96,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.television.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_TV_reportage.png",
+      "outputAlias": "interior/scene/television.png",
+      "dimensions": {
+        "width": 1152,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 576,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.cuckoo.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_cuckoo_clock.png",
+      "outputAlias": "interior/scene/cuckoo.png",
+      "dimensions": {
+        "width": 160,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 80,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.omelette.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_kitchen_pan_with_omelette.png",
+      "outputAlias": "interior/scene/omelette.png",
+      "dimensions": {
+        "width": 256,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 128,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.coffee.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_coffee.png",
+      "outputAlias": "interior/scene/coffee-steam.png",
+      "dimensions": {
+        "width": 96,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.sofa.wide",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/2_LivingRoom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-sofa-wide.png",
+      "dimensions": {
+        "width": 48,
+        "height": 28
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 452,
+        "width": 48,
+        "height": 28
+      },
+      "anchor": {
+        "x": 24,
+        "y": 28
+      }
+    },
+    {
+      "id": "furniture.indoor.table.check",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/12_Kitchen_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-table-check.png",
+      "dimensions": {
+        "width": 32,
+        "height": 40
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 56,
+        "y": 336,
+        "width": 32,
+        "height": 40
+      },
+      "anchor": {
+        "x": 16,
+        "y": 40
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.round",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-round.png",
+      "dimensions": {
+        "width": 34,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 8,
+        "y": 352,
+        "width": 34,
+        "height": 32
+      },
+      "anchor": {
+        "x": 17,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.town",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-town.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 64,
+        "y": 1248,
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.train",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-train.png",
+      "dimensions": {
+        "width": 96,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 160,
+        "y": 436,
+        "width": 96,
+        "height": 48
+      },
+      "anchor": {
+        "x": 48,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.teddy",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-teddy.png",
+      "dimensions": {
+        "width": 20,
+        "height": 18
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 6,
+        "y": 37,
+        "width": 20,
+        "height": 18
+      },
+      "anchor": {
+        "x": 10,
+        "y": 18
+      }
+    },
+    {
+      "id": "furniture.indoor.bed.stripe.green",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-bed-stripe-green.png",
+      "dimensions": {
+        "width": 28,
+        "height": 41
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 130,
+        "y": 332,
+        "width": 28,
+        "height": 41
+      },
+      "anchor": {
+        "x": 14,
+        "y": 41
+      }
+    },
+    {
+      "id": "furniture.indoor.bed.stripe.blue",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/4_Bedroom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-bed-stripe-blue.png",
+      "dimensions": {
+        "width": 28,
+        "height": 41
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 162,
+        "y": 332,
+        "width": 28,
+        "height": 41
+      },
+      "anchor": {
+        "x": 14,
+        "y": 41
+      }
+    },
+    {
+      "id": "furniture.indoor.fruit",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/2_LivingRoom_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-fruit.png",
+      "dimensions": {
+        "width": 16,
+        "height": 18
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 150,
+        "width": 16,
+        "height": 18
+      },
+      "anchor": {
+        "x": 8,
+        "y": 18
+      }
+    },
+    {
+      "id": "furniture.indoor.wall.side",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_borders_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-wall-side.png",
+      "dimensions": {
+        "width": 11,
+        "height": 24
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 103,
+        "y": 103,
+        "width": 11,
+        "height": 24
+      },
+      "anchor": {
+        "x": 5,
+        "y": 24
+      }
+    },
+    {
+      "id": "furniture.indoor.donuts.case",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_408.png",
+      "outputAlias": "interior/scene/furniture-indoor-donuts-case.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.donuts",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_404.png",
+      "outputAlias": "interior/scene/furniture-indoor-donuts.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.stool",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/12_Kitchen_Singles/Kitchen_Singles_272.png",
+      "outputAlias": "interior/scene/furniture-indoor-stool.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.oven.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_grocery_store_bakery_industrial_oven_up.png",
+      "outputAlias": "interior/scene/environment-oven-sheet.png",
+      "dimensions": {
+        "width": 128,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 64,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.kneader.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_kitchen_kneader.png",
+      "outputAlias": "interior/scene/environment-kneader-sheet.png",
+      "dimensions": {
+        "width": 128,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 64,
+        "y": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.brick",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-brick.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 240,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.checks",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-checks.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 144,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.brick",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-brick.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 256,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.study.left",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_28.png",
+      "outputAlias": "interior/scene/furniture-indoor-study-left.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.study.right",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_30.png",
+      "outputAlias": "interior/scene/furniture-indoor-study-right.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.ladder",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_41.png",
+      "outputAlias": "interior/scene/furniture-indoor-ladder.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.map",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_31.png",
+      "outputAlias": "interior/scene/furniture-indoor-map.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.spellbook.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_spell_book.png",
+      "outputAlias": "interior/scene/environment-spellbook-sheet.png",
+      "dimensions": {
+        "width": 1152,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 576,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.toybox.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_toybox_full.png",
+      "outputAlias": "interior/scene/environment-toybox-sheet.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.oak",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-oak.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 432,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.tall",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-tall.png",
+      "dimensions": {
+        "width": 31,
+        "height": 63
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 145,
+        "y": 401,
+        "width": 31,
+        "height": 63
+      },
+      "anchor": {
+        "x": 15,
+        "y": 63
+      }
+    },
+    {
+      "id": "environment.computer.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_control_room_facebook_scrolling.png",
+      "outputAlias": "interior/scene/environment-computer-sheet.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.server.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_control_room_server.png",
+      "outputAlias": "interior/scene/environment-server-sheet.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.glass",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_door_glass_double.png",
+      "outputAlias": "interior/scene/furniture-indoor-glass.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.whiteboard",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/5_Classroom_and_Library_Singles/Classroom_and_Library_Singles_39.png",
+      "outputAlias": "interior/scene/furniture-indoor-whiteboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.slate",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-slate.png",
+      "dimensions": {
+        "width": 41,
+        "height": 28
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 131,
+        "y": 211,
+        "width": 41,
+        "height": 28
+      },
+      "anchor": {
+        "x": 20,
+        "y": 28
+      }
+    },
+    {
+      "id": "furniture.indoor.telephone",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/1_Generic_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-telephone.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 656,
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.amplifier.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_amplifier_big.png",
+      "outputAlias": "interior/scene/environment-amplifier-sheet.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.screens.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_control_room_screens.png",
+      "outputAlias": "interior/scene/environment-screens-sheet.png",
+      "dimensions": {
+        "width": 704,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 352,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.wallpiano.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_wall_piano.png",
+      "outputAlias": "interior/scene/environment-wallpiano-sheet.png",
+      "dimensions": {
+        "width": 256,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 128,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.drums.red",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/6_Music_and_sport_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-drums-red.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 96,
+        "y": 288,
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.stage",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-stage.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 208,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.booth",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-booth.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 464,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.velvet",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-velvet.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 336,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.acoustic",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-acoustic.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 16,
+        "y": 544,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.skeleton",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_367.png",
+      "outputAlias": "interior/scene/furniture-indoor-skeleton.png",
+      "dimensions": {
+        "width": 80,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 40,
+        "y": 80
+      }
+    },
+    {
+      "id": "furniture.indoor.dinosaur",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_365.png",
+      "outputAlias": "interior/scene/furniture-indoor-dinosaur.png",
+      "dimensions": {
+        "width": 80,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 40,
+        "y": 80
+      }
+    },
+    {
+      "id": "furniture.indoor.butterflies",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_178.png",
+      "outputAlias": "interior/scene/furniture-indoor-butterflies.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.painting.lady",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_123.png",
+      "outputAlias": "interior/scene/furniture-indoor-painting-lady.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.painting.stars",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_122.png",
+      "outputAlias": "interior/scene/furniture-indoor-painting-stars.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.ticket",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/22_Museum_Singles/Museum_Singles_1.png",
+      "outputAlias": "interior/scene/furniture-indoor-ticket.png",
+      "dimensions": {
+        "width": 96,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 64
+      }
+    },
+    {
+      "id": "furniture.indoor.rope",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter/22_Museum.png",
+      "outputAlias": "interior/scene/furniture-indoor-rope.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 80,
+        "y": 272,
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.arch",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Arched_Entryways_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-arch.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 96,
+        "y": 0,
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.easel",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/7_Art_Singles/Art_Singles_37.png",
+      "outputAlias": "interior/scene/furniture-indoor-easel.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.rug.runner",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floor_Connectors_16x16.png",
+      "outputAlias": "interior/scene/furniture-indoor-rug-runner.png",
+      "dimensions": {
+        "width": 48,
+        "height": 13
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 0,
+        "y": 0,
+        "width": 48,
+        "height": 13
+      },
+      "anchor": {
+        "x": 24,
+        "y": 13
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.garden",
+      "category": "terrain",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/1_Terrains_and_Fences_Singles_16x16/ME_Singles_Terrains_and_Fences_16x16_Grass_1_22.png",
+      "outputAlias": "terrain/grass-default.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.marble",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-marble.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 80,
+        "y": 496,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.red",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-red.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 192,
+        "y": 512,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.blue",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-blue.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 192,
+        "y": 544,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "environment.camera.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_security_camera_wall_left_.png",
+      "outputAlias": "interior/scene/environment-camera-sheet.png",
+      "dimensions": {
+        "width": 160,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 80,
+        "y": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.bedroom",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-bedroom.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 496,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.kitchen",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-kitchen.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 464,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.bedroom",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-bedroom.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 128,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.kitchen",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-kitchen.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 224,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.playroom",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-playroom.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 288,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "prop.town.sunbedblue",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/14_Swimming_Pool_Singles_16x16/ME_Singles_Swimming_Pool_16x16_Sunbed_9.png",
+      "outputAlias": "town/sunbedblue.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.sunbedorange",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/14_Swimming_Pool_Singles_16x16/ME_Singles_Swimming_Pool_16x16_Sunbed_8.png",
+      "outputAlias": "town/sunbedorange.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.towelgreen",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Green_Beach_Towel_1.png",
+      "outputAlias": "town/towelgreen.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.towelpurple",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Purple_Beach_Towel_1.png",
+      "outputAlias": "town/towelpurple.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bamboobar",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Bamboo_Bar_Counter_2_Sand.png",
+      "outputAlias": "town/bamboobar.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.netleft",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Beach_Volley_Net_Left.png",
+      "outputAlias": "town/netleft.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.netright",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Beach_Volley_Net_Right.png",
+      "outputAlias": "town/netright.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.guardchair",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/14_Swimming_Pool_Singles_16x16/ME_Singles_Swimming_Pool_16x16_Lifeguard_Chair_4.png",
+      "outputAlias": "town/guardchair.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.lifebuoys",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/14_Swimming_Pool_Singles_16x16/ME_Singles_Swimming_Pool_16x16_Lifesaver_Holder_3.png",
+      "outputAlias": "town/lifebuoys.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.sandpalace",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Sand_Castle_1_Vers_2.png",
+      "outputAlias": "town/sandpalace.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.starfish",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/21_Beach_Singles_16x16/21_Beach_16x16_Blue_Big_Starfish.png",
+      "outputAlias": "town/starfish.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.carblue",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Car_Left_1.png",
+      "outputAlias": "town/carblue.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.carred",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Car_Right_4.png",
+      "outputAlias": "town/carred.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.benchlong",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Bench_2.png",
+      "outputAlias": "town/benchlong.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.dish",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/16_Office_Singles_16x16/ME_Singles_Office_16x16_Shutter_Dish_Roof_Prop.png",
+      "outputAlias": "town/dish.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.hoopeast",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Basketball_Net_3.png",
+      "outputAlias": "town/hoopeast.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.hoopwest",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Basketball_Net_4.png",
+      "outputAlias": "town/hoopwest.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.sidestands",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_Stands_2.png",
+      "outputAlias": "town/sidestands.png",
+      "dimensions": {
+        "width": 32,
+        "height": 64
+      },
+      "anchor": {
+        "x": 16,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.fencewood",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/24_Additional_Houses_Singles_16x16/24_Additional_Houses_Fence_5_Bottom_Middle_16x16.png",
+      "outputAlias": "town/fencewood.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.pumpkin",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_Tiny_Pumpkin_1.png",
+      "outputAlias": "town/pumpkin.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.applebasket",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Basket_2.png",
+      "outputAlias": "town/applebasket.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.daisies",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Flowers_6.png",
+      "outputAlias": "town/daisies.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.marigolds",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Flowers_9.png",
+      "outputAlias": "town/marigolds.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "building.town.radome",
+      "category": "building",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/23_MIlitary_Base_Singles_16x16/23_MIlitary_Base_16x16_Radio_Tower.png",
+      "outputAlias": "town/radome.png",
+      "dimensions": {
+        "width": 128,
+        "height": 336
+      },
+      "anchor": {
+        "x": 64,
+        "y": 336
+      }
+    },
+    {
+      "id": "environment.ring.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Floating_Ring_1_16x16.png",
+      "outputAlias": "town/ring.png",
+      "dimensions": {
+        "width": 192,
+        "height": 32
+      },
+      "anchor": {
+        "x": 96,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.bigfountain.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Garden_Fountain_5_16x16.png",
+      "outputAlias": "town/bigfountain.png",
+      "dimensions": {
+        "width": 384,
+        "height": 80
+      },
+      "anchor": {
+        "x": 192,
+        "y": 80
+      }
+    },
+    {
+      "id": "environment.busdoor.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Bus_Door_2.png",
+      "outputAlias": "town/busdoor.png",
+      "dimensions": {
+        "width": 960,
+        "height": 48
+      },
+      "anchor": {
+        "x": 480,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.robot.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Drone_3_Flying_16x16.png",
+      "sourceRect": {
+        "x": 640,
+        "y": 0,
+        "width": 96,
+        "height": 32
+      },
+      "outputAlias": "town/robot.png",
+      "dimensions": {
+        "width": 96,
+        "height": 32
+      },
+      "anchor": {
+        "x": 48,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.carrier.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Drone_4_Flying_16x16.png",
+      "sourceRect": {
+        "x": 960,
+        "y": 0,
+        "width": 144,
+        "height": 32
+      },
+      "outputAlias": "town/carrier.png",
+      "dimensions": {
+        "width": 144,
+        "height": 32
+      },
+      "anchor": {
+        "x": 72,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.frog.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_frog_idle.png",
+      "outputAlias": "town/frog.png",
+      "dimensions": {
+        "width": 96,
+        "height": 16
+      },
+      "anchor": {
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.trunk.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Floating_Trunk_16x16.png",
+      "outputAlias": "town/trunk.png",
+      "dimensions": {
+        "width": 384,
+        "height": 16
+      },
+      "anchor": {
+        "x": 192,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.blooms",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Fruit_Flowers_Cart_4.png",
+      "outputAlias": "town/blooms.png",
+      "dimensions": {
+        "width": 48,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.vegcart",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Fruit_Flowers_Cart_3.png",
+      "outputAlias": "town/vegcart.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.soup",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Street_Food_Cart_4.png",
+      "outputAlias": "town/soup.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.sodas",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/3_City_Props_Singles_16x16/ME_Singles_City_Props_16x16_Candies_Cart_3.png",
+      "outputAlias": "town/sodas.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.stool",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Street_Food_Chair_1.png",
+      "outputAlias": "town/stool.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.burger",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Street_Food_Table_9.png",
+      "outputAlias": "town/burger.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.pizzabox",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Street_Food_Table_1.png",
+      "outputAlias": "town/pizzabox.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.marshmallow",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Campfire_Marshmallow_1.png",
+      "outputAlias": "town/marshmallow.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.marshmallows",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Campfire_Marshmallow_2.png",
+      "outputAlias": "town/marshmallows.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.tentbeige",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Tent_3.png",
+      "outputAlias": "town/tentbeige.png",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.bagblue",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Sleeping_Bag_1.png",
+      "outputAlias": "town/bagblue.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.bagpink",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Sleeping_Bag_5.png",
+      "outputAlias": "town/bagpink.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.signpost",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Sign_6.png",
+      "outputAlias": "town/signpost.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.woodpile",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Cut_Wood_3.png",
+      "outputAlias": "town/woodpile.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.chopping",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Stump_2.png",
+      "outputAlias": "town/chopping.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.longlog",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Cut_Wood_Bench_2.png",
+      "outputAlias": "town/longlog.png",
+      "dimensions": {
+        "width": 48,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.campboard",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Wood_Board_3.png",
+      "outputAlias": "town/campboard.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.backpack",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Backpack_5.png",
+      "outputAlias": "town/backpack.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.tireswing",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Tree_4.png",
+      "outputAlias": "town/tireswing.png",
+      "dimensions": {
+        "width": 96,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.mushbrown",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Mushrooms_2.png",
+      "outputAlias": "town/mushbrown.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.mushtall",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Mushrooms_3.png",
+      "outputAlias": "town/mushtall.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.stumplet",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Stump_1.png",
+      "outputAlias": "town/stumplet.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.grassarch",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/17_Garden_Singles_16x16/ME_Singles_Garden_16x16_Grass_Arch_2.png",
+      "outputAlias": "town/grassarch.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.enginebay",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/18_Fire_Station_Singles_16x16/ME_Singles_Fire_Station_16x16_Fire_Truck_Hood_Building_Right.png",
+      "outputAlias": "town/enginebay.png",
+      "dimensions": {
+        "width": 64,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.helicopter",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Helicopter_1.png",
+      "outputAlias": "town/helicopter.png",
+      "dimensions": {
+        "width": 160,
+        "height": 112
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 80,
+        "y": 112
+      }
+    },
+    {
+      "id": "prop.town.helipad",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/15_Police_Station_Singles_16x16/ME_Singles_Police_Station_16x16_Landing_Pad_1.png",
+      "outputAlias": "town/helipad.png",
+      "dimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 48,
+        "y": 96
+      }
+    },
+    {
+      "id": "prop.town.stretcher",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/12_Hotel_and_Hospital_Singles_16x16/ME_Singles_Hotel_and_Hospital_16x16_Stretcher_5.png",
+      "outputAlias": "town/stretcher.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.conelet",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/8_Worksite_Singles_16x16/ME_Singles_Worksite_16x16_Cone_1.png",
+      "outputAlias": "town/conelet.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.helisign",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/10_Vehicles_Singles_16x16/ME_Singles_Vehicles_16x16_Helicopter_Props_4.png",
+      "outputAlias": "town/helisign.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "prop.town.beam",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/13_School_Singles_16x16/ME_Singles_School_16x16_School_Yard_Toy_9.png",
+      "outputAlias": "town/beam.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.hose",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/18_Fire_Station_Singles_16x16/ME_Singles_Fire_Station_16x16_Fire_Hydrant_Tube_2.png",
+      "outputAlias": "town/hose.png",
+      "dimensions": {
+        "width": 48,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 64
+      }
+    },
+    {
+      "id": "prop.town.bluerug",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Picnic_5.png",
+      "outputAlias": "town/bluerug.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.violets",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/19_Graveyard_Singles_16x16/ME_Singles_Graveyard_16x16_Violet_Group_Flowers.png",
+      "outputAlias": "town/violets.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "prop.town.cakestand",
+      "category": "prop",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/10_Birthday_Party_Singles/Birthday_Party_Singles_42.png",
+      "outputAlias": "town/cakestand.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.balloonred.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_party_balloon_red.png",
+      "outputAlias": "town/balloonred.png",
+      "dimensions": {
+        "width": 80,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 40,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.balloonblue.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_party_balloon_blue.png",
+      "outputAlias": "town/balloonblue.png",
+      "dimensions": {
+        "width": 80,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 40,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.stew.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Campfire_2_16x16.png",
+      "outputAlias": "town/stew.png",
+      "dimensions": {
+        "width": 288,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 144,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.waterjet.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Fire_Hydrant_Water_Jet_16x16.png",
+      "outputAlias": "town/waterjet.png",
+      "dimensions": {
+        "width": 192,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 96,
+        "y": 80
+      }
+    },
+    {
+      "id": "environment.flame.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Flame_5_16x16.png",
+      "outputAlias": "town/flame.png",
+      "dimensions": {
+        "width": 160,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 80,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.firefighter.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Firefighter_Fire_Hydrant_1_16x16.png",
+      "outputAlias": "town/firefighter.png",
+      "dimensions": {
+        "width": 288,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 144,
+        "y": 64
+      }
+    },
+    {
+      "id": "environment.candelabra.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Graveyard_Candle_Standing_16x16.png",
+      "outputAlias": "town/candelabra.png",
+      "dimensions": {
+        "width": 64,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.candle.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Graveyard_Candle_3_16x16.png",
+      "outputAlias": "town/candle.png",
+      "dimensions": {
+        "width": 64,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 32,
+        "y": 16
+      }
+    },
+    {
+      "id": "environment.ghost.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Ghost_Friendly_16x16.png",
+      "outputAlias": "town/ghost.png",
+      "dimensions": {
+        "width": 1024,
+        "height": 128
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 512,
+        "y": 128
+      }
+    },
+    {
+      "id": "environment.moonfountain.sheet",
+      "category": "environment",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/Animated_16x16/Animated_sheets_16x16/Garden_Fountain_6_16x16.png",
+      "outputAlias": "town/moonfountain.png",
+      "dimensions": {
+        "width": 384,
+        "height": 80
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 192,
+        "y": 80
+      }
+    },
+    {
+      "id": "prop.town.mosslog",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/7_Villas_Singles_16x16/ME_Singles_Villas_16x16_Villa_Yard_Props_18.png",
+      "outputAlias": "town/mosslog.png",
+      "dimensions": {
+        "width": 32,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 16
+      }
+    },
+    {
+      "id": "prop.town.basket",
+      "category": "prop",
+      "sourcePack": "exteriors",
+      "sourcePath": "Modern_Exteriors_16x16/ME_Theme_Sorter_16x16/11_Camping_Singles_16x16/ME_Singles_Camping_16x16_Basket_3.png",
+      "outputAlias": "town/basket.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
     }
   ],
   "animations": [

@@ -69,10 +69,11 @@ internal object Backups {
         a.runOnUiThread {
           if (result != "ready") return@runOnUiThread done(result)
           val name = "Harpoc backup " + SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) + ".harpoc"
+          VaultAccess.errand(true)
           try {
             a.startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
               .setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name), SAVE)
-          } catch (_: Exception) { saving = null; done("failed") }
+          } catch (_: Exception) { saving = null; VaultAccess.errand(false); done("failed") }
         }
       }
     }.show()
@@ -112,9 +113,11 @@ internal object Backups {
 
   fun open(a: Activity, token: String, done: (Map<String, Any>) -> Unit) {
     opening = token to done
+    VaultAccess.errand(true)
     try {
-      a.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN)
-    } catch (_: Exception) { opening = null; done(mapOf("result" to "failed")) }
+      a.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        .putExtra(DocumentsContract.EXTRA_INITIAL_URI, downloads), OPEN)
+    } catch (_: Exception) { opening = null; VaultAccess.errand(false); done(mapOf("result" to "failed")) }
   }
 
   fun result(a: Activity, code: Int, uri: Uri?) {

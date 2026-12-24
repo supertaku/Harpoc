@@ -8,12 +8,13 @@ Harpoc keeps logins in an encrypted vault on an Android 12 or newer phone. **No 
 
 | Threat | What Harpoc does |
 | --- | --- |
-| Someone picks up the phone | A fresh fingerprint, face or phone lock check opens the vault. It locks by hand, when the process ends, or after five minutes away. |
+| Someone picks up the phone | A fresh fingerprint, face or phone lock check opens the vault. It locks by hand, when the process ends, or after five minutes away. People can shorten that to one minute or right away. |
 | Someone copies the app's files | The database is encrypted with a random 256-bit key. That key is stored only in wrapped form. |
 | Someone guesses at a stolen backup | New master passwords need 12 or more characters. Guessing is slowed by 600,000 rounds of PBKDF2. |
 | A build without real encryption | Harpoc checks for SQLCipher before touching the database, and refuses to continue without it. |
 | A changed or damaged database or backup | Both carry integrity checks. A bad file is refused, never repaired or replaced silently. |
 | A look-alike app or website | Apps are matched by signing certificate and websites by real domain. See [Filling](AUTOFILL.md). |
+| Another password app offering to save the master password | Its box has no fill type, so Android never shows it to a filling service. |
 | A crash or power cut while saving | Saves are transactions, and setup uses a temporary name until it is complete. |
 | A secret left on screen or in the clipboard | Reveals end by themselves. Copies are marked sensitive and cleared after 60 seconds. |
 | A harmful or huge picture | Pictures are limited in size. Stills are cropped to a square. |
@@ -74,6 +75,15 @@ One file holds the vault document and imported pictures.
 - A restore is opened and checked in full, then replaces everything in one step. A bad file never touches saved logins.
 - Limits: 48 MB of pictures and 90 MB for the file.
 - A wrong password and a damaged file give the same message, because the two can't be told apart.
+
+## Password files
+
+Other apps can only hand passwords over in a plain file that anyone can read. Harpoc keeps the time that file matters short.
+
+- **Bringing in:** the person picks the file. Harpoc reads it once into memory, up to 5 MB and 2,000 rows, and never copies or logs it. Everything is saved in one step or not at all. An existing password is replaced only when the person chooses so, and the old one is kept. Harpoc then offers to delete the file and reminds about the bin and other copies.
+- **Websites** from a file follow the same domain rules as typed ones. **Apps** are linked only when installed, using the certificate on this phone.
+- **Taking out** needs the vault open, the master password and a warning first. The file is read back and checked. If that fails, it is deleted.
+- A login behind a secret question is never compared out loud: Harpoc only says it is already here. The password check-up skips those logins too.
 
 ## The app package
 

@@ -2,10 +2,10 @@ import { useContext, useEffect, useState } from 'react';
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   FadeOutDown, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming,
-  ZoomInDown,
 } from 'react-native-reanimated';
 import { Path } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
+import { Arrive } from './Arrive';
 import { PipActor, type Act } from './PipActor';
 import { Still } from './Sakuga';
 import { cream, ink, ui } from './kit';
@@ -101,8 +101,8 @@ export function PipSays({ text, children, size = 66, float }: {
 }) {
   const still = useContext(Still);
   return (
-    <Animated.View
-      entering={still || !float ? undefined : ZoomInDown.springify().damping(15).stiffness(190)}
+    <Arrive
+      plain={!float} from={90} zoom={0.3} fade={false} bounce={{ damping: 15, stiffness: 190 }}
       exiting={still || !float ? undefined : FadeOutDown.duration(160)}
       style={[ui.row, { gap: 4, width: '100%' }]}
     >
@@ -113,7 +113,7 @@ export function PipSays({ text, children, size = 66, float }: {
         <Typed text={text} size={15} />
         {children}
       </Bubble>
-    </Animated.View>
+    </Arrive>
   );
 }
 

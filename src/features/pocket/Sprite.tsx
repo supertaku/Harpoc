@@ -8,6 +8,7 @@ import { textureSourceFor } from '../../assets/textureSources';
 import type { AssetRectangle } from '../../assets/types';
 import type { Direction } from '../../contracts/world';
 import { Canvas } from '../../ui/Canvas';
+import type { Look } from './duets';
 import type { Friend } from './model';
 import { decode } from './pictures';
 import { Still } from './Sakuga';
@@ -79,12 +80,12 @@ export async function residentPortrait(friend: Pick<Friend, 'sprite' | 'look' | 
 
 function SpriteLayer({
   source,
-  rect,
+  cells,
   scale,
   factor,
 }: {
   source: number;
-  rect: AssetRectangle;
+  cells: readonly AssetRectangle[];
   scale: number;
   factor: number;
 }) {
@@ -102,29 +103,35 @@ function SpriteLayer({
   return (
     <Atlas
       image={image}
-      sprites={[Skia.XYWHRect(rect.x * factor, rect.y * factor, rect.width * factor, rect.height * factor)]}
-      transforms={[Skia.RSXform(scale / factor, 0, ((32 - rect.width) * scale) / 2, 0)]}
+      sprites={cells.map((rect) => Skia.XYWHRect(rect.x * factor, rect.y * factor, rect.width * factor, rect.height * factor))}
+      transforms={cells.map((rect, i) => Skia.RSXform(scale / factor, 0, (i * 32 + (32 - rect.width) / 2) * scale, 0))}
       sampling={{ filter: FilterMode.Nearest }}
     />
   );
 }
 
+// Rows of the character sheet. Sitting has six pictures for each side; the phone and the book skip taking them out.
+const poses: Partial<Record<Look, { y: number; sides?: boolean; from?: number }>> = {
+  sleep: { y: 64 }, sit: { y: 96, sides: true }, seat: { y: 128, sides: true }, phone: { y: 160, from: 4 }, read: { y: 192, from: 1 },
+};
+
 export const Sprite = memo(function Sprite({
   friend,
   direction = 'south',
-  frame = 0,
+  frame,
   walking = false,
-  seated = false,
-  resting,
+  look: pose,
+  tuck = 0,
   size,
 }: {
   friend: Pick<Friend, 'sprite' | 'look' | 'head'>;
   direction?: Direction;
   frame?: number;
   walking?: boolean;
-  seated?: boolean;
-  // Sitting on the ground, facing this way.
-  resting?: Direction;
+  // A pose other than standing and walking.
+  look?: Look;
+  // Leaves this many of the 32 picture rows out at the bottom, to sit behind furniture.
+  tuck?: number;
   size: number;
 }) {
   const layers = useMemo(() => {
@@ -135,34 +142,42 @@ export const Sprite = memo(function Sprite({
   const hd = useContext(CloseUp) || size >= 72;
   const still = useContext(Still);
   const head = friend.head;
+  // All six steps are drawn once, side by side, and slide past a window. Drawing again at every step
+  // was most of the work the town gave the phone.
+  const steps = frame === undefined ? 1 : 6;
+  const covered = !!head;
+  const strip = useMemo(() => pack && (
+    <Canvas style={StyleSheet.absoluteFill}>
+      {layers.map(({ definition: a, layer }) => {
+        if (covered && /^(eyes|hair|accessory)/.test(layer)) return null;
+        const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
+        const cell = pose && poses[pose];
+        const cells = Array.from({ length: steps }, (_, i) => {
+          const base = cell && a.dimensions.height >= cell.y + 32
+            ? { x: ((cell.sides && direction === 'west' ? 6 : cell.from ?? 0) + i) * 16, y: cell.y, width: 16, height: 32 }
+            : frames?.[i % frames.length] ?? a.frame;
+          return base && tuck ? { ...base, height: base.height - tuck } : base;
+        }).filter((base) => !!base);
+        const { source, resolution } = hd
+          ? characterTextureFor('limezu', a)
+          : { source: textureSourceFor('limezu', a.id), resolution: 1 };
+        return cells.length && source ? (
+          <SpriteLayer
+            key={layer + ':' + source}
+            source={source}
+            cells={cells}
+            scale={scale}
+            factor={resolution}
+          />
+        ) : null;
+      })}
+    </Canvas>
+  ), [layers, covered, walking, direction, pose, tuck, hd, scale, steps]);
   return (
     <View pointerEvents="none" style={{ width: size, height: size, overflow: 'hidden' }}>
-      {pack && (
-        <Canvas style={StyleSheet.absoluteFill}>
-          {layers.map(({ definition: a, layer }) => {
-            if (head && /^(eyes|hair|accessory)/.test(layer)) return null;
-            const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
-            // Row five of the selected crop has two six-frame seated loops.
-            const f = resting
-              ? { x: ((resting === 'west' ? 6 : 0) + (frame % 6)) * 16, y: 96, width: 16, height: 32 }
-              : seated
-              ? { x: ((direction === 'west' ? 6 : 0) + (frame % 6)) * 16, y: 128, width: 16, height: 32 }
-              : (frames?.[frame % frames.length] ?? a.frame);
-            const { source, resolution } = hd
-              ? characterTextureFor('limezu', a)
-              : { source: textureSourceFor('limezu', a.id), resolution: 1 };
-            return f && source ? (
-              <SpriteLayer
-                key={layer + ':' + source}
-                source={source}
-                rect={f}
-                scale={scale}
-                factor={resolution}
-              />
-            ) : null;
-          })}
-        </Canvas>
-      )}
+      <View style={{ width: size * steps, height: size, transform: [{ translateX: -size * ((frame ?? 0) % steps) }] }}>
+        {strip}
+      </View>
       {head && (
         <IdentityImage
           source={{ uri: head }}

@@ -67,7 +67,8 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
       }[found.result];
     }
     const made = new Date(found.made).toLocaleDateString();
-    const count = `${found.logins} ${found.logins === 1 ? 'login' : 'logins'} and ${found.notes} ${found.notes === 1 ? 'note' : 'notes'}`;
+    const count = `${found.logins} ${found.logins === 1 ? 'login' : 'logins'}` +
+      (found.notes ? ` and ${found.notes} ${found.notes === 1 ? 'note' : 'notes'}` : '');
     return new Promise<string>((done) => Alert.alert('Bring this backup in?',
       `It’s from ${made}, with ${count}. It replaces everything in Harpoc now.`, [
         { text: 'Keep what I have', style: 'cancel', onPress: () => done('Nothing changed.') },

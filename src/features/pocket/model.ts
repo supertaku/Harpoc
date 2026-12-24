@@ -47,23 +47,6 @@ export const spaces: Space[] = [
   { name: 'Home', theme: 14 },
 ];
 
-// Legacy fictional fixture, used only by explicitly requested sample sessions and tests.
-export const sampleSpaces: Space[] = [
-  { name: 'Everyday', theme: 0 },
-  { name: 'Banking', theme: 1 },
-  { name: 'Apps & mail', theme: 2 },
-  { name: 'Social', theme: 3 },
-  { name: 'Play', theme: 4 },
-  { name: 'Travel', theme: 5 },
-  { name: 'Shopping', theme: 6 },
-  { name: 'Outdoors', theme: 7 },
-  { name: 'Study', theme: 8 },
-  { name: 'Food', theme: 9 },
-  { name: 'Hobbies', theme: 10 },
-  { name: 'Health', theme: 11 },
-  { name: 'Deepest secrets', theme: 12 },
-];
-
 export const markers = [
   { label: 'Heart', symbol: '♥', tint: '#FFA8AB' },
   { label: 'Diamond', symbol: '◆', tint: '#87D7FF' },
@@ -96,26 +79,6 @@ export type Friend = {
   deletedAt?: number;
 };
 
-const personal = 'piko@example.com';
-const work = 'studio@example.com';
-export const sample: Friend[] = [
-  { name: 'BDO • Savings', badge: 'BDO', space: 1, identity: personal },
-  { name: 'Gmail • Personal', marker: 0, badge: 'Gmail', space: 2, identity: personal },
-  { name: 'GCash', badge: 'GCash', space: 1, identity: personal },
-  { name: 'Spotify', badge: 'Spotify', space: 2, identity: personal },
-  { name: 'BPI • Payroll', badge: 'BPI', space: 1, identity: work },
-  { name: 'Gmail • Work', marker: 1, badge: 'Gmail', space: 2, identity: work },
-  { name: 'Friends', badge: '💬', space: 3, identity: personal },
-  { name: 'Arcade', badge: '👾', space: 4, identity: personal },
-  { name: 'Flights', badge: '✈️', space: 5, identity: personal },
-  { name: 'Groceries', badge: '🛒', space: 6, identity: personal },
-  { name: 'Trail maps', badge: '🥾', space: 7, identity: personal },
-  { name: 'Library', badge: '📚', space: 8, identity: work },
-  { name: 'Delivery', badge: '🍕', space: 9, identity: personal },
-  { name: 'Sketchbook', badge: '🎨', space: 10, identity: personal },
-  { name: 'Clinic', badge: '🩺', space: 11, identity: personal },
-].map((item, id) => ({ ...item, id, sprite: id % 6 }));
-
 export function search(all: Friend[], rooms: Space[], query: string) {
   const terms = query.trim().toLowerCase().split(/\s+/);
   return all.filter((friend) => {
@@ -130,9 +93,26 @@ export function members(all: Friend[], index: number) {
   return all.filter((item) => item.space === index);
 }
 
+// Logins and notes on one page. Free characters keep them company without taking their room.
 export const capacity = 6;
+export const freeCapacity = 15;
+/** Who stands on each page of a place: logins in order, free characters shared out evenly. */
+export function pagesOf(list: Friend[]) {
+  const kept = list.filter((item) => !item.empty), free = list.filter((item) => item.empty);
+  const count = Math.max(1, Math.ceil(kept.length / capacity), Math.ceil(free.length / freeCapacity));
+  return Array.from({ length: count }, (_, page) => [
+    ...kept.slice(page * capacity, (page + 1) * capacity), ...free.filter((_, i) => i % count === page),
+  ]);
+}
 export function locate(all: Friend[], friend: Friend) {
   const room = friend.space;
-  const list = members(all, room);
-  return { room, page: Math.floor(list.findIndex((f) => f.id === friend.id) / capacity) };
+  return { room, page: pagesOf(members(all, room)).findIndex((page) => page.some(({ id }) => id === friend.id)) };
+}
+
+/** A second Meadow is called Meadow 2. */
+export function freshName(name: string, taken: (name: string) => boolean) {
+  for (let i = 1; ; i++) {
+    const next = i === 1 ? name : `${name} ${i}`;
+    if (!taken(next)) return next;
+  }
 }

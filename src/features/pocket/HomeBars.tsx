@@ -1,9 +1,8 @@
-import { useContext } from 'react';
 import { Image, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
-import { Button, Still, cream, honey, ink, mint, ui } from './kit';
+import { Arrive } from './Arrive';
+import { Button, cream, honey, ink, mint, ui } from './kit';
 import { MoonButton, quietPip, useQuiet } from './QuietHours';
 import { GamePress as Pressable } from './Sakuga';
 import { Pip, Speech } from './Speech';
@@ -127,9 +126,8 @@ export function isAddKind(panel?: string): panel is AddKind {
 }
 
 export function AddTabs({ on, go, only }: { on: AddKind; go: (kind: AddKind) => void; only: boolean }) {
-  const still = useContext(Still);
   return (
-    <Animated.View entering={still ? undefined : FadeInDown.duration(200)} style={[ui.row, { gap: 6 }]}>
+    <Arrive duration={200} style={[ui.row, { gap: 6 }]}>
       {kinds.slice(0, only ? 2 : 4).map(([kind, icon, label]) => (
         <Pressable key={kind} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on === kind }}
           onPress={() => { if (on !== kind) go(kind); }}
@@ -139,6 +137,6 @@ export function AddTabs({ on, go, only }: { on: AddKind; go: (kind: AddKind) => 
           <Text style={[ui.sub, { fontSize: 12, color: ink }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
         </Pressable>
       ))}
-    </Animated.View>
+    </Arrive>
   );
 }

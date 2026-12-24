@@ -14,7 +14,7 @@ run() { # name, main class, sources, argument
     -cp "$LIB/kotlin-stdlib.jar;$JSON;$ANDROID" -d "$out" $3 &&
     "$JAVA" -ea -cp "$out;$LIB/kotlin-stdlib.jar;$JSON;$ANDROID" "expo.modules.harpocfeedback.$2" $4
 }
-run format VaultFormatTestKt "$K/VaultFormat.kt $K/AppTarget.kt tests/vault-samples/VaultFormatTest.kt" tests/vault-samples/samples.json & A=$!
+run format VaultFormatTestKt "$K/VaultFormat.kt $K/AppTarget.kt $K/PasswordTable.kt tests/vault-samples/VaultFormatTest.kt" tests/vault-samples/samples.json & A=$!
 run sites SiteRulesTestKt "$K/SiteRules.kt tests/evaluation/SiteRulesTest.kt" modules/harpoc-feedback/android/src/main/res/raw/harpoc_domain_rules.txt & B=$!
 wait $A; wait $B
 run backup BackupCodecTestKt "$K/BackupCodec.kt tests/evaluation/BackupCodecTest.kt" & C=$!

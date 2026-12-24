@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.8.0-evaluation.1/Harpoc-v0.8.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.8.0-evaluation.1/Harpoc-v0.8.0-evaluation.1-arm64.apk)
 
-**v0.7.0 · [Watch the video, release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.7.0-evaluation.1)**
+**v0.8.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.8.0-evaluation.1)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -14,18 +14,23 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 - **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and types it in. The first time, he asks which login to use, then remembers.
 - **Offers to save new logins** after you sign in, and to update a password when it changes.
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
+- **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. Each one gets its own character.
+- **Checks your passwords** for ones that are easy to guess or used twice.
 - **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
 - **Makes one locked backup file** that you can keep wherever you like.
-- **Feels cosy.** 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
+- **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for every feature.
+- **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 
 ## Getting started
 
 You need Android 12 or newer and a phone lock (PIN, pattern or password).
 
 1. Open Harpoc and tap the lock. Pick a master password of 12 or more letters. A few words that make a silly picture work well. Write it down somewhere safe, because nobody can reset it for you.
-2. Tap **Add** and type your first login.
+2. Tap **Add** and type your first login, or tap **Bring passwords in from another app**.
 3. Tap Pip, then **Filling in passwords**, and follow the ticks. Android will ask you to choose Harpoc. Chrome has a switch of its own.
 4. Tap Pip, then **Lock and backup**, and make a backup. Removing Harpoc also removes your logins.
+
+Bringing passwords in uses a file that anyone could read. Harpoc offers to delete it for you when you finish.
 
 On Android 7 to 11, Harpoc is only a preview (code `0109`). Nothing you type there is kept.
 

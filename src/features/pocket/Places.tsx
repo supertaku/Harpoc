@@ -3,9 +3,10 @@ import { Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Button, Field, Still, Wide, honey, ink, mint, ui } from './kit';
 import { isIndoor } from './indoor';
-import { templates, type Space } from './model';
+import { freshName, templates, type Friend, type Space } from './model';
 import { GamePress as Pressable } from './Sakuga';
 import { Scene } from './Scene';
+import { Sprite } from './Sprite';
 
 // Little previews arrive one by one after the panel has opened. Drawing them all at once
 // made the whole town behind blink.
@@ -19,12 +20,20 @@ function InTurn({ turn, children }: { turn: number; children: React.ReactNode })
   return here ? <Animated.View style={{ flex: 1 }} entering={still ? undefined : FadeIn.duration(180)}>{children}</Animated.View> : null;
 }
 
+function living(people: Friend[], place: number) {
+  const logins = people.filter((friend) => friend.space === place && !friend.empty && !friend.note).length;
+  return logins === 1 ? '1 login' : logins ? `${logins} logins` : 'No logins yet';
+}
+
 export function SpaceGrid({
   list,
   selected,
   choose,
+  people = [],
 }: {
   list: Space[];
+  // Whoever lives there peeks out of the picture.
+  people?: Friend[];
   selected: number;
   choose: (index: number) => void;
 }) {
@@ -40,7 +49,7 @@ export function SpaceGrid({
           <Pressable
             key={i}
             accessibilityRole="button"
-            accessibilityLabel={name}
+            accessibilityLabel={people.length ? `${name}, ${living(people, i)}` : name}
             accessibilityState={{ selected: i === selected }}
             onPress={() => choose(i)}
             style={{
@@ -62,6 +71,11 @@ export function SpaceGrid({
               <Text style={{ position: 'absolute', bottom: 3, left: 3, fontSize: 20 }}>
                 {templates[theme]!.mark}
               </Text>
+              <View style={{ position: 'absolute', right: 2, bottom: -7, flexDirection: 'row' }}>
+                {people.filter((friend) => friend.space === i).sort((a, b) => Number(!!a.empty) - Number(!!b.empty)).slice(0, 3).map((friend) => (
+                  <View key={friend.id} style={{ marginLeft: -13 }}><Sprite friend={friend} size={30} /></View>
+                ))}
+              </View>
             </View>
             <Text
               style={[ui.name, { textAlign: 'center', fontSize: name.length > 11 ? 12 : 14, padding: 5 }]}
@@ -69,6 +83,7 @@ export function SpaceGrid({
             >
               {name}
             </Text>
+            {people.length > 0 && <Text style={[ui.sub, { textAlign: 'center', fontSize: 11, paddingBottom: 5 }]}>{living(people, i)}</Text>}
           </Pressable>
         ))}
     </View>
@@ -76,17 +91,20 @@ export function SpaceGrid({
 }
 
 export function MakeSpace({ rooms, save }: { rooms: Space[]; save: (room: Space) => void }) {
-  const [theme, set] = useState(0);
+  const taken = (name: string) => rooms.some((r) => r.name.toLowerCase() === name.toLowerCase());
+  // Start on a place that isn't in town yet.
+  const [theme, set] = useState(() => Math.max(0, templates.findIndex((t) => !taken(t.name))));
   const [name, type] = useState('');
-  const label = name.trim() || templates[theme]!.name;
-  const exists = rooms.some((r) => r.name.toLowerCase() === label.toLowerCase());
+  const suggestion = freshName(templates[theme]!.name, taken);
+  const label = name.trim() || suggestion;
+  const exists = taken(label);
   return (
     <>
       <View style={ui.row}>
         <Field
           style={ui.fill}
           maxLength={24}
-          placeholder={templates[theme]!.name}
+          placeholder={suggestion}
           value={name}
           onChangeText={type}
         />

@@ -6,17 +6,21 @@ import { Animated, PixelRatio, View, StyleSheet, Text, type GestureResponderEven
 import type { Vector2, Direction } from '../../contracts/world';
 import { Scene } from './Scene';
 import { CloseUp } from './Sprite';
+import type { Seats } from './activities';
 import { reaction, type Meeting } from './conversations';
+import { duetLength, duets, nextDuet } from './duets';
+import { Taken } from './Taken';
 import { useTravel, EdgePreview } from './EdgeTravel';
+import { Treats } from './Treats';
 import { Visitors } from './Visitors';
 import { Walker } from './Walker';
 import { Burst, Portal } from './Motion';
 import { Still, ui, ink } from './kit';
-import type { Friend } from './model';
+import { freeCapacity, type Friend } from './model';
 import { boundCamera, pinchStart, pinchCamera, type Frame } from './camera';
 import { isIndoor } from './indoor';
 import { useEffectAt } from './Sakuga';
-import { nearestCell, walkingMap } from './routes';
+import { freeStarts, nearestCell, walkingMap } from './routes';
 import type { Crowd } from './useRoam';
 import { footprints, ground, exitAt } from './geography';
 import { ExitDropZone, isExitDrop } from './Exits';
@@ -100,30 +104,54 @@ export function PocketWorld({
   const emit = useEffectAt();
   const travel = useTravel(w, h, paused || !canTravel, enter, onGo, (d) => !!labels[d]);
   const map = useMemo(() => walkingMap(theme), [theme]);
+  const starts = useMemo(() => freeStarts(map, freeCapacity), [map]);
   const [crowd] = useState<Crowd>(() => new Map());
+  const [taken] = useState<Seats>(() => new Map());
   const [dragging, setDragging] = useState<number>();
   const nextGreeting = useRef(0);
   const [talk, setTalk] = useState<Meeting>();
   const sequence = useRef(theme);
+  const [duo, pair] = useState<{ a: number; b: number; index: number; turn: number }>();
+  const lastDuet = useRef(-1);
+  // Mostly body language, and now and then a line or two.
   const greet = useCallback(
     (a: number, b: number, manual = false) => {
-      if (quietHours && !manual) return;
       const now = Date.now();
       if (!manual && now < nextGreeting.current) return;
-      nextGreeting.current = now + 10500;
-      const index = sequence.current++;
-      setTalk((old) => (old && !manual ? old : { a, b, index, reply: false }));
+      const turn = sequence.current++;
+      const busy = crowd.get(a)?.busy || crowd.get(b)?.busy;
+      if (busy || (!quietHours && turn % 4 === 3)) {
+        nextGreeting.current = now + 12500;
+        pair(undefined);
+        setTalk((old) => (old && !manual ? old : { a, b, index: turn, reply: false }));
+        return;
+      }
+      const index = nextDuet(lastDuet.current, quietHours);
+      lastDuet.current = index;
+      nextGreeting.current = now + duetLength(duets[index]!) + (quietHours ? 30000 : crowd.size > 8 ? 4500 : 9000);
+      setTalk(undefined);
+      pair({ a, b, index, turn });
     },
-    [quietHours],
+    [quietHours, crowd],
   );
   useEffect(() => {
     if (quietHours || summon !== undefined) setTalk(undefined);
+    if (summon !== undefined) pair(undefined);
   }, [quietHours, summon]);
+  useEffect(() => {
+    if (!duo) return;
+    const t = setTimeout(() => pair(undefined), duetLength(duets[duo.index]!));
+    return () => clearTimeout(t);
+  }, [duo]);
+  const keepers = friends.filter((f) => !f.empty).length;
   const points = friends.map((f, i) => {
-    const [x, y] = spots[i]!;
     if (f.id === summon && !blocked[f.id]) return { x: 0.5, y: 0.51 };
-    return nearestCell(map, positions[f.id] ?? { x: 0.5 + (x! - 0.5) / sx, y: 0.5 + (y! - 0.5) / sy });
+    const own = positions[f.id];
+    if (f.empty) return own ? nearestCell(map, own) : starts[(i - keepers) % starts.length]!;
+    const [x, y] = spots[i]!;
+    return nearestCell(map, own ?? { x: 0.5 + (x! - 0.5) / sx, y: 0.5 + (y! - 0.5) / sy });
   });
+  const sharing = duo && summon === undefined && dragging === undefined;
   function pan(x: number, y: number) {
     const camera = boundCamera(frame, zoom.current, { x, y });
     zoom.current = camera.zoom;
@@ -207,6 +235,7 @@ export function PocketWorld({
         }
       }}
     >
+      <Taken.Provider value={taken}>
       <Animated.View style={[StyleSheet.absoluteFill, travel.style]}>
         <Animated.View
           style={{
@@ -237,6 +266,7 @@ export function PocketWorld({
               map={map}
               paused={paused}
             />
+            <Treats map={map} theme={theme} width={width} height={height} size={spriteSize} paused={paused} />
             {canTravel && doors.filter(([d]) => labels[d]).map(([d, x, y, arrow]) => (
               <Pressable
                 key={d}
@@ -245,23 +275,16 @@ export function PocketWorld({
                 onPress={() => onGo(d)}
                 style={[
                   ui.center,
-                  { position: 'absolute', left: x * width - 22, top: y * height - 22, width: 44, height: 44 },
+                  // A little signpost with the next place's name. The ones at the sides lean inwards.
+                  { position: 'absolute', left: x * width - (d === 'west' ? 22 : d === 'east' ? 138 : 80), top: y * height - 24, width: 160, minHeight: 48,
+                    alignItems: d === 'west' ? 'flex-start' : d === 'east' ? 'flex-end' : 'center' },
                 ]}
               >
-                <Text
-                  style={[
-                    ui.name,
-                    {
-                      borderRadius: 12,
-                      color: ink,
-                      paddingHorizontal: 7,
-                      backgroundColor: '#FFF9E8DE',
-                      fontSize: 24,
-                    },
-                  ]}
-                >
-                  {arrow}
-                </Text>
+                <View style={{ maxWidth: 160, borderRadius: 10, borderWidth: 1.5, borderBottomWidth: 4, borderColor: '#8A5E36', backgroundColor: '#FFEFC9', paddingHorizontal: 8, paddingVertical: 3 }}>
+                  <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[ui.name, { color: ink, fontSize: 14 }]}>
+                    {d === 'east' ? `${labels[d]} ${arrow}` : `${arrow} ${labels[d]}`}
+                  </Text>
+                </View>
               </Pressable>
             ))}
             <Pressable
@@ -270,7 +293,7 @@ export function PocketWorld({
               onPress={onSearch}
               style={{ position: 'absolute', left: width / 2 - 50, top: height / 2 - 23 }}
             >
-              <Portal active={summon !== undefined} />
+              <Portal active={summon !== undefined} paused={paused} />
             </Pressable>
             {summon !== undefined && !still && !quietHours && (
               <View
@@ -311,7 +334,11 @@ export function PocketWorld({
                     ? undefined
                     : reaction(talk, friend.id)?.split(quietHours ? ' ' : '\n')[0]
                 }
-                peer={talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point}
+                duet={sharing && (friend.id === duo.a || friend.id === duo.b)
+                  ? { beats: duets[duo.index]![friend.id === duo.a ? 'a' : 'b'], turn: duo.turn } : undefined}
+                theme={theme}
+                peer={(sharing && crowd.get(duo.a === friend.id ? duo.b : duo.a)?.point) ||
+                  (talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point)}
                 onDrop={(p, finger) => {
                   if (isExitDrop(finger, w, h)) {
                     onExit(friend);
@@ -342,6 +369,7 @@ export function PocketWorld({
           </CloseUp.Provider>
         </Animated.View>
       </Animated.View>
+      </Taken.Provider>
       {travel.pending && (
         <EdgePreview key={travel.pending.since} request={travel.pending} name={labels[travel.pending.dir]} />
       )}

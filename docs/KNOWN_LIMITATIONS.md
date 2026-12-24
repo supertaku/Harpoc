@@ -9,6 +9,10 @@ Harpoc is an evaluation build. Please use made-up logins.
 - A backup is only as strong as its master password. Nobody can reset that password.
 - Imported pictures are ordinary, unencrypted files inside the app. Don't use private ones. A picture removed from the collection stays while a saved character uses it. Unused files are cleaned up at the next unlock.
 - An older genuine copy of the database, put back by someone with deep access to the phone, would not be noticed.
+- Files for bringing passwords in or taking them out are ordinary, readable files. Harpoc offers to delete the one you brought in, but a copy may remain in the phone's bin, downloads or cloud folder.
+- Bringing passwords in keeps the name, username, password, website and note. Two-step codes, passkeys, bank cards and attached files don't come along.
+- The check-up works on the phone only. It can't tell whether a password was leaked on the internet.
+- If another password app is chosen on the phone, Android 14 may let it offer to save a login while you type it into Harpoc. Nothing is saved unless you agree. The master password box is never offered.
 - Android 7 to 11 gets a preview only. It keeps nothing.
 
 ## Filling

@@ -211,7 +211,7 @@ abstract class LoginPicker : PipScene() {
     }
   }
 
-  internal fun field(label: String, changed: (String) -> Unit) = EditText(this).apply {
+  internal fun field(label: String, changed: (String) -> Unit): EditText = PrivateBox(this).apply {
     hint = label
     contentDescription = label
     background = panel(Color.WHITE, 14, 0)

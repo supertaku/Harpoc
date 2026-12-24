@@ -1,9 +1,9 @@
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import { Arrive } from './Arrive';
 import { play } from './audio';
 import { PipHead } from './PipSays';
-import { Still, Wide, honey, ui } from './kit';
+import { Wide, honey, ui } from './kit';
 
 type Choice = { text: string; style?: 'default' | 'cancel' | 'destructive'; onPress?: () => void };
 type Question = { id: number; title: string; text?: string; choices: Choice[]; onDismiss?: () => void };
@@ -37,7 +37,6 @@ function away(question: Question) {
 }
 
 export function Questions() {
-  const still = useContext(Still);
   const [, redraw] = useState(0);
   useEffect(() => {
     refresh = () => redraw((n) => n + 1);
@@ -58,10 +57,10 @@ export function Questions() {
   const choices = [...question.choices].sort((a, b) => Number(a.style === 'cancel') - Number(b.style === 'cancel'));
   return (
     <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={() => answer()}>
-      <Animated.View key={question.id} entering={still ? undefined : FadeIn.duration(140)}
+      <Arrive key={question.id} from={0} duration={140}
         style={[ui.center, { flex: 1, backgroundColor: '#38273599', padding: 24 }]}>
-        <Animated.View accessibilityViewIsModal accessibilityRole="alert" style={{ width: '100%', maxWidth: 420, paddingTop: 66 }}
-          entering={still ? undefined : ZoomIn.springify().damping(16).stiffness(240)}>
+        <Arrive accessibilityViewIsModal accessibilityRole="alert" style={{ width: '100%', maxWidth: 420, paddingTop: 66 }}
+          from={0} zoom={0.6} fade={false} bounce={{ damping: 16, stiffness: 240 }}>
           {/* Pip peeks over the top edge from behind the card. */}
           <View style={{ position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' }}>
             <PipHead size={104} beat={question.title} />
@@ -76,8 +75,8 @@ export function Questions() {
             ))}
           </View>
           </View>
-        </Animated.View>
-      </Animated.View>
+        </Arrive>
+      </Arrive>
     </Modal>
   );
 }

@@ -1,8 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { periodAt, daylight } from '../../src/features/pocket/daylight';
-import { propsFor } from '../../src/features/pocket/scenery';
+import { outskirts, propsFor } from '../../src/features/pocket/scenery';
 import { materialAt } from '../../src/features/pocket/plans';
-import { grove, outskirts } from '../../src/features/pocket/outskirts';
 import { evaluationPasscode } from '../../src/features/pocket/passcode';
 import { templates } from '../../src/features/pocket/model';
 import { indoorScenes } from '../../src/features/pocket/indoor';
@@ -25,7 +24,7 @@ describe('Living districts', () => {
   });
   it('uses freestanding canopies and keeps the meadow blanket clear of the creek', () => {
     for (let theme = 0; theme < templates.length; theme++) {
-      const pieces = [...propsFor(theme), ...outskirts(theme)].flatMap((piece) => grove(piece, theme));
+      const pieces = [...propsFor(theme), ...outskirts(theme)];
       expect(pieces.some(([id]) => id === 'copse')).toBe(false);
       if (theme === 0) {
         for (const [id, x, y, width] of pieces) {

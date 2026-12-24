@@ -1,8 +1,9 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { phoneTools, type FillReason, type SetupState, type SetupStep } from '../demo/autofill';
+import { Arrive } from './Arrive';
 import { play } from './audio';
 import { Still, Wide, honey, ink, mint, ui } from './kit';
 import { PipSays, PipShow } from './PipSays';
@@ -55,8 +56,8 @@ function Step({ n, done, title, text, action, onPress, icon }: {
 }) {
   const still = useContext(Still);
   return (
-    <Animated.View
-      entering={still ? undefined : FadeInDown.delay(n * 70).duration(260)}
+    <Arrive
+      delay={n * 70} duration={260}
       accessibilityLabel={`${title}. ${done ? 'Done' : 'Not done yet'}`}
       style={{ borderWidth: 2, borderColor: done ? '#4FAE8B' : ink, borderRadius: 18, padding: 12, gap: 9,
         backgroundColor: done ? '#E6F8EE' : '#FFFDF4' }}
@@ -76,7 +77,7 @@ function Step({ n, done, title, text, action, onPress, icon }: {
         </View>
       </View>
       {!done && action && onPress && <Wide label={action} tint={honey} onPress={onPress} />}
-    </Animated.View>
+    </Arrive>
   );
 }
 

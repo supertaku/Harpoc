@@ -15,7 +15,7 @@ class HarpocFeedbackModule : Module() {
   // Typed in another app moments ago, still waiting for a yes.
   private fun offerWaiting(a: android.app.Activity) {
     if (a.isFinishing || a.isDestroyed) return
-    PendingLogin.waiting()?.let { a.startActivity(PendingLogin.screen(a, it).putExtra("home", true)) }
+    PendingLogin.waiting()?.let { VaultAccess.errand(true); a.startActivity(PendingLogin.screen(a, it).putExtra("home", true)) }
   }
 
   override fun definition() = ModuleDefinition {
@@ -76,22 +76,55 @@ class HarpocFeedbackModule : Module() {
     AsyncFunction("changeMaster") { promise: Promise ->
       val a = appContext.currentActivity
       if (a == null || !VaultAccess.enabled(a)) promise.resolve(false)
-      else a.runOnUiThread { VaultKeys.changeMaster(a) { promise.resolve(it) } }
+      else a.runOnUiThread {
+        VaultAccess.errand(true)
+        VaultKeys.changeMaster(a) { VaultAccess.errand(false); promise.resolve(it) }
+      }
     }
+    AsyncFunction("openPasswordFile") { token: String, promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null || !VaultAccess.active(token)) promise.resolve(mapOf("result" to "failed"))
+      else a.runOnUiThread { PasswordFiles.open(a, token) { promise.resolve(it) } }
+    }
+    Function("deletePasswordFile") { token: String -> appContext.currentActivity?.let { PasswordFiles.delete(it, token) } ?: false }
+    AsyncFunction("takeOut") { token: String, promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null || !VaultAccess.active(token)) promise.resolve("failed")
+      else a.runOnUiThread { PasswordFiles.takeOut(a, token) { promise.resolve(it) } }
+    }
+    AsyncFunction("practise") { token: String, promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null || !VaultAccess.active(token)) promise.resolve("failed")
+      else a.runOnUiThread { PasswordFiles.askMaster(a, token, MasterPasswordDialog.Kind.PRACTICE) { promise.resolve(it) } }
+    }
+    AsyncFunction("printSheet") { promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null) promise.resolve(false) else a.runOnUiThread { promise.resolve(ReminderSheet.print(a)) }
+    }
+    // For problem reports. Only the versions and the phone model.
+    Function("aboutPhone") {
+      val version = context?.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }
+      "Harpoc $version, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
+    }
+    Function("awayLimit") { (context?.let { VaultAccess.awayLimit(it) } ?: 300_000L).toDouble() }
+    Function("errand") { on: Boolean -> VaultAccess.errand(on) }
     OnActivityResult { activity, payload ->
-      if (payload.requestCode == Backups.SAVE || payload.requestCode == Backups.OPEN)
-        Backups.result(activity, payload.requestCode, payload.data?.data.takeIf { payload.resultCode == android.app.Activity.RESULT_OK })
+      val file = payload.data?.data.takeIf { payload.resultCode == android.app.Activity.RESULT_OK }
+      when (payload.requestCode) {
+        Backups.SAVE, Backups.OPEN -> Backups.result(activity, payload.requestCode, file)
+        PasswordFiles.SAVE, PasswordFiles.OPEN -> PasswordFiles.result(activity, payload.requestCode, file)
+      }
     }
 
     // What still needs doing before filling works. Fixed answers only.
-    Function("fillSetup") { context?.let { FillSetup.read(it) } ?: emptyMap<String, Any>() }
+    Function("fillSetup") { (appContext.currentActivity ?: context)?.let { FillSetup.read(it) } ?: emptyMap<String, Any>() }
     Function("phoneLockChanged") { context?.let { VaultKeys.phoneLockChanged(it) } ?: false }
-    Function("openSetup") { step: String -> context?.let { open(*FillSetup.screens(it, step)) } ?: false }
+    Function("openSetup") { step: String -> context?.let { VaultAccess.errand(true); open(*FillSetup.screens(it, step)) } ?: false }
     OnActivityEntersBackground {
-      VaultAccess.background(true)
+      context?.let { VaultAccess.background(it, true) }
     }
     OnActivityEntersForeground {
-      VaultAccess.background(false)
+      context?.let { VaultAccess.background(it, false) }
       // Keep the last visible login out of the task switcher during the return window.
       appContext.currentActivity?.let { activity ->
         activity.runOnUiThread {

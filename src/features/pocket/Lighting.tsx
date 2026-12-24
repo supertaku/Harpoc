@@ -134,3 +134,30 @@ export const Lighting = memo(function Lighting({ width: w, height: h, pieces, pl
     </View>
   );
 });
+
+// Indoors the lamps are on. Rooms only get cosier in the evening, never hard to see.
+const roomGlow: [RegExp, number, string[]][] = [
+  [/lamp/, 9, ['#FFE9A08C', '#FFC9643A', '#FFB34700']],
+  [/stove|fire|oven/, 8, ['#FFC27A78', '#FF9A4E2E', '#FF8A3D00']],
+  [/window/, 7, ['#BFE0FF55', '#8FBEFF22', '#8FBEFF00']],
+];
+export const RoomLight = memo(function RoomLight({ width: w, height: h, pieces }: { width: number; height: number; pieces: Piece[] }) {
+  const period = useDaylight();
+  const night = period === 'evening';
+  if (!w || !h || (!night && period !== 'sunset')) return null;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Canvas style={StyleSheet.absoluteFill}>
+        <Rect x={0} y={0} width={w} height={h}>
+          <LinearGradient start={vec(0, 0)} end={vec(w, h)} colors={night ? ['#2A2C6650', '#2A275E5C'] : ['#FF9C5E26', '#8A4A6A2E']} />
+        </Rect>
+        {pieces.map(([id, x, base, size], i) => {
+          const [, reach, colors] = roomGlow.find(([kind]) => kind.test(id)) ?? [];
+          if (!reach || !colors) return null;
+          return <Glow key={i} x={(x * w) / 100} y={(base * h) / 100 - (size * w) / 100} r={(reach * w) / 100} colors={colors} />;
+        })}
+        {night && <Glow x={w * 0.5} y={h * 0.5} r={w * 0.14} colors={['#8AFFF255', '#9DEEFF1E', '#74E4FF00']} />}
+      </Canvas>
+    </View>
+  );
+});

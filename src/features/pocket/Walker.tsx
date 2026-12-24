@@ -11,15 +11,47 @@ import {
 import { type Direction, type Vector2 } from '../../contracts/world';
 import { Badge, BadgeMarker, Still, ui, ink } from './kit';
 import { heading, type Friend } from './model';
+import { useBeats, useGesture } from './beats';
+import { Bite } from './Bite';
+import { feelings, type Beat, type Feeling, type Look } from './duets';
 import { protest } from './conversations';
-import { Speech } from './Speech';
+import { Emote, Speech } from './Speech';
 import { Sprite } from './Sprite';
 import { Flourish } from './Sakuga';
 import { useRoam, type Crowd } from './useRoam';
+import type { Step } from './steps';
 import type { WalkingMap } from './routes';
 import { useFloat } from './Motion';
 import { useHeld } from './held';
 import { useTicks } from './hooks';
+
+// Little pictures over a head. Never words, and never anything about a login.
+function Mood({ feeling }: { feeling: Feeling }) {
+  const cell = feelings[feeling as keyof typeof feelings];
+  return cell === undefined ? <Text style={{ fontSize: 19 }}>{feeling}</Text> : <Emote index={cell} size={26} />;
+}
+// Bodies are about this wide, so two friends touch without standing inside each other.
+const reach = 28;
+const around: Direction[] = ['south', 'west', 'north', 'east'];
+const paces: Partial<Record<string, number>> = { walk: 95, phone: 240, read: 240, sit: 330, seat: 330, sleep: 520 };
+
+type Pose = { direction: Direction; walking: boolean; look?: Look; tuck?: number };
+// Only this small part follows the clock, so the rest of a walker is left alone between steps.
+function Body({ friend, size, pose, pace, swap, active, held }: {
+  friend: Friend; size: number; pose: Pose; pace: number;
+  // Turning round on the spot, or rushing from side to side.
+  swap?: 'spin' | 'rush';
+  active: boolean; held: boolean;
+}) {
+  const frame = useTicks(pace, active);
+  const direction = swap === 'rush' ? (frame % 8 < 4 ? 'east' : 'west') : swap ? around[frame % 4]! : pose.direction;
+  // Under an open panel everyone freezes mid-step.
+  const now = useHeld({ ...pose, direction, frame }, held);
+  return <Sprite size={size} friend={friend} {...now} />;
+}
+function Meal({ active, ...props }: { food: NonNullable<Step['food']>; size: number; west: boolean; active: boolean }) {
+  return <Bite {...props} tick={useTicks(115, active)} />;
+}
 
 export function Walker({
   friend,
@@ -35,7 +67,9 @@ export function Walker({
   paused,
   centered,
   chat,
+  duet,
   peer,
+  theme,
   onEdge,
   size,
   hitSize,
@@ -66,6 +100,9 @@ export function Walker({
   paused: boolean;
   centered: boolean;
   chat?: string;
+  // This character's half of a moment shared with `peer`.
+  duet?: { beats: Beat[]; turn: number };
+  theme: number;
   peer?: Vector2;
 }) {
   const still = useContext(Still);
@@ -102,16 +139,36 @@ export function Walker({
   const roam = useRoam(
     friend.id,
     point,
+    theme,
     map,
     crowd,
     width,
     height,
-    still || running || paused || held || centered || !!chat,
+    paused || held || !!chat || !!duet,
+    still || running || centered,
     greet,
     quiet,
   );
-  const walk = running || drag || !!roam.direction;
-  const bob = useFloat(!paused && !drag && !quiet, 1100 + (friend.sprite % 6) * 100);
+  const shared = useBeats(duet?.beats, duet?.turn);
+  const beat: (Omit<Step, 'face'> & Pick<Beat, 'face'>) | undefined = drag || running || still ? undefined : shared ?? (chat ? undefined : roam.step);
+  const beatKey = shared ? duet!.beats.indexOf(shared) + ':' + duet!.turn : roam.turn;
+  const walk = running || drag || !!roam.direction || beat?.look === 'walk';
+  const [lean] = useState(() => new Animated.ValueXY());
+  const near = beat && beat === shared ? shared.near ?? 0 : 0;
+  useEffect(() => {
+    const dx = peer ? (peer.x - roam.agent.point.x) * width : 0, dy = peer ? (peer.y - roam.agent.point.y) * height : 0;
+    const gap = Math.max(1, Math.hypot(dx, dy));
+    // 0.4 brings two friends together. A larger step walks right past, a negative one backs away.
+    const part = near > 0 ? (near / 0.4) * Math.max(0, gap - reach) / 2 / gap : near;
+    const move = Animated.timing(lean, {
+      toValue: { x: dx * part, y: dy * part }, duration: 300, useNativeDriver: true, isInteraction: false,
+    });
+    move.start();
+    return () => move.stop();
+    // The two stand still while they share a moment, so their places are read once per step.
+  }, [near, duet?.turn, lean]);
+  const gesture = useGesture(beat?.move, beatKey, size, !paused && !still);
+  const bob = useFloat(!paused && !drag && !quiet && ((showBadges && !friend.empty) || !!chat), 1100 + (friend.sprite % 6) * 100);
   const screen = useWindowDimensions();
   useEffect(() => {
     if (!drag) return;
@@ -171,7 +228,8 @@ export function Walker({
     }, 32);
     return () => clearInterval(timer);
   }, [drag, onEdge, screen.width, screen.height, pos]);
-  const frame = useTicks(drag ? 65 : walk ? 95 : 690, !still && !paused);
+  const food = beat?.food;
+  const pace = drag ? 65 : walk ? 95 : beat?.spin ? 110 : (beat?.look && paces[beat.look]) || 690;
   useEffect(() => {
     if (!running || still || paused) return;
     const move = (a: number, b: number) =>
@@ -206,17 +264,16 @@ export function Walker({
     setDragging(undefined);
     turn('south');
   };
-  const resting = !drag && !chat && !running && !still ? roam.resting : undefined;
   const speaking = drag || !!chat;
-  const facing = running
-    ? (frame % 8 < 4 ? 'east' : 'west')
-    : drag
+  const towards = peer && heading((peer.x - roam.agent.point.x) * width, (peer.y - roam.agent.point.y) * height);
+  const facing: Direction = drag
       ? (direction === 'east' ? 'west' : direction === 'west' ? 'east' : 'south')
-      : chat && peer
-        ? heading((peer.x - roam.agent.point.x) * width, (peer.y - roam.agent.point.y) * height)
-        : (roam.direction ?? direction);
-  // Under an open panel everyone freezes mid-step.
-  const pose = useHeld({ direction: facing, frame, walking: walk && !still, resting }, paused);
+      : beat?.face === 'them' || beat?.face === 'away'
+        ? (beat.face === 'them' ? towards : towards && around[(around.indexOf(towards) + 2) % 4]) ?? 'south'
+        : beat?.face ?? (chat && towards ? towards : roam.direction ?? direction);
+  const side: Direction = beat?.look === 'sit' && facing !== 'west' ? 'east' : facing;
+  const feeling = chat || drag ? undefined : beat?.feeling;
+  const badged = showBadges && !friend.empty;
   const separateHead = !!friend.head && friend.head === friend.badge;
   const balloonX = drag ? finger.current.x : camera.current.x + roam.agent.point.x * width * zoom.current;
   const margin = (drag ? 79 : chat?.includes(' ') ? 56 : 24) * zoom.current;
@@ -260,7 +317,7 @@ export function Walker({
       accessibilityRole="button"
       accessibilityState={{ disabled: running }}
       accessibilityLabel={
-        friend.name + ', ' + friend.identity + (running ? ', resting in ' + seconds + ' seconds' : '')
+        friend.name + (friend.identity ? ', ' + friend.identity : '') + (running ? ', resting in ' + seconds + ' seconds' : '')
       }
       onAccessibilityTap={() => {
         if (!running) onTap();
@@ -277,6 +334,7 @@ export function Walker({
         transform: [
           ...pos.getTranslateTransform(),
           ...(!running ? roam.offset.getTranslateTransform() : []),
+          ...lean.getTranslateTransform(),
           { translateY: spawn.interpolate({ inputRange: [0, 1], outputRange: [quiet ? 0 : 62, 0] }) },
           { scale: quiet ? 1 : spawn },
         ],
@@ -303,6 +361,16 @@ export function Walker({
           <Flourish kind="spark" />
         </View>
       )}
+      {!still && !quiet && beat?.spark && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: hitSize / 2, top: 30, zIndex: 2 }}>
+          <Flourish key={beatKey} kind="spark" />
+        </View>
+      )}
+      {feeling && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: hitSize / 2 + (badged ? 15 : -13), bottom: size * 0.8 + 12, zIndex: 3 }}>
+          <Mood feeling={feeling} />
+        </View>
+      )}
       <Animated.View
         pointerEvents="none"
         style={{
@@ -325,14 +393,12 @@ export function Walker({
           <Speech text={chat} width={114} />
         ) : chat ? (
           <Text style={{ fontSize: 21 }}>{chat}</Text>
-        ) : resting && quiet ? (
-          <Text style={{ fontSize: 19 }}>💤</Text>
         ) : showBadges && !friend.empty && separateHead ? (
           <BadgeMarker marker={friend.marker} />
         ) : showBadges && !friend.empty ? (
           <Badge mark={friend.badge} marker={friend.marker} />
         ) : null}
-        {!chat && !drag && !(resting && quiet) && ((showBadges && !friend.empty && !separateHead) || running) && (
+        {!chat && !drag && ((showBadges && !friend.empty && !separateHead) || running) && (
           <View
             style={{
               width: 8,
@@ -364,11 +430,18 @@ export function Walker({
           ],
         }}
       >
-        <Sprite
-          size={size}
-          friend={friend}
-          {...pose}
-        />
+        <Animated.View style={{ transformOrigin: 'bottom', transform: gesture }}>
+          <Body
+            size={size}
+            friend={friend}
+            pose={{ direction: side, walking: walk && !still, look: beat?.look, tuck: beat?.tuck }}
+            pace={pace}
+            swap={running ? 'rush' : beat?.spin ? 'spin' : undefined}
+            active={!still && !paused}
+            held={paused}
+          />
+          {food && <Meal food={food} size={size} west={facing === 'west'} active={!still && !paused} />}
+        </Animated.View>
       </Animated.View>
     </Animated.View>
   );

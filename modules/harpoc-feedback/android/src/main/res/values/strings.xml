@@ -78,6 +78,23 @@
   <string name="harpoc_master_restore">Open this backup</string>
   <string name="harpoc_master_restore_text">Type the master password you used when you made it.</string>
   <string name="harpoc_master_restore_button">Open</string>
+  <string name="harpoc_master_out_tag">Take my logins out</string>
+  <string name="harpoc_master_out">Is it really you?</string>
+  <string name="harpoc_master_out_text">Type your master password. The file I make can be read by anyone who has it.</string>
+  <string name="harpoc_master_out_button">Continue</string>
+  <string name="harpoc_master_practice_tag">Practice</string>
+  <string name="harpoc_master_practice">Still remember it?</string>
+  <string name="harpoc_master_practice_text">Type your master password. Nothing changes, and a wrong try is fine.</string>
+  <string name="harpoc_master_practice_button">Check</string>
+  <string name="harpoc_sheet_title">My Harpoc reminder sheet</string>
+  <string name="harpoc_sheet_text">Fill this in by hand and keep it somewhere safe, like with your passport. Don\'t take a photo of it.</string>
+  <string-array name="harpoc_sheet_lines">
+    <item>My master password (check the capital letters):</item>
+    <item>Where I keep my backup file:</item>
+    <item>When I made my last backup:</item>
+    <item>Who may use this if something happens to me:</item>
+  </string-array>
+  <string name="harpoc_sheet_end">New phone? Install Harpoc, tap Settings, then Lock and backup, then Bring in a backup. Use the master password above.</string>
   <string name="harpoc_master_field">Master password</string>
   <string name="harpoc_master_again">Type it again</string>
   <string name="harpoc_master_length">%1$d or more letters</string>

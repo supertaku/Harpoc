@@ -1,13 +1,16 @@
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
+import { words } from '../../copy';
+import { phoneTools } from '../demo/autofill';
+import { Arrive } from './Arrive';
 import { play, setSounds, soundsEnabled } from './audio';
 import { FillSetup, readSetup, readyToFill } from './FillSetup';
 import { useDaylight, usePreview } from './Lighting';
 import { QuietSettings, useQuiet } from './QuietHours';
+import { choose, chosen } from './prefs';
 import { GamePress } from './Sakuga';
-import { Still, Wide, ink, mint, ui } from './kit';
+import { Wide, ink, mint, ui } from './kit';
 
 export function Switch({ label, text, icon, on, toggle }: {
   label: string; text?: string; icon: TownGlyph; on: boolean; toggle: () => void;
@@ -28,7 +31,6 @@ export function Switch({ label, text, icon, on, toggle }: {
 function Group({ title, text, icon, tint, open, toggle, children }: {
   title: string; text: string; icon: TownGlyph; tint: string; open: boolean; toggle: () => void; children: React.ReactNode;
 }) {
-  const still = useContext(Still);
   return (
     <View style={{ gap: 11 }}>
       <GamePress accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ expanded: open }} onPress={toggle}
@@ -42,13 +44,31 @@ function Group({ title, text, icon, tint, open, toggle, children }: {
         </View>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><TownIcon name="down" size={20} color={ink} /></View>
       </GamePress>
-      {open && <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ gap: 11 }}>{children}</Animated.View>}
+      {open && <Arrive style={{ gap: 11 }}>{children}</Arrive>}
     </View>
   );
 }
 
-export function Settings({ start, calm, setCalm, badges, toggleBadges, close, credits, tour, safety }: {
-  start?: 'fill';
+// Harpoc can't send anything itself. This is all a helper needs, and it says nothing about the person's logins.
+function Report() {
+  const [note, say] = useState('');
+  const tools = phoneTools();
+  if (!tools?.aboutPhone) return null;
+  return (
+    <>
+      <Wide icon="copy" label="Copy details for a report" onPress={() => {
+        const text = tools.aboutPhone!();
+        const ok = tools.copyText(text, false);
+        play(ok ? 'copy' : 'oops');
+        say(ok ? `Copied: ${text}` : words.copyFailed);
+      }} />
+      <Text style={ui.sub}>{note || 'Something wrong? This copies only Harpoc’s version and your phone’s model.'}</Text>
+    </>
+  );
+}
+
+export function Settings({ start, calm, setCalm, badges, toggleBadges, close, credits, tour, howto, safety }: {
+  start?: 'fill' | 'safety' | 'look';
   calm: boolean;
   setCalm: (calm: boolean) => void;
   badges: boolean;
@@ -56,10 +76,12 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
   close: () => void;
   credits: () => void;
   tour: () => void;
+  howto: () => void;
   safety: React.ReactNode;
 }) {
   const [open, show] = useState<string | undefined>(start);
   const [audible, changeAudio] = useState(soundsEnabled);
+  const [listFirst, startWithList] = useState(() => chosen('list-first'));
   const { active: quiet } = useQuiet();
   const { local, show: preview } = usePreview();
   const phase = useDaylight();
@@ -68,6 +90,7 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
   const group = (name: string) => ({ open: open === name, toggle: () => show(open === name ? undefined : name) });
   return (
     <>
+      <Wide icon="question" tint="#FFD9C9" label="How do I…?" onPress={howto} />
       <Group {...group('fill')} title="Filling in passwords" icon="wand" tint={ready ? mint : '#FFE59B'}
         text={!ready ? 'A few switches to go' : setup?.chrome === 'unknown' ? 'Ready for your apps' : 'Ready to help'}><FillSetup /></Group>
       <Group {...group('safety')} title="Lock and backup" icon="lock" tint="#CFE6FF" text="Keep your logins safe">{safety}</Group>
@@ -76,6 +99,8 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
           toggle={() => { setSounds(!audible); changeAudio(!audible); }} />
         <Switch icon="shuffle" label="Movement" text="Bouncing, walking and other animations" on={!calm} toggle={() => setCalm(!calm)} />
         <Switch icon="eyes" label="Icons in town" text="Show what each character looks after" on={badges} toggle={toggleBadges} />
+        <Switch icon="list" label="Start with My logins" text="Open on the list instead of the town" on={listFirst}
+          toggle={() => { if (choose('list-first', !listFirst)) startWithList(!listFirst); }} />
         <QuietSettings />
         <Text style={ui.name}>Sky</Text>
         <Text style={ui.sub}>It follows your clock. Tap to peek at another time of day.</Text>
@@ -91,17 +116,9 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
           ))}
         </View>
       </Group>
-      <Group {...group('help')} title="Help" icon="guide" tint="#FFD9C9" text="Tips from Pip">
-        {[
-          ['Getting around', 'Drag to look about and pinch to zoom. Walk off the edge to visit the next place.'],
-          ['Find someone', 'Search a name or email. They’ll run to the glowing circle.'],
-          ['Move someone', 'Hold and drag them anywhere. Bring two together and they’ll chat.'],
-          ['When an app says no', 'Some banking apps block filling. Open the login here and copy it instead.'],
-          ['Forgot your master password?', 'Nobody can reset it, not even me. While your fingerprint works, you can still get in.'],
-        ].map(([title, text]) => (
-          <View key={title}><Text style={ui.name}>{title}</Text><Text style={ui.sub}>{text}</Text></View>
-        ))}
+      <Group {...group('help')} title="More from Pip" icon="guide" tint="#D3F0C4" text="The welcome, reports and credits">
         <Wide icon="play" label="Watch Pip’s hello again" onPress={tour} />
+        <Report />
         <Wide plain icon="info" label="Credits" onPress={credits} />
       </Group>
     </>

@@ -1,7 +1,7 @@
 import { useContext, memo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Atlas, FilterMode, Skia, useImage } from '@shopify/react-native-skia';
-import { Canvas } from '../../ui/Canvas';
+import { useImage } from '@shopify/react-native-skia';
+import { Frames, row } from './Frames';
 import type { Lane } from './locals';
 import { passerAt } from './locals';
 import { Ambient } from './Scene';
@@ -21,20 +21,12 @@ type Props = {
   petsOnly?: boolean;
 };
 
+const steps = row(4, 32);
 const Puppy = memo(function Puppy({ size, frame, left }: { size: number; frame: number; left: boolean }) {
   const sheet = useImage(require('../../../assets/pocket/puppy.png'));
   return (
     <View style={{ width: size, height: size, transform: [{ scaleX: left ? -1 : 1 }] }}>
-      <Canvas style={StyleSheet.absoluteFill}>
-        {sheet && (
-          <Atlas
-            image={sheet}
-            sprites={[Skia.XYWHRect(frame * 32, 0, 32, 32)]}
-            transforms={[Skia.RSXform(size / 32, 0, 0, 0)]}
-            sampling={{ filter: FilterMode.Nearest }}
-          />
-        )}
-      </Canvas>
+      <Frames image={sheet} cells={steps} at={frame} scale={size / 32} />
     </View>
   );
 });

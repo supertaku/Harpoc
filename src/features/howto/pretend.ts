@@ -1,0 +1,101 @@
+import type { AutofillApp, PasswordFile } from '../demo/autofill';
+import { DemoSession } from '../demo/session';
+import { wardrobe, type Friend } from '../pocket/model';
+import type { Card } from './world';
+
+export const me = 'ana@example.com';
+const year = 365 * 86_400_000;
+const cast: [name: string, badge: string, space: number, password: string][] = [
+  ['Email', '📧', 0, 'Sunny-Kite-42'],
+  ['My bank', '🏦', 1, 'Maple-Boat-88!'],
+  // The same easy password twice, for the password check-up.
+  ['Movie nights', '🎬', 0, 'movienight1'],
+  ['Corner shop', '🛒', 1, 'movienight1'],
+  ['Photo album', '📷', 0, 'Picnic-Cloud-53'],
+];
+export const ids = { email: 0, bank: 1, movies: 2, shop: 3, album: 4, wifi: 5, diary: 6, gone: 7 } as const;
+
+// What another password app hands over, with pretend logins.
+const file = ['name,url,username,password',
+  ...[['School mail', 'mail.school'], ['Puzzle club', 'puzzles'], ['Coffee corner', 'coffee'], ['Garden club', 'garden'], ['Bike share', 'bikes'], ['Music box', 'music']]
+    .map(([name, site], i) => `${name},https://${site}.example/,${me},Pretend-${i}-Only`),
+  `Photo album,https://photos.example.com/,${me},Picnic-Cloud-53`].join('\n');
+
+/**
+ * Made-up logins for the lessons. It lives in memory only, has no link to the phone's safe storage,
+ * and forgets everything when the lesson closes.
+ */
+export class PretendSession extends DemoSession {
+  readonly first: number;
+  private last?: number;
+  private readonly wait: (card: Card) => Promise<void>;
+
+  // `wait` lasts until the lesson has walked through the phone's own screens, starting with `card`.
+  constructor(wait: (card: Card) => Promise<void> = async () => undefined) {
+    super();
+    this.wait = wait;
+    this.createRoom({ name: 'Downtown', theme: 1 });
+    this.createRoom({ name: 'Picnic park', theme: 3 });
+    // Only the made-up people below, with fixed faces, so a lesson looks the same every time.
+    this.deleteResidents(this.friends.map(({ id }) => id));
+    const first = this.nextResidentId;
+    const friend = (i: number, name: string, badge: string, space: number, more: Partial<Friend> = {}): Friend =>
+      ({ id: first + i, name, identity: me, badge, space, sprite: wardrobe + 40 + i * 7, ...more });
+    cast.forEach(([name, badge, space, password], i) => this.add(first + i, {
+      password: i ? password : 'Rainy-Bus-10', ...(i === ids.bank ? { memo: 'Card PIN 0000 (pretend)' } : {}),
+    }, friend(i, name, badge, space)));
+    this.edit(first, { password: cast[0]![3] }, Date.now() - year / 4);
+    this.addNote(first + ids.wifi, 'Network: Sunflower\nPassword: 12-pretend-34', undefined, undefined,
+      friend(ids.wifi, 'Wi-Fi at home', '✉', 0, { note: true, identity: 'Private note' }));
+    this.addNote(first + ids.diary, 'The spare key is under the blue pot.', 'My first pet’s name?', 'mango',
+      friend(ids.diary, 'Spare key', '✉', 0, { note: true, identity: 'Private note' }));
+    this.add(first + ids.gone, { password: 'Puzzle-Moon-3' }, friend(ids.gone, 'Old forum', '💬', 0));
+    this.deleteResidents([first + ids.gone]);
+    this.addSite(first + ids.album, 'photos.example.com');
+    this.first = first;
+  }
+
+  person(who: keyof typeof ids | number) {
+    return typeof who === 'number' ? who : this.first + ids[who];
+  }
+
+  // Shows the same choices as on a phone that keeps logins.
+  get persistent() {
+    return true;
+  }
+  apps(): AutofillApp[] {
+    return [];
+  }
+  siteOf(address: string) {
+    return /^(?:https?:\/\/)?([\w.-]+)/.exec(address)?.[1] ?? null;
+  }
+  get backedUp() {
+    return this.last ? { time: this.last, changes: 0 } : undefined;
+  }
+  async saveBackup() {
+    await this.wait('master');
+    this.last = Date.now();
+    return 'saved' as const;
+  }
+  async practise() {
+    await this.wait('practice');
+    return 'right' as const;
+  }
+  async openPasswords(): Promise<PasswordFile> {
+    await this.wait('pick');
+    return { result: 'ready', text: file };
+  }
+  deletePasswords() {
+    return true;
+  }
+  async openBackup() {
+    return { result: 'cancelled' as const };
+  }
+  useBackup() {
+    return false;
+  }
+  async changeMaster() {
+    await this.wait('master');
+    return true;
+  }
+}

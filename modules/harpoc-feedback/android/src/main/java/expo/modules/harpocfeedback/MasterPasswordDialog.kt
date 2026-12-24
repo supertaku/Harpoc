@@ -32,6 +32,8 @@ internal class MasterPasswordDialog(
     CHANGE(true, R.string.harpoc_master_change_tag, R.string.harpoc_master_change, R.string.harpoc_master_setup_text, R.string.harpoc_master_change_button),
     BACKUP(false, R.string.harpoc_master_backup_tag, R.string.harpoc_master_backup, R.string.harpoc_master_backup_text, R.string.harpoc_master_backup_button),
     RESTORE(false, R.string.harpoc_master_restore_tag, R.string.harpoc_master_restore, R.string.harpoc_master_restore_text, R.string.harpoc_master_restore_button),
+    TAKE_OUT(false, R.string.harpoc_master_out_tag, R.string.harpoc_master_out, R.string.harpoc_master_out_text, R.string.harpoc_master_out_button),
+    PRACTICE(false, R.string.harpoc_master_practice_tag, R.string.harpoc_master_practice, R.string.harpoc_master_practice_text, R.string.harpoc_master_practice_button),
   }
   private val setup = kind.fresh
   private fun words(id: Int) = context.getString(id)
@@ -70,7 +72,7 @@ internal class MasterPasswordDialog(
   }
 
   private inner class PasswordField(private val name: String, next: Boolean) {
-    val edit = EditText(context).apply {
+    val edit = PrivateBox(context).apply {
       isSaveEnabled = false
       isSingleLine = true
       inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD

@@ -10,14 +10,16 @@ import { ReturnWindow, returnWindowMs } from '../demo/returnWindow';
 import { DemoSession } from '../demo/session';
 import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
 import { Alert, dismissQuestions, Questions } from './Ask';
+import { company } from './activities';
 import { play } from './audio';
 import { evaluation } from './build';
 import { EntryPad } from './EntryPad';
-import { Guide, finishGuide, firstVisit } from './Guide';
+import { Guide, finishGuide, firstVisit, type FirstStep } from './Guide';
 import { Home } from './Home';
 import { Still, ui } from './kit';
 import { DayClock } from './Lighting';
 import { LockScreen, type VaultMode } from './LockScreen';
+import { spaces } from './model';
 import { chosen, choose } from './prefs';
 import { QuietHours } from './QuietHours';
 import { SakugaLayer } from './Sakuga';
@@ -46,6 +48,8 @@ export function Gate() {
   });
   const [guide, showGuide] = useState(firstVisit);
   const [covered, cover] = useState(false);
+  // What they chose on the last page of the welcome. The town starts there, once.
+  const [firstStep, begin] = useState<FirstStep>();
   const dismissGuide = useCallback(() => {
     finishGuide();
     showGuide(false);
@@ -89,7 +93,10 @@ export function Gate() {
     };
   }, [session, mode]);
   const lock = useCallback(() => {
-    if (active.current) play('lock');
+    if (active.current) {
+      play('lock');
+      begin(undefined);
+    }
     dismissQuestions();
     active.current?.clear();
     active.current = undefined;
@@ -106,8 +113,10 @@ export function Gate() {
         closePad();
         if (!active.current || timer !== undefined) return;
         cover(true);
-        away.leave(Date.now());
-        timer = setTimeout(lock, returnWindowMs);
+        const limit = phoneTools()?.awayLimit?.() ?? returnWindowMs;
+        if (!limit) return lock();
+        away.leave(Date.now(), limit);
+        timer = setTimeout(lock, limit);
         return;
       }
       clearTimeout(timer);
@@ -126,10 +135,11 @@ export function Gate() {
     if (AppState.currentState !== 'active') return;
     closePad();
     play('enter');
-    active.current = new DemoSession([]);
-    active.current.addEmptyResidents(0, 3);
+    active.current = new DemoSession();
+    active.current.addEmptyResidents(0, company(spaces[0]!.theme));
     set(active.current);
     say('');
+    if (Platform.OS === 'android') Alert.alert(words.visitTitle, words.visitBody, [{ text: 'Look around', style: 'cancel' }]);
   }
   async function switchMethod(next: LockSetting) {
     if (!evaluation || busy || !active.current) return;
@@ -248,7 +258,7 @@ export function Gate() {
         <DayClock>
           <SakugaLayer>
             {guide ? (
-              <Guide close={dismissGuide} />
+              <Guide close={dismissGuide} choose={(step) => { begin(step); dismissGuide(); }} />
             ) : !session ? (
               <LockScreen
                 mode={mode}
@@ -262,6 +272,7 @@ export function Gate() {
             ) : (
               <Home
                 session={session}
+                firstStep={firstStep}
                 method={method}
                 switchMethod={evaluation && !session.persistent ? switchMethod : undefined}
                 lock={lock}

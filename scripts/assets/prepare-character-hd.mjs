@@ -104,9 +104,10 @@ function framesFor(asset) {
   for (const state of Object.values(asset.animationFrames ?? {})) {
     for (const direction of Object.values(state)) frames.push(...direction);
   }
-  // Two side-facing sit loops share the walk cycle's crop and anchors.
+  // Sleeping, sitting on the ground, sitting on a chair, phone and book. All share the walk cycle's crop.
   if (asset.dimensions.width === 384 && asset.dimensions.height === 224) {
-    for (let i = 0; i < 12; i++) frames.push({ x: i * 16, y: 128, width: 16, height: 32 });
+    for (const [y, count] of [[64, 6], [96, 12], [128, 12], [160, 12], [192, 12]])
+      for (let i = 0; i < count; i++) frames.push({ x: i * 16, y, width: 16, height: 32 });
   }
   const unique = new Map(
     frames.map((frame) => [`${frame.x}:${frame.y}:${frame.width}:${frame.height}`, frame]),

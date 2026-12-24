@@ -7,7 +7,8 @@ import {
   clockText,
   defaultPlan,
 } from '../../src/features/pocket/quiet';
-import { sample, markers, spaces, search } from '../../src/features/pocket/model';
+import { markers, search } from '../../src/features/pocket/model';
+import { sample, sampleSpaces as spaces } from '../helpers/sample';
 
 const at = (hour: number, minute = 0, day = 12) => new Date(2026, 11, day, hour, minute);
 const schedule = { ...defaultPlan, scheduled: true };

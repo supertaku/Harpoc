@@ -11,6 +11,11 @@ export type FoundBackup =
   | { result: 'ready'; made: number; logins: number; notes: number }
   | { result: 'wrong' | 'notBackup' | 'cancelled' | 'failed' };
 
+// A password file from another app. "wrongKind" isn't a plain table of text.
+export type PasswordFile = { result: 'ready'; text: string } | { result: 'wrongKind' | 'tooBig' | 'cancelled' | 'failed' };
+export type TakeOutResult = 'saved' | 'wrong' | 'cancelled' | 'failed';
+export type PractiseResult = 'right' | 'wrong' | 'cancelled' | 'failed';
+
 export type VaultBridge = {
   saveVault(token: string, payload: string): SaveResult;
   // True when a sign-in screen saved something after this session last read or wrote.
@@ -26,6 +31,11 @@ export type VaultBridge = {
   useBackup?(token: string): boolean;
   backupInfo?(): { time: number; revision: number } | null;
   changeMaster?(): Promise<boolean>;
+  openPasswordFile?(token: string): Promise<PasswordFile>;
+  // Deletes the file opened last, if the phone lets apps do that.
+  deletePasswordFile?(token: string): boolean;
+  takeOut?(token: string): Promise<TakeOutResult>;
+  practise?(token: string): Promise<PractiseResult>;
 };
 
 export function nativeVault(): VaultBridge | undefined {
@@ -50,6 +60,13 @@ export type PhoneTools = {
   makePassword(length: number, symbols: boolean): string;
   fillSetup(): SetupState;
   phoneLockChanged?(): boolean;
+  // How long Harpoc stays open after leaving it, in milliseconds.
+  awayLimit?(): number;
+  // Choosing a picture leaves Harpoc for a moment. It shouldn't lock for that.
+  errand?(on: boolean): void;
+  // A page with empty lines to fill in by hand.
+  printSheet?(): Promise<boolean>;
+  aboutPhone?(): string;
   openSetup(step: SetupStep): boolean;
   lastFillCheck(): { reason: FillReason; time: number } | null;
 };

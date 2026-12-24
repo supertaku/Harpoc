@@ -2,12 +2,14 @@ import { useContext, useEffect, useState } from 'react';
 import { AppState, ScrollView, Text, View } from 'react-native';
 import { Alert } from './Ask';
 import Animated, {
-  FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withSequence, withTiming, ZoomIn,
+  useAnimatedStyle, useSharedValue, withSequence, withTiming, ZoomIn,
 } from 'react-native-reanimated';
 import { TownIcon } from '../../ui/TownIcon';
 import { words } from '../../copy';
 import { phoneTools } from '../demo/autofill';
 import type { DemoSession } from '../demo/session';
+import { longestMemo } from '../demo/vaultDocument';
+import { Arrive } from './Arrive';
 import { play } from './audio';
 import { Sprite } from './Sprite';
 import { FillsIn } from './FillsIn';
@@ -88,6 +90,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
   const [more, expand] = useState(false);
   const [joy, cheer] = useState(0);
   const question = session.question(friend.id);
+  const { changedAt } = session.about(friend.id);
   const seconds = friend.note ? 30 : 12;
   const secret = friend.note ? 'note' : 'password';
   useEffect(() => {
@@ -98,10 +101,10 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
       accept('');
       say('');
       hold('');
-      turn((mode) => (mode === 'edit' && friend.note ? 'view' : mode));
+      turn((mode) => (mode === 'edit' && (friend.note || body) ? 'view' : mode));
     });
     return () => subscription.remove();
-  }, [friend.note]);
+  }, [friend.note, body]);
   useEffect(() => {
     if (!value) return;
     const timer = setTimeout(() => show(''), seconds * 1000);
@@ -138,7 +141,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
   }
   const waiting = !!question && !accepted;
   if (mode === 'edit')
-    return <EditLogin session={session} friend={friend} lock={lock} body={friend.note ? body : undefined}
+    return <EditLogin session={session} friend={friend} lock={lock} body={body}
       cancel={() => { hold(''); turn('view'); }} saved={() => { hold(''); turn('view'); show(''); changed(words.updated); }} />;
   if (mode === 'question')
     return <AskQuestion save={(q, a) => {
@@ -163,7 +166,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
         </Line>
       )}
       {waiting ? (
-        <Animated.View entering={still ? undefined : FadeInDown} style={{ gap: 8 }}>
+        <Arrive style={{ gap: 8 }}>
           <Text style={ui.name}>{question}</Text>
           <View style={ui.row}>
             <Field style={ui.fill} placeholder="Your secret answer" secureTextEntry spellCheck={false} textContentType="none"
@@ -171,7 +174,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
             <Button icon="eyes" label={`Show ${secret}`} tint={honey} disabled={!answer.trim()}
               onPress={() => { const text = read(); if (text) show(text); }} />
           </View>
-        </Animated.View>
+        </Arrive>
       ) : (
         <Line label={value ? `Hides again in ${seconds} seconds` : friend.note ? 'Note' : 'Password'} mono={!friend.note} value={value || '••••••••••'}>
           <Button icon={value ? 'hidden' : 'eyes'} label={value ? `Hide ${secret}` : `Show ${secret}`} tint={honey}
@@ -179,10 +182,13 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
           <Button icon="copy" label={`Copy ${secret}`} onPress={() => copy(read(), true, friend.note ? words.noteCopied : words.passwordCopied)} />
         </Line>
       )}
+      {!friend.note && !!changedAt && <Text style={ui.sub}>Password saved on {shortDate(changedAt)}</Text>}
+      {!friend.note && !waiting && <Extras session={session} id={friend.id} answer={accepted} lock={lock} changed={changed}
+        copy={(text, done) => copy(text, true, done)} />}
       {!!message && <Text accessibilityRole="alert" style={ui.sub}>{message}</Text>}
       <FillsIn session={session} friend={friend} />
       <Wide icon="edit" label={friend.note ? 'Edit note' : 'Edit login'} disabled={waiting} onPress={() => {
-        const text = friend.note ? read() : '';
+        const text = friend.note ? read() : session.extras(friend.id, accepted)?.memo;
         if (text === undefined) return;
         hold(text);
         turn('edit');
@@ -190,7 +196,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
       <Wide plain icon={more ? 'up' : 'down'} label={more ? 'Show less' : 'Dress up, move and more'}
         onPress={() => { expand(!more); if (!more) reveal(); }} />
       {more && (
-        <Animated.View entering={still ? undefined : FadeInDown.duration(220)} style={{ gap: 9 }}>
+        <Arrive style={{ gap: 9 }}>
           <View style={[ui.row, { gap: 8 }]}>
             <Tile icon="outfit" label="Clothes" onPress={style} />
             <Tile icon="photo" label="Icon" onPress={badge} />
@@ -203,8 +209,59 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
               else refused(session, lock);
             }} />}
           <Wide icon="bin" tint="#FFE3DD" label={friend.note ? 'Delete note' : 'Delete login'} onPress={remove} />
-        </Animated.View>
+        </Arrive>
       )}
+    </>
+  );
+}
+
+const shortDate = (time: number) => new Date(time).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+
+// Something private that hides again by itself.
+function Hidden({ label, name, get, copy, seconds = 30 }: {
+  label: string; name: string; get: () => string | undefined; copy: (text: string | undefined) => void; seconds?: number;
+}) {
+  const [value, show] = useState('');
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => show(''), seconds * 1000);
+    const subscription = AppState.addEventListener('change', (state) => { if (state !== 'active') show(''); });
+    return () => { clearTimeout(timer); subscription.remove(); };
+  }, [value, seconds]);
+  return (
+    <Line label={value ? `Hides again in ${seconds} seconds` : label} value={value || '••••••••••'}>
+      <Button icon={value ? 'hidden' : 'eyes'} label={value ? `Hide ${name}` : `Show ${name}`} tint={honey} onPress={() => show(value ? '' : get() ?? '')} />
+      <Button icon="copy" label={`Copy ${name}`} onPress={() => copy(get())} />
+    </Line>
+  );
+}
+
+// Extra details, and the passwords before this one in case a website never saved the new one.
+function Extras({ session, id, answer, copy, changed, lock }: {
+  session: DemoSession; id: number; answer: string; copy: (text: string | undefined, done: string) => void;
+  changed: (message: string) => void; lock: () => void;
+}) {
+  const [open, expand] = useState(false);
+  const { memo, old } = session.about(id);
+  const list = open ? session.extras(id, answer)?.oldPasswords ?? [] : [];
+  return (
+    <>
+      {memo && <Hidden label="Extra details" name="extra details" get={() => session.extras(id, answer)?.memo}
+        copy={(text) => copy(text, words.detailsCopied)} />}
+      {old > 0 && <Wide plain icon={open ? 'up' : 'down'} label={open ? 'Hide earlier passwords' : `Earlier passwords (${old})`} onPress={() => expand(!open)} />}
+      {list.map(({ replacedAt }, i) => (
+        <Hidden key={i + ':' + replacedAt} seconds={12} label={`Used until ${shortDate(replacedAt)}`} name={`earlier password ${i + 1}`}
+          get={() => session.extras(id, answer)?.oldPasswords[i]?.value} copy={(text) => copy(text, words.passwordCopied)} />
+      ))}
+      {list.length > 0 && <Wide icon="bin" tint="#FFE3DD" label="Forget earlier passwords" onPress={() =>
+        Alert.alert(words.forgetOldTitle, words.forgetOldBody, [
+          { text: 'Keep them', style: 'cancel' },
+          { text: 'Forget them', style: 'destructive', onPress: () => {
+            if (!session.forgetOldPasswords(id)) return refused(session, lock);
+            expand(false);
+            changed('Forgotten!');
+          } },
+        ])} />}
     </>
   );
 }
@@ -212,21 +269,23 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
 function EditLogin({ session, friend, body, cancel, saved, lock }: {
   session: DemoSession;
   friend: Friend;
-  body?: string;
+  // The note itself, or a login's extra details.
+  body: string;
   cancel: () => void;
   saved: () => void;
   lock: () => void;
 }) {
   const [name, setName] = useState(friend.name);
   const [identity, setIdentity] = useState(friend.identity);
-  const [secret, setSecret] = useState(body ?? '');
+  const [secret, setSecret] = useState(friend.note ? body : '');
+  const [memo, setMemo] = useState(friend.note ? '' : body);
   const reveal = useContext(Reveal);
   const [making, make] = useState(false);
   const ready = !!name.trim() && (friend.note ? !!secret.trim() : !!identity.trim());
   function save() {
     const ok = session.edit(friend.id, friend.note
       ? { name, password: secret }
-      : { name, identity, ...(secret.trim() ? { password: secret } : {}) });
+      : { name, identity, ...(memo.trim() !== body ? { memo } : {}), ...(secret.trim() ? { password: secret } : {}) });
     if (ok) saved();
     else refused(session, lock);
   }
@@ -249,6 +308,7 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
               <Wide plain icon="wand" label="Make a strong one for me" onPress={() => { make(true); reveal(); }} />
             </Labelled>
           )}
+          <Memo value={memo} change={setMemo} />
           <Text style={ui.sub}>Changing it here doesn’t change it in the app or website. Do that there too.</Text>
         </>
       )}
@@ -260,6 +320,15 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
 
 function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
   return <View style={{ gap: 4 }}><Text style={ui.sub}>{label}</Text>{children}</View>;
+}
+
+function Memo({ value, change }: { value: string; change: (text: string) => void }) {
+  return (
+    <Labelled label="Extra details (optional)">
+      <Field placeholder="PIN, account number, backup codes…" accessibilityLabel="Extra details" value={value} onChangeText={change} multiline
+        maxLength={longestMemo} spellCheck={false} autoCorrect={false} style={{ height: 96, textAlignVertical: 'top', paddingTop: 12 }} />
+    </Labelled>
+  );
 }
 
 // A question only they can answer, while it is being typed.
@@ -347,11 +416,11 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
   sprite: number;
   all: Friend[];
 }) {
-  const still = useContext(Still);
   const reveal = useContext(Reveal);
   const [name, setName] = useState('');
   const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
+  const [memo, setMemo] = useState('');
   const secret = useQuestion();
   const [making, make] = useState(false);
   const [more, expand] = useState(false);
@@ -360,7 +429,7 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
   const [placed, place] = useState<number>();
   const space = placed ?? (initialFriend ? initial : guessPlace(name, rooms) ?? initial);
   const valid = !!(name.trim() && identity.trim() && password.trim() && look.badge.trim());
-  useEffect(() => touched(!!(name || identity || password)), [touched, name, identity, password]);
+  useEffect(() => touched(!!(name || identity || password || memo)), [touched, name, identity, password, memo]);
   const friend: Friend = {
     id, name: name.trim(), identity: identity.trim(), space, ...look,
     originRoom: initialFriend?.originRoom, originSprite: initialFriend?.originSprite,
@@ -373,9 +442,10 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
     if (!valid) return;
     const { question, answer } = secret;
     withQuestion(secret, (guarded) => {
-      if (!session.add(id, guarded ? { password, question, answer } : { password }, friend)) return notSaved(session);
+      if (!session.add(id, { password, memo, ...(guarded ? { question, answer } : {}) }, friend)) return notSaved(session);
       touched(false);
       setPassword('');
+      setMemo('');
       secret.reply('');
       save(friend);
     });
@@ -417,7 +487,8 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
       <Wide plain icon={more ? 'up' : 'down'} label={more ? 'Show less' : 'More choices'}
         onPress={() => { expand(!more); if (!more) reveal(); }} />
       {more && (
-        <Animated.View entering={still ? undefined : FadeIn} style={{ gap: 9 }}>
+        <Arrive from={0} style={{ gap: 9 }}>
+          <Memo value={memo} change={setMemo} />
           <Text style={ui.sub}>Where should they live?</Text>
           <View style={[ui.row, { flexWrap: 'wrap', gap: 7 }]}>
             {rooms.map((room, i) => (
@@ -428,11 +499,18 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
             ))}
           </View>
           <Guard secret={secret} />
-        </Animated.View>
+        </Arrive>
       )}
     </>
   );
 }
+
+// Ready-made lines for things people often keep.
+const starters = [
+  ['layers', 'Bank card', ['Name on the card', 'Card number', 'Good until', 'Bank phone number']],
+  ['skin', 'ID', ['Kind of ID', 'Full name', 'ID number', 'Good until']],
+  ['globe', 'Wi-Fi', ['Network name', 'Password', 'Where it works']],
+] as const;
 
 export function WriteNote({ ordinal, session, id, sprite, room, save, initialFriend, touched }: {
   session: DemoSession;
@@ -458,6 +536,13 @@ export function WriteNote({ ordinal, session, id, sprite, room, save, initialFri
     <>
       <DressUpRow friend={owner} change={style} size={80} />
       <Labelled label="Name (optional)"><Field placeholder="Wi-Fi at home, locker code…" accessibilityLabel="Name" value={label} maxLength={32} onChangeText={name} /></Labelled>
+      {!body && (
+        <View style={[ui.row, { gap: 6 }]}>
+          {starters.map(([icon, title, lines]) => (
+            <Tile key={title} icon={icon} label={title} onPress={() => { write(lines.map((line) => line + ': ').join('\n')); if (!label) name(title); }} />
+          ))}
+        </View>
+      )}
       <Labelled label="Note">
         <Field placeholder="Write anything you want kept safe" accessibilityLabel="Note" value={body} onChangeText={write} multiline maxLength={1500}
           spellCheck={false} autoCorrect={false} style={{ height: 128, textAlignVertical: 'top', paddingTop: 12 }} />

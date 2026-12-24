@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeIn, FadeOut, SlideOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Arrive } from './Arrive';
 import { play } from './audio';
 import { Button, Still, ui } from './kit';
 
@@ -10,15 +11,18 @@ export const Reveal = createContext<() => void>(() => undefined);
 
 // One panel that rises from the bottom. Moving between pages keeps it in place and swaps the
 // contents, so people never lose their bearings.
-export function Sheet({ title, close, back, preview, page = title, children }: {
+export function Sheet({ title, close, back, help, preview, page = title, children }: {
   title: string;
   close: () => void;
   back?: () => void;
+  // Opens the matching question in How do I…?
+  help?: () => void;
   preview?: React.ReactNode;
   page?: string;
   children: React.ReactNode;
 }) {
   const safe = useSafeAreaInsets();
+  const screen = useWindowDimensions();
   const still = useContext(Still);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const reveal = useCallback(() => { setTimeout(() => scroller.current?.scrollToEnd({ animated: !still }), 90); }, [still]);
@@ -37,9 +41,9 @@ export function Sheet({ title, close, back, preview, page = title, children }: {
         style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: '#38273566', paddingTop: safe.top + 8 }]}
       >
         <View style={StyleSheet.absoluteFill} onTouchEnd={close} importantForAccessibility="no" />
-        <Animated.View
+        <Arrive
           accessibilityViewIsModal
-          entering={still ? undefined : SlideInDown.duration(330).easing(Easing.out(Easing.poly(4)))}
+          from={screen.height} fade={false} duration={330}
           exiting={still ? undefined : SlideOutDown.duration(180).easing(Easing.in(Easing.quad))}
           style={[ui.panel, {
             width: '100%',
@@ -54,16 +58,17 @@ export function Sheet({ title, close, back, preview, page = title, children }: {
         >
           <View style={ui.row}>
             {back && <Button icon="back" label="Back" onPress={back} />}
-            <Text style={[ui.title, ui.fill]} accessibilityRole="header" numberOfLines={2}>{title}</Text>
+            <Text style={[ui.title, ui.fill]} accessibilityRole="header" numberOfLines={title.includes(" ") ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
+            {help && <Button icon="question" label="How does this work?" onPress={help} />}
             <Button icon="close" label="Close" onPress={close} />
           </View>
           {preview}
           <ScrollView ref={scroller} key={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 6 }}>
-            <Animated.View entering={still ? undefined : FadeInDown.duration(230)} style={{ gap: 12 }}>
+            <Arrive duration={230} style={{ gap: 12 }}>
               <Reveal.Provider value={reveal}>{children}</Reveal.Provider>
-            </Animated.View>
+            </Arrive>
           </ScrollView>
-        </Animated.View>
+        </Arrive>
       </KeyboardAvoidingView>
     </Animated.View>
   );

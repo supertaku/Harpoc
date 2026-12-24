@@ -1,5 +1,5 @@
-import { useContext, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useContext } from 'react';
+import { View, Text } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import {
   Atlas,
@@ -10,12 +10,14 @@ import {
 import { Canvas } from '../../ui/Canvas';
 import { textureSourceFor } from '../../assets/textureSources';
 import { Bubble } from './PipSays';
+import { Frames, row } from './Frames';
 import { useTicks } from './hooks';
 import { Still } from './Sakuga';
 import { ui } from './kit';
 
 // Cells of pip.png: front, blink, talk, four steps, two waves, point, two naps, two cheers.
 const acts = { wave: [7, 8], point: [9], nap: [10, 11], cheer: [12, 13] } as const;
+const pictures = row(14, 64);
 export type PipAct = keyof typeof acts;
 
 export function Pip({
@@ -51,26 +53,13 @@ export function Pip({
       : !still && (tick === 15 || tick === 70)
         ? 1
         : 0;
-  // He stands still most of the time, so draw him only when his pose changes.
-  const drawn = useMemo(() => (
-    <Canvas style={StyleSheet.absoluteFill}>
-      {sheet && (
-        <Atlas
-          image={sheet}
-          sprites={[Skia.XYWHRect(frame * 64, 0, 64, 64)]}
-          transforms={[Skia.RSXform(size / 64, 0, 0, 0)]}
-          sampling={{ filter: FilterMode.Nearest }}
-        />
-      )}
-    </Canvas>
-  ), [sheet, frame, size]);
   const x = Math.max(0, Math.min(16, t - 22, 66 - t)) * Math.min(42, size) * 0.054;
   return (
     <View
       pointerEvents="none"
       style={{ width: size, height: size, transform: [{ translateX: x }, { scaleX: left && !act ? -1 : 1 }] }}
     >
-      {drawn}
+      <Frames image={sheet} cells={pictures} at={frame} scale={size / 64} />
     </View>
   );
 }

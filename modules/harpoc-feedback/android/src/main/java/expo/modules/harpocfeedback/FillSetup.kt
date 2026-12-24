@@ -22,9 +22,16 @@ internal object FillSetup {
     return when (state) { null -> "unknown"; 0 -> "off"; else -> "on" }
   }
 
+  // After a phone restart or an update, Android answers "no" here until some app has asked for filling.
+  // isEnabled makes Android load the chosen service first. It only works with a screen as its context.
+  private fun chosen(c: Context) = c.getSystemService(AutofillManager::class.java)?.let {
+    it.isEnabled
+    it.hasEnabledAutofillServices()
+  } == true
+
   fun read(c: Context): Map<String, Any> = mapOf(
     "phoneLock" to VaultKeys.phoneLocked(c),
-    "chosen" to (c.getSystemService(AutofillManager::class.java)?.hasEnabledAutofillServices() == true),
+    "chosen" to chosen(c),
     "chrome" to chrome(c),
     "tested" to (FillCheck.last(c)?.get("reason") == FillReason.OFFERED.name),
   )

@@ -1,11 +1,18 @@
 import type { AutofillApp } from './autofill';
 import { markers, spaces, templates, type Friend, type Space } from '../pocket/model';
 
-export type RecordState = { value: string; question?: string; answer?: string; note: boolean; misses: number; until: number };
+export type OldPassword = { value: string; replacedAt: number };
+export type RecordState = {
+  value: string; question?: string; answer?: string; note: boolean; misses: number; until: number;
+  // Logins only: extra details, when the password last changed, and the passwords before it, newest first.
+  memo?: string; changedAt?: number; oldPasswords?: OldPassword[];
+};
+export const keptPasswords = 5;
+export const longestMemo = 10_000;
 export type LoginLinks = { portrait: string; apps: AutofillApp[]; sites: string[] };
 // Kotlin applies the same rules in VaultFormat.kt. Both run tests/vault-samples/samples.json.
 export type VaultDocument = {
-  version: 2;
+  version: 3;
   revision: number;
   friends: Friend[];
   rooms: Space[];
@@ -15,7 +22,7 @@ export type VaultDocument = {
 };
 
 function emptyVault(): VaultDocument {
-  return { version: 2, revision: 0, friends: [], rooms: [...spaces], records: [], links: [], nextId: 0 };
+  return { version: 3, revision: 0, friends: [], rooms: [...spaces], records: [], links: [], nextId: 0 };
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -66,17 +73,31 @@ function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 }
 
+function isDate(value: unknown) {
+  return isCount(value) && value > 0;
+}
+
+function validExtras({ note, memo, changedAt, oldPasswords }: Record<string, unknown>) {
+  if (note && [memo, changedAt, oldPasswords].some((value) => value !== undefined)) return false;
+  return (memo === undefined || (isText(memo) && memo.length <= longestMemo)) &&
+    (changedAt === undefined || isDate(changedAt)) &&
+    (oldPasswords === undefined || (Array.isArray(oldPasswords) && oldPasswords.length > 0 &&
+      oldPasswords.length <= keptPasswords && oldPasswords.every((old) => isObject(old) &&
+        onlyKeys(old, ['value', 'replacedAt']) && isText(old.value) && isDate(old.replacedAt))));
+}
+
 export function parseVault(payload: string): VaultDocument {
   const data: unknown = JSON.parse(payload);
   if (isObject(data) && Object.keys(data).length === 0) return emptyVault();
   if (
-    !isObject(data) || (data.version !== 1 && data.version !== 2) ||
+    !isObject(data) || (data.version !== 1 && data.version !== 2 && data.version !== 3) ||
     !Array.isArray(data.friends) || !Array.isArray(data.rooms) || !data.rooms.length ||
     !Array.isArray(data.records) || !Array.isArray(data.version === 1 ? data.bindings : data.links) ||
-    (data.version === 2 && (!isCount(data.revision) ||
+    (data.version !== 1 && (!isCount(data.revision) ||
       !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId'])))
   ) throw new Error('Invalid vault data');
-  const latest = data.version === 2;
+  // Version 3 only added the optional extras of a login, so version 2 needs no other change.
+  const latest = data.version !== 1;
 
   const rooms = data.rooms;
   const ids = new Set<number>();
@@ -118,7 +139,7 @@ export function parseVault(payload: string): VaultDocument {
       (record.question !== undefined && !isText(record.question)) ||
       (record.answer !== undefined && !isText(record.answer)) ||
       !!record.question !== !!record.answer || !isIndex(record.misses, 3) ||
-      typeof record.until !== 'number' || !Number.isSafeInteger(record.until) || record.until < 0
+      typeof record.until !== 'number' || !Number.isSafeInteger(record.until) || record.until < 0 || !validExtras(record)
     ) throw new Error('Invalid vault record');
     records.set(id, record as RecordState);
   }
@@ -146,7 +167,7 @@ export function parseVault(payload: string): VaultDocument {
       return [id, { portrait: (app as unknown as LoginLinks).portrait, apps: [{ packageName, label, signers }], sites: [] }];
     });
     return {
-      version: 2, revision: 0, friends: data.friends, rooms: data.rooms as Space[], records: data.records, links,
+      version: 3, revision: 0, friends: data.friends, rooms: data.rooms as Space[], records: data.records, links,
       nextId: (data.nextId as number | undefined) ?? Math.max(-1, ...ids) + 1,
     };
   }
@@ -161,5 +182,5 @@ export function parseVault(payload: string): VaultDocument {
       !link.sites.every(isSite) || new Set(link.sites).size !== link.sites.length
     ) throw new Error('Invalid vault link');
   }
-  return data as unknown as VaultDocument;
+  return { ...data, version: 3 } as unknown as VaultDocument;
 }

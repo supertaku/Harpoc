@@ -1,5 +1,6 @@
 import { memo, useContext, useMemo } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Bite } from './Bite';
 import { Sprite } from './Sprite';
 import { Still } from './Sakuga';
 import { useTicks } from './hooks';
@@ -9,7 +10,6 @@ import { wardrobe } from './model';
 import type { WalkingMap } from './routes';
 import { Wanderers } from './Wanderers';
 import { indoorScenes } from './indoor';
-import { textureSourceFor } from '../../assets/textureSources';
 
 type Props = {
   size: number;
@@ -33,19 +33,11 @@ export const Visitors = memo(function Visitors({ size, width, height, theme, map
       <Wanderers lanes={lanes} width={width} height={height} size={size} paused={paused} theme={theme} />
       {indoor?.diners?.map((diner, i) => {
         const px = diner.x * width / 100, py = diner.y * height / 100;
-        const phase = still ? 0 : (tick + i * 11) % 42;
-        const lift = phase >= 13 && phase < 25 ? Math.sin((phase - 13) * Math.PI / 12) : 0;
-        const face = diner.direction === 'east' ? 1 : -1;
-        const meal = textureSourceFor('limezu', 'furniture.indoor.' + diner.food);
         return (
           <View key={'diner-' + i} style={{ position: 'absolute', left: px - size / 2, top: py - size }}>
             <Sprite friend={{ sprite: wardrobe + 250 + i }} size={size} direction={diner.direction}
-              frame={still ? 0 : Math.floor(tick / 3)} seated />
-            {meal && lift > 0 && <Image source={meal} fadeDuration={0} resizeMode="contain" style={{
-              position: 'absolute', width: size * 0.22, height: size * 0.18,
-              left: size * (0.5 + face * (0.32 - lift * 0.13)) - size * 0.11,
-              top: size * (0.71 - lift * 0.28),
-            }} />}
+              frame={still ? 0 : Math.floor(tick / 3)} look="seat" />
+            <Bite food={diner.food} size={size} west={diner.direction === 'west'} tick={still ? 0 : tick + i * 11} />
           </View>
         );
       })}

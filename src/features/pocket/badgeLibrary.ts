@@ -1,5 +1,6 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
+import { phoneTools } from '../demo/autofill';
 
 export const badgeCategories = [
   { id: 'banking', label: 'Banks & wallets' },
@@ -120,6 +121,7 @@ const maxGifBytes = 3 * 1024 * 1024;
 const maxPhotoBytes = 12 * 1024 * 1024;
 
 export async function chooseBadgeImage(): Promise<BadgeImageDraft | undefined> {
+  phoneTools()?.errand?.(true);
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     // Android preserves GIF frames only with the original quality and no
@@ -127,7 +129,7 @@ export async function chooseBadgeImage(): Promise<BadgeImageDraft | undefined> {
     quality: 1,
     allowsEditing: false,
     exif: false,
-  });
+  }).finally(() => phoneTools()?.errand?.(false));
   if (result.canceled || !result.assets[0]) return;
   const asset = result.assets[0];
   const source = new File(asset.uri);

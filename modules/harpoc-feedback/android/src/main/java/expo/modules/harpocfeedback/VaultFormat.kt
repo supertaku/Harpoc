@@ -6,7 +6,7 @@ import org.json.JSONObject
 internal data class SavedLogin(val id: Int, val name: String, val identity: String, val password: String,
   val portrait: String, val apps: List<AppTarget>, val sites: List<String>)
 
-// The saved document, version 2. These checks mirror parseVault in src/features/demo/vaultDocument.ts,
+// The saved document, version 3. These checks mirror parseVault in src/features/demo/vaultDocument.ts,
 // and both sides run tests/vault-samples/samples.json. Accepting something here that the app
 // rejects would lock a person out of their logins, so change both together.
 internal object VaultFormat {
@@ -14,6 +14,8 @@ internal object VaultFormat {
   private const val MAX_SAFE = 9_007_199_254_740_991L
   private const val TEMPLATES = 17
   private const val MARKERS = 5
+  private const val OLD_PASSWORDS = 5
+  private const val LONGEST_MEMO = 10_000
   private val site = Regex("(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")
 
   private fun need(valid: Boolean) = check(valid) { "Invalid saved logins" }
@@ -60,13 +62,27 @@ internal object VaultFormat {
     return palette.keys().asSequence().all { palette.opt(it) is String }
   }
 
+  private fun date(value: Any?) = whole(value)?.let { it in 1..MAX_SAFE } == true
+  // Extra details, the change date and earlier passwords. Only logins have them.
+  private fun extras(record: JSONObject): Boolean {
+    if (record.yes("note")) return listOf("memo", "changedAt", "oldPasswords").none(record::has)
+    if (record.has("memo") && !(isText(record.opt("memo")) && record.getString("memo").length <= LONGEST_MEMO)) return false
+    if (record.has("changedAt") && !date(record.opt("changedAt"))) return false
+    if (!record.has("oldPasswords")) return true
+    val list = record.opt("oldPasswords") as? JSONArray ?: return false
+    return list.length() in 1..OLD_PASSWORDS && list.objects().all {
+      it.only("value", "replacedAt") && isText(it.opt("value")) && date(it.opt("replacedAt")) }
+  }
+
   // Null means the vault was created but the town has never been opened.
   fun parse(payload: String): JSONObject? {
     val data = JSONObject(payload)
     if (data.length() == 0) return null
     val version = whole(data.opt("version"))
-    need(version == 1L || version == 2L)
-    if (version == 2L) {
+    need(version in 1L..3L)
+    // Version 3 only added the optional extras of a login, so version 2 needs no other change.
+    val latest = version != 1L
+    if (latest) {
       need(data.only("version", "revision", "friends", "rooms", "records", "links", "nextId"))
       need(whole(data.opt("revision"))?.let { it in 0..MAX_SAFE } == true)
     }
@@ -79,7 +95,7 @@ internal object VaultFormat {
       need(index(friend.opt("id")) && friend.id() !in people)
       val id = friend.id()
       need(friend.only("id", "name", "identity", "space", "sprite", "badge", "head", "marker", "look",
-        "note", "empty", "originRoom", "originSprite", *(if (version == 2L) arrayOf("deletedAt") else emptyArray())))
+        "note", "empty", "originRoom", "originSprite", *(if (latest) arrayOf("deletedAt") else emptyArray())))
       need(isText(friend.opt("name")))
       need(friend.optionalFlag("empty") && friend.optionalFlag("note"))
       if (friend.yes("empty")) need(friend.opt("identity") == "" && friend.opt("badge") == "" && !friend.yes("note") &&
@@ -102,17 +118,18 @@ internal object VaultFormat {
       need(id in people && id !in records && isText(record.opt("value")) && record.opt("note") is Boolean)
       need((!record.has("question") || isText(record.opt("question"))) && (!record.has("answer") || isText(record.opt("answer"))))
       need(record.has("question") == record.has("answer"))
+      need(extras(record))
       need(index(record.opt("misses"), 3) && whole(record.opt("until"))?.let { it in 0..MAX_SAFE } == true)
       records[id] = record
     }
     for ((id, friend) in people) need(if (friend.yes("empty")) id !in records
       else records[id]?.get("note") == friend.yes("note"))
-    if (version == 2L || data.has("nextId"))
+    if (latest || data.has("nextId"))
       need(index(data.opt("nextId"), MAX_ID + 1) && people.keys.all { it < whole(data.opt("nextId"))!! })
 
     fun linkable(id: Int) = records[id].let { it != null && it.get("note") == false && !it.has("question") }
     val seen = HashSet<Int>()
-    if (version == 1L) {
+    if (!latest) {
       val links = JSONArray()
       for ((id, app) in data.list("bindings").pairs()) {
         need(linkable(id) && seen.add(id) && listOf("packageName", "label", "signers").all { isText(app.opt(it)) } &&
@@ -122,7 +139,7 @@ internal object VaultFormat {
           .put("sites", JSONArray())))
       }
       val next = if (data.has("nextId")) whole(data.get("nextId"))!! else (people.keys.maxOrNull() ?: -1) + 1L
-      return JSONObject().put("version", 2).put("revision", 0).put("friends", data.get("friends"))
+      return JSONObject().put("version", 3).put("revision", 0).put("friends", data.get("friends"))
         .put("rooms", data.get("rooms")).put("records", data.get("records")).put("links", links).put("nextId", next)
     }
     for ((id, link) in data.list("links").pairs()) {
@@ -135,7 +152,7 @@ internal object VaultFormat {
       val hosts = (0 until sites.length()).map { sites.get(it) }
       need(hosts.all { it is String && validSite(it) } && hosts.distinct().size == hosts.size)
     }
-    return data
+    return data.put("version", 3)
   }
 
   // Shape only. The domain list is never consulted here, or updating it could stop a vault opening.
@@ -144,7 +161,7 @@ internal object VaultFormat {
   // What the store compares before it accepts a save. Version 1 and a new vault count as 0.
   fun revision(payload: String): Long {
     val data = JSONObject(payload)
-    return if (whole(data.opt("version")) == 2L) whole(data.opt("revision")) ?: error("Invalid saved logins") else 0L
+    return if ((whole(data.opt("version")) ?: 0L) >= 2L) whole(data.opt("revision")) ?: error("Invalid saved logins") else 0L
   }
 
   fun encode(doc: JSONObject): String {
@@ -190,19 +207,26 @@ internal object VaultFormat {
     if ((0 until sites.length()).none { sites.getString(it) == host }) sites.put(host)
   }
 
-  fun setPassword(doc: JSONObject, id: Int, password: String) {
+  // The password it replaces is kept, in case the website never saved the new one.
+  fun setPassword(doc: JSONObject, id: Int, password: String, now: Long = System.currentTimeMillis()) {
     check(isText(password) && logins(doc).any { it.id == id }) { "Login can't be updated" }
-    doc.getJSONArray("records").pairs().first { it.first == id }.second.put("value", password)
+    val record = doc.getJSONArray("records").pairs().first { it.first == id }.second
+    val old = record.getString("value")
+    if (old == password) return
+    val earlier = record.optJSONArray("oldPasswords")?.objects().orEmpty()
+    val kept = listOf(JSONObject().put("value", old).put("replacedAt", now)) + earlier
+    record.put("value", password).put("changedAt", now).put("oldPasswords", JSONArray(kept.take(OLD_PASSWORDS)))
   }
 
   // A new character moves into the first place holding this login.
-  fun addLogin(doc: JSONObject, name: String, identity: String, password: String, look: Int): Int {
+  fun addLogin(doc: JSONObject, name: String, identity: String, password: String, look: Int,
+    now: Long = System.currentTimeMillis()): Int {
     check(isText(name) && isText(identity) && isText(password)) { "Login is incomplete" }
     val id = whole(doc.get("nextId"))!!.toInt()
     doc.getJSONArray("friends").put(JSONObject().put("id", id).put("name", trimmed(name)).put("identity", trimmed(identity))
       .put("space", 0).put("sprite", look).put("badge", "🔑"))
     doc.getJSONArray("records").put(JSONArray().put(id).put(JSONObject().put("value", password).put("note", false)
-      .put("misses", 0).put("until", 0)))
+      .put("misses", 0).put("until", 0).put("changedAt", now)))
     doc.put("nextId", id + 1)
     return id
   }

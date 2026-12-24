@@ -5,18 +5,20 @@ import {
   templates,
   search,
   spaces,
-  sample,
-  sampleSpaces,
   members,
   locate,
 } from '../../src/features/pocket/model';
+import { sample, sampleSpaces } from '../helpers/sample';
 import { isIndoor } from '../../src/features/pocket/indoor';
 import { arrival, banks, exitAt, footprints, ground, shoreline } from '../../src/features/pocket/geography';
 
+const who = (id: number) => ({ id, name: 'Someone', identity: '', space: 0, sprite: id, badge: '⭐' });
+
 describe('Pip’s fictional session', () => {
   it('limits guessing per account, including the last millisecond', () => {
-    const s = new DemoSession([1]);
-    expect(s.add(2, { password: 'sample', question: 'fruit?', answer: 'mango' })).toBe(true);
+    const s = new DemoSession();
+    expect(s.add(1, { password: 'first' }, who(1))).toBe(true);
+    expect(s.add(2, { password: 'sample', question: 'fruit?', answer: 'mango' }, who(2))).toBe(true);
     expect(s.reveal(2, 'Mango', 0)).toEqual({ status: 'wrong', left: 2 });
     expect(s.reveal(2, '', 2)).toEqual({ status: 'wrong', left: 1 });
     expect(s.reveal(2, 'apple', 3).status).toBe('running');
@@ -31,11 +33,12 @@ describe('Pip’s fictional session', () => {
     expect(s.reveal(2, 'mango').status).toBe('unavailable');
   });
   it('rejects mismatched guards and duplicate records', () => {
-    const s = new DemoSession([1]);
-    expect(s.add(1, { password: 'sample' })).toBe(false);
-    expect(s.add(2, { password: 'sample', answer: 'test' })).toBe(false);
-    expect(s.add(2, { password: 'sample', question: 'test' })).toBe(false);
-    expect(s.add(2, { password: ' ' })).toBe(false);
+    const s = new DemoSession();
+    expect(s.add(1, { password: 'first' }, who(1))).toBe(true);
+    expect(s.add(1, { password: 'sample' }, who(1))).toBe(false);
+    expect(s.add(2, { password: 'sample', answer: 'test' }, who(2))).toBe(false);
+    expect(s.add(2, { password: 'sample', question: 'test' }, who(2))).toBe(false);
+    expect(s.add(2, { password: ' ' }, who(2))).toBe(false);
   });
 });
 

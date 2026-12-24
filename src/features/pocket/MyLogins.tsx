@@ -8,7 +8,7 @@ import { Badge, Button, Field, Wide, honey, mint, rose, ui } from './kit';
 import { search, templates, type Friend, type Space } from './model';
 import { PipSays, PipShow } from './PipSays';
 
-export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, add, select, bin }: {
+export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, add, select, bin, bring, checkup }: {
   all: Friend[];
   rooms: Space[];
   blocked: Record<number, number>;
@@ -20,6 +20,8 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
   add: () => void;
   select: () => void;
   bin: () => void;
+  bring: () => void;
+  checkup: () => void;
 }) {
   const [query, find] = useState('');
   const [place, filter] = useState<number>();
@@ -34,6 +36,7 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
       <>
         <PipShow act="letter" then="think" text="It’s quiet in here! Add a login and someone will move in to look after it." />
         <Wide label="Add my first login" icon="add" tint={honey} onPress={add} />
+        {session.persistent && <Wide label="Bring passwords in" icon="inside" onPress={bring} />}
         {gone > 0 && <Wide plain icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
       </>
     );
@@ -74,6 +77,8 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
         ))}
       </View>
       <View style={[ui.row, { justifyContent: 'center', flexWrap: 'wrap', gap: 2 }]}>
+        <Wide plain icon="eyes" label="Password check-up" onPress={checkup} />
+        {session.persistent && <Wide plain icon="inside" label="Bring passwords in" onPress={bring} />}
         {!!list.length && <Wide plain icon="done" label="Select several" onPress={select} />}
         {gone > 0 && <Wide plain icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
       </View>

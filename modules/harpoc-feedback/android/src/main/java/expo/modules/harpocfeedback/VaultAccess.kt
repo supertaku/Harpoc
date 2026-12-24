@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import java.io.File
 import java.security.KeyStore
 import java.util.UUID
 import org.json.JSONObject
@@ -37,6 +38,8 @@ internal object VaultAccess {
     key?.fill(0)
     CredentialChoice.clear()
     Backups.forget()
+    PasswordFiles.forget()
+    errand = false
     token = null
     key = null
     changed = false
@@ -47,13 +50,28 @@ internal object VaultAccess {
 
   @Synchronized private fun expire() { if (SystemClock.elapsedRealtime() >= deadline) close() }
 
-  @Synchronized fun background(away: Boolean) {
+  // Harpoc itself opened another screen, such as the file picker. That never counts as leaving early.
+  private var errand = false
+  @Synchronized fun errand(on: Boolean) { errand = on }
+
+  // How long Harpoc stays open after leaving it. Chosen in Settings, kept as empty files (see prefs.ts).
+  @Synchronized fun awayLimit(c: Context): Long = when {
+    errand -> 300_000L
+    File(c.filesDir, "lock-right-away").exists() -> 0L
+    File(c.filesDir, "lock-one-minute").exists() -> 60_000L
+    else -> 300_000L
+  }
+
+  @Synchronized fun background(c: Context, away: Boolean) {
     expire()
     if (token == null) return
     if (away && deadline == Long.MAX_VALUE) {
-      deadline = SystemClock.elapsedRealtime() + 300000L
-      handler.postDelayed(expiry, 300000L)
+      val limit = awayLimit(c)
+      if (limit == 0L) return close()
+      deadline = SystemClock.elapsedRealtime() + limit
+      handler.postDelayed(expiry, limit)
     } else if (!away) {
+      errand = false
       deadline = Long.MAX_VALUE
       handler.removeCallbacks(expiry)
     }

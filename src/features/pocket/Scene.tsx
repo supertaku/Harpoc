@@ -19,14 +19,16 @@ import { textureSourceFor } from '../../assets/textureSources';
 import { ENVIRONMENT_ANIMATIONS } from '../../engine/animation/environmentAnimations';
 import { Canvas } from '../../ui/Canvas';
 import { buildingDoors, doorFrame } from './doors';
+import { seesawFrame } from './activities';
+import { Frames } from './Frames';
 import { useTicks } from './hooks';
+import { Taken } from './Taken';
 import { indoorScenes } from './indoor';
-import { Lighting } from './Lighting';
-import { grove, outskirts } from './outskirts';
+import { Lighting, RoomLight } from './Lighting';
 import { assetId, usePicture, usePictures } from './pictures';
 import { materialAt, pathData, plans, type Material } from './plans';
 import { Still } from './Sakuga';
-import { designs, details, propsFor, type Piece } from './scenery';
+import { colours, lifeFor, outskirts, propsFor, type Piece } from './scenery';
 import { pack } from './wardrobe';
 
 export function Ambient({
@@ -46,21 +48,16 @@ export function Ambient({
   const animation = ENVIRONMENT_ANIMATIONS['environment.' + name]!;
   const still = useContext(Still);
   const i = useTicks(animation.frameDurationMs, !still && !paused);
-  const frame = animation.frames[i % animation.frames.length]!;
+  // Playground toys only move while somebody is on them.
+  const seats = useContext(Taken);
+  const cell = name === 'swing' ? seesawFrame(seats)
+    : (name === 'pony' || name === 'trampoline') && !seats.get(name + '/0')?.aboard ? 0 : i % animation.frames.length;
+  const frame = animation.frames[cell]!;
   const source = textureSourceFor('limezu', animation.assetId);
   const image = useImage(source ?? null);
   const scale = Math.min(width > 500 ? 1.22 : 2.5, (width * w) / 100 / frame.width);
-  const drawn = useMemo(() => image && (
-    <Canvas style={StyleSheet.absoluteFill}>
-      <Atlas
-        image={image}
-        sprites={[Skia.XYWHRect(frame.x, frame.y, frame.width, frame.height)]}
-        transforms={[Skia.RSXform(scale, 0, 0, 0)]}
-        sampling={{ filter: FilterMode.Nearest }}
-      />
-    </Canvas>
-  ), [image, frame, scale]);
-  if (!drawn) return null;
+  const cells = useMemo(() => [...new Map(animation.frames.map((f) => [f.x + ',' + f.y, f])).values()], [animation]);
+  if (!image) return null;
   return (
     <View
       style={{
@@ -73,7 +70,7 @@ export function Ambient({
         transform: [{ scaleX: facingLeft ? -1 : 1 }],
       }}
     >
-      {drawn}
+      <Frames image={image} cells={cells} at={cells.findIndex((f) => f.x === frame.x && f.y === frame.y)} scale={scale} />
     </View>
   );
 }
@@ -93,9 +90,7 @@ function scenery(theme: number) {
   if (indoor) return [...indoor.rugs, ...propsFor(theme), ...(indoor.food ?? [])];
   const border = outskirts(theme),
     props = propsFor(theme);
-  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)].flatMap(
-    (piece) => grove(piece, theme),
-  );
+  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)];
 }
 
 const Streets = memo(function Streets({
@@ -194,14 +189,15 @@ function DoorOverlay({
   phase: number;
 }) {
   const image = useImage(textureSourceFor('limezu', door.sheet) ?? null);
-  const [tick, step] = useState(0);
+  // Only a door that really moves draws the town again.
+  const tick = useRef(0);
+  const [frame, show] = useState(0);
   useEffect(() => {
     if (!image || paused) return;
-    const id = setInterval(() => { if (!rest?.current) step((n) => n + 1); }, 120);
+    const id = setInterval(() => { if (!rest?.current) show(doorFrame(door, ++tick.current, phase)); }, 120);
     return () => clearInterval(id);
-  }, [image, paused, rest]);
+  }, [image, paused, rest, door, phase]);
   if (!image || paused) return null;
-  const frame = doorFrame(door, tick, phase);
   return (
     <Atlas
       image={image}
@@ -239,12 +235,17 @@ function Surface({ image, width, height, size }: { image: SkImage | null; width:
   ) : null;
 }
 
+const none: never[] = [];
 const InteriorFloor = memo(function InteriorFloor({ theme, width, height }: { theme: number; width: number; height: number }) {
   const scene = indoorScenes[theme]!;
   const wall = usePicture('terrain.indoor.wall.' + scene.wall);
   const floor = usePicture('terrain.indoor.floor.' + scene.floor);
   const tile = width / 30;
   const wallHeight = tile * 2;
+  const { rooms = none, walls = none } = scene;
+  const textures = usePictures(useMemo(() => [
+    ...rooms.map((room) => 'terrain.indoor.floor.' + room.floor), ...walls.map((inner) => 'terrain.indoor.wall.' + inner.wall),
+  ], [rooms, walls]));
   const bands = [
     { x: 0, y: height * 0.235 - wallHeight, width, height: wallHeight },
     { x: 0, y: height * 0.858, width: width * 0.43, height: wallHeight },
@@ -264,6 +265,35 @@ const InteriorFloor = memo(function InteriorFloor({ theme, width, height }: { th
         </Rect>
       ))}
       <Rect x={0} y={height * 0.235} width={width} height={Math.max(1, tile * 0.3)} color="#3A28301F" />
+      {rooms.map((room, i) => {
+        const box = { x: (width * room.x) / 100, y: (height * room.y) / 100, width: (width * room.width) / 100, height: (height * room.height) / 100 };
+        const image = textures?.get('terrain.indoor.floor.' + room.floor);
+        return (
+          <Group key={i}>
+            <Rect {...box} color="#4A354066" />
+            {image && <Group clip={{ x: box.x + (room.x ? 1 : 0), y: box.y, width: box.width - 1, height: box.height - 1 }}>
+              <Group transform={[{ translateX: box.x }, { translateY: box.y }]}>
+                <Surface image={image} width={box.width} height={box.height} size={tile} />
+              </Group>
+            </Group>}
+          </Group>
+        );
+      })}
+      {walls.map((inner, i) => {
+        const x = (width * inner.x) / 100, base = (height * inner.base) / 100, w = (width * inner.width) / 100;
+        const image = textures?.get('terrain.indoor.wall.' + inner.wall);
+        const top = base - wallHeight;
+        return (
+          <Group key={i}>
+            <Rect x={x} y={base} width={w} height={Math.max(1, tile * 0.3)} color="#3A283026" />
+            <Rect x={x} y={top} width={w} height={wallHeight} color="#806B5D">
+              {image && <ImageShader image={image} tx="repeat" ty="repeat" fit="fill"
+                rect={Skia.XYWHRect(x + nudge, top + nudge, tile, wallHeight)} sampling={{ filter: FilterMode.Nearest }} />}
+            </Rect>
+            <Rect x={inner.x ? x : x + w - tile * 0.2} y={top} width={tile * 0.2} height={wallHeight} color="#4A3540" />
+          </Group>
+        );
+      })}
       {[0, width - tile * 0.25].map((x) => (
         <Rect key={x} x={x} y={height * 0.235 - wallHeight} width={tile * 0.25} height={height * 0.623 + wallHeight * 2} color="#4A3540" />
       ))}
@@ -346,7 +376,7 @@ const Paving = memo(function Paving({ theme, width, height }: { theme: number; w
               timber = s.material === 'wood';
             return (
               <Group key={i}>
-                <Path {...props} color={s.material === 'path' ? designs[theme]!.path : fill} />
+                <Path {...props} color={s.material === 'path' ? colours[theme]!.path : fill} />
                 {pattern && (
                   <Path
                     {...props}
@@ -399,13 +429,12 @@ export const Scene = memo(function Scene({
   const indoor = indoorScenes[theme];
   const dressing = useMemo(() => scenery(theme), [theme]);
   const animated =
-    !indoor &&
     width > 240 &&
     pack &&
-    details[theme]?.map((piece, i) => (
+    lifeFor(theme).map((piece, i) => (
       <Ambient key={piece[0] + i} piece={piece} width={width} height={height} paused={paused} />
     ));
-  const groundColor = indoor?.ground ?? designs[theme]!.ground;
+  const groundColor = indoor?.ground ?? colours[theme]!.ground;
   if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: groundColor }]} />;
   return (
     <View
@@ -449,7 +478,8 @@ export const Scene = memo(function Scene({
         <Streets theme={theme} width={width} height={height} paused={still} rest={rest} />
       ) : (
         dressing
-          .filter(([, , , w]) => w >= 7)
+          // Small things would only be specks on a card. Furniture is smaller than trees and houses.
+          .filter(([, , , w]) => w >= (indoor ? 3.6 : 7))
           .map(([key, x, y, w], i) => {
             const id = assetId(key);
             const source = textureSourceFor('limezu', id);
@@ -475,6 +505,7 @@ export const Scene = memo(function Scene({
       )}
       {animated}
       {!indoor && width > 240 && <Lighting width={width} height={height} theme={theme} pieces={dressing} />}
+      {indoor && width > 240 && <RoomLight width={width} height={height} pieces={dressing} />}
     </View>
   );
 });

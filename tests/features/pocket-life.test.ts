@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
+import { readFileSync, readdirSync } from 'node:fs';
 import selection from '../../scripts/assets/limezu-selection.json';
 import { footprints } from '../../src/features/pocket/geography';
 import { edgeIntent, holdMs, boundCamera, pinchCamera, pinchStart } from '../../src/features/pocket/camera';
@@ -6,7 +7,8 @@ import { nearHome, nearestCell, walkingMap, planWalk } from '../../src/features/
 import { pedestrianLanes, passerAt, animalLanes } from '../../src/features/pocket/locals';
 import { reaction, protest } from '../../src/features/pocket/conversations';
 import { passers, plaza } from '../../src/features/pocket/plaza';
-import { sample, templates } from '../../src/features/pocket/model';
+import { freshName, templates } from '../../src/features/pocket/model';
+import { sample } from '../helpers/sample';
 import { materialAt, plans, pathData } from '../../src/features/pocket/plans';
 import { propsFor } from '../../src/features/pocket/scenery';
 import { buildingDoors, doorFrame } from '../../src/features/pocket/doors';
@@ -60,7 +62,7 @@ describe('Pocket landmarks and roaming', () => {
     const props = propsFor(theme);
     expect(props.length).toBeGreaterThanOrEqual(12);
     for (const [name] of props) expect(ids.has(name.includes('.') ? name : 'prop.town.' + name)).toBe(true);
-    if (theme === 4) expect(props[0]![0]).toBe('hoops');
+    if (theme === 4) expect(props.map(([name]) => name)).toEqual(expect.arrayContaining(['hoopwest', 'hoopeast']));
     const map = walkingMap(theme);
     expect(map.cells.some((p) => materialAt(theme, p.x, p.y) === 'water')).toBe(false);
     const local = nearHome(map, { x: 0.45, y: 0.52 });
@@ -136,7 +138,7 @@ describe('Pocket landmarks and roaming', () => {
         expect(scene.pieces).toContainEqual(['furniture.indoor.chair.' + direction, x, y - 0.45, 3.1]);
       }
     }
-    expect(indoorScenes[9]?.diners?.length).toBeGreaterThan(6);
+    expect(indoorScenes[9]?.spots?.flatMap(({ seats }) => seats).length).toBeGreaterThan(6);
   });
 });
 
@@ -189,4 +191,33 @@ describe('Edge travel preview', () => {
     expect(edgeIntent({ x: -72, y: 3 }, edge)).toBeUndefined();
     expect(edgeIntent({ x: -23, y: -58 }, edge)).toEqual({ dir: 'south', peak: 58 });
   });
+});
+
+describe('suggesting a name for a new place', () => {
+  it('numbers a second one instead of refusing it', () => {
+    const have = ['Meadow', 'Meadow 2'];
+    expect(freshName('Meadow', (name) => have.includes(name))).toBe('Meadow 3');
+    expect(freshName('Office', (name) => have.includes(name))).toBe('Office');
+  });
+});
+
+describe('pages that grow after they appear', () => {
+  // Reanimated's `entering` keeps the first size of what it moves. Whatever arrives later can be seen
+  // but not tapped, so only things of a fixed size may use it. Everything else uses Arrive.
+  it('only lets things of a fixed size use a remembered entrance', () => {
+    const fixed = ['Parade.tsx', 'FillSetup.tsx', 'Login.tsx', 'Places.tsx', 'Sheet.tsx', 'Speech.tsx', 'Toast.tsx'];
+    const found = ['pocket', 'howto', 'import', 'customization'].flatMap((folder) =>
+      readdirSync('src/features/' + folder).filter((name) => name.endsWith('.tsx'))
+        .flatMap((name) => (readFileSync(`src/features/${folder}/${name}`, 'utf8').match(/entering=/g) ?? []).map(() => name)));
+    expect(found.sort()).toEqual(fixed.sort());
+  });
+});
+
+// A plain text box can be offered to another password app, even with the master password in it.
+it('native text boxes are never offered to other password apps', () => {
+  const folder = 'modules/harpoc-feedback/android/src/main/java/expo/modules/harpocfeedback';
+  const plain = readdirSync(folder).filter((name) => name.endsWith('.kt') &&
+    /[^:] EditText\(/.test(readFileSync(`${folder}/${name}`, 'utf8')));
+  expect(plain).toEqual([]);
+  expect(readFileSync(`${folder}/PrivateBox.kt`, 'utf8')).toContain('View.AUTOFILL_TYPE_NONE');
 });
