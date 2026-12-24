@@ -3,12 +3,16 @@ import type { CameraState, CameraViewport } from '../../contracts/world-map';
 import { clampCamera, screenToWorld } from '../../engine/camera/geometry';
 import { clamp } from './geography';
 
-export type Frame = { scene: CameraViewport; viewport: CameraViewport };
-export function boundCamera({ scene, viewport }: Frame, zoom: number, translation: Vector2) {
-  const fit = Math.min(viewport.width / scene.width, viewport.height / scene.height);
+// A room only shows what is inside its walls: `room` is its top and bottom as fractions of the scene.
+export type Frame = { scene: CameraViewport; viewport: CameraViewport; room?: readonly [number, number] };
+export function boundCamera({ scene, viewport, room }: Frame, zoom: number, translation: Vector2) {
+  const [top, bottom] = room ?? [0, 1];
+  const height = scene.height * (bottom - top);
+  const fit = room ? Math.max(0.72, viewport.width / scene.width, viewport.height / height)
+    : Math.min(viewport.width / scene.width, viewport.height / scene.height, 0.72);
   return clampCamera(
-    { zoom: clamp(zoom, Math.min(fit, 0.72), 2.35), translation },
-    { x: 0, y: 0, ...scene },
+    { zoom: clamp(zoom, fit, 2.35), translation },
+    { x: 0, y: scene.height * top, width: scene.width, height },
     viewport,
   );
 }

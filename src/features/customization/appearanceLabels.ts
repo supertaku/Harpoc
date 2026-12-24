@@ -5,8 +5,10 @@ export function assetLabel(id: string): string {
     const name = id.startsWith('character.body') ? 'Tone' : id.startsWith('character.eyes') ? 'Eyes' : 'Outfit';
     return name + ' ' + numbered[2];
   }
+  const clothes = /^character\.outfit\.full\.style-(\d+)\.variant-(\d+)$/.exec(id);
+  if (clothes) return `Outfit ${clothes[1]} ${'ABCDEFG'[Number(clothes[2]) - 1]}`;
   const hair = /^character\.hair\.style-(\d+)\.variant-(\d+)$/.exec(id);
-  if (hair) return 'Cut ' + hair[1] + (hair[2] === '01' ? ' A' : ' B');
+  if (hair) return 'Cut ' + hair[1] + ' ' + 'ABCDEFG'[Number(hair[2]) - 1];
   const suffix = id.split('.').slice(2).filter((part) => part !== 'palette');
   const words = suffix.length > 0 ? suffix : id.split('.').filter((part) => part !== 'palette');
   return words.map((word) => `${word[0]?.toUpperCase() ?? ''}${word.slice(1)}`).join(' ');

@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useRef, useEffect, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, View, StyleSheet, type PressableProps } from 'react-native';
-import { Canvas, Circle, Path } from '@shopify/react-native-skia';
+import { Circle, Path } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import type { Vector2 } from '../../contracts/world';
+import { play, type Cue } from './audio';
 
 // Native renditions of puff, ring, starNova and back from Sakuga VFX core.js.
 // Justin Finkelman, MIT. See assets/pocket/Sakuga-LICENSE.
@@ -127,7 +129,7 @@ export function SakugaLayer({ children }: { children: ReactNode }) {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-export function GamePress({ onPress, style, onPressIn, onPressOut, ...props }: PressableProps) {
+export function GamePress({ onPress, style, onPressIn, onPressOut, cue = 'tap', ...props }: PressableProps & { cue?: Cue }) {
   const still = useContext(Still);
   const emit = useEffectAt();
   const [scale] = useState(() => new Animated.Value(1));
@@ -168,6 +170,7 @@ export function GamePress({ onPress, style, onPressIn, onPressOut, ...props }: P
       onPress={(event) => {
         const { pageX: x, pageY: y } = event.nativeEvent;
         if (!still && Number.isFinite(x + y)) emit({ x, y }, 'spark');
+        play(cue);
         onPress?.(event);
       }}
     />

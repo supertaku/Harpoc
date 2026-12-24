@@ -1,76 +1,41 @@
 const fs = require('node:fs');
 const { PNG } = require('pngjs');
-// Seven 64px pixel-art cells: front, blink, talk, and four walk poses.
-const C = { outline:'#49302d', shadow:'#80513b', mid:'#ae7651', fur:'#c99465', light:'#dfae78', cream:'#efd0a0', dark:'#342b2a', blush:'#d98c7b', gold:'#d99d45', shine:'#f9dc8a', leaf:'#658b4c', felt:'#164540', band:'#3e2420', brim:'#358279', glass:'#191720', glint:'#abb7cc', coat:'#bd6e34' };
-function sprite(frame) {
- const p = new PNG({width:64,height:64});
- function dot(x,y,c){if(x<0||x>=64||y<0||y>=64)return; const i=(y*64+x)*4; const n=parseInt(C[c].slice(1),16);p.data[i]=n>>16;p.data[i+1]=(n>>8)&255;p.data[i+2]=n&255;p.data[i+3]=255;}
- function ellipse(cx,cy,rx,ry,c){for(let y=Math.ceil(cy-ry);y<=cy+ry;y++)for(let x=Math.ceil(cx-rx);x<=cx+rx;x++)if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)dot(x,y,c)}
- function rect(x,y,w,h,c){for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)dot(xx,yy,c)}
- function oval(x,y,rx,ry,outer,inner){ellipse(x,y,rx,ry,outer);ellipse(x,y-1,rx-2,ry-2,inner)}
- function fedora(x,y) {
-  ellipse(x,y,21,4,'dark'); ellipse(x,y-1,19,2,'brim');
-  rect(x-14,y-10,28,10,'dark'); rect(x-12,y-12,24,12,'dark');
-  rect(x-11,y-10,22,8,'felt'); rect(x-13,y-7,26,5,'felt');
-  rect(x-9,y-10,10,2,'brim'); rect(x-13,y-5,26,4,'band');
-  rect(x-3,y-5,6,4,'gold');rect(x-2,y-4,4,2,'band');
-  ellipse(x+10,y-5,5,5,'outline');ellipse(x+10,y-5,4,4,'gold');rect(x+8,y-7,2,2,'shine');
-  ellipse(x+13,y-10,3,1,'leaf');
- }
- const walking = frame >= 3;
- const step = walking ? frame - 3 : 0;
- const bob = walking ? [0,2,0,2][step] : 0;
- const shift = walking ? 3 : 0;
- const stride = walking ? [-3,0,3,0][step] : 0;
- for (const [x,dir] of [[18,1],[36,-1]]) {
-  const fx = x + stride * dir;
-  const fy = 57 - (stride * dir < 0 ? 3 : 0);
-  oval(fx + 5, fy, 7, 4, 'outline','gold');
-  rect(fx+4,fy,1,2,'shadow');rect(fx+7,fy,1,2,'shadow');
- }
- oval(32,42+bob,19,16,'outline','coat');
- ellipse(32,45+bob,11,10,'mid');
- for (const dir of [-1,1]) {
-   const w = 32 + dir * (walking && step%2 ? 19 : 16);
-   oval(w,44+bob,7,9,'outline','shadow');
-   rect(w-3,42+bob,6,2,'fur');
- }
- rect(16,49+bob,32,3,'band');rect(28+shift,48+bob,8,5,'gold');
- rect(31+shift,49+bob,2,3,'band');
- const y=30+bob;
- for (const dir of [-1,1]) {
-  const ear=32+dir*20;
-  for(let i=0;i<14;i++) rect(ear-i,12+bob+i,i*2+1,1,'outline');
- }
- oval(32,y,24,16,'outline','shadow');
- for(const dir of [-1,1]) {
-   const x=32+shift+dir*10;
-   ellipse(x,y+1,11,11,'cream');
-   ellipse(x,y+6,5,2,'blush');
-   ellipse(x,y-1,9,9,'glass');
-   ellipse(x,y-1,7,7,'cream');
-   if(frame===1){rect(x-4,y,9,2,'dark');rect(x-3,y-1,7,1,'dark')}
-   else {
-    ellipse(x+shift/3,y-1,6,6,'mid');ellipse(x+shift/3,y-2,5,5,'dark');
-    rect(x-3+shift/3,y-5,3,3,'shine');dot(x+2,y+1,'cream');
-   }
- }
- rect(29+shift,y-1,7,2,'glass');
- for(let i=0;i<(frame===2?8:6);i++){
-  const r=Math.max(0,4-Math.floor(i*0.8));
-  rect(32+shift-r,y+2+i,r*2+1,1,i>4?'shadow':'gold');
- }
- rect(30+shift,y+3,4,1,'shine');
- fedora(32+shift,18+bob);
- return p;
+const kit = require('canvaskit-wasm/bin/canvaskit.js');
+// Launcher icons from Pip's portrait (scripts/assets/pip-stills.py). His town sprite comes from pip-town.py.
+// Android's themed icons use one colour: Pip's silhouette with open glasses, beak and hat band.
+function oneColour(CK) {
+  const side = 838, surface = CK.MakeSurface(side, side), c = surface.getCanvas();
+  c.clear(CK.TRANSPARENT);
+  c.translate(side / 2, side / 2); c.scale(8.4, 8.4); c.translate(-32, -29);
+  const paint = new CK.Paint(); paint.setAntiAlias(true); paint.setColor(CK.WHITE);
+  const draw = (d, cut, line = 0) => {
+    const path = CK.Path.MakeFromSVGString(d);
+    paint.setBlendMode(cut ? CK.BlendMode.Clear : CK.BlendMode.SrcOver);
+    paint.setStyle(line ? CK.PaintStyle.Stroke : CK.PaintStyle.Fill);
+    paint.setStrokeWidth(line); paint.setStrokeCap(CK.StrokeCap.Round); paint.setStrokeJoin(CK.StrokeJoin.Round);
+    c.drawPath(path, paint); path.delete();
+  };
+  const ring = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
+  draw('M10 34Q5 21 4.5 12Q14 13 21 18H43Q50 13 59.5 12Q59 21 54 34Q52 53 32 53Q12 53 10 34Z');
+  draw('M7 20.5Q32 10 57 20.5Q57 25 47 24Q32 18.5 17 24Q7 25 7 20.5Z', true, 4);
+  draw('M7 20.5Q32 10 57 20.5Q57 25 47 24Q32 18.5 17 24Q7 25 7 20.5Z');
+  draw('M18 17Q17 4 25.5 3.5Q32 6.5 38.5 3.5Q47 4 46 17Q32 12 18 17Z');
+  draw('M18.5 12Q32 7.8 45.5 12', true, 1.8);
+  for (const x of [21.5, 42.5]) { draw(ring(x, 34, 7.4), true); draw(ring(x + (x < 32 ? 1 : -1), 34.4, 4)); draw(ring(x + (x < 32 ? 0 : -2), 32.4, 1.3), true); }
+  draw('M28.8 34H35.2', true, 1.8);
+  draw('M28 40Q32 36.4 36 40Q35 45 32 47Q29 45 28 40Z', true);
+  surface.flush();
+  const pixels = c.readPixels(0, 0, { width: side, height: side, colorType: CK.ColorType.RGBA_8888, alphaType: CK.AlphaType.Unpremul, colorSpace: CK.ColorSpace.SRGB });
+  const icon = new PNG({ width: side, height: side });
+  icon.data.set(pixels);
+  surface.delete();
+  fs.writeFileSync('assets/pocket/pip-mono.png', PNG.sync.write(icon));
 }
-const sheet=new PNG({width:448,height:64});for(let i=0;i<7;i++) PNG.bitblt(sprite(i),sheet,0,0,64,64,i*64,0);
-fs.writeFileSync('assets/pocket/pip.png',PNG.sync.write(sheet));
 
 async function launcherIcons() {
   const { generateImageAsync } = require('@expo/image-utils');
   const { source } = await generateImageAsync({ projectRoot: process.cwd() }, {
-    src: 'assets/pocket/pip-logo.png', width: 448, height: 448,
+    src: 'assets/pocket/pip-logo.png', width: 504, height: 504,
     resizeMode: 'contain', backgroundColor: 'transparent',
   });
   const portrait = PNG.sync.read(source);
@@ -81,5 +46,11 @@ async function launcherIcons() {
     PNG.bitblt(portrait, logo, 0, 0, portrait.width, portrait.height, inset, inset);
     fs.writeFileSync('assets/pocket/' + name + '.png', PNG.sync.write(logo));
   }
+
 }
-launcherIcons().catch(error => { console.error(error); process.exitCode = 1; });
+
+(async () => {
+  const CK = await kit();
+  oneColour(CK);
+  await launcherIcons();
+})().catch((error) => { console.error(error); process.exitCode = 1; });

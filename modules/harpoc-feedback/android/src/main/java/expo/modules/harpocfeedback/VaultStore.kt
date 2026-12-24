@@ -12,6 +12,9 @@ import java.io.RandomAccessFile
 import java.security.SecureRandom
 import java.util.UUID
 
+// Something newer was saved since this copy was read.
+internal class StaleSave : IllegalStateException("A newer copy is saved")
+
 /** Native storage for the opaque vault session. The caller owns the protected key and session. */
 internal object VaultStore {
   private const val DATABASE_NAME = "harpoc-vault.db"
@@ -50,7 +53,13 @@ internal object VaultStore {
 
   @Synchronized
   fun create(context: Context, key: ByteArray, payload: String) {
-    create(databaseFile(context), key, payload)
+    val file = databaseFile(context)
+    check(!file.exists()) { "Vault storage already exists." }
+    // Built under another name and renamed when complete, so closing the app midway leaves nothing half made.
+    val fresh = File(file.path + ".new")
+    removeDatabase(fresh)
+    create(fresh, key, payload)
+    check(load(fresh, key) == payload && fresh.renameTo(file)) { "Vault storage could not be prepared." }
   }
 
   @Synchronized
@@ -58,7 +67,9 @@ internal object VaultStore {
 
   @Synchronized
   fun save(context: Context, key: ByteArray, payload: String) {
-    save(databaseFile(context), key, payload)
+    // Never store something the app could not open again.
+    checkNotNull(VaultFormat.parse(payload))
+    save(databaseFile(context), key, payload, VaultFormat::revision)
   }
 
   @Synchronized
@@ -136,21 +147,58 @@ internal object VaultStore {
     }
   }
 
+  // A journal means a save was cut short. SQLite has to write to put the last good copy back.
   private fun load(file: File, key: ByteArray): String =
-    withDatabase(file, key, SQLiteDatabase.OPEN_READONLY) { db ->
+    withDatabase(file, key, if (File(file.path + "-journal").exists()) SQLiteDatabase.OPEN_READWRITE else SQLiteDatabase.OPEN_READONLY) { db ->
       checkIntegrity(db)
       requireSchema(db)
-      // The single result uses a prepared statement instead of a size-limited CursorWindow.
-      db.compileStatement("SELECT CAST(payload AS TEXT) FROM vault_state WHERE id = 1").use {
-        checkNotNull(it.simpleQueryForString())
-      }
+      readPayload(db)
     }
 
-  private fun save(file: File, key: ByteArray, payload: String) =
+  // Lab only. Copies a database in the middle of a save, as if the phone had died, and opens the copy.
+  @Synchronized
+  internal fun probeInterrupted(context: Context): Boolean {
+    val file = File(context.noBackupFilesDir, "harpoc-cut-probe-${UUID.randomUUID()}.db")
+    val copy = File(file.path + ".copy")
+    val key = ByteArray(32).also(SecureRandom()::nextBytes)
+    val before = "{\"password\":\"before\",\"pad\":\"" + "a".repeat(400_000) + "\"}"
+    try {
+      create(file, key, before)
+      withDatabase(file, key, SQLiteDatabase.OPEN_READWRITE) { db ->
+        db.rawQuery("PRAGMA cache_size = 2", emptyArray<String>()).use { it.moveToFirst() }
+        db.beginTransaction()
+        try {
+          writePayload(db, "UPDATE vault_state SET payload = ? WHERE id = 1", before.replace("before", "after!").replace('a', 'b'))
+          val journal = File(file.path + "-journal")
+          check(journal.length() > 0) { "No journal to test." }
+          file.copyTo(copy)
+          journal.copyTo(File(copy.path + "-journal"))
+        } finally { db.endTransaction() }
+      }
+      val oldWayFails = runCatching {
+        withDatabase(copy, key, SQLiteDatabase.OPEN_READONLY) { db -> requireSchema(db); readPayload(db) }
+      }.isFailure
+      check(load(copy, key) == before) { "The last good copy did not come back." }
+      return oldWayFails
+    } finally {
+      key.fill(0)
+      removeDatabase(file)
+      removeDatabase(copy)
+    }
+  }
+
+  // The single result uses a prepared statement instead of a size-limited CursorWindow.
+  private fun readPayload(db: SQLiteDatabase): String =
+    db.compileStatement("SELECT CAST(payload AS TEXT) FROM vault_state WHERE id = 1").use {
+      checkNotNull(it.simpleQueryForString())
+    }
+
+  private fun save(file: File, key: ByteArray, payload: String, revision: ((String) -> Long)? = null) =
     withDatabase(file, key, SQLiteDatabase.OPEN_READWRITE) { db ->
       transaction(db) {
         checkIntegrity(db)
         requireSchema(db)
+        if (revision != null && revision(payload) != revision(readPayload(db)) + 1) throw StaleSave()
         writePayload(db, "UPDATE vault_state SET payload = ? WHERE id = 1", payload)
       }
     }

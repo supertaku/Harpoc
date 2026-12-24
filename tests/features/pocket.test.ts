@@ -10,6 +10,7 @@ import {
   members,
   locate,
 } from '../../src/features/pocket/model';
+import { isIndoor } from '../../src/features/pocket/indoor';
 import { arrival, banks, exitAt, footprints, ground, shoreline } from '../../src/features/pocket/geography';
 
 describe('Pip’s fictional session', () => {
@@ -61,7 +62,7 @@ describe('Pocket scenes', () => {
     expect(spaces).toEqual([{ name: 'Home', theme: 14 }]);
     expect(new Set(footprints.map((f) => f.join(','))).size).toBe(templates.length);
     footprints.forEach(([w, h], i) => {
-      expect(w === 3 && h === 3).toBe(true);
+      expect([w, h]).toEqual(isIndoor(i) ? [2, 2] : [3, 3]);
       for (const dir of ['north', 'east', 'south', 'west'] as const) {
         expect(ground(i, arrival(dir))).toEqual(arrival(dir));
         expect(exitAt(arrival(dir))).toBeUndefined();

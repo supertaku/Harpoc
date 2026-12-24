@@ -4,7 +4,8 @@ import { GamePress as Pressable } from './Sakuga';
 import { AppState, View, Text, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { Image as Picture } from 'expo-image';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
-import { Canvas, Path } from '@shopify/react-native-skia';
+import { Path } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { Still } from './Sakuga';
 export { Still } from './Sakuga';
 import { useContext, useEffect, useState } from 'react';
@@ -12,7 +13,8 @@ import { useContext, useEffect, useState } from 'react';
 export const ink = '#47332B',
   cream = '#FFF9E8',
   honey = '#FFD369',
-  mint = '#94E7CA';
+  mint = '#94E7CA',
+  rose = '#FFB7AD';
 export const ui = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -94,6 +96,47 @@ export function Button({
     >
       {icon && <TownIcon name={icon} size={big ? 33 : 24} color={ink} />}
       {children}
+    </Pressable>
+  );
+}
+
+// A picture above its word, for a row of small choices.
+export function Tile({ label, icon, tint = '#FFFDF4', onPress }: {
+  label: string; icon: TownGlyph; tint?: string; onPress: () => void;
+}) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+      style={[ui.button, { flex: 1, gap: 4, paddingVertical: 9, paddingHorizontal: 4, backgroundColor: tint }]}>
+      <TownIcon name={icon} size={24} color={ink} />
+      <Text numberOfLines={1} adjustsFontSizeToFit style={ui.sub}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// A full-width button whose words are its label.
+export function Wide({ label, icon, tint, onPress, disabled, plain }: {
+  label: string;
+  icon?: TownGlyph;
+  tint?: string;
+  onPress: () => void;
+  disabled?: boolean;
+  plain?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        plain ? { minHeight: 48, justifyContent: 'center', alignItems: 'center' } : ui.button,
+        { flexDirection: 'row', gap: 9, paddingHorizontal: 14, paddingVertical: 8, opacity: disabled ? 0.45 : 1 },
+        !plain && { backgroundColor: tint ?? cream },
+      ]}
+    >
+      {icon && <TownIcon name={icon} size={21} color={plain ? '#735949' : ink} />}
+      <Text style={[plain ? ui.sub : ui.name, { flexShrink: 1, textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }

@@ -1,11 +1,11 @@
-import { QuietHours, useQuiet, quietPip } from './QuietHours';
+import { QuietHours, useQuiet } from './QuietHours';
 import { EntryPad } from './EntryPad';
 import { DayClock } from './Lighting';
 import { play } from './audio';
 import { GamePress as Pressable, SakugaLayer } from './Sakuga';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Alert,
+  
   AccessibilityInfo,
   AppState,
   Linking,
@@ -16,6 +16,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { Alert, dismissQuestions, Questions } from './Ask';
 
 import { useFonts } from 'expo-font';
 import Constants from 'expo-constants';
@@ -30,7 +31,12 @@ import { DemoSession } from '../demo/session';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { Home } from './Home';
 import { Button, Still, cream, honey, ink, ui } from './kit';
-import { Speech, Emote } from './Speech';
+import { Emote } from './Speech';
+import { Bubble, Typed } from './PipSays';
+import { PipActor, type Act } from './PipActor';
+import { chosen, choose } from './prefs';
+import { phoneTools } from '../demo/autofill';
+import { words } from '../../copy';
 import { LockTown } from './LockTown';
 
 const evaluation = !!Constants.expoConfig?.extra?.harpocEvaluation;
@@ -72,6 +78,7 @@ function Lock({
   const { active: quiet } = useQuiet();
   const [line, set] = useState(0);
   const [talking, speak] = useState(false);
+  const [turns, turn] = useState(0);
   useEffect(() => {
     if (!talking) return;
     const timer = setTimeout(() => speak(false), 1100);
@@ -81,22 +88,25 @@ function Lock({
     if (hint) set(0);
   }, [hint]);
   const lines = [
-    mode === 'create' ? 'Tap the lock to start your vault.' :
-    mode === 'unsupported' ? 'Your vault needs Android 12 or newer.' :
-    mode === 'off' && evaluation && Platform.OS === 'android' ? 'Temporary visit only. Android 12+ saves logins.' :
+    mode === 'create' ? 'Tap the lock and let’s get you set up!' :
+    mode === 'unsupported' ? words.tooOld :
+    mode === 'off' && evaluation && Platform.OS === 'android' ? 'Just a visit! Nothing is kept on this version of Android.' :
     biometric ? 'Tap the fingerprint to come in.' : 'Your four digits, please.',
-    'I’m Pip. I know things.',
-    'Looking for an app? Try searching by email.',
-    'Look for me in the moonlit sanctuary.',
+    'I’m Pip. I never tell a secret.',
+    'Your logins stay on this phone. No internet needed.',
+    'Tap me in town. I like company!',
   ];
   const size = Math.min(194, width * 0.46, height * 0.193);
+  // He waves when you arrive, does something different each time he's tapped, and jumps if opening didn't work.
+  const rest: Act = quiet ? 'doze' : line === 2 ? 'mobile' : 'guard';
+  const act: Act = line === 0 && hint ? 'oops' : quiet ? (turns ? 'giggle' : 'doze') : !turns ? 'hello' : (['key', 'guard', 'cheer', 'giggle'] as const)[line]!;
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
       {mode === 'open' && (
         <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
           <Button label="Use master password" onPress={recover} disabled={busy}>
-            <Text style={[ui.sub, { paddingHorizontal: 10 }]}>Use master password</Text>
+            <Text style={[ui.sub, { paddingHorizontal: 12 }]}>Use master password</Text>
           </Button>
         </View>
       )}
@@ -149,19 +159,19 @@ function Lock({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Hear another tip from Pip"
+          cue="hoot"
           onPress={() => {
             speak(true);
+            turn((n) => n + 1);
             set((n) => (n + 1) % lines.length);
           }}
           style={{ alignItems: 'center', marginRight: width * 0.14 }}
         >
-          <Speech large text={line === 0 && hint ? hint : lines[line]!} width={Math.min(width * 0.72, 298)} />
+          <Bubble tail="down" style={{ width: Math.min(width * 0.72, 298) }}>
+            <Typed center text={line === 0 && hint ? hint : lines[line]!} />
+          </Bubble>
           <View style={{ marginRight: width * 0.22, marginTop: 1 }}>
-            <Image
-              source={quiet ? quietPip : require('../../../assets/pocket/pip-secret.png')}
-              resizeMode="contain"
-              style={{ width: size, height: size }}
-            />
+            <PipActor act={act} then={rest} beat={turns + (line === 0 ? hint : '')} size={size * 1.16} />
             {talking && (
               <View style={{ position: 'absolute', left: -9, top: size * 0.17 }}>
                 <Emote index={[0, 5, 2, 3][line]!} />
@@ -171,7 +181,7 @@ function Lock({
         </Pressable>
         <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button
-            label={mode === 'create' ? 'Create private vault' : biometric ? 'Unlock with biometrics' : 'Enter passcode'}
+            label={mode === 'create' ? 'Set up Harpoc' : biometric ? 'Open Harpoc' : 'Enter passcode'}
             icon={biometric ? 'fingerprint' : 'lock'}
             big
             tint={honey}
@@ -196,7 +206,9 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     finishGuide();
     showGuide(false);
   }, []);
-  const [still, reduce] = useState(true);
+  const [system, reduce] = useState(true);
+  const [calm, calmDown] = useState(() => chosen('calm-motion'));
+  const still = system || calm;
   const [session, set] = useState<DemoSession>();
   const active = useRef<DemoSession | undefined>(undefined);
   const [town, explore] = useState(false);
@@ -227,13 +239,15 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       chooseMethod(saved.method);
     }
     void restore().catch(() => {
-      if (live) say('Couldn’t read lock settings. Tap to retry.');
+      if (live) say('I couldn’t check your lock. Tap to try again.');
     });
     return () => {
       live = false;
     };
   }, [session, mode]);
   const lock = useCallback(() => {
+    if (active.current) play('lock');
+    dismissQuestions();
     active.current?.clear();
     active.current = undefined;
     set(undefined);
@@ -251,14 +265,12 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
         if (!active.current || timer !== undefined) return;
         cover(true);
         away.leave(Date.now());
-        active.current.setAutofillBackground(true);
         timer = setTimeout(lock, returnWindowMs);
         return;
       }
       clearTimeout(timer);
       timer = undefined;
       if (!away.resume(Date.now()) || (active.current?.persistent && !active.current.active)) lock();
-      else active.current?.setAutofillBackground(false);
       cover(false);
     });
     return () => {
@@ -282,7 +294,6 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     play('enter');
     active.current = new DemoSession([]);
     active.current.addEmptyResidents(0, 3);
-    active.current.activateAutofill();
     set(active.current);
     say('');
   }
@@ -293,7 +304,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
         await SecureStore.deleteItemAsync(key);
         chooseMethod('device');
       } catch {
-        Alert.alert('Couldn’t update the lock');
+        Alert.alert('That didn’t save. Please try again.');
       }
       return;
     }
@@ -305,11 +316,11 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     wait(true);
     try {
       if (!(await biometricsAvailable())) {
-        Alert.alert('Biometrics unavailable', 'Enroll a fingerprint or face in your phone settings first.');
+        Alert.alert('No fingerprint or face yet', 'Add one in your phone’s Settings first.');
         return;
       }
       const result = await Auth.authenticateAsync({
-        promptMessage: 'Enable biometric unlock',
+        promptMessage: 'Use your fingerprint or face',
         disableDeviceFallback: true,
       });
       if (result.success && active.current === current && AppState.currentState === 'active') {
@@ -317,7 +328,7 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
         chooseMethod('biometrics');
       }
     } catch {
-      Alert.alert('Couldn’t switch locks', 'Your existing lock is unchanged.');
+      Alert.alert('That didn’t work', 'Your lock is the same as before.');
     } finally {
       wait(false);
     }
@@ -351,21 +362,29 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
         return;
       }
       const result = await Auth.authenticateAsync({
-        promptMessage: 'Unlock Harpoc',
+        promptMessage: 'Open Harpoc',
         disableDeviceFallback: saved.method === 'biometrics',
       });
       if (result.success) openSession();
       else say('Still locked. Tap the fingerprint to try again.');
     } catch {
-      say('Couldn’t unlock. Please try again.');
+      say('That didn’t work. Please try again.');
     } finally {
       wait(false);
     }
   }
   async function unlockVault(recovery = false) {
     if (busy || !vault || mode === 'unsupported') return;
+    // Without a phone lock Android can't protect anything, so say so and open the right page.
+    if (phoneTools()?.fillSetup().phoneLock === false) {
+      say(words.needPhoneLock);
+      Alert.alert('Lock your phone first', 'Harpoc uses your phone’s PIN, pattern or fingerprint to keep logins safe.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Set a phone lock', onPress: () => phoneTools()?.openSetup('phoneLock') },
+      ]);
+      return;
+    }
     wait(true);
-    say('Opening your vault…');
     let token: string | undefined;
     try {
       const result = await vault.openVault(mode === 'create', recovery);
@@ -373,23 +392,16 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       token = result.token;
       if (AppState.currentState !== 'active') throw new Error('App inactive');
       const next = DemoSession.fromVault(result.token, result.payload);
-      next.activateAutofill();
       active.current = next;
       set(next);
       say('');
       play('enter');
-    } catch (error) {
+    } catch {
       if (token) vault.closeVault(token);
-      if (token) {
-        // Only fixed, non-sensitive reasons. Never render parser exceptions or payloads.
-        const causes = ['App inactive', 'Protected vault locked', 'Protected vault unavailable', 'Invalid resident ID', 'Invalid resident properties', 'Invalid resident name',
-          'Invalid blank resident', 'Invalid resident identity', 'Invalid resident badge', 'Invalid resident type',
-          'Invalid resident space', 'Invalid resident sprite', 'Invalid resident marker', 'Invalid resident origin', 'Invalid resident outfit',
-          'Invalid vault record', 'Invalid vault rooms', 'Invalid vault binding', 'Incomplete vault records',
-          'Invalid vault identifier counter', 'Invalid vault data', 'Could not initialize protected Home'];
-        const cause = error instanceof Error && causes.includes(error.message) ? error.message : 'Couldn’t read vault';
-        say(cause + '. No changes made.');
-      } else say(mode === 'create' ? 'Still locked. Check your phone lock and try again.' : 'Still locked. Try again or use your master password.');
+      play('oops');
+      // After a phone lock reset, trying again can never work. Only the master password can.
+      const keyLost = !recovery && mode !== 'create' && phoneTools()?.phoneLockChanged?.() === true;
+      say(token ? words.cantOpen : mode === 'create' ? words.setupStopped : keyLost ? words.phoneLockChanged : words.stillLocked);
     } finally {
       setMode(vault.vaultMode?.() ?? 'unsupported');
       wait(false);
@@ -423,6 +435,9 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                     lock={lock}
                     town={() => explore(true)}
                     hidden={town || covered}
+                    calm={calm}
+                    tour={() => showGuide(true)}
+                    setCalm={(value) => { choose('calm-motion', value); calmDown(value); }}
                   />
                 </View>
                 {town && <Town leave={() => explore(false)} />}
@@ -476,12 +491,13 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
 
                     if (active.current) {
                       closePad();
-                      Alert.alert('Symbol lock saved', 'Use your new sequence next time you unlock.');
+                      Alert.alert('Symbols saved', 'Use them next time you open Harpoc.');
                     } else openSession();
                   }}
                 />
               </View>
             )}
+            <Questions />
             {covered && (
               <View accessibilityViewIsModal style={{ position: 'absolute', inset: 0 }}>
                 <Launch />

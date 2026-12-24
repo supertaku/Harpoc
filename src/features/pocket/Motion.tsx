@@ -1,7 +1,8 @@
 import { useQuiet } from './QuietHours';
 import { useContext, useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { Canvas, Path } from '@shopify/react-native-skia';
+import { Path } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { Still } from './kit';
 
 // Native adaptation of Sakuga VFX core.js burst() and back(), MIT.

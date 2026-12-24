@@ -15,36 +15,33 @@ type IndoorScene = {
 const furniture = (name: string, x: number, y: number, width: number): Piece => [
   'furniture.indoor.' + name, x, y, width,
 ];
-const plant = (x: number, y: number): Piece => ['furniture.plant.potted', x, y, 4.3];
-const lamp = (x: number, y: number): Piece => ['furniture.lamp.floor.blue', x, y, 2.3];
+// Widths follow the art's own size, so people and furniture always match.
+const plant = (x: number, y: number): Piece => ['furniture.plant.potted', x, y, 3.4];
+const bush = (x: number, y: number): Piece => furniture('plant.big', x, y, 6.7);
+const lamp = (x: number, y: number): Piece => ['furniture.lamp.floor.blue', x, y, 3];
+const door: Piece = ['interior.door.entry.wood', 50, 23.5, 6.7];
+// Windows and pictures hang on the back wall.
+const window = (x: number, curtain = 'curtain.open'): Piece => furniture(curtain, x, 23.1, 10);
+const picture = (x: number, name: string): Piece => furniture('picture.' + name, x, 22.6, 3.4);
 
-function edges(window = 'curtain.open'): Piece[] {
-  return [
-    ['interior.door.entry.wood', 50, 23.5, 10],
-    furniture(window, 28, 22, 10), furniture(window, 72, 22, 10),
-    plant(8, 28), plant(92, 28), plant(8, 81), plant(92, 81),
-    lamp(4, 37), lamp(96, 37), lamp(4, 66), lamp(96, 66),
-  ];
-}
+const shelves = (xs: number[], y: number) => xs.map((x, i) =>
+  furniture(['bookshelf', 'case', 'shelf.blue', 'case.walnut'][i % 4]!, x, y, 7.4));
 
 const library: IndoorScene = {
-  floor: 'library', wall: 'library', ground: '#B99660', edge: edges(),
-  rugs: [furniture('rug.red', 50, 47, 20), furniture('rug.blue', 50, 69, 20)],
+  floor: 'library', wall: 'library', ground: '#A9805F',
+  edge: [door, window(16, 'curtain.tan'), window(33, 'curtain.tan'), window(67, 'curtain.tan'), window(84, 'curtain.tan'),
+    bush(5, 84), bush(95, 84), plant(41, 26), plant(59, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.red', 17, 71.5, 17), furniture('rug.blue', 83, 71.5, 17)],
   pieces: [
-    ...[27, 37, 63, 73].flatMap((x) => [
-      furniture('bookshelf', x, 32, 9), furniture('case', x, 43, 8.8),
-      furniture('shelf.blue', x, 57, 9), furniture('case.walnut', x, 72, 8.8),
-    ]),
-    ...[11, 89].flatMap((x) => [
-      furniture('case', x, 38, 9), furniture('bookshelf', x, 61, 9), furniture('shelf.blue', x, 76, 9),
-    ]),
-    furniture('desk.checkout', 47, 29, 5), furniture('desk.register', 53, 29, 5),
-    furniture('reading.desk', 44, 38, 6), furniture('reading.desk', 56, 38, 6),
-    furniture('desk.notes', 44, 62, 5), furniture('reading.desk', 56, 62, 6),
-    furniture('desk.notes', 44, 77, 5), furniture('desk.notes', 56, 77, 5),
-    furniture('globe', 22, 47, 3.3), furniture('globe', 78, 47, 3.3),
-    furniture('cabinet.glass', 15, 32, 7), furniture('noticeboard', 85, 33, 7),
-    plant(20, 69), plant(80, 69), lamp(31, 49), lamp(69, 49),
+    ...shelves([7, 15, 23, 31], 30), ...shelves([69, 77, 85, 93], 30),
+    ...shelves([9, 17, 25], 42), ...shelves([75, 83, 91], 42),
+    ...shelves([9, 17, 25], 54), ...shelves([75, 83, 91], 54),
+    furniture('desk.checkout', 47, 33, 4), furniture('desk.register', 52, 33, 4), plant(57, 33),
+    furniture('reading.desk', 12, 68, 5), furniture('reading.desk', 22, 68, 5), lamp(17, 65), furniture('armchair', 5, 72, 4),
+    furniture('desk.notes', 78, 68, 4.4), furniture('desk.notes', 88, 68, 4.4), lamp(83, 65), furniture('armchair', 95, 72, 4),
+    furniture('globe', 35, 41, 3), furniture('globe', 65, 41, 3), furniture('noticeboard', 37, 30, 6),
+    ...shelves([28, 36], 80), ...shelves([64, 72], 80), furniture('cabinet.glass', 14, 82, 6.4), furniture('cabinet.glass', 86, 82, 6.4),
+    plant(34, 55), plant(66, 55),
   ],
 };
 
@@ -54,102 +51,111 @@ const cafeTable = (x: number, y: number) => [
   furniture('chair.west', x + 5.1, y, 3.1),
 ];
 const tables: [number, number][] = [
-  [16, 37], [38, 42], [62, 42], [84, 37], [20, 63], [38, 63], [62, 63], [80, 63], [35, 77], [65, 77],
+  [13, 42], [31, 42], [69, 42], [87, 42], [13, 55], [87, 55], [13, 68], [31, 70], [69, 70], [87, 68],
 ];
 const meals = ['meal', 'pasta', 'salad'];
 const cafe: IndoorScene = {
-  floor: 'cafe', wall: 'cafe', ground: '#E8CBC0', edge: edges('curtain.red'),
-  rugs: [furniture('rug.red', 27, 52, 16), furniture('rug.red', 73, 52, 16)],
+  floor: 'cafe', wall: 'cafe', ground: '#E9DCCB',
+  edge: [door, window(61, 'curtain.red'), window(75, 'curtain.red'), window(89, 'curtain.red'),
+    bush(5, 84), bush(95, 84), plant(43, 26), plant(57, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.long', 50, 78, 14)],
   pieces: [
+    furniture('ice.menu', 13, 23.4, 6), furniture('ice.menu', 26, 23.4, 6),
     ...tables.flatMap(([x, y]) => cafeTable(x, y)),
-    ...[26, 32, 38].map((x, i) => furniture(['ice.display', 'ice.display.blue', 'ice.display.cream'][i]!, x, 28, 5.9)),
-    furniture('ice.menu', 32, 24, 6), furniture('ice.counter.left', 21, 28, 4.5),
-    furniture('ice.counter.right', 43, 28, 4.5), furniture('cafe.cups', 58, 28, 6),
-    furniture('cafe.cones', 65, 28, 6), furniture('coffee.machine', 72, 28, 5),
-    furniture('dessert.display', 80, 28, 8), furniture('fridge', 88, 28, 4),
-    plant(27, 55), plant(73, 55), furniture('flowers', 10, 53, 4), furniture('flowers', 90, 53, 4),
+    ...[13, 19, 25].map((x, i) => furniture(['ice.display', 'ice.display.blue', 'ice.display.cream'][i]!, x, 30, 5.9)),
+    furniture('ice.counter.left', 8, 30, 4.5), furniture('ice.counter.right', 30, 30, 4.5),
+    furniture('fridge', 37, 28, 4), furniture('cafe.cups', 63, 28.5, 6), furniture('cafe.cones', 69, 28.5, 6),
+    furniture('coffee.machine', 75.5, 28.5, 5), furniture('dessert.display', 83, 28.5, 8), furniture('fridge', 91, 28, 4),
+    furniture('flowers', 34, 57, 4), furniture('flowers', 66, 57, 4), lamp(4, 49), lamp(96, 49), lamp(4, 62), lamp(96, 62),
+    furniture('sofa.red', 38, 78, 7), furniture('sofa.red', 62, 78, 7), plant(33, 78), plant(67, 78),
   ],
   food: tables.flatMap(([x, y], i) => [
-    furniture(meals[i % 3]!, x - 1.8, y - 1.8, 2.7),
-    furniture(meals[(i + 1) % 3]!, x + 1.8, y - 1.8, 2.7),
+    furniture(meals[i % 3]!, x - 1.8, y - 1.2, 2.7),
+    furniture(meals[(i + 1) % 3]!, x + 1.8, y - 1.2, 2.7),
   ]),
-  diners: tables.filter((_, i) => [1, 2, 4, 5, 6, 7, 9].includes(i)).flatMap(([x, y], i) => [
+  diners: tables.filter((_, i) => [0, 1, 3, 4, 7, 8, 9].includes(i)).flatMap(([x, y], i) => [
     { x: x - 5.1, y: y + 0.45, direction: 'east', food: meals[i % 3]! },
     { x: x + 5.1, y: y + 0.45, direction: 'west', food: meals[(i + 1) % 3]! },
   ]),
 };
 
 const office: IndoorScene = {
-  floor: 'office', wall: 'office', ground: '#BCCBD4', edge: edges(),
-  rugs: [furniture('rug.blue', 50, 35, 28), furniture('rug.blue', 50, 76, 24)],
+  floor: 'office', wall: 'office', ground: '#C6D3DE',
+  edge: [door, window(15), window(30), window(70), window(85),
+    bush(5, 84), bush(95, 84), plant(42, 26), plant(58, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.blue', 17, 79, 18), furniture('rug.blue', 82, 39.5, 20)],
   pieces: [
-    ...[13, 26, 39, 61, 74, 87].flatMap((x, i) => [
-      furniture(i % 2 ? 'computer.desk' : 'computer.desk.plain', x, 43, 8),
-      furniture('office.chair', x, 45.8, 3.4),
-      furniture(i % 2 ? 'computer.desk.plain' : 'computer.desk', x, 60, 8),
-      furniture('office.chair', x, 62.8, 3.4),
-    ]),
-    furniture('meeting.table', 37, 34, 11), furniture('meeting.table', 63, 34, 11),
-    furniture('presentation', 37, 29, 4.5), furniture('presentation', 63, 29, 4.5),
-    ...[30, 44, 56, 70].map((x) => furniture('meeting.chair', x, 34, 4)),
-    furniture('computer.desk', 17, 29, 7), furniture('cabinet', 83, 29, 7),
-    furniture('sofa.red', 36, 75, 10), furniture('sofa.red', 64, 75, 10),
-    furniture('table.beige', 36, 79, 6), furniture('table.beige', 64, 79, 6),
-    furniture('coffee.machine', 80, 76, 5), furniture('sideboard', 84, 78, 7),
-    plant(20, 68), plant(80, 68), plant(49, 29), lamp(20, 47), lamp(80, 47),
+    ...[9, 19, 29].flatMap((x, i) => [furniture(i % 2 ? 'computer.desk' : 'computer.desk.plain', x, 34, 7.4), furniture('office.chair', x, 37, 3.2)]),
+    ...[9, 19, 29].flatMap((x, i) => [furniture(i % 2 ? 'computer.desk.plain' : 'computer.desk', x, 48, 7.4), furniture('office.chair', x, 51, 3.2)]),
+    ...[9, 19, 29].flatMap((x, i) => [furniture(i % 2 ? 'computer.desk' : 'computer.desk.plain', x, 62, 7.4), furniture('office.chair', x, 65, 3.2)]),
+    furniture('projector', 82, 28.5, 13), furniture('meeting.table', 82, 37, 12.5),
+    ...[77.5, 82, 86.5].map((x) => furniture('meeting.chair', x, 39, 4.2)),
+    furniture('cabinet', 73, 50, 6), furniture('cabinet', 80, 50, 6), furniture('cabinet.glass', 87, 50, 6), furniture('coffee.machine', 94, 50, 5),
+    ...cafeTable(76, 62), ...cafeTable(91, 62),
+    furniture('sofa.red', 11, 74, 7), furniture('sofa.red', 22, 74, 7), furniture('table.beige', 17, 78, 5.4), lamp(5, 74), lamp(28, 74),
+    furniture('armchair.grey', 73, 76, 4.6), furniture('armchair.grey', 83, 76, 4.6), furniture('table.beige', 78, 78, 5), furniture('sideboard', 92, 76, 7),
+    plant(36, 40), plant(64, 40), plant(36, 68), plant(64, 68),
   ],
 };
 
 const home: IndoorScene = {
-  floor: 'home', wall: 'home', ground: '#D5B88F', edge: edges('curtain.red'),
-  rugs: [furniture('rug.green', 35, 47, 25), furniture('rug.blue', 65, 63, 24)],
+  floor: 'home', wall: 'home', ground: '#D5B88F',
+  edge: [door, window(13), window(26), window(74, 'curtain.red'), window(87, 'curtain.red'),
+    picture(35, 'night'), picture(39.5, 'boat'), picture(65, 'flower'), bush(5, 84), bush(95, 84), plant(43, 26), plant(57, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.green', 18, 36.5, 16), furniture('rug.blue', 17, 58.5, 18),
+    furniture('rug.red', 83, 77, 17)],
   pieces: [
-    ...[20, 40, 65, 82].map((x) => ['furniture.bed.double.blue', x, 32, 6.5] as Piece),
-    ...[11, 29, 73, 91].map((x) => furniture('cabinet', x, 32, 5.8)),
-    furniture('sofa.red', 35, 42, 12), ['furniture.seat.lounge.warm', 27, 49, 7],
-    furniture('table.beige', 39, 47, 9), furniture('flowers', 44, 45, 4),
-    furniture('computer.desk', 78, 42, 9), furniture('office.chair', 78, 46, 4), plant(65, 41),
-    ...[14, 22, 30].map((x) => furniture('kitchen.cabinet', x, 62, 8)),
-    furniture('kitchen.sink', 22, 59, 7), furniture('fridge', 8, 62, 5),
-    furniture('coffee.machine', 30, 59, 5), ...cafeTable(36, 68), ...cafeTable(22, 74),
-    furniture('sofa.red', 66, 60, 13), furniture('table.beige', 66, 65, 9),
-    furniture('piano', 86, 64, 10), furniture('sideboard', 61, 74, 12),
-    furniture('cabinet.glass', 78, 74, 7), furniture('armchair', 83, 76, 6),
-    plant(18, 40), plant(44, 76), lamp(27, 40), lamp(75, 60),
+    // Bedroom corner
+    ['furniture.bed.double.blue', 13, 33.5, 6.8], ['furniture.bed.double.blue', 24, 33.5, 6.8],
+    furniture('cabinet', 5, 29.5, 5.4), lamp(18.5, 31), furniture('sideboard', 32, 29, 6.7),
+    // Reading corner by the fire
+    furniture('fireplace', 69, 28, 7), furniture('bookshelf', 79, 28.5, 7), furniture('case', 87, 28.5, 7), furniture('globe', 94, 28.5, 3),
+    furniture('armchair', 64, 34.5, 4), ['furniture.seat.lounge.warm', 74, 35, 5.4], furniture('table.beige', 69, 36.5, 4.4), lamp(60, 33),
+    furniture('computer.desk', 89, 38, 7.4), furniture('office.chair', 89, 41, 3.2),
+    // Living room
+    furniture('sofa.red', 13, 54, 7), furniture('sofa.red', 21, 54, 7), furniture('table.beige', 17, 57.5, 6), furniture('flowers', 17, 55.3, 3),
+    furniture('armchair', 7, 59, 4), lamp(4.5, 53), plant(28, 53),
+    // Kitchen
+    furniture('fridge', 70, 51, 4), furniture('stove', 74.6, 51, 3.4), ...[80, 87, 94].map((x) => furniture('kitchen.cabinet', x, 51, 7)),
+    furniture('kitchen.sink', 80, 49.4, 5.4), furniture('coffee.machine', 87.5, 49.6, 3.6),
+    ...cafeTable(76, 62), ...cafeTable(91, 62),
+    // Music and games
+    furniture('piano', 11, 74, 8), furniture('piano.stool', 11, 76.4, 3.6), furniture('guitar', 20, 72, 3.6), furniture('speaker', 26, 73, 4.6),
+    furniture('sofa.red', 78, 73, 7), furniture('sofa.red', 87, 73, 7), furniture('table.beige', 83, 76.5, 5), furniture('cabinet.glass', 95, 72, 5.4),
+    furniture('sideboard', 36, 82, 6.7), furniture('case.walnut', 64, 82, 7), lamp(28, 82), lamp(72, 82),
   ],
 };
 
 const studio: IndoorScene = {
-  floor: 'studio', wall: 'studio', ground: '#ABA3B8', edge: edges(),
-  rugs: [furniture('rug.red', 33, 43, 32), furniture('rug.blue', 67, 67, 32)],
+  floor: 'studio', wall: 'studio', ground: '#ABA3B8',
+  edge: [door, window(16), window(33), window(67), window(84), bush(5, 84), bush(95, 84), plant(43, 26), plant(57, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.red', 18, 41, 20), furniture('rug.blue', 82, 41, 20), furniture('rug.red', 82, 76, 18)],
   pieces: [
-    furniture('piano', 32, 38, 13), furniture('piano.stool', 32, 42, 4),
-    furniture('drums', 64, 37, 13), furniture('speaker', 54, 36, 6), furniture('speaker', 75, 36, 6),
-    furniture('microphone', 64, 42, 3.5), furniture('microphone', 38, 44, 3.5),
-    ...[17, 24, 31, 38].map((x, i) => furniture(i % 2 ? 'guitar' : 'guitar.electric', x, 62, 4.5)),
-    furniture('harp', 28, 35, 9), furniture('keyboard', 63, 61, 11),
-    furniture('piano.stool', 63, 64, 4), furniture('speaker', 73, 65, 6),
-    furniture('drums', 82, 62, 12), furniture('piano', 25, 75, 10), furniture('piano.stool', 25, 79, 4),
-    furniture('sofa.red', 50, 76, 13), furniture('sofa.red', 80, 77, 13),
-    furniture('speaker', 15, 45, 6), furniture('speaker', 85, 45, 6), plant(15, 73), plant(85, 73),
+    furniture('piano', 13, 38, 9), furniture('piano.stool', 13, 40.6, 3.6), furniture('harp', 24, 37, 7), furniture('microphone', 30, 40, 2.8),
+    furniture('drums', 82, 38, 10), furniture('speaker', 72, 37, 5), furniture('speaker', 92, 37, 5), furniture('microphone', 76, 41, 2.8),
+    ...[7, 13, 19, 25, 31].map((x, i) => furniture(i % 2 ? 'guitar' : 'guitar.electric', x, 53, 3.8)),
+    furniture('keyboard', 13, 65, 8), furniture('piano.stool', 13, 67.5, 3.6), furniture('armchair.tan', 27, 66, 4.6),
+    furniture('studio.screen', 80, 55.5, 10), furniture('workstation', 80, 59, 10), furniture('studio.light', 70, 60, 4.6), furniture('studio.light', 91, 60, 4.6), furniture('studio.camera', 80, 65, 3.8),
+    furniture('sofa.red', 77, 73, 7), furniture('sofa.red', 87, 73, 7), furniture('table.beige', 82, 77, 5),
+    furniture('cabinet', 12, 80, 6), furniture('cabinet', 20, 80, 6), furniture('drums', 34, 81, 9), furniture('speaker', 64, 81, 5),
+    lamp(37, 34), lamp(63, 34), lamp(5, 64), lamp(95, 72), plant(35, 66), plant(65, 66),
   ],
 };
 
 const museum: IndoorScene = {
-  floor: 'museum', wall: 'museum', ground: '#E3D1AC', edge: edges(),
-  rugs: [furniture('rug.red', 50, 38, 27), furniture('rug.red', 50, 73, 27)],
+  floor: 'museum', wall: 'museum', ground: '#E3D1AC',
+  edge: [door, bush(5, 84), bush(95, 84), plant(43, 26), plant(57, 26)],
+  rugs: [furniture('rug.royal', 50, 57.5, 21), furniture('rug.long', 18, 49, 14), furniture('rug.long', 82, 49, 14)],
   pieces: [
-    ...[12, 23, 34, 66, 77, 88].map((x, i) => furniture(['painting.landscape', 'painting.abstract', 'painting.wave'][i % 3]!, x, 28, 7)),
-    furniture('statue', 37, 40, 8), furniture('statue', 63, 40, 8),
-    ...[16, 28, 72, 84].flatMap((x) => [
-      furniture('museum.vase', x, 45, 6), furniture('artifact', x, 65, 7),
-    ]),
-    furniture('museum.vase.pink', 37, 57, 7), furniture('museum.vase.pink', 63, 57, 7),
-    furniture('museum.bench', 23, 54, 10), furniture('museum.bench', 77, 54, 10),
-    furniture('fossil', 38, 70, 12), furniture('fossil.case', 62, 70, 13),
-    furniture('museum.sign', 32, 74, 4), furniture('museum.sign', 68, 74, 4),
-    furniture('museum.bench', 40, 80, 10), furniture('museum.bench', 60, 80, 10),
-    plant(8, 57), plant(92, 57), lamp(9, 72), lamp(91, 72),
+    ...[8, 17, 26, 35, 65, 74, 83, 92].map((x, i) => furniture(['painting.landscape', 'painting.abstract', 'painting.wave'][i % 3]!, x, 22.9, i % 3 ? 5.4 : 3.6)),
+    furniture('museum.bench', 13, 31, 8), furniture('museum.bench', 30, 31, 8), furniture('museum.bench', 70, 31, 8), furniture('museum.bench', 87, 31, 8),
+    furniture('statue', 10, 45, 6.6), furniture('fossil', 20, 45, 10), furniture('museum.sign', 29, 45, 3.2),
+    furniture('statue', 90, 45, 6.6), furniture('fossil.case', 79, 45, 10), furniture('museum.sign', 70, 45, 3.2),
+    ...[8, 18, 28].flatMap((x, i) => [furniture(['museum.vase', 'artifact', 'museum.vase.pink'][i]!, x, 60, 5.4)]),
+    ...[72, 82, 92].flatMap((x, i) => [furniture(['museum.vase.pink', 'artifact', 'museum.vase'][i]!, x, 60, 5.4)]),
+    furniture('museum.bench', 18, 68, 8), furniture('museum.bench', 82, 68, 8),
+    furniture('statue', 34, 79, 6.6), furniture('statue', 66, 79, 6.6), furniture('fossil.case', 16, 79, 10), furniture('artifact', 84, 79, 6),
+    plant(35, 45), plant(65, 45), lamp(4, 58), lamp(96, 58),
   ],
 };
 

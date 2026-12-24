@@ -3,13 +3,13 @@
     "name": "Harpoc",
     "slug": "harpoc",
     "scheme": "harpoc",
-    "version": "0.6.2",
+    "version": "0.7.0",
     "orientation": "portrait",
     "icon": "./assets/pocket/pip-legacy.png",
     "userInterfaceStyle": "light",
     "plugins": [
       "expo-router",
-      ["expo-image-picker", { "microphonePermission": false, "cameraPermission": false, "photosPermission": "Choose a picture or GIF for a resident." }],
+      ["expo-image-picker", { "microphonePermission": false, "cameraPermission": false, "photosPermission": "Choose a picture or GIF for a character." }],
       [
         "expo-sqlite",
         {
@@ -22,16 +22,17 @@
     },
     "android": {
       "package": "com.harpoc.app",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/pocket/pip-icon.png",
+        "monochromeImage": "./assets/pocket/pip-mono.png",
         "backgroundColor": "#FFEDAC"
       }
     },
     "ios": {
       "bundleIdentifier": "com.harpoc.app",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Use Face ID to unlock your Harpoc vault."
+        "NSFaceIDUsageDescription": "Use Face ID to open Harpoc."
       }
     }
   }

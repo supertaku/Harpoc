@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Group, Image, Canvas, FilterMode, useImage, type SkImage } from '@shopify/react-native-skia';
+import { Group, Image, FilterMode, useImage, type SkImage } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import {PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Appearance } from '../../contracts/appearance';
 import type { AnimationDirection, AssetDefinition, AssetManifest } from '../../assets/types';

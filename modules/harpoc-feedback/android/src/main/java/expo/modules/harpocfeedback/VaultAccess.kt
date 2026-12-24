@@ -7,13 +7,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
 import java.security.KeyStore
 import java.util.UUID
-import javax.crypto.KeyGenerator
-import javax.crypto.Mac
 import org.json.JSONObject
 
 internal object VaultAccess {
@@ -23,14 +18,17 @@ internal object VaultAccess {
   private val handler = Handler(Looper.getMainLooper())
   private val expiry = Runnable { expire() }
   private var revision = 0L
-  private const val INDEX_KEY = "harpoc.index.v1"
+  private var changed = false
 
   // Only the Android identities using the verified native build path.
   // Never import entries or trust settings from the public-code preview.
+  private const val LAB = "com.harpoc.app.uievaluation.vaulttest"
   fun enabled(c: Context) = Build.VERSION.SDK_INT >= 31 && (
-    c.packageName == "com.harpoc.app.uievaluation.vaulttest" ||
-    c.packageName == "com.harpoc.app.uievaluation"
+    c.packageName == LAB || c.packageName == "com.harpoc.app.uievaluation"
   )
+
+  // The separate test install with made-up logins. Only this one allows screen captures.
+  fun lab(c: Context) = c.packageName == LAB
 
   fun unlocked(c: Context) = c.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == false
 
@@ -38,16 +36,16 @@ internal object VaultAccess {
     if (id != null && token != id) return
     key?.fill(0)
     CredentialChoice.clear()
+    Backups.forget()
     token = null
     key = null
+    changed = false
     revision++
     deadline = Long.MAX_VALUE
     handler.removeCallbacks(expiry)
   }
 
-  @Synchronized private fun expire() {
-    if (SystemClock.elapsedRealtime() >= deadline) close()
-  }
+  @Synchronized private fun expire() { if (SystemClock.elapsedRealtime() >= deadline) close() }
 
   @Synchronized fun background(away: Boolean) {
     expire()
@@ -66,99 +64,91 @@ internal object VaultAccess {
     return token == id
   }
 
+  // Harpoc 0.6 kept scrambled hints of linked apps outside the vault. They are no longer needed.
+  private fun forgetOldHints(c: Context) = runCatching {
+    c.deleteSharedPreferences("linked-apps")
+    KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry("harpoc.index.v1")
+  }
+
   @Synchronized fun start(c: Context, result: VaultKeys.Opened): String {
     close()
     key = result.key
-    runCatching { index(c, result.payload) }
+    forgetOldHints(c)
     return UUID.randomUUID().toString().also { token = it }
   }
 
-  @Synchronized fun save(c: Context, id: String, payload: String): Boolean {
-    if (!active(id) || !unlocked(c) || !enabled(c)) return false
-    return runCatching {
-      check(JSONObject(payload).getInt("version") == 1)
+  // "stale" means a sign-in screen saved something first. The app reloads instead of overwriting it.
+  @Synchronized fun save(c: Context, id: String, payload: String): String {
+    if (!active(id) || !unlocked(c) || !enabled(c)) return "failed"
+    return try {
       VaultStore.save(c, requireNotNull(key), payload)
       CredentialChoice.clear()
       revision++
-      // Discovery only. A stale or missing hint can never authorize filling.
-      runCatching { index(c, payload) }
-      true
-    }.getOrDefault(false)
+      changed = false
+      "saved"
+    } catch (_: StaleSave) { changed = true; "stale" } catch (_: Exception) { "failed" }
   }
 
-  // Store only opaque app/signature routing tags outside the encrypted DB.
-  private fun mac(): Mac {
-    val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    val secret = store.getKey(INDEX_KEY, null) ?: KeyGenerator.getInstance("HmacSHA256","AndroidKeyStore").apply {
-      init(KeyGenParameterSpec.Builder(INDEX_KEY, KeyProperties.PURPOSE_SIGN).build())
-    }.generateKey()
-    return Mac.getInstance("HmacSHA256").apply { init(secret) }
-  }
-  private fun Mac.tag(pkg: String, signers: String) =
-    Base64.encodeToString(doFinal("$pkg:$signers".toByteArray()), Base64.NO_WRAP)
-  private fun hints(c: Context) = c.getSharedPreferences("linked-apps", Context.MODE_PRIVATE)
-  private fun index(c: Context, payload: String) {
-    val entries = JSONObject(payload).optJSONArray("bindings")
-    val tags = mutableSetOf<String>()
-    if (entries != null && entries.length() > 0) {
-      val mac = mac()
-      for (i in 0 until entries.length()) {
-        val target = entries.getJSONArray(i).getJSONObject(1)
-        tags.add(mac.tag(target.getString("packageName"), target.getString("signers")))
-      }
-    }
-    hints(c).edit().putStringSet("apps", tags).apply()
-  }
-  @Synchronized fun linked(c: Context, pkg: String): Boolean = runCatching {
-    if (!enabled(c) || !unlocked(c) || !VaultStore.exists(c)) return false
-    val signers = InstalledAutofillApps.signers(c.packageManager, pkg) ?: return false
-    val tags = hints(c).getStringSet("apps", null) ?: return false
-    tags.isNotEmpty() && mac().tag(pkg, signers) in tags &&
-      InstalledAutofillApps.matches(c, AppTarget(pkg, pkg, signers))
-  }.getOrDefault(false)
+  @Synchronized fun changed(id: String) = active(id) && changed
 
-  class Selection(val options: List<Pair<Int, BoundLogin>>, val revision: Long, val expires: Long)
+  @Synchronized fun reload(c: Context, id: String): String? {
+    if (!active(id) || !unlocked(c)) return null
+    return runCatching { VaultStore.load(c, requireNotNull(key)) }.getOrNull()?.also { changed = false }
+  }
+
+  // A copy for making a backup. The caller wipes it.
+  @Synchronized fun copyKey(c: Context, id: String): ByteArray? =
+    if (active(id) && unlocked(c)) key?.copyOf() else null
+
+  // Puts a checked backup in place of what is saved now, as one normal save.
+  @Synchronized fun replace(c: Context, id: String, document: JSONObject): Boolean {
+    if (!active(id) || !unlocked(c)) return false
+    val held = requireNotNull(key)
+    document.put("revision", VaultFormat.revision(VaultStore.load(c, held)))
+    VaultStore.save(c, held, VaultFormat.encode(document))
+    CredentialChoice.clear()
+    revision++
+    changed = true
+    return true
+  }
+
+  // One authorised look at the logins for one request. It never unlocks the town, holds the key
+  // only so the person can choose to remember or save, and wipes it when closed.
+  class Selection(val logins: List<SavedLogin>, private val key: ByteArray, internal var revision: Long) {
+    internal val expires = SystemClock.elapsedRealtime() + 90_000L
+    internal fun key() = key
+    fun close() = key.fill(0)
+  }
+
   @Synchronized fun current(c: Context, selection: Selection): Boolean {
     expire()
     return selection.revision == revision && selection.expires > SystemClock.elapsedRealtime() && unlocked(c)
   }
-  private fun parse(payload: String, pkg: String, c: Context): List<Pair<Int, BoundLogin>> {
-    val data = JSONObject(payload)
-    check(data.getInt("version") == 1)
-    val friends = data.getJSONArray("friends")
-    val records = data.getJSONArray("records")
-    val entries = data.getJSONArray("bindings")
-    val people = (0 until friends.length()).map { friends.getJSONObject(it) }.associateBy { it.getInt("id") }
-    val secrets = (0 until records.length()).map { records.getJSONArray(it) }.associate {
-      it.getInt(0) to it.getJSONObject(1)
-    }
-    return (0 until entries.length()).mapNotNull { i ->
-      val pair = entries.getJSONArray(i)
-      val binding = pair.getJSONObject(1)
-      if (binding.getString("packageName") != pkg) return@mapNotNull null
-      val target = AppTarget(pkg, binding.getString("label"), binding.getString("signers"))
-      if (!InstalledAutofillApps.matches(c, target)) return@mapNotNull null
-      val id = pair.getInt(0)
-      val person = people.getValue(id)
-      val record = secrets.getValue(id)
-      if (person.optBoolean("note") || record.getBoolean("note") ||
-          record.has("question") || record.has("answer")) return@mapNotNull null
-      id to BoundLogin(target, person.getString("name"), person.getString("identity"),
-        record.getString("value"), binding.optString("portrait").takeIf { it.length <= 100000 } ?: "")
-    }
+
+  // Reads the newest copy, makes one change and writes it back in one step.
+  @Synchronized fun write(c: Context, selection: Selection, change: (JSONObject) -> Unit): Boolean {
+    if (!current(c, selection)) return false
+    return runCatching {
+      val doc = requireNotNull(VaultFormat.parse(VaultStore.load(c, selection.key())))
+      change(doc)
+      VaultStore.save(c, selection.key(), VaultFormat.encode(doc))
+      revision++
+      selection.revision = revision
+      if (token != null) changed = true
+      true
+    }.getOrDefault(false)
   }
 
-  // An external unlock is scoped to this request. It never unlocks the town.
-  fun select(a: Activity, pkg: String, result: (Selection?) -> Unit) {
-    if (!linked(a, pkg)) return result(null)
+  // Every outside request needs its own fresh fingerprint or phone lock check.
+  fun select(a: Activity, title: String, result: (Selection?) -> Unit) {
+    if (!enabled(a) || !unlocked(a) || !VaultStore.exists(a)) return result(null)
     val before = synchronized(this) { expire(); revision }
-    fun complete(payload: String?) {
-      val choice = payload?.let { runCatching {
-        Selection(parse(it, pkg, a), before, SystemClock.elapsedRealtime() + 60000L)
-      }.getOrNull() }
-      result(choice?.takeIf { current(a, it) && it.options.isNotEmpty() })
+    VaultKeys.open(a, setup = false, recovery = false, title = title) { opened ->
+      val selection = opened?.let {
+        runCatching { Selection(VaultFormat.parse(it.payload)?.let(VaultFormat::logins).orEmpty(), it.key, before) }
+          .getOrElse { _ -> it.key.fill(0); null }
+      }
+      if (selection != null && !current(a, selection)) { selection.close(); result(null) } else result(selection)
     }
-    // Each external request must perform a new, user-authorized key operation.
-    VaultKeys.open(a, false, false) { it?.key?.fill(0); complete(it?.payload) }
   }
 }

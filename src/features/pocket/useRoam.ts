@@ -19,6 +19,7 @@ export function useRoam(
   const [offset] = useState(() => new Animated.ValueXY());
   const [direction, face] = useState<Direction>();
   const [puff, land] = useState(0);
+  const [resting, rest] = useState<Direction>();
   const [agent] = useState(() => ({ point: anchor, target: undefined as Vector2 | undefined }));
   useEffect(() => {
     crowd.set(id, agent);
@@ -40,6 +41,7 @@ export function useRoam(
     });
     const neighborhood = nearHome(map, anchor);
     function stroll() {
+      rest(undefined);
       const others = Array.from(crowd.values()).filter((other) => other !== agent);
       const route = planWalk(
         neighborhood,
@@ -68,7 +70,10 @@ export function useRoam(
               break;
             }
           }
-          timeout = setTimeout(stroll, (quiet ? 6400 : 1800) + Math.random() * 3800);
+          // Now and then they sit down for a while. Quiet Hours makes everyone sleepier.
+          const sits = Math.random() < (quiet ? 0.7 : 0.34);
+          if (sits) rest(Math.random() < 0.5 ? 'east' : 'west');
+          timeout = setTimeout(stroll, (quiet ? 6400 : 1800) + (sits ? 4500 : 0) + Math.random() * 3800);
           return;
         }
         const dx = (p.x - agent.point.x) * width,
@@ -97,7 +102,8 @@ export function useRoam(
       offset.stopAnimation();
       agent.target = undefined;
       face(undefined);
+      rest(undefined);
     };
   }, [id, anchor.x, anchor.y, map, crowd, agent, offset, width, height, paused, greet, quiet]);
-  return { offset, agent, direction, puff };
+  return { offset, agent, direction, puff, resting };
 }

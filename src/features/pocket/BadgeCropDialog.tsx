@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, PanResponder, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Canvas, FilterMode, Image, ImageFormat, MipmapMode, Skia, loadData, type SkImage } from '@shopify/react-native-skia';
+import { FilterMode, Image, ImageFormat, MipmapMode, Skia, loadData, type SkImage } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { centerCrop, panCrop, zoomCrop, type CropWindow } from './badgeCrop';
 import { Button, mint, ui } from './kit';
 

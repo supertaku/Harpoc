@@ -1,34 +1,39 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
-import { File, Paths } from 'expo-file-system';
-type Cue = 'tap' | 'enter' | 'arrive' | 'travel' | 'back' | 'drop';
+import { choose, chosen } from './prefs';
+
+// Made on the phone in Sounds.kt. A sound says what kind of thing happened, never which login.
+export type Cue =
+  | 'tap' | 'open' | 'close' | 'enter' | 'arrive' | 'travel' | 'back' | 'drop' | 'save' | 'copy'
+  | 'success' | 'oops' | 'lock' | 'delete' | 'switch' | 'whoosh' | 'hoot';
 const sound = requireOptionalNativeModule<{ play: (name: Cue) => void }>('HarpocFeedback');
-const muted = () => new File(Paths.document, 'quiet-buttons');
-let enabled = true;
+let enabled = !chosen('quiet-buttons');
 let quiet = false;
 export function setQuietAudio(value: boolean) {
   quiet = value;
 }
-try {
-  enabled = !muted().exists;
-} catch {}
 export function soundsEnabled() {
   return enabled;
 }
 export function setSounds(value: boolean) {
   enabled = value;
-  try {
-    const pref = muted();
-    if (!value) pref.write('1');
-    else if (pref.exists) pref.delete();
-  } catch {}
+  choose('quiet-buttons', !value);
   if (value) play('arrive');
 }
-let lastTap = 0;
-export function play(cue: Cue = 'tap') {
-  if (cue === 'tap') {
-    const now = Date.now();
-    if (now - lastTap < 35) return;
-    lastTap = now;
-  }
+let last = 0;
+// The small tap waits a moment, so a bigger sound from the same touch can take its place.
+let tap: ReturnType<typeof setTimeout> | undefined;
+function send(cue: Cue) {
   if (enabled && !quiet) sound?.play(cue);
+}
+export function play(cue: Cue = 'tap') {
+  const now = Date.now();
+  if (cue === 'tap') {
+    if (now - last < 60) return;
+    clearTimeout(tap);
+    tap = setTimeout(() => send('tap'), 16);
+    return;
+  }
+  clearTimeout(tap);
+  last = now;
+  send(cue);
 }

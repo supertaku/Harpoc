@@ -1,10 +1,40 @@
 # Implementation status
 
-The attached Master Implementation Plan is the scope source. This file records implementation and verification evidence only. Harpoc is an Android evaluation build. Production signing, recovery testing and independent security review remain open.
+The attached Master Implementation Plan is the scope source. This file records implementation and verification evidence only. Harpoc is an Android evaluation build. Production signing and an independent security review remain open.
 
 [Phase 3 implementation status](phase3/IMPLEMENTATION_STATUS.md) records the current Android toolchain, physical-device setup, and independent UI/UX evaluation evidence.
 
 The separately tracked Phase 2 plan has **5/20 milestones complete** under its acceptance criteria. The detailed P2-M0–M19 table, partial feature scope, and release gates are in [Phase 2 implementation status](phase2/IMPLEMENTATION_STATUS.md); estimates and unmeasured performance work are in [the Phase 2 performance report](phase2/PERFORMANCE_REPORT.md).
+
+## Android evaluation 0.7.0 — 2026-12-24
+
+[Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk) · [Video](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-video.mp4)
+
+Plan: working passwords, clear screens, and a livelier town. Specs are in `.scratch/working-passwords/`, `.scratch/sound-motion/` and `.scratch/promo-video/`. All device checks used made-up logins on a throwaway Android 14 emulator. The gate in ADR 0001 is unchanged: real logins wait for the owner's decision.
+
+- **Filling:** any screen that looks like a sign-in can offer "Fill with Harpoc". The first use in an app or site asks which login to use, and can remember it. Apps are rechecked by signing certificate. Website addresses are accepted only from known browsers over https and matched with a bundled public suffix list.
+- **Saving:** offers to save a new login or update a changed password. When Android blocks the save screen, a short message asks the person to open Harpoc.
+- **Everyday tools:** copy with a one-minute clear, a password maker, full editing, Recently deleted for 30 days.
+- **Saved format 2:** several apps and sites per login, a revision number that rejects outdated writes, and the same checks in Kotlin and TypeScript. Version 1 data opens and converts on the next save.
+- **Backup:** one locked file, checked before it reports success. A restore is read and checked in full before anything is replaced.
+- **Master password:** 12 or more characters for new setups, common ones refused. Older ones still open the vault. A wrong one says so and lets the person try again.
+- **Town:** six redesigned rooms, characters who sit and nap, sounds, and movement. Sounds and movement each have a switch, and Android's reduced motion setting is respected. A login saved for a café, trip or bookshop can offer to build its place.
+- **Pip:** rebuilt as a Blender model from code ([pip-model.py](../scripts/assets/pip-model.py), [pip_acts.py](../scripts/assets/pip_acts.py)), matched to his earlier portrait. One model makes his 16 animated acts, still pictures, launcher icons and 64px town sprite. The app plays the acts at 12 drawings a second; `PipView.kt` plays them on the fill and save screens. With movement off, each act shows one still drawing.
+
+Automatic checks: TypeScript passed. Jest: 56 suites, 521 tests passed, 1 skipped. Kotlin: 57 site rules, 71 shared vault samples, 22 master password rules, 15 backup files and 47 sign-in form cases passed. Asset validators passed for 126 placeholder, 126 alternate and 641 premium definitions.
+
+Checked on the emulator with the lab build:
+
+- Setup refused a weak password and a mismatch. A wrong master password left the vault locked and the right one opened it. Stopping the app during setup allowed setup again.
+- Filling a separate test app, remembering the choice, saving a new login, updating a changed one, search and copy all worked. A reused password became its own login and left the other one alone.
+- Stopping the app at three moments during a save lost nothing. A save slower than the approval window kept what was typed and worked on the second try. The vault also survived a sudden emulator shutdown.
+- After removing and resetting the phone lock, the fingerprint route stayed closed. Both the lock screen and the fill screen explained why and led to the master password. A login waiting to be saved was offered again after opening. A new phone key was then made, and filling and saving worked again.
+- Backup, restore, a master password change, Quiet Hours, sounds off and movement off worked. Opening panels no longer rebuilds the town: 0 rebuilds over three panels.
+- SQLCipher 4.22.0 reopened, rejected a wrong key and tampering, and left no plaintext markers.
+
+Not checked: filling websites in a current Chrome, real social and banking apps, and other phone brands. The emulator's Chrome is too old, and the owner's phone has no screen lock. There has been no outside security audit.
+
+Signed ARM64 APK, version code 9, 49,784,235 bytes, with the same v2 signer as 0.6.2. SHA-256 `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc`.
 
 ## Android evaluation 0.6.2 — 2026-12-21
 

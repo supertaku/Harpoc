@@ -1,6 +1,24 @@
 # Harpoc
 
-Harpoc manages a person's service logins through an offline vault and represents each login as a resident in a shared visual community.
+Harpoc manages a person's service logins through an offline vault and represents each login as a character in a small pixel town.
+
+This glossary has two layers. **On screen** are the only words people see. The other sections define the precise terms used in code, specs and decisions. Never show a term from the second layer in the app; `src/copy.ts`, `strings.xml` and `tests/features/wording.test.ts` enforce this.
+
+## On screen
+
+| Word people see | What it means | Never show |
+| --- | --- | --- |
+| **Character** | The little person who looks after one login or note | resident, friend, keeper, avatar |
+| **Place** | Somewhere characters live: Home, the café, the library | space, area, district, scene |
+| **Login** | A username and password for one app or website | credential, record, account entry |
+| **Your logins**, or **Harpoc** | Everything saved | vault |
+| **Icon** and **sticker** | The picture and the small coloured sign on a character | badge, marker |
+| **Call over** | Bring a character to you | summon |
+| **Fingerprint or face** | Android's own check | biometrics |
+| **Fill in this app** | Harpoc types the login for you | link app, autofill target |
+| **Master password** | The one password that opens Harpoc without the phone lock | vault key, passphrase |
+| **Backup** | One locked file with everything in it | export, archive |
+| **Pip** | The owl who speaks for Harpoc | assistant, bot |
 
 ## Language
 
@@ -55,3 +73,16 @@ _Avoid_: database (when referring to the user's protected collection)
 **Vault session**:
 An unlocked period during which authorized app code can access vault data. Locking ends that access and clears secret-bearing in-memory state.
 _Avoid_: login session
+
+**Device envelope**:
+The vault key locked by a hardware-held phone key that needs a fresh fingerprint, face or phone lock check each time.
+
+**Master envelope**:
+The same vault key locked by a key made from the master password. It repairs the **Device envelope** when the phone lock changes.
+
+**Fill target**:
+An app identified by package and signing certificate, or an https website identified by its registrable domain in a verified browser, where a **Credential** may be filled.
+_Avoid_: linked app (a login can have several targets)
+
+**Recently deleted**:
+Logins and notes kept for 30 days after deletion. They are never filled, searched or listed.

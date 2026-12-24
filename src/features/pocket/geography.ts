@@ -1,7 +1,7 @@
 import type { Vector2, Direction } from '../../contracts/world';
 
 // Width, height in viewports and the four chamfers (NW, NE, SE, SW) as fractions.
-// Each cut stays outside the four district entrances.
+// Each cut stays outside the four district entrances. Rooms are smaller, to feel cosy.
 export const footprints = [
   [3, 3, 0.15, 0.15, 0.12, 0.12],
   [3, 3, 0.04, 0.04, 0.04, 0.04],
@@ -11,15 +11,15 @@ export const footprints = [
   [3, 3, 0.32, 0.18, 0.08, 0.24],
   [3, 3, 0.12, 0.26, 0.12, 0.26],
   [3, 3, 0.31, 0.21, 0.26, 0.09],
-  [3, 3, 0, 0, 0, 0],
-  [3, 3, 0.01, 0.01, 0.01, 0.01],
+  [2, 2, 0, 0, 0, 0],
+  [2, 2, 0.01, 0.01, 0.01, 0.01],
   [3, 3, 0.18, 0.31, 0.19, 0.32],
   [3, 3, 0.06, 0.22, 0.22, 0.06],
   [3, 3, 0.22, 0.22, 0.22, 0.22],
-  [3, 3, 0.02, 0.02, 0.02, 0.02],
-  [3, 3, 0.03, 0.03, 0.03, 0.03],
-  [3, 3, 0.05, 0.05, 0.05, 0.05],
-  [3, 3, 0.06, 0.06, 0.06, 0.06],
+  [2, 2, 0.02, 0.02, 0.02, 0.02],
+  [2, 2, 0.03, 0.03, 0.03, 0.03],
+  [2, 2, 0.05, 0.05, 0.05, 0.05],
+  [2, 2, 0.06, 0.06, 0.06, 0.06],
 ] as const;
 
 export const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x));

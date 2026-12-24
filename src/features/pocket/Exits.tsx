@@ -3,14 +3,16 @@ import { Animated, Easing, Modal, Text, View, StyleSheet, useWindowDimensions } 
 import { TownIcon } from '../../ui/TownIcon';
 import type { Friend } from './model';
 import { Sprite } from './Art';
-import { Button, Still, ui, cream, ink, mint } from './kit';
+import { Button, Still, Wide, ui, cream, ink, mint, rose } from './kit';
+import { play } from './audio';
 import { GamePress as Pressable } from './Sakuga';
 import type { Vector2 } from '../../contracts/world';
 
-const danger = '#FFB7AD';
+const danger = rose;
 
 function exitBounds(width: number, height: number) {
-  return { left: width - 100, top: height * 0.56 - 42, width: 88, height: 84 };
+  // Low in the middle, clear of the edges that carry a character to the next place.
+  return { left: width / 2 - 74, top: height - 300, width: 148, height: 96 };
 }
 
 export function isExitDrop(point: Vector2, width: number, height: number) {
@@ -26,9 +28,8 @@ export function ExitDropZone() {
       position: 'absolute', ...exitBounds(width, height), borderRadius: 18,
       backgroundColor: danger, borderColor: '#A3423C', borderWidth: 2, borderStyle: 'dashed',
     }]}>
-      <TownIcon name="outside" size={28} color={ink} />
-      <Text style={[ui.name, { fontSize: 14 }]}>Exit</Text>
-      <Text style={[ui.sub, { fontSize: 11 }]}>Drop to delete</Text>
+      <TownIcon name="bin" size={30} color={ink} />
+      <Text style={[ui.name, { fontSize: 15 }]}>Drop to delete</Text>
     </View>
   );
 }
@@ -41,7 +42,7 @@ export function ExitPicker({ friends, room, confirm }: {
   const [selected, choose] = useState<number[]>([]);
   return (
     <>
-      <Text style={ui.sub}>Choose who should leave {room}. Exiting deletes each selected character and their saved login or note, if any.</Text>
+      <Text style={ui.sub}>Choose who should leave {room}. Logins and notes wait in Recently deleted for 30 days.</Text>
       {friends.map((friend) => {
         const checked = selected.includes(friend.id);
         return (
@@ -56,7 +57,7 @@ export function ExitPicker({ friends, room, confirm }: {
             <Sprite friend={friend} size={52} />
             <View style={ui.fill}>
               <Text style={ui.name}>{friend.name}</Text>
-              <Text style={ui.sub}>{friend.empty ? 'Empty character' : friend.note ? 'Private note' : friend.identity}</Text>
+              <Text style={ui.sub}>{friend.empty ? 'Nothing saved' : friend.note ? 'Private note' : friend.identity}</Text>
             </View>
             <View style={[ui.center, { width: 27, height: 27, borderRadius: 6, borderWidth: 2, borderColor: ink,
               backgroundColor: checked ? mint : '#FFF' }]}>
@@ -65,12 +66,10 @@ export function ExitPicker({ friends, room, confirm }: {
           </Pressable>
         );
       })}
-      <Button label="Exit selected" disabled={!selected.length} tint={danger} onPress={() => confirm(selected)}>
-        <Text style={ui.name}>Exit selected ({selected.length})</Text>
-      </Button>
-      <Button label="Exit all" disabled={!friends.length} tint={danger} onPress={() => confirm(friends.map((f) => f.id))}>
-        <Text style={ui.name}>Exit all ({friends.length})</Text>
-      </Button>
+      <Wide icon="bin" tint={danger} disabled={!selected.length} onPress={() => confirm(selected)}
+        label={selected.length ? `Delete ${selected.length}` : 'Delete'} />
+      <Wide plain disabled={!friends.length} label={`Delete everyone here (${friends.length})`}
+        onPress={() => confirm(friends.map((f) => f.id))} />
     </>
   );
 }
@@ -82,31 +81,25 @@ export function ExitWarning({ friends, room, all, cancel, confirm }: {
   cancel: () => void;
   confirm: () => void;
 }) {
-  const assigned = friends.filter((f) => !f.empty).length;
-  const label = friends.length === 1 ? '1 character' : `${friends.length} characters`;
+  const kept = friends.filter((f) => !f.empty).length;
+  const one = friends.length === 1 ? friends[0]! : undefined;
   return (
     <Modal transparent visible animationType="fade" onRequestClose={cancel}>
       <View style={[ui.center, { flex: 1, backgroundColor: '#3827359A', padding: 22 }]}>
         <View accessibilityViewIsModal style={[ui.panel, { width: '100%', maxWidth: 450, backgroundColor: '#FFF5E4' }]}>
-          <View style={[ui.center, { width: 59, height: 59, backgroundColor: danger, alignSelf: 'center', borderRadius: 30, borderColor: ink, borderWidth: 2 }]}>
-            <TownIcon name="outside" size={32} color={ink} />
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            {friends.slice(0, 4).map((friend) => <Sprite key={friend.id} friend={friend} size={72} />)}
           </View>
-          <Text accessibilityRole="header" style={[ui.title, { textAlign: 'center' }]}>{all ? 'Exit all?' : 'Say goodbye?'}</Text>
-          <Text style={[ui.name, { textAlign: 'center' }]}>
-            {friends.length === 1 ? `Send ${friends[0]!.name} out of ${room}?` : `Send ${label} out of ${room}?`}
+          <Text accessibilityRole="header" style={[ui.title, { textAlign: 'center' }]}>
+            {one ? `Delete ${one.name}?` : all ? `Delete everyone in ${room}?` : `Delete these ${friends.length}?`}
           </Text>
-          <View style={{ backgroundColor: '#FFDAD0', borderRadius: 12, padding: 14, gap: 5 }}>
-            <Text style={[ui.name, { color: '#8E342D' }]}>Permanent deletion</Text>
-            <Text style={ui.sub}>
-              {assigned ? `This deletes ${assigned} saved ${assigned === 1 ? 'login or note' : 'logins or notes'} along with the characters.` : 'These empty characters will be permanently removed.'}
-              {' This cannot be undone.'}
-            </Text>
-            <Text style={ui.sub}>Only characters in {room} will leave.</Text>
-          </View>
-          <Button label="Cancel exit" tint={mint} onPress={cancel}><Text style={ui.name}>Keep them here</Text></Button>
-          <Button label={`Permanently delete ${label}`} tint={danger} onPress={confirm}>
-            <Text style={ui.name}>{all ? 'Delete all and exit' : 'Delete and exit'}</Text>
-          </Button>
+          <Text style={[ui.name, { textAlign: 'center' }]}>
+            {kept
+              ? `${kept === 1 ? 'The login or note waits' : `${kept} logins and notes wait`} in Recently deleted for 30 days, so you can change your mind.`
+              : 'Nothing is saved with them, so they simply wave goodbye.'}
+          </Text>
+          <Wide label="Keep" tint={mint} onPress={cancel} />
+          <Wide label="Delete" icon="bin" tint={danger} onPress={() => { play('delete'); confirm(); }} />
         </View>
       </View>
     </Modal>
@@ -171,13 +164,13 @@ export function DepartureLine({ friends, finish, cancel }: {
           <View style={[ui.center, { position: 'absolute', right: 0, bottom: 15, width: 55, height: 83, borderTopLeftRadius: 27,
             borderTopRightRadius: 27, borderWidth: 4, borderColor: '#765342', backgroundColor: '#503936' }]}>
             <TownIcon name="outside" color={cream} size={28} />
-            <Text style={[ui.sub, { color: cream }]}>EXIT</Text>
+            <Text style={[ui.sub, { color: cream }]}>BYE!</Text>
           </View>
         </View>
         <Text style={[ui.sub, { textAlign: 'center' }]} accessibilityLiveRegion="polite">
-          {Math.min(start, friends.length)} of {friends.length} through the exit
+          {friends.length === 1 ? 'Bye for now!' : `${Math.min(start, friends.length)} of ${friends.length} waved goodbye`}
         </Text>
-        <Button label="Cancel departure" onPress={cancel}><Text style={ui.name}>Cancel</Text></Button>
+        <Wide label="Wait, come back!" onPress={cancel} />
       </View>
     </View>
   );

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { Canvas, Circle, Path } from '@shopify/react-native-skia';
+import { Circle, Path } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import type { Direction, Vector2 } from '../../contracts/world';
 import { Still, ui, cream, ink } from './kit';
 import { edgeIntent, holdMs } from './camera';

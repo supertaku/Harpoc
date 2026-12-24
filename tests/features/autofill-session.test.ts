@@ -1,235 +1,239 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { DemoSession } from '../../src/features/demo/session';
-import type { AutofillBridge } from '../../src/features/demo/autofill';
+import { DemoSession, keepDeletedMs } from '../../src/features/demo/session';
+import type { SaveResult, VaultBridge } from '../../src/features/demo/autofill';
 
 const app = { packageName: 'example.test.app', label: 'Example', signers: 'certificate' };
+const friend = { id: 0, name: 'Social', identity: 'example-user', badge: '📱', space: 0, sprite: 0 };
 
-function bridge() {
-  return {
-    beginAutofillSession: jest.fn(() => 'unlocked'),
-    endAutofillSession: jest.fn<AutofillBridge['endAutofillSession']>(),
-    setAutofillBackground: jest.fn<AutofillBridge['setAutofillBackground']>(),
+// Behaves like the phone's storage: one document, refused when it isn't the next revision.
+function phone(stored = '{}') {
+  const state = { stored, changed: false, active: true };
+  const bridge = {
+    vaultActive: jest.fn(() => state.active),
+    saveVault: jest.fn((_token: string, payload: string): SaveResult => {
+      const current = JSON.parse(state.stored).revision ?? 0;
+      if (JSON.parse(payload).revision !== current + 1) {
+        state.changed = true;
+        return 'stale';
+      }
+      state.stored = payload;
+      return 'saved';
+    }),
+    vaultChanged: jest.fn(() => state.changed),
+    reloadVault: jest.fn((_token: string): string | null => {
+      state.changed = false;
+      return state.stored;
+    }),
+    closeVault: jest.fn<(token: string) => void>(),
     listAutofillApps: jest.fn(() => [app]),
-    bindAutofillLogin: jest.fn<AutofillBridge['bindAutofillLogin']>(() => true),
-    unbindAutofillLogin: jest.fn<AutofillBridge['unbindAutofillLogin']>(),
-    openAutofillSettings: jest.fn(() => true),
-  };
+    readSite: jest.fn((address: string) => (address.includes('.') ? address.replace(/^https:\/\/(www\.)?/, '') : null)),
+  } satisfies VaultBridge;
+  return { bridge, state, doc: () => JSON.parse(state.stored) };
+}
+const open = (bridge: VaultBridge, payload = '{}') => DemoSession.fromVault('token', payload, bridge);
+
+// A sign-in screen writes straight to storage while the town is open.
+function outside(state: { stored: string; changed: boolean }, change: (doc: any) => void) {
+  const doc = JSON.parse(state.stored);
+  change(doc);
+  doc.revision += 1;
+  state.stored = JSON.stringify(doc);
+  state.changed = true;
 }
 
-describe('session autofill binding', () => {
-  it('exports only the explicitly bound login during an active session', () => {
-    const native = bridge();
-    const session = new DemoSession([0, 1], native);
-    expect(session.bindAutofill(0, 'Resident', 'piko@example.com', app)).toBe(false);
-    expect(native.bindAutofillLogin).not.toHaveBeenCalled();
-    session.activateAutofill();
-    expect(native.bindAutofillLogin).not.toHaveBeenCalled();
-    expect(session.autofillApps()).toEqual([app]);
-    expect(session.bindAutofill(0, 'Resident', 'piko@example.com', app)).toBe(true);
-    expect(native.bindAutofillLogin).toHaveBeenCalledTimes(1);
-    expect(native.bindAutofillLogin).toHaveBeenCalledWith(
-      'unlocked',
-      0,
-      app.packageName,
-      app.signers,
-      'Resident',
-      'piko@example.com',
-      'Sample-1-Mango!',
-      '',
-    );
-    expect(session.autofillBinding(0)).toEqual(app);
-    expect(session.autofillBinding(1)).toBeUndefined();
-  });
-
-  it('excludes notes, question-protected records and failed app bindings', () => {
-    const native = bridge();
-    const session = new DemoSession([0], native);
-    session.activateAutofill();
-    session.addNote(1, 'Private note');
-    session.add(2, { password: 'Secret', question: 'Fruit?', answer: 'Mango' });
-    expect(session.bindAutofill(1, 'Note', 'piko@example.com', app)).toBe(false);
-    expect(session.bindAutofill(2, 'Guarded', 'piko@example.com', app)).toBe(false);
-    expect(session.bindAutofill(3, 'Missing', 'piko@example.com', app)).toBe(false);
-    expect(native.bindAutofillLogin).not.toHaveBeenCalled();
-    native.bindAutofillLogin.mockReturnValueOnce(false);
-    expect(session.bindAutofill(0, 'Resident', 'piko@example.com', app)).toBe(false);
-    expect(session.autofillBinding(0)).toBeUndefined();
-  });
-
-  it('removes bindings on unlink and ends the native session on lock', () => {
-    const native = bridge();
-    const session = new DemoSession([0, 1], native);
-    session.activateAutofill();
-    session.bindAutofill(0, 'Resident', 'piko@example.com', app);
-    session.bindAutofill(1, 'Other', 'piko@example.com', app);
-    session.unbindAutofill(0);
-    expect(native.unbindAutofillLogin).toHaveBeenCalledWith('unlocked', 0);
-    expect(session.autofillBinding(0)).toBeUndefined();
-    session.setAutofillBackground(true);
-    session.setAutofillBackground(false);
-    expect(native.setAutofillBackground.mock.calls).toEqual([
-      ['unlocked', true],
-      ['unlocked', false],
-    ]);
+describe('where a login fills in', () => {
+  it('is only available for saved logins, with several apps and websites each', () => {
+    const { bridge, state } = phone();
+    const visit = new DemoSession([0]);
+    expect(visit.fillAvailable).toBe(false);
+    expect(visit.addApp(0, app)).toBe(false);
+    const session = open(bridge);
+    expect(session.add(0, { password: 'fixture' }, friend)).toBe(true);
+    expect(session.addApp(0, app, 'image')).toBe(true);
+    expect(session.addSite(0, 'https://www.example.com')).toBe('example.com');
+    expect(session.addSite(0, 'example.com')).toBe('example.com');
+    expect(session.addSite(0, 'not a site')).toBeUndefined();
+    expect(session.fillsIn(0)).toEqual({ portrait: 'image', apps: [app], sites: ['example.com'] });
     session.clear();
-    expect(native.endAutofillSession).toHaveBeenCalledWith('unlocked');
-    expect(session.autofillBinding(1)).toBeUndefined();
-    expect(session.bindAutofill(1, 'Other', 'piko@example.com', app)).toBe(false);
-    expect(session.autofillAvailable).toBe(false);
-    expect(session.add(1, { password: 'Late entry' })).toBe(false);
-    session.activateAutofill();
-    expect(native.beginAutofillSession).toHaveBeenCalledTimes(1);
+    const again = open(bridge, state.stored);
+    expect(again.fillsIn(0)).toEqual({ portrait: 'image', apps: [app], sites: ['example.com'] });
+    expect(again.removeApp(0, app.packageName)).toBe(true);
+    expect(again.removeSite(0, 'example.com')).toBe(true);
+    expect(again.fillsIn(0)).toEqual({ portrait: 'image', apps: [], sites: [] });
+  });
+
+  it('refuses notes, questions, missing logins and an app with another certificate', () => {
+    const { bridge } = phone();
+    const session = open(bridge);
+    session.add(0, { password: 'fixture', question: 'Fruit?', answer: 'Mango' }, friend);
+    session.addNote(1, 'A note', undefined, undefined, { ...friend, id: 1, note: true });
+    session.add(2, { password: 'fixture' }, { ...friend, id: 2 });
+    expect(session.addApp(0, app)).toBe(false);
+    expect(session.addApp(1, app)).toBe(false);
+    expect(session.addApp(9, app)).toBe(false);
+    expect(session.addApp(2, { ...app, signers: 'someone else' })).toBe(false);
+    expect(session.setPortraits(new Map([[0, 'a'], [1, 'b'], [2, 'c']]))).toBe(true);
+    expect([0, 1, 2].map((id) => session.fillsIn(id)?.portrait)).toEqual([undefined, undefined, 'c']);
+    const saves = bridge.saveVault.mock.calls.length;
+    expect(session.setPortraits(new Map([[2, 'c']]))).toBe(true);
+    expect(bridge.saveVault).toHaveBeenCalledTimes(saves);
+  });
+
+  it('drops the places to fill when a question is added, and asks for the answer to remove it', () => {
+    const { bridge } = phone();
+    const session = open(bridge);
+    session.add(0, { password: 'fixture' }, friend);
+    session.addApp(0, app);
+    expect(session.addQuestion(0, 'Fruit?', 'Mango')).toBe(true);
+    expect(session.fillsIn(0)).toBeUndefined();
+    expect(session.removeQuestion(0, 'Pear')).toBe('wrong');
+    expect(session.removeQuestion(0, 'Mango')).toBe('removed');
+    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'fixture' });
   });
 });
 
-describe('protected vault session', () => {
-  function vaultBridge() {
-    return {
-      ...bridge(),
-      vaultActive: jest.fn(() => true),
-      saveVault: jest.fn<(token: string, payload: string) => boolean>(() => true),
-      closeVault: jest.fn<(token: string) => void>(),
-    };
-  }
-
-  const friend = {
-    id: 0, name: 'Social', identity: 'example-user', badge: '📱', space: 0, sprite: 0,
-  };
-
-  it('opens one Home with empty characters, persists a login assignment and binding, and restores them after lock', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('vault-token', '{}', native);
+describe('protected logins', () => {
+  it('starts with one Home and three free characters, and restores everything after locking', () => {
+    const { bridge, state, doc } = phone();
+    const session = open(bridge);
     expect(session.persistent).toBe(true);
     expect(session.rooms).toEqual([{ name: 'Home', theme: 14 }]);
     expect(session.friends).toHaveLength(3);
     expect(session.friends.every((person) => person.empty)).toBe(true);
     const others = session.friends.slice(1);
     expect(session.reveal(0)).toEqual({ status: 'unavailable' });
-    session.activateAutofill();
-    expect(native.beginAutofillSession).not.toHaveBeenCalled();
     expect(session.add(0, { password: 'test password' }, friend)).toBe(true);
-    expect(session.bindAutofill(0, friend.name, friend.identity, app, 'image')).toBe(true);
-    expect(native.bindAutofillLogin).not.toHaveBeenCalled();
-    expect(session.changePassword(0, 'replacement')).toBe(true);
-    const [, payload] = native.saveVault.mock.calls.at(-1)!;
-    const document = JSON.parse(payload);
-    expect(document.friends).toEqual([friend, ...others]);
-    expect(document.records[0][1].value).toBe('replacement');
-    expect(document.bindings).toEqual([[0, { ...app, portrait: 'image' }]]);
+    expect(session.edit(0, { name: ' Social two ', identity: 'new-user', password: 'replacement' })).toBe(true);
+    expect(session.edit(0, { name: ' ' })).toBe(false);
+    expect(doc().friends[0]).toMatchObject({ name: 'Social two', identity: 'new-user' });
     session.clear();
-    expect(native.closeVault).toHaveBeenCalledWith('vault-token');
+    expect(bridge.closeVault).toHaveBeenCalledWith('token');
     expect(session.friends).toEqual([]);
     expect(session.reveal(0)).toEqual({ status: 'unavailable' });
-    const restored = DemoSession.fromVault('new-token', payload, native);
-    expect(restored.friends).toEqual([friend, ...others]);
+    expect(session.add(1, { password: 'Late entry' })).toBe(false);
+    const restored = open(bridge, state.stored);
+    expect(restored.friends.slice(1)).toEqual(others);
     expect(restored.reveal(0)).toEqual({ status: 'visible', value: 'replacement' });
-    expect(restored.autofillBinding(0)).toEqual({ ...app, portrait: 'image' });
-    expect(restored.deleteResident(0)).toBe(true);
-    const [, deletedPayload] = native.saveVault.mock.calls.at(-1)!;
-    const reopened = DemoSession.fromVault('later-token', deletedPayload, native);
-    expect(reopened.friends).toEqual(others);
-    expect(reopened.nextResidentId).toBe(3);
-    expect(reopened.autofillBinding(0)).toBeUndefined();
+  });
+
+  it('keeps deleted logins for 30 days, then lets them go for good', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    session.add(0, { password: 'fixture' }, friend);
+    session.addApp(0, app);
+    expect(session.deleteResidents([0, 1])).toBe(true);
+    expect(session.friends.map(({ id }) => id)).toEqual([2]);
+    expect(session.deleted.map(({ id }) => id)).toEqual([0]);
+    expect(session.edit(0, { name: 'Hidden' })).toBe(false);
+    expect(session.addApp(0, app)).toBe(false);
+    expect(session.restore([1])).toBe(false);
+    expect(session.restore([0])).toBe(true);
+    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'fixture' });
+    expect(session.fillsIn(0)?.apps).toEqual([app]);
+    expect(session.deleteResidents([0], Date.now() - keepDeletedMs - 1000)).toBe(true);
+    const later = open(bridge, state.stored);
+    expect(later.deleted).toEqual([]);
+    expect(JSON.parse(state.stored).records).toEqual([]);
+    expect(later.nextResidentId).toBe(3);
+  });
+
+  it('never overwrites something a sign-in screen saved first', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    session.add(0, { password: 'old' }, friend);
+    outside(state, (doc) => { doc.records[0][1].value = 'changed elsewhere'; });
+    expect(session.addSite(0, 'example.com')).toBe('example.com');
+    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'changed elsewhere' });
+    // Even when the notice arrives late, the save is refused and the newer copy is loaded.
+    outside(state, (doc) => { doc.friends[0].name = 'Renamed elsewhere'; });
+    state.changed = false;
+    expect(session.edit(0, { password: 'mine' })).toBe(false);
+    expect(session.friends[0]?.name).toBe('Renamed elsewhere');
+    expect(session.edit(0, { password: 'mine' })).toBe(true);
+    expect(JSON.parse(state.stored)).toMatchObject({ friends: [{ name: 'Renamed elsewhere' }, {}, {}] });
+  });
+
+  it('locks instead of showing old logins when the newer copy can’t be read', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    session.add(0, { password: 'old' }, friend);
+    state.changed = true;
+    bridge.reloadVault.mockReturnValueOnce(null);
+    expect(session.refresh()).toBe(false);
+    expect(session.active).toBe(false);
   });
 
   it('restores a login if its cosmetic seed is missing, while still rejecting a malformed account', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('init', '{}', native);
-    expect(session.add(0, { password: 'fixture-only' }, friend)).toBe(true);
-    const doc = JSON.parse(native.saveVault.mock.calls.at(-1)![1]);
-    delete doc.friends[0].sprite;
-    doc.friends[1].sprite = 4294967295;
-    const reopened = DemoSession.fromVault('reopen', JSON.stringify(doc), native);
+    const { bridge, doc } = phone();
+    open(bridge).add(0, { password: 'fixture-only' }, friend);
+    const saved = doc();
+    delete saved.friends[0].sprite;
+    saved.friends[1].sprite = 4294967295;
+    const reopened = open(bridge, JSON.stringify(saved));
     expect(reopened.reveal(0)).toEqual({ status: 'visible', value: 'fixture-only' });
     expect(reopened.friends.map((item) => item.sprite).slice(0, 2)).toEqual([10000, 10001]);
-    doc.friends[0].id = -1;
-    expect(() => DemoSession.fromVault('invalid', JSON.stringify(doc), native)).toThrow();
+    saved.friends[0].id = -1;
+    expect(() => open(bridge, JSON.stringify(saved))).toThrow();
   });
 
-  it('rolls back failed saves and rejects binding to a changed app signer', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('vault-token', '{}', native);
+  it('changes nothing when a save fails, and locks if a wrong answer can’t be counted', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
     const initial = session.friends;
-    native.saveVault.mockReturnValueOnce(false);
+    bridge.saveVault.mockReturnValueOnce('failed');
     expect(session.add(0, { password: 'test password' }, friend)).toBe(false);
     expect(session.friends).toEqual(initial);
-    expect(session.nextResidentId).toBe(3);
-    expect(session.add(0, { password: 'test password' }, friend)).toBe(true);
-    expect(session.bindAutofill(0, friend.name, friend.identity, { ...app, signers: 'wrong' })).toBe(false);
-    native.saveVault.mockReturnValueOnce(false);
-    expect(session.changePassword(0, 'rejected')).toBe(false);
-    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'test password' });
-    native.vaultActive.mockReturnValue(false);
-    expect(session.reveal(0)).toEqual({ status: 'unavailable' });
-    expect(session.deleteResident(0)).toBe(false);
-  });
-
-  it('fails closed when a question attempt cannot be saved', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('vault-token', '{}', native);
     expect(session.add(0, { password: 'test password', question: 'Q?', answer: 'A' }, friend)).toBe(true);
-    native.saveVault.mockReturnValueOnce(false);
+    bridge.saveVault.mockReturnValueOnce('failed');
+    expect(session.changePassword(0, 'rejected')).toBe(false);
+    expect(session.reveal(0, 'A')).toEqual({ status: 'visible', value: 'test password' });
+    bridge.saveVault.mockReturnValueOnce('failed');
     expect(session.reveal(0, 'wrong')).toEqual({ status: 'error' });
     expect(session.active).toBe(false);
-    expect(session.reveal(0, 'A')).toEqual({ status: 'unavailable' });
+    const second = open(bridge, state.stored);
+    state.active = false;
+    expect(second.reveal(0, 'A')).toEqual({ status: 'unavailable' });
+    expect(second.deleteResident(0)).toBe(false);
   });
 
-  it('persists blank populations, deletes a selected group atomically, and leaves other rooms intact', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('vault-token', '{}', native);
+  it('adds free characters and deletes a chosen group in one save', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
     expect(session.createRoom({ name: 'Office', theme: 13 })).toBe(true);
     expect(session.addEmptyResidents(1, 0)).toBe(false);
     expect(session.addEmptyResidents(1, 101)).toBe(false);
     expect(session.addEmptyResidents(1, 4)).toBe(true);
     expect(session.friends.filter((person) => person.space === 1)).toHaveLength(7);
-    expect(session.add(0, { password: 'test password' }, friend)).toBe(true);
-    expect(session.bindAutofill(0, friend.name, friend.identity, app)).toBe(true);
-    expect(session.addNote(1, 'test note', undefined, undefined, {
-      id: 1, name: 'Private note', identity: 'Private note', badge: '✉', note: true, space: 0, sprite: 1,
-    })).toBe(true);
+    session.add(0, { password: 'test password' }, friend);
     const initial = session.friends;
     expect(session.deleteResidents([0, 200])).toBe(false);
-    native.saveVault.mockReturnValueOnce(false);
+    bridge.saveVault.mockReturnValueOnce('failed');
     expect(session.deleteResidents([0, 1, 2])).toBe(false);
     expect(session.friends).toEqual(initial);
-    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'test password' });
-    expect(session.reveal(1)).toEqual({ status: 'visible', value: 'test note' });
-    const saves = native.saveVault.mock.calls.length;
+    const saves = bridge.saveVault.mock.calls.length;
     expect(session.deleteResidents([0, 1, 2])).toBe(true);
-    expect(native.saveVault).toHaveBeenCalledTimes(saves + 1);
-    const [, payload] = native.saveVault.mock.calls.at(-1)!;
-    const reopened = DemoSession.fromVault('new-token', payload, native);
-    expect(reopened.friends).toEqual(initial.filter((person) => person.space === 1));
-    expect(reopened.reveal(0)).toEqual({ status: 'unavailable' });
-    expect(reopened.reveal(1)).toEqual({ status: 'unavailable' });
-    expect(reopened.autofillBinding(0)).toBeUndefined();
+    expect(bridge.saveVault).toHaveBeenCalledTimes(saves + 1);
+    expect(open(bridge, state.stored).friends).toEqual(initial.filter((person) => person.space === 1));
   });
 
-  it('renames and deletes a created room while preserving resident records and remapping later rooms', () => {
-    const native = vaultBridge();
-    const session = DemoSession.fromVault('vault-token', '{}', native);
-    expect(session.createRoom({ name: 'Office', theme: 13 })).toBe(true);
-    expect(session.createRoom({ name: 'Library', theme: 8 })).toBe(true);
+  it('renames and deletes a place while keeping everyone, and remaps later places', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    session.createRoom({ name: 'Office', theme: 13 });
+    session.createRoom({ name: 'Library', theme: 8 });
     expect(session.renameRoom(0, 'My Home')).toBe(true);
-    expect(session.renameRoom(1, 'Studio')).toBe(true);
     expect(session.renameRoom(1, 'my home')).toBe(false);
-    const person = { ...friend, id: 3, space: 1, originRoom: 1, originSprite: 99 };
-    expect(session.add(3, { password: 'preserve me' }, person)).toBe(true);
-    expect(session.bindAutofill(3, person.name, person.identity, app)).toBe(true);
+    expect(session.add(3, { password: 'keep me' }, { ...friend, id: 3, space: 1, originRoom: 1, originSprite: 99 })).toBe(true);
+    expect(session.addApp(3, app)).toBe(true);
     expect(session.replaceFriend({ ...session.friends.find((f) => f.id === 6)!, originRoom: 2 })).toBe(true);
     expect(session.deleteRoom(0)).toBe(false);
-    native.saveVault.mockReturnValueOnce(false);
-    expect(session.deleteRoom(1)).toBe(false);
-    expect(session.rooms).toHaveLength(3);
     expect(session.deleteRoom(1)).toBe(true);
-    const [, payload] = native.saveVault.mock.calls.at(-1)!;
-    const reopened = DemoSession.fromVault('new-token', payload, native);
+    const reopened = open(bridge, state.stored);
     expect(reopened.rooms).toEqual([{ name: 'My Home', theme: 14 }, { name: 'Library', theme: 8 }]);
     expect(reopened.friends.find((f) => f.id === 3)).toMatchObject({ id: 3, space: 0 });
     expect(reopened.friends.find((f) => f.id === 3)?.originRoom).toBeUndefined();
-    expect(reopened.friends.find((f) => f.id === 6)).toMatchObject({ id: 6, space: 1, originRoom: 1 });
-    expect(reopened.reveal(3)).toEqual({ status: 'visible', value: 'preserve me' });
-    expect(reopened.autofillBinding(3)).toEqual({ ...app, portrait: '' });
-    expect(reopened.createRoom({ name: 'Office again', theme: 13 })).toBe(true);
+    expect(reopened.friends.find((f) => f.id === 6)).toMatchObject({ space: 1, originRoom: 1 });
+    expect(reopened.reveal(3)).toEqual({ status: 'visible', value: 'keep me' });
+    expect(reopened.fillsIn(3)?.apps).toEqual([app]);
   });
 });

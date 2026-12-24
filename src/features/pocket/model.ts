@@ -71,6 +71,11 @@ export const markers = [
   { label: 'Club', symbol: '♣', tint: '#94E7CA' },
   { label: 'Triangle', symbol: '▲', tint: '#D2BCFF' },
 ] as const;
+// Looks are drawn from a character's number plus the art list. Numbers from here up use the
+// bigger wardrobe; earlier characters keep the exact face and clothes they always had.
+export const wardrobe = 2_000_000;
+export const newLook = () => wardrobe + Math.floor(Math.random() * 1_000_000);
+
 export type Friend = {
   id: number;
   name: string;
@@ -87,6 +92,8 @@ export type Friend = {
   empty?: boolean;
   originRoom?: number;
   originSprite?: number;
+  // Waiting in Recently deleted since this time.
+  deletedAt?: number;
 };
 
 const personal = 'piko@example.com';

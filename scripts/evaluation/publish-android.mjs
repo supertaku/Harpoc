@@ -1,4 +1,5 @@
-// Run from the Harpoc repository root. Only the assembled evaluation APK is uploaded.
+// Run from the Harpoc repository root. Uploads the assembled evaluation APK and, when
+// HARPOC_VIDEO names an MP4, the promo video. Nothing else leaves this computer.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -21,6 +22,10 @@ const prefix = 'https://api.github.com/repos/' + repo;
 const uploads = 'https://uploads.github.com/repos/' + repo;
 const apkDir = 'android/app/build/outputs/apk/release/';
 const name = 'Harpoc-' + tag + '-arm64.apk';
+const videoName = 'Harpoc-video.mp4';
+const video = process.env.HARPOC_VIDEO ? readFileSync(process.env.HARPOC_VIDEO) : undefined;
+if (video) assert.equal(video.toString('latin1', 4, 8), 'ftyp', 'HARPOC_VIDEO must be an MP4');
+const sha256 = (data) => 'sha256:' + createHash('sha256').update(data).digest('hex');
 function checkBuild() {
   const info = JSON.parse(readFileSync(apkDir + 'output-metadata.json', 'utf8'));
   assert.equal(info.applicationId, 'com.harpoc.app.uievaluation', 'Rebuild without the lock test suffix');
@@ -29,7 +34,7 @@ function checkBuild() {
   assert.equal(info.elements[0].versionName, version);
   assert.equal(info.elements[0].outputFile, 'app-release.apk');
   const apk = readFileSync(apkDir + 'app-release.apk');
-  const digest = 'sha256:' + createHash('sha256').update(apk).digest('hex');
+  const digest = sha256(apk);
   console.log(name, sha, apk.length, digest);
   return { apk, digest };
 }
@@ -57,7 +62,7 @@ function authorization() {
 }
 const token = authorization();
 assert(token, 'Sign in to GitHub with a credential helper or provide GH_TOKEN.');
-async function request(path, method = 'GET', data) {
+async function request(path, method = 'GET', data, type = 'application/vnd.android.package-archive') {
   const binary = Buffer.isBuffer(data);
   const response = await fetch((binary ? uploads : prefix) + path, {
     method,
@@ -66,7 +71,7 @@ async function request(path, method = 'GET', data) {
       Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
       'User-Agent': 'Harpoc-evaluation-release',
-      'Content-Type': binary ? 'application/vnd.android.package-archive' : 'application/json',
+      'Content-Type': binary ? type : 'application/json',
     },
     body: binary ? data : JSON.stringify(data),
     signal: AbortSignal.timeout(240000),
@@ -111,26 +116,31 @@ if (found)
     'Refusing to change an existing release or another commit',
   );
 else assert.equal(git('ls-remote', 'origin', 'refs/tags/' + tag), '', 'Tag already exists');
+const files = 'https://github.com/' + repo + '/releases/download/' + tag + '/';
 const draft =
   found ??
   (await request('/releases', 'POST', {
     tag_name: tag,
     target_commitish: sha,
-    name: 'Download Harpoc APK · v' + version + ' · Android evaluation',
+    name: 'Harpoc for Android · v' + version,
     draft: true,
     prerelease: true,
     body: [
-      '[Download Harpoc for Android 7+ (ARM64 APK)](https://github.com/' +
-        repo +
-        '/releases/download/' +
-        tag +
-        '/' +
-        name +
-        ')',
-      'Harpoc now opens with a close-up of Inspector Pip, the owl on the new Android app icon. Start with Home and three unassigned residents. Create, rename and remove spaces from 17 templates. Deleting a created space moves its residents home. Exiting a character permanently deletes its saved login or note.',
-      'On Android 12+, the master password dialog checks each requirement as you type. Use at least 7 characters with uppercase and lowercase letters, a number and a symbol. Tap the eye to check either field. Existing vaults keep their original passwords. Older Android devices have a temporary preview only, passcode `0109`.',
-      'Choose Harpoc in Android password settings, then save a login and link a verified native app. Confirm with a fingerprint or system screen lock and choose the account. Android 14+ also supports Credential Manager. Some apps and sign-in methods are incompatible.',
-      '**Use fictional data for this prerelease.** Evaluation signing, no independent audit and no backup. Uninstalling erases the vault. Pictures are ordinary local files.',
+      '## [⬇ Download Harpoc for Android](' + files + name + ')',
+      ...(video ? ['[▶ Watch the video](' + files + videoName + ')'] : []),
+      'Harpoc is a password manager that feels like a little pixel town. Every login gets its own character, and Pip the owl fills it in for you.',
+      [
+        '**New in this version**',
+        '- Pip fills in logins in apps. The first time, he asks which login to use, then remembers.',
+        '- Harpoc offers to save a login after you sign in, and to update a changed password.',
+        '- Copy usernames and passwords. A copied password clears itself after a minute.',
+        '- Make strong passwords, and edit everything about a login.',
+        '- Make one locked backup file and bring it in again later.',
+        '- My logins is a plain list you can search. Deleted logins wait 30 days.',
+        '- New rooms, livelier characters, a redrawn Pip, sounds and smoother movement. Sounds and movement can be turned off.',
+      ].join('\n'),
+      'New master passwords need 12 or more letters. If you already use Harpoc, your old one still opens it. Install this over the version you have to keep your logins. You need Android 12 or newer; Android 7 to 11 only gets a preview with the code `0109`.',
+      '**Please use made-up logins for now.** This is an early test version, signed with a test key, and nobody outside the project has checked its security. Removing the app removes your logins, so make a backup.',
       '[Compatibility and security notes](https://github.com/' + repo + '/blob/' + tag + '/docs/research/android-passwords.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
@@ -140,19 +150,24 @@ assert(
   draft.draft && draft.prerelease && draft.target_commitish === sha && draft.body.includes(digest.slice(7)),
 );
 assert(
-  draft.assets.length === 0 || (draft.assets.length === 1 && draft.assets[0].name === name),
+  draft.assets.every((a) => a.name === name || (video && a.name === videoName)),
   'Review existing draft assets',
 );
 const asset =
-  draft.assets[0] ??
+  draft.assets.find((a) => a.name === name) ??
   (await request('/releases/' + draft.id + '/assets?name=' + encodeURIComponent(name), 'POST', apk));
 assert(
   asset.state === 'uploaded' && asset.size === apk.length && asset.digest === digest,
   'Draft upload did not verify',
 );
+if (video && !draft.assets.some((a) => a.name === videoName))
+  await request('/releases/' + draft.id + '/assets?name=' + videoName, 'POST', video, 'video/mp4');
 const ready = await request('/releases/' + draft.id);
-assert(ready.draft && ready.assets.length === 1 && ready.assets[0].digest === digest);
+const expected = [[name, digest], ...(video ? [[videoName, sha256(video)]] : [])];
+const verified = (release) => release.assets.length === expected.length &&
+  expected.every(([file, hash]) => release.assets.some((a) => a.name === file && a.digest === hash));
+assert(ready.draft && verified(ready));
 await request('/releases/' + draft.id, 'PATCH', { draft: false, prerelease: true });
 const published = await request('/releases/tags/' + tag);
-assert(!published.draft && published.prerelease && published.assets[0].digest === digest);
-console.log(published.html_url, published.assets[0].browser_download_url);
+assert(!published.draft && published.prerelease && verified(published));
+console.log(published.html_url, files + name);

@@ -18,6 +18,7 @@ import { Flourish } from './Sakuga';
 import { useRoam, type Crowd } from './useRoam';
 import type { WalkingMap } from './routes';
 import { useFloat } from './Motion';
+import { useHeld } from './held';
 
 export function Walker({
   friend,
@@ -209,7 +210,17 @@ export function Walker({
     setDragging(undefined);
     turn('south');
   };
+  const resting = !drag && !chat && !running && !still ? roam.resting : undefined;
   const speaking = drag || !!chat;
+  const facing = running
+    ? (frame % 8 < 4 ? 'east' : 'west')
+    : drag
+      ? (direction === 'east' ? 'west' : direction === 'west' ? 'east' : 'south')
+      : chat && peer
+        ? heading((peer.x - roam.agent.point.x) * width, (peer.y - roam.agent.point.y) * height)
+        : (roam.direction ?? direction);
+  // Under an open panel everyone freezes mid-step.
+  const pose = useHeld({ direction: facing, frame, walking: walk && !still, resting }, paused);
   const separateHead = !!friend.head && friend.head === friend.badge;
   const balloonX = drag ? finger.current.x : camera.current.x + roam.agent.point.x * width * zoom.current;
   const margin = (drag ? 79 : chat?.includes(' ') ? 56 : 24) * zoom.current;
@@ -318,12 +329,14 @@ export function Walker({
           <Speech text={chat} width={114} />
         ) : chat ? (
           <Text style={{ fontSize: 21 }}>{chat}</Text>
+        ) : resting && quiet ? (
+          <Text style={{ fontSize: 19 }}>💤</Text>
         ) : showBadges && !friend.empty && separateHead ? (
           <BadgeMarker marker={friend.marker} />
         ) : showBadges && !friend.empty ? (
           <Badge mark={friend.badge} marker={friend.marker} />
         ) : null}
-        {!chat && !drag && ((showBadges && !friend.empty && !separateHead) || running) && (
+        {!chat && !drag && !(resting && quiet) && ((showBadges && !friend.empty && !separateHead) || running) && (
           <View
             style={{
               width: 8,
@@ -358,23 +371,7 @@ export function Walker({
         <Sprite
           size={size}
           friend={friend}
-          direction={
-            running
-              ? frame % 8 < 4
-                ? 'east'
-                : 'west'
-              : drag
-                ? direction === 'east'
-                  ? 'west'
-                  : direction === 'west'
-                    ? 'east'
-                    : 'south'
-                : chat && peer
-                  ? heading((peer.x - roam.agent.point.x) * width, (peer.y - roam.agent.point.y) * height)
-                  : (roam.direction ?? direction)
-          }
-          frame={frame}
-          walking={walk && !still}
+          {...pose}
         />
       </Animated.View>
     </Animated.View>

@@ -2,6 +2,10 @@
 
 This report preserves issue-scoped Phase 1 evidence and the latest Phase 2 integration verification. Focused counts overlap and are not additive to the full Jest run. Phase 2 verification was run on 2026-12-12; Android exports are JavaScript/Hermes bundles, not APKs or native builds.
 
+## Android evaluation 0.7.0 — 2026-12-24
+
+TypeScript passed. Jest passed 521 tests across 56 suites, with one skipped. The Kotlin checks passed: 57 site rules, 71 shared vault samples, 22 master password rules, 47 sign-in form cases and 15 backup files. Asset validation passed for 126 placeholder, 126 alternate and 641 premium definitions. Device checks and gaps are in [implementation status](IMPLEMENTATION_STATUS.md#android-evaluation-070--2026-12-24).
+
 ## Living town and Style — 2026-12-13
 
 - Built and installed the [standalone Harpoc Evaluation APK](../apks/Harpoc-Living-Town-Evaluation-arm64.apk) using the dense fictional fixture and the isolated evaluation profile. The local file and installed base APK have SHA-256 `7A770ADFD91A0CD2D9804AFE070F0F133BEC197ED6D2D639BA3E7E5A112C7CBB`. The file is 54,179,511 bytes. Android build tools verified package `com.harpoc.app.uievaluation`, ABI `arm64-v8a`, the Android Debug signature and disabled backup. Keep this private evaluation build local.

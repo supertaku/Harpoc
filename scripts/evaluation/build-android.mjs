@@ -214,7 +214,9 @@ function runGradleReleaseBuild() {
     // Keep Ninja from racing while creating CMake object directories in this Windows toolchain.
     gradleArgs.push("--max-workers=1");
     // The authorized evaluation phone is arm64; avoid compiling unused emulator ABIs.
-    gradleArgs.push("-PreactNativeArchitectures=arm64-v8a");
+    // HARPOC_ABI=x86_64 makes a lab build that runs natively on this computer's emulator.
+    const abi = process.env.HARPOC_VAULT_TEST === '1' && process.env.HARPOC_ABI === 'x86_64' ? 'x86_64' : 'arm64-v8a';
+    gradleArgs.push(`-PreactNativeArchitectures=${abi}`);
     // Extract ARM64 libraries at install time. On translated Android images
     // SoLoader otherwise searches the APK under the host ABI and misses React Native.
     gradleArgs.push("-Pexpo.useLegacyPackaging=true");
@@ -226,7 +228,7 @@ function runGradleReleaseBuild() {
   const command = process.platform === "win32" ? process.env.ComSpec || "cmd.exe" : "./gradlew";
   const args =
     process.platform === "win32"
-      ? ["/d", "/c", `gradlew.bat ${gradleArgs.join(" ")}`]
+      ? ["/d", "/c", `.\\gradlew.bat ${gradleArgs.join(" ")}`]
       : gradleArgs;
   try {
     const result = spawnSync(command, args, {
@@ -256,7 +258,7 @@ const {setIconAsync}=await import('@expo/prebuild-config/build/plugins/icons/wit
 const launcher=evaluationConfigOutput.android.adaptiveIcon;
 await setIconAsync(projectRoot,{
   icon:evaluationConfigOutput.icon, foregroundImage:launcher.foregroundImage,
-  backgroundColor:launcher.backgroundColor,isAdaptive:true,
+  backgroundColor:launcher.backgroundColor,monochromeImage:launcher.monochromeImage,isAdaptive:true,
 });
 
 // Override stale prebuild resources only in this isolated release variant.
@@ -294,6 +296,7 @@ writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml')
   `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" tools:node="remove"/>
     <application>
       ${lab ? '<activity android:name="expo.modules.harpocfeedback.VaultCheckActivity" android:exported="true" android:permission="android.permission.DUMP"/>' : ''}
       <activity android:name=".MainActivity">

@@ -19,7 +19,8 @@ class VaultCheckActivity : Activity() {
     val worker = Executors.newSingleThreadExecutor()
     worker.execute {
       val note = try {
-        "SQLCipher " + VaultStore.probe(this) + " • reopen, write, wrong key, plaintext scan and tamper checks passed"
+        "SQLCipher " + VaultStore.probe(this) + " • reopen, write, wrong key, plaintext scan and tamper checks passed" +
+          " • interrupted save recovered (read-only opening would have failed: " + VaultStore.probeInterrupted(this) + ")"
       } catch (t: Throwable) {
         "Storage check failed: " + t.javaClass.simpleName + " " +
           t.stackTrace.take(5).joinToString(" ") { it.methodName + "@" + it.lineNumber }

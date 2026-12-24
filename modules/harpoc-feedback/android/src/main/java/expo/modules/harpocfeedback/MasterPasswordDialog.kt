@@ -21,9 +21,20 @@ import androidx.core.widget.doAfterTextChanged
 // Only opened on Android 12+. The edit buffers and visibility flags stay inside this window.
 internal class MasterPasswordDialog(
   private val activity: Activity,
-  private val setup: Boolean,
+  private val kind: Kind,
+  // The last try was wrong, so say so.
+  private val again: Boolean = false,
   private val done: (CharArray?) -> Unit,
 ) : Dialog(activity) {
+  enum class Kind(val fresh: Boolean, val tag: Int, val title: Int, val text: Int, val button: Int) {
+    SETUP(true, R.string.harpoc_master_setup_tag, R.string.harpoc_master_setup, R.string.harpoc_master_setup_text, R.string.harpoc_master_setup_button),
+    OPEN(false, R.string.harpoc_master_open_tag, R.string.harpoc_master_open, R.string.harpoc_master_open_text, R.string.harpoc_master_open_button),
+    CHANGE(true, R.string.harpoc_master_change_tag, R.string.harpoc_master_change, R.string.harpoc_master_setup_text, R.string.harpoc_master_change_button),
+    BACKUP(false, R.string.harpoc_master_backup_tag, R.string.harpoc_master_backup, R.string.harpoc_master_backup_text, R.string.harpoc_master_backup_button),
+    RESTORE(false, R.string.harpoc_master_restore_tag, R.string.harpoc_master_restore, R.string.harpoc_master_restore_text, R.string.harpoc_master_restore_button),
+  }
+  private val setup = kind.fresh
+  private fun words(id: Int) = context.getString(id)
   private val ink = Color.rgb(64, 44, 54)
   private val muted = Color.rgb(106, 84, 82)
   private val amber = Color.rgb(255, 208, 100)
@@ -42,8 +53,10 @@ internal class MasterPasswordDialog(
     text = copy
     textSize = size.toFloat()
     setTextColor(ink)
-    if (bold) setTypeface(null, Typeface.BOLD)
+    typeface = round
+    if (!bold) setLineSpacing(0f, 1.08f)
   }
+  private val round by lazy { runCatching { context.resources.getFont(R.font.harpoc_round) }.getOrDefault(Typeface.DEFAULT_BOLD) }
 
   private val body = LinearLayout(context).apply {
     orientation = LinearLayout.VERTICAL
@@ -70,6 +83,8 @@ internal class MasterPasswordDialog(
       textSize = 16f
       setPadding(dp(14), dp(10), 0, dp(10))
       minHeight = dp(52)
+      // A password box turns its words into typewriter text unless told otherwise.
+      typeface = round
     }
     private val eye = ImageButton(context).apply {
       background = panel(cream, 12)
@@ -98,7 +113,7 @@ internal class MasterPasswordDialog(
       edit.transformationMethod = if (visible) null else PasswordTransformationMethod.getInstance()
       if (start >= 0 && end >= 0) edit.setSelection(start, end)
       eye.setImageResource(if (visible) R.drawable.harpoc_eye_off else R.drawable.harpoc_eye)
-      eye.contentDescription = (if (visible) "Hide " else "Show ") + name.lowercase()
+      eye.contentDescription = words(if (visible) R.string.harpoc_hide else R.string.harpoc_show)
     }
   }
 
@@ -112,40 +127,37 @@ internal class MasterPasswordDialog(
     super.onCreate(state)
     requestWindowFeature(Window.FEATURE_NO_TITLE)
     window?.apply {
-      addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+      if (!VaultAccess.lab(activity)) addFlags(WindowManager.LayoutParams.FLAG_SECURE)
       setHideOverlayWindows(true)
       setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
       setDimAmount(.58f)
       setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-      val width = activity.windowManager.currentWindowMetrics.bounds.width()
-      setLayout(minOf(dp(410), width - dp(28)), WindowManager.LayoutParams.WRAP_CONTENT)
     }
     val heading = LinearLayout(context).apply {
       gravity = Gravity.CENTER_VERTICAL
       val copy = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        addView(label(if (setup) "NEW VAULT" else "WELCOME BACK", 12, true).apply {
+        addView(label(words(kind.tag).uppercase(), 12, true).apply {
           setTextColor(green)
           letterSpacing = .12f
         })
-        addView(label(if (setup) "Master password" else "Open your vault", 22, true))
+        addView(label(words(kind.title), 22, true))
       }
       addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
-      addView(ImageView(context).apply {
-        setImageResource(R.drawable.harpoc_autofill_pip)
-      }, dp(68), dp(68))
+      addView(PipView(context, android.animation.ValueAnimator.areAnimatorsEnabled() && !java.io.File(context.filesDir, "calm-motion").exists())
+        .apply { play(PipAct.HUM); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, dp(76), dp(76))
     }
     block(heading)
-    block(label(if (setup) "A longer phrase is safer. Keep it handy in case your phone lock changes."
-      else "Enter your master password to unlock Harpoc.", 15), 4)
-    first = PasswordField("Master password", setup)
+    block(label(words(if (again) R.string.harpoc_master_wrong else kind.text), 15).apply {
+      if (again) accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }, 4)
+    first = PasswordField(words(R.string.harpoc_master_field), setup)
     if (setup) {
-      repeat = PasswordField("Confirm password", false)
-      addChecks("${MasterPasswordRules.MIN_LENGTH}+ characters", "Uppercase")
-      addChecks("Lowercase", "Number")
-      addChecks("Symbol (! # ?)", "Match")
+      repeat = PasswordField(words(R.string.harpoc_master_again), false)
+      addChecks(context.getString(R.string.harpoc_master_length, MasterPasswordRules.MIN_LENGTH), words(R.string.harpoc_master_uncommon))
+      addChecks(words(R.string.harpoc_master_match), null)
       checks.last().accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-      block(label("Uninstalling Harpoc erases this local vault.", 13).apply { setTextColor(muted) }, 10)
+      block(label(words(R.string.harpoc_master_warning), 13).apply { setTextColor(muted) }, 10)
     }
 
     val actions = LinearLayout(context)
@@ -154,7 +166,7 @@ internal class MasterPasswordDialog(
       text = copy
       setTextColor(ink)
       textSize = 16f
-      setTypeface(null, Typeface.BOLD)
+      typeface = round
       background = panel(Color.WHITE, 16, 2)
       minHeight = dp(52)
       setPadding(dp(6), dp(8), dp(6), dp(8))
@@ -162,9 +174,9 @@ internal class MasterPasswordDialog(
       setOnClickListener { click() }
       actions.addView(this, LinearLayout.LayoutParams(0, -2, weight))
     }
-    action("Cancel", 1f) { cancel() }
+    action(words(R.string.harpoc_not_now), 1f) { cancel() }
     actions.addView(Space(context), dp(10), 1)
-    submit = action(if (setup) "Continue" else "Unlock", 1.4f) {
+    submit = action(words(kind.button), 1.4f) {
       if (!finished && validate()) {
         val text = first.edit.text
         val value = CharArray(text.length) { text[it] }
@@ -180,6 +192,9 @@ internal class MasterPasswordDialog(
       addView(body)
     }
     setContentView(scroll)
+    // Android resets the size while the content is set, so this has to come after.
+    val width = activity.windowManager.currentWindowMetrics.bounds.width()
+    window?.setLayout(minOf(dp(410), width - dp(28)), WindowManager.LayoutParams.WRAP_CONTENT)
     first.edit.doAfterTextChanged { validate() }
     repeat?.edit?.doAfterTextChanged { validate() }
     first.edit.setOnEditorActionListener { _, action, _ ->
@@ -194,6 +209,11 @@ internal class MasterPasswordDialog(
       }
     }
     validate()
+    // Coming back in is one box, so be ready to type. Setup has things to read first.
+    if (!setup) {
+      window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+      first.edit.requestFocus()
+    }
     setOnDismissListener {
       first.edit.text.clear()
       repeat?.edit?.text?.clear()
@@ -204,9 +224,9 @@ internal class MasterPasswordDialog(
     }
   }
 
-  private fun addChecks(left: String, right: String) {
-    val row = LinearLayout(context)
-    for (name in listOf(left, right)) {
+  private fun addChecks(left: String, right: String?) {
+    val row = LinearLayout(context).apply { isBaselineAligned = false }
+    for (name in listOfNotNull(left, right)) {
       val check = label(name, 13, true).apply {
         tag = name
         gravity = Gravity.CENTER_VERTICAL
@@ -214,7 +234,7 @@ internal class MasterPasswordDialog(
       }
       checks.add(check)
       row.addView(check, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-      if (name == left) row.addView(Space(context), dp(6), 1)
+      if (name == left && right != null) row.addView(Space(context), dp(6), 1)
     }
     block(row, if (checks.size == 2) 12 else 6)
   }
@@ -226,14 +246,14 @@ internal class MasterPasswordDialog(
       val rules = MasterPasswordRules.check(text)
       val confirm = requireNotNull(repeat).edit.text
       val match = text.isNotEmpty() && TextUtils.equals(text, confirm)
-      val results = listOf(rules.length, rules.uppercase, rules.lowercase, rules.number, rules.symbol, match)
+      val results = listOf(rules.length, rules.uncommon, match)
       checks.forEachIndexed { i, view ->
         val met = results[i]
         val mismatch = i == checks.lastIndex && confirm.isNotEmpty() && !met
-        val name = if (mismatch) "No match" else view.tag
+        val name = if (mismatch) words(R.string.harpoc_master_mismatch) else view.tag
         view.text = (if (met) "✓  " else if (mismatch) "×  " else "○  ") + name
-        view.contentDescription = if (mismatch) "Passwords don’t match" else
-          "$name, " + if (met) "met" else "required"
+        view.contentDescription = if (mismatch) name.toString() else
+          words(if (met) R.string.harpoc_master_met else R.string.harpoc_master_needed) + " " + name
         view.setTextColor(if (met) green else muted)
         view.background = panel(if (met) mint else if (mismatch) 0xffffdcd1.toInt() else neutral, 10)
       }

@@ -29,3 +29,4 @@ ios/
 /apks/*.apk
 /modules/*/android/build/
 /modules/*/android/.gradle/
+__pycache__/

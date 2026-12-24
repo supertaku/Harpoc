@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Canvas, Image, FilterMode, useImage } from '@shopify/react-native-skia';
+import { Image, FilterMode, useImage } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { Text, View, BackHandler } from 'react-native';
 import type { SymbolLock } from '../demo/symbolLock';
 import { textureSourceFor } from '../../assets/textureSources';

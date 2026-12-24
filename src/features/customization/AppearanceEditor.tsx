@@ -1,6 +1,7 @@
 import { GamePress as Pressable } from '../pocket/Sakuga';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Atlas, Canvas, FilterMode, Path, Skia, useImage } from '@shopify/react-native-skia';
+import { Atlas, FilterMode, Path, Skia, useImage } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { Animated, Easing, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Appearance } from '../../contracts/appearance';
@@ -328,7 +329,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
             <Text numberOfLines={1} adjustsFontSizeToFit style={styles.resident}>{residentLabel}</Text>
           </View>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Reset appearance"
+        <Pressable accessibilityRole="button" accessibilityLabel="Back to the start"
           onPress={() => replaceDraft(resetAppearanceDraft(appearance, resetAppearance))} style={styles.reset}>
           <TownIcon name="reset"/>
         </Pressable>
@@ -346,7 +347,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
         <CharacterPreview appearance={appearance} manifest={manifest} reduceMotion={reduceMotion} paused={paused} />
         <View style={styles.rail}>
           {parts.slice(split).map(partButton)}
-          <Pressable accessibilityRole="button" accessibilityLabel="Randomize appearance"
+          <Pressable accessibilityRole="button" accessibilityLabel="Surprise me"
             onPress={() => replaceDraft(randomizeCharacterAppearance(manifest, appearance))}
             style={[styles.part, compact && styles.compactPart, styles.shuffle]}>
             <TownIcon name="shuffle" size={compact ? 21 : 25} />
@@ -376,7 +377,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
               tapped.current = item.id !== (part.selectedId ?? '');
               part.onSelect(item.id || null);
             }} />}
-          ListEmptyComponent={<Text style={styles.emptyText}>No options in this pack.</Text>}
+          ListEmptyComponent={<Text style={styles.emptyText}>Nothing here yet.</Text>}
           ListFooterComponent={part.paletteAsset && (
             <PaletteGroup title={part.title + ' color'} asset={part.paletteAsset}
               selectedPalette={appearance.paletteSelections?.[part.paletteAsset.id]}
@@ -385,12 +386,12 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
         />
       </View>
       <View style={[styles.actions,{paddingBottom:Math.max(12,insets.bottom+6)}]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Cancel customization" onPress={onCancel} style={styles.cancelButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onCancel} style={styles.cancelButton}>
           <TownIcon name="close"/>
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Apply appearance"
+          accessibilityLabel="Looks good!"
           accessibilityState={{ disabled: !requiredSlotsAvailable }}
           disabled={!requiredSlotsAvailable}
           onPress={onConfirm}

@@ -4,6 +4,7 @@ import { Sprite } from './Art';
 import { Still } from './Sakuga';
 import { useQuiet } from './QuietHours';
 import { pedestrianLanes, animalLanes } from './locals';
+import { wardrobe } from './model';
 import type { WalkingMap } from './routes';
 import { Wanderers } from './Wanderers';
 import { indoorScenes } from './indoor';
@@ -42,7 +43,7 @@ export const Visitors = memo(function Visitors({ size, width, height, theme, map
         const meal = textureSourceFor('limezu', 'furniture.indoor.' + diner.food);
         return (
           <View key={'diner-' + i} style={{ position: 'absolute', left: px - size / 2, top: py - size }}>
-            <Sprite friend={{ sprite: 250 + i }} size={size} direction={diner.direction}
+            <Sprite friend={{ sprite: wardrobe + 250 + i }} size={size} direction={diner.direction}
               frame={still ? 0 : Math.floor(tick / 3)} seated />
             {meal && lift > 0 && <Image source={meal} fadeDuration={0} resizeMode="contain" style={{
               position: 'absolute', width: size * 0.22, height: size * 0.18,

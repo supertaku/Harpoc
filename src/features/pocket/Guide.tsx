@@ -5,34 +5,35 @@ import { File, Paths } from 'expo-file-system';
 import { TownIcon } from '../../ui/TownIcon';
 import { Button, cream, honey, ink, mint, ui } from './kit';
 import { GamePress, Still, Subtle } from './Sakuga';
+import { PipActor } from './PipActor';
 import { LockTown } from './LockTown';
 
 const pages = [
   {
     title: 'Psst! I’m Pip.',
-    copy: 'Welcome to Harpoc! Each character in town can hold a password or a little note for you.',
-    art: require('../../../assets/pocket/pip-key.png'),
+    copy: 'I look after your passwords. In this town, every character keeps one login safe for you.',
+    act: 'hello', then: 'talk',
     icon: 'lock',
     tint: honey,
   },
   {
-    title: 'Pick a keeper',
-    copy: 'Tap + to create a character, or tap someone walking by. Give them a login or a note, then dress them up.',
-    art: require('../../../assets/pocket/pip-secret.png'),
+    title: 'Move someone in',
+    copy: 'Tap Add and type a login once. A new character moves in to remember it. Dress them up however you like!',
+    act: 'letter', then: 'guard',
     icon: 'outfit',
     tint: '#FFB9A3',
   },
   {
     title: 'Call them over',
-    copy: 'Tap the magnifying glass and search by name, email or space. Pick a match and they’ll come right over.',
-    art: require('../../../assets/pocket/pip-find.png'),
+    copy: 'Search for a name or email and they’ll come running. Or open My logins to see everyone in a simple list.',
+    act: 'find', then: 'find',
     icon: 'find',
     tint: '#CDBEFF',
   },
   {
-    title: 'A hand signing in',
-    copy: 'Pick Harpoc for autofill and link your login to an app. When I peek in, verify it’s you and choose a character to fill it.',
-    art: require('../../../assets/pocket/pip-fill.png'),
+    title: 'I’ll do the typing',
+    copy: 'Signing in somewhere? I’ll peek in from the side. Check it’s you, pick a login, and I’ll fill it in.',
+    act: 'cheer', then: 'mobile',
     icon: 'done',
     tint: mint,
   },
@@ -124,12 +125,8 @@ export function Guide({ close }: { close: () => void }) {
           </GamePress>
         </View>
         <View style={[ui.center, { flex: 1, width: '100%', maxWidth: 410, paddingVertical: 12 }]}>
-          <Animated.Image
-            source={page.art}
-            resizeMode="contain"
+          <Animated.View
             style={{
-              width: size,
-              height: size,
               marginBottom: -7,
               zIndex: 2,
               transform: [
@@ -137,7 +134,9 @@ export function Guide({ close }: { close: () => void }) {
                 { scale: entry.interpolate({ inputRange: [0, 1], outputRange: [0.89, 1] }) },
               ],
             }}
-          />
+          >
+            <PipActor act={page.act} then={page.then} size={size} />
+          </Animated.View>
           <View style={[ui.panel, { width: '100%', paddingTop: 22, gap: 13 }]}>
             <View style={[ui.row, { justifyContent: 'center' }]}>
               <View style={[ui.center, styles.stamp, { backgroundColor: page.tint }]}>

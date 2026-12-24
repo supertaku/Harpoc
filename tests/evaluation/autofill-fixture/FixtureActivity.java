@@ -28,6 +28,10 @@ public class FixtureActivity extends Activity {
         content.addView(title);
         String mode = getIntent().getStringExtra("mode");
         if (mode == null) mode = "explicit";
+        if (mode.startsWith("web")) {
+            web(mode, getIntent().getStringExtra("origin"));
+            return;
+        }
         boolean unhinted = mode.equals("unhinted") || mode.equals("ambiguous") || mode.equals("username-only");
         if (mode.equals("phone")) {
             username = field("Phone number", null, InputType.TYPE_CLASS_PHONE, content);
@@ -65,6 +69,37 @@ public class FixtureActivity extends Activity {
         setContentView(content);
         content.requestFocus();
         updateStatus();
+    }
+
+    // A made-up page inside an app. Nothing is loaded from the internet.
+    private void web(String mode, String origin) {
+        String user = "<p><label>Email or phone <input id=email name=email type=text autocomplete=username></label>";
+        String pass = "<p><label>Password <input id=pass name=pass type=password autocomplete=current-password></label>";
+        if (mode.equals("web-plain")) {
+            user = "<p><input name=session_key type=text placeholder='Email or phone'>";
+            pass = "<p><input name=session_password type=password placeholder=Password>";
+        } else if (mode.equals("web-signup")) {
+            pass = "<p><label>New password <input name=np type=password autocomplete=new-password></label>";
+        } else if (mode.equals("web-otp")) {
+            user = "<p><label>Code <input name=otp type=text autocomplete=one-time-code></label>";
+            pass = "";
+        } else if (mode.equals("web-card")) {
+            user = "<p><label>Card number <input name=card type=text autocomplete=cc-number></label>";
+        } else if (mode.equals("web-step")) {
+            pass = "";
+        }
+        android.webkit.WebView page = new android.webkit.WebView(this);
+        setContentView(page);
+        String body = "<meta name=viewport content='width=device-width'><h2>Made-up site</h2><form action=/login>"
+                + "<input type=search name=q placeholder=Search>" + user + pass + "<p><button>Log in</button></form>";
+        page.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(android.webkit.WebView view,
+                    android.webkit.WebResourceRequest request) {
+                return new android.webkit.WebResourceResponse("text/html", "utf-8",
+                        new java.io.ByteArrayInputStream(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+            }
+        });
+        page.loadUrl(origin == null ? "https://accounts.example.com/login" : origin);
     }
 
     @android.annotation.TargetApi(34)

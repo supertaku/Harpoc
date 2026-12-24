@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useMemo, memo, type ReactNode } from 'react';
 import { AppState, View, StyleSheet } from 'react-native';
-import { Canvas, Rect, Circle, LinearGradient, RadialGradient, vec } from '@shopify/react-native-skia';
+import { Rect, Circle, LinearGradient, RadialGradient, vec } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { periodAt, daylight, type Period } from './daylight';
 import type { Piece } from './scenery';
 

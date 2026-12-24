@@ -20,7 +20,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
           style={StyleSheet.absoluteFill}
         />
         <View style={styles.card}>
-          <Text accessibilityRole="header" style={styles.title}>Credits and licenses</Text>
+          <Text accessibilityRole="header" style={styles.title}>Thank you</Text>
           <ScrollView style={styles.content}>
             <Text style={styles.creator}>Pixel art by LimeZu</Text>
             <Text style={styles.copy}>
@@ -37,7 +37,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
                   'https://limezu.itch.io/modernexteriors',
                   'Modern Exteriors',
                   (url) => Linking.openURL(url),
-                  (message) => Alert.alert('Unable to open link', message),
+                  (message) => Alert.alert('That link didn’t open', message),
                 );
               }}
             >
@@ -51,7 +51,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
                   'https://limezu.itch.io/moderninteriors',
                   'Modern Interiors',
                   (url) => Linking.openURL(url),
-                  (message) => Alert.alert('Unable to open link', message),
+                  (message) => Alert.alert('That link didn’t open', message),
                 );
               }}
             >
@@ -60,7 +60,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
           </ScrollView>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Close credits and licenses"
+            accessibilityLabel="Close"
             onPress={onClose}
             style={styles.closeButton}
           >

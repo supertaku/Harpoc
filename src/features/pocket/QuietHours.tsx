@@ -68,6 +68,7 @@ export function MoonButton() {
   const { active, toggle } = useQuiet();
   return (
     <GamePress
+      cue="switch"
       accessibilityRole="switch"
       accessibilityState={{ checked: active }}
       accessibilityLabel="Quiet Hours"
@@ -84,6 +85,7 @@ export function QuietSettings() {
   return (
     <View style={{ gap: 10, padding: 12, backgroundColor: '#EFEDFF', borderRadius: 20 }}>
       <GamePress
+        cue="switch"
         accessibilityRole="switch"
         accessibilityLabel="Quiet Hours"
         accessibilityState={{ checked: active }}
@@ -95,13 +97,14 @@ export function QuietSettings() {
           <Text style={[ui.name, { color: night }]}>Quiet Hours</Text>
           <Text style={[ui.sub, { color: night }]}>
             {until
-              ? 'Override until ' + clockText(until.getHours() * 60 + until.getMinutes())
+              ? 'Changed by hand until ' + clockText(until.getHours() * 60 + until.getMinutes())
               : 'No sounds or chatter. Slower walks.'}
           </Text>
         </View>
         <Text style={[ui.name, { color: night }]}>{active ? 'On' : 'Off'}</Text>
       </GamePress>
       <GamePress
+        cue="switch"
         accessibilityRole="switch"
         accessibilityLabel="Daily schedule"
         accessibilityState={{ checked: plan.scheduled }}
@@ -133,9 +136,9 @@ export function QuietSettings() {
           </View>
         ))}
       {plan.scheduled && (
-        <Text style={ui.sub}>Local time. The moon overrides the schedule until the next change.</Text>
+        <Text style={ui.sub}>Tap the moon any time to change it for now.</Text>
       )}
-      {unsaved && <Text style={ui.sub}>Couldn’t save. This change lasts until restart.</Text>}
+      {unsaved && <Text style={ui.sub}>That didn’t save, so it lasts until you close Harpoc.</Text>}
     </View>
   );
 }

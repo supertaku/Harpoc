@@ -17,6 +17,7 @@ import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.util.concurrent.Executors
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -29,7 +30,8 @@ import org.json.JSONObject
 // The database key never crosses the Expo bridge. Both independent envelopes
 // authenticate the key, their role and format. No key or password is logged.
 internal object VaultKeys {
-  private const val alias = "harpoc.vault.1"
+  // Two names, so a replacement key can be made and proven before the old one is dropped.
+  private val aliases = listOf("harpoc.vault.1", "harpoc.vault.2")
   private const val transform = "AES/GCM/NoPadding"
   private const val modes = Authenticators.BIOMETRIC_STRONG or Authenticators.DEVICE_CREDENTIAL
   private val worker = Executors.newSingleThreadExecutor()
@@ -64,7 +66,9 @@ internal object VaultKeys {
     require(it.getInt("version") == 1 && it.bytes("device").size == 48 && it.bytes("recovery").size == 48)
   }
 
-  private fun deviceKey(create: Boolean): SecretKey {
+  private fun alias(data: JSONObject) = data.optString("alias", aliases[0]).also { require(it in aliases) }
+
+  private fun deviceKey(create: Boolean, alias: String = aliases[0]): SecretKey {
     val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     if (!create) return store.getKey(alias, null) as SecretKey
     val spec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -76,10 +80,56 @@ internal object VaultKeys {
     return KeyGenerator.getInstance("AES", "AndroidKeyStore").apply { init(spec) }.generateKey()
   }
 
+  private fun writeEnvelope(c: Context, data: JSONObject) {
+    val keys = file(c)
+    val output = keys.startWrite()
+    try {
+      output.write(data.toString().toByteArray())
+      keys.finishWrite(output)
+    } catch (e: Throwable) { keys.failWrite(output); throw e }
+  }
+
+  // Changing the phone's lock can destroy the phone key. The master password still opens the
+  // vault, but filling stays broken until a new key is made. Only a broken key is replaced.
+  private fun phoneKeyWorks(c: Context) = runCatching {
+    val data = readEnvelope(c)
+    cipher(deviceKey(false, alias(data)), data.bytes("deviceIV"))
+  }.isSuccess
+
+  // True only when trying again can never work, and the master password is the way in.
+  fun phoneLockChanged(c: Context) = VaultStore.exists(c) && phoneLocked(c) && !phoneKeyWorks(c)
+
+  private fun repairPhoneKey(a: Activity, opened: Opened, done: () -> Unit) {
+    val old = runCatching { alias(readEnvelope(a)) }.getOrDefault(aliases[0])
+    val fresh = aliases.first { it != old }
+    fun drop(name: String) = runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(name) }
+    try {
+      drop(fresh)
+      val prompt = BiometricPrompt.Builder(a).setAllowedAuthenticators(modes)
+        .setTitle(a.getString(R.string.harpoc_repair_title)).setDescription(a.getString(R.string.harpoc_repair_text)).build()
+      prompt.authenticate(BiometricPrompt.CryptoObject(cipher(deviceKey(true, fresh))), CancellationSignal(), a.mainExecutor,
+        object : BiometricPrompt.AuthenticationCallback() {
+          // The old name is untouched until the new envelope is safely written.
+          override fun onAuthenticationError(code: Int, message: CharSequence?) { drop(fresh); done() }
+          override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+            val saved = runCatching {
+              val crypt = requireNotNull(result.cryptoObject?.cipher)
+              val sealed = crypt.wrapKey(opened.key, "device")
+              writeEnvelope(a, readEnvelope(a).put("device", encode(sealed)).put("deviceIV", encode(crypt.iv)).put("alias", fresh))
+            }.isSuccess
+            drop(if (saved) old else fresh)
+            done()
+          }
+        })
+    } catch (_: Exception) { drop(fresh); done() }
+  }
+
   // Successful SQLCipher probe and a real, protected Android Keystore operation
   // are mandatory before a new database can exist. A missing half never triggers reset.
   private fun create(c: Context, pass: CharArray, authorized: Cipher): ByteArray {
-    check(!VaultStore.exists(c) && !file(c).baseFile.exists())
+    // A key file with no database protects nothing. It is what's left when setup was cut short.
+    check(!VaultStore.exists(c))
+    file(c).delete()
     VaultStore.probe(c)
     val db = random(32)
     try {
@@ -94,11 +144,7 @@ internal object VaultKeys {
         .put("salt", encode(salt)).put("recovery", encode(backup)).put("recoveryIV", encode(recovery.iv))
         .put("device", encode(sealed)).put("deviceIV", encode(authorized.iv))
       val keys = file(c)
-      val output = keys.startWrite()
-      try {
-        output.write(data.toString().toByteArray())
-        keys.finishWrite(output)
-      } catch (e: Throwable) { keys.failWrite(output); throw e }
+      writeEnvelope(c, data)
       try { VaultStore.create(c, db, "{}") }
       catch (e: Throwable) { if (!VaultStore.exists(c)) keys.delete(); throw e }
       return db
@@ -106,20 +152,54 @@ internal object VaultKeys {
   }
 
   fun secure(a: Activity) {
-    a.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    if (!VaultAccess.lab(a)) a.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     if (Build.VERSION.SDK_INT >= 31) a.window.setHideOverlayWindows(true)
     a.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
   }
 
+  // Wipes the password.
+  fun masterOpens(c: Context, pass: CharArray, key: ByteArray) = runCatching {
+    val data = readEnvelope(c)
+    val opened = cipher(master(pass, data.bytes("salt")), data.bytes("recoveryIV")).wrapKey(data.bytes("recovery"), "recovery")
+    java.security.MessageDigest.isEqual(opened, key).also { opened.fill(0) }
+  }.getOrDefault(false)
+
+  // Fingerprint first, then a new master password. The old one works until the new one is proven.
+  fun changeMaster(a: Activity, done: (Boolean) -> Unit) {
+    open(a, setup = false, recovery = false, title = a.getString(R.string.harpoc_change_title)) { opened ->
+      if (opened == null) return@open done(false)
+      MasterPasswordDialog(a, MasterPasswordDialog.Kind.CHANGE) { pass ->
+        if (pass == null) { opened.key.fill(0); return@MasterPasswordDialog done(false) }
+        worker.execute {
+          val ok = runCatching {
+            val before = readEnvelope(a)
+            val salt = random(16)
+            val check = pass.copyOf()
+            val crypt = cipher(master(pass, salt))
+            val sealed = crypt.wrapKey(opened.key, "recovery")
+            writeEnvelope(a, readEnvelope(a).put("salt", encode(salt)).put("recovery", encode(sealed)).put("recoveryIV", encode(crypt.iv)))
+            masterOpens(a, check, opened.key).also { if (!it) writeEnvelope(a, before) }
+          }.getOrDefault(false)
+          pass.fill(' ')
+          opened.key.fill(0)
+          a.runOnUiThread { done(ok) }
+        }
+      }.show()
+    }
+  }
+
   data class Opened(val key: ByteArray, val payload: String)
 
-  fun open(a: Activity, setup: Boolean, recovery: Boolean, done: (Opened?) -> Unit) {
+  fun phoneLocked(c: Context) = c.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+
+  fun open(a: Activity, setup: Boolean, recovery: Boolean, title: String? = null, again: Boolean = false, done: (Opened?) -> Unit) {
     if (Build.VERSION.SDK_INT < 31 || !VaultAccess.enabled(a) ||
         a.getSystemService(KeyguardManager::class.java)?.isDeviceSecure != true ||
-        setup != !VaultStore.exists(a) || setup == file(a).baseFile.exists()) return done(null)
+        setup == VaultStore.exists(a) || (!setup && !file(a).baseFile.exists())) return done(null)
     secure(a)
     fun unlock(pass: CharArray?) {
       fun cancel() { pass?.fill(' '); done(null) }
+      var wrong = false
       fun finish(operation: () -> ByteArray) {
         worker.execute {
           val result = runCatching {
@@ -132,23 +212,27 @@ internal object VaultKeys {
             if (a.isFinishing || a.isDestroyed || a.getSystemService(KeyguardManager::class.java).isDeviceLocked) {
               result?.key?.fill(0)
               done(null)
-            } else done(result)
+            } else if (wrong) open(a, setup, recovery, title, true, done)
+            else if (result != null && recovery && !phoneKeyWorks(a)) repairPhoneKey(a, result) { done(result) }
+            else done(result)
           }
         }
       }
       if (!setup && recovery) {
         finish {
           val data = readEnvelope(a)
-          cipher(master(requireNotNull(pass), data.bytes("salt")), data.bytes("recoveryIV"))
-            .wrapKey(data.bytes("recovery"), "recovery")
+          try {
+            cipher(master(requireNotNull(pass), data.bytes("salt")), data.bytes("recoveryIV"))
+              .wrapKey(data.bytes("recovery"), "recovery")
+          } catch (e: AEADBadTagException) { wrong = true; throw e }
         }
         return
       }
       try {
         val data = if (!setup) readEnvelope(a) else null
-        val crypt = cipher(deviceKey(setup), data?.bytes("deviceIV"))
+        val crypt = cipher(deviceKey(setup, data?.let(::alias) ?: aliases[0]), data?.bytes("deviceIV"))
         val prompt = BiometricPrompt.Builder(a).setAllowedAuthenticators(modes)
-          .setTitle(if (setup) "Protect your Harpoc vault" else "Unlock Harpoc").build()
+          .setTitle(title ?: a.getString(if (setup) R.string.harpoc_protect_title else R.string.harpoc_unlock_title)).build()
         prompt.authenticate(BiometricPrompt.CryptoObject(crypt), CancellationSignal(), a.mainExecutor,
           object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationError(code: Int, message: CharSequence?) = cancel()
@@ -162,7 +246,7 @@ internal object VaultKeys {
           })
       } catch (_: Exception) { cancel() }
     }
-    if (setup || recovery) MasterPasswordDialog(a, setup) { if (it == null) done(null) else unlock(it) }.show()
+    if (setup || recovery) MasterPasswordDialog(a, if (setup) MasterPasswordDialog.Kind.SETUP else MasterPasswordDialog.Kind.OPEN, again) { if (it == null) done(null) else unlock(it) }.show()
     else unlock(null)
   }
 }

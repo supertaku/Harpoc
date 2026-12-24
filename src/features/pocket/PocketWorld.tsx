@@ -12,7 +12,8 @@ import { Walker } from './Walker';
 import { Burst, Portal } from './Motion';
 import { Still, ui, ink } from './kit';
 import type { Friend } from './model';
-import { boundCamera, pinchStart, pinchCamera } from './camera';
+import { boundCamera, pinchStart, pinchCamera, type Frame } from './camera';
+import { isIndoor } from './indoor';
 import { useEffectAt } from './Sakuga';
 import { nearestCell, walkingMap } from './routes';
 import type { Crowd } from './useRoam';
@@ -88,7 +89,7 @@ export function PocketWorld({
   const density = PixelRatio.get();
   // Both populations share the same integer multiple of the 32px source frame.
   const spriteSize = (32 * Math.max(1, Math.round((hitSize * 0.65 * density) / 32))) / density;
-  const frame = { scene: { width, height }, viewport: { width: w, height: h } };
+  const frame: Frame = { scene: { width, height }, viewport: { width: w, height: h }, room: isIndoor(theme) ? [0.14, 0.94] : undefined };
   const [closeUp, detail] = useState(zoom.current > 1.04);
   const [cam] = useState(() => new Animated.ValueXY());
   const [scale] = useState(() => new Animated.Value(zoom.current));
@@ -154,7 +155,7 @@ export function PocketWorld({
   }
   return (
     <View
-      style={[StyleSheet.absoluteFill, { backgroundColor: theme === 2 ? '#7066BC' : '#62D7E3' }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: isIndoor(theme) ? '#4A3540' : theme === 2 ? '#7066BC' : '#62D7E3' }]}
       onStartShouldSetResponderCapture={(e) => e.nativeEvent.touches.length >= 2}
       onStartShouldSetResponder={() => true}
       onResponderGrant={(e) => {
@@ -264,7 +265,7 @@ export function PocketWorld({
             ))}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Summon a resident"
+              accessibilityLabel="Call someone over"
               onPress={onSearch}
               style={{ position: 'absolute', left: width / 2 - 50, top: height / 2 - 23 }}
             >

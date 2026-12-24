@@ -1,6 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
   <queries>
+    <!-- Only to check whether the browser lets Harpoc fill, and to open that setting. -->
+    <package android:name="com.android.chrome"/>
+    <package android:name="com.chrome.beta"/>
+    <package android:name="com.brave.browser"/>
+    <package android:name="com.microsoft.emmx"/>
+    <package android:name="org.mozilla.firefox"/>
+    <package android:name="com.opera.browser"/>
+    <package android:name="com.sec.android.app.sbrowser"/>
+    <package android:name="com.duckduckgo.mobile.android"/>
+    <package android:name="com.vivaldi.browser"/>
     <intent>
       <action android:name="android.intent.action.MAIN" />
       <category android:name="android.intent.category.LAUNCHER" />
@@ -22,7 +32,8 @@
     </service>
     <activity android:name="expo.modules.harpocfeedback.CredentialChoiceActivity"
       android:exported="false" android:excludeFromRecents="true"
-      android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar"/>
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+      android:theme="@style/HarpocScene"/>
     <service
       android:name="expo.modules.harpocfeedback.HarpocAutofillService"
       android:exported="true"
@@ -36,11 +47,11 @@
     </service>
     <activity android:name="expo.modules.harpocfeedback.VaultFillActivity"
       android:exported="false" android:excludeFromRecents="true"
-      android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
-    <activity
-      android:name="expo.modules.harpocfeedback.AutofillApprovalActivity"
-      android:exported="false"
-      android:excludeFromRecents="true"
-      android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+      android:theme="@style/HarpocScene" />
+    <activity android:name="expo.modules.harpocfeedback.SaveLoginActivity"
+      android:exported="false" android:excludeFromRecents="true" android:taskAffinity=""
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode"
+      android:theme="@style/HarpocScene"/>
   </application>
 </manifest>

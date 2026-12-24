@@ -9,6 +9,7 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.OutcomeReceiver
+import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.GetPasswordOption
@@ -20,16 +21,16 @@ import androidx.credentials.provider.*
 import java.security.MessageDigest
 import java.util.UUID
 
-// Require a native caller identified by Android, and compare its complete signer set
-// with both PackageManager and the previously linked record. Never infer a web origin.
+// Require an ordinary app identified by Android, with the same certificates the phone reports.
+// Browsers ask on behalf of websites, which arrive through autofill instead.
 @RequiresApi(34)
 private fun CallingAppInfo.trusted(c: Context): Boolean = runCatching {
-  if (isOriginPopulated() || !VaultAccess.linked(c,packageName)) return false
+  if (isOriginPopulated() || packageName == c.packageName || Browsers.kind(c, packageName) != BrowserKind.NONE) return false
   val actual = signingInfo.apkContentsSigners?.map { signer ->
     MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
       .joinToString("") { byte -> "%02x".format(byte.toInt() and 255) }
   }?.sorted()?.joinToString(",")
-  !actual.isNullOrEmpty() && actual == InstalledAutofillApps.signers(c.packageManager,packageName)
+  !actual.isNullOrEmpty() && actual == InstalledApps.signers(c.packageManager,packageName)
 }.getOrDefault(false)
 
 @RequiresApi(34)
@@ -43,10 +44,11 @@ private fun Context.request(action: String, pkg: String, id: String): PendingInt
 // timeout or selection consumes the grant. Nothing is serialized into a route.
 internal object CredentialChoice {
   private var current: VaultAccess.Selection? = null
-  private val choices = mutableMapOf<String,BoundLogin>()
+  private val choices = mutableMapOf<String,SavedLogin>()
   private val timer = Handler(Looper.getMainLooper())
   @Synchronized fun clear() {
     timer.removeCallbacksAndMessages(null)
+    current?.close()
     current = null
     choices.clear()
   }
@@ -55,10 +57,12 @@ internal object CredentialChoice {
     current = value
     timer.postDelayed({ clear() },60000)
   }
-  @Synchronized fun add(login: BoundLogin) = UUID.randomUUID().toString().also { choices[it] = login }
-  @Synchronized fun consume(id: String): Pair<VaultAccess.Selection,BoundLogin>? {
+  @Synchronized fun add(login: SavedLogin) = UUID.randomUUID().toString().also { choices[it] = login }
+  @Synchronized fun consume(id: String): Pair<VaultAccess.Selection,SavedLogin>? {
     val choice = choices[id] ?: return null
     val group = current ?: return null
+    // The key now belongs to the caller, so forget it here without wiping it.
+    current = null
     clear()
     return group to choice
   }
@@ -70,10 +74,10 @@ class HarpocCredentialProvider : CredentialProviderService() {
     callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>) {
     val builder = BeginGetCredentialResponse.Builder()
     val caller = request.callingAppInfo
-    if (!cancellationSignal.isCanceled && caller != null &&
+    if (!cancellationSignal.isCanceled && caller != null && VaultAccess.enabled(this) && VaultStore.exists(this) &&
       request.beginGetCredentialOptions.any { it is BeginGetPasswordOption } && caller.trusted(this)) {
       val intent = request("unlock",caller.packageName, UUID.randomUUID().toString())
-      builder.addAuthenticationAction(AuthenticationAction("Unlock Harpoc with Pip", intent))
+      builder.addAuthenticationAction(AuthenticationAction(getString(R.string.harpoc_suggestion), intent))
     }
     callback.onResult(builder.build())
   }
@@ -90,49 +94,69 @@ class HarpocCredentialProvider : CredentialProviderService() {
 }
 
 @RequiresApi(34)
-class CredentialChoiceActivity : ResidentApproval() {
+class CredentialChoiceActivity : LoginPicker() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     if (isFinishing) return
     val pkg = intent.getStringExtra("target") ?: return finish()
+    place = FillPlace(PlaceKind.APP, pkg)
     when (intent.action) {
-      "unlock" -> {
-        val begin = PendingIntentHandler.retrieveBeginGetCredentialRequest(intent) ?: return finish()
-        val caller = begin.callingAppInfo ?: return finish()
-        val options = begin.beginGetCredentialOptions.filterIsInstance<BeginGetPasswordOption>()
-        if (options.isEmpty() || caller.packageName != pkg || !caller.trusted(this)) return finish()
-        ask(pkg,"Need a hand?", "Verify to choose a login for", "Verify") {
-          VaultAccess.select(this,pkg) { group ->
-            if (group != null && caller.trusted(this)) {
-              val response = BeginGetCredentialResponse.Builder()
-              CredentialChoice.begin(group)
-              for ((_,login) in group.options) {
-                val option = options.firstOrNull { it.allowedUserIds.isEmpty() || login.identity in it.allowedUserIds } ?: continue
-                val next = request("deliver",pkg,CredentialChoice.add(login))
-                response.addCredentialEntry(PasswordCredentialEntry.Builder(this,login.identity,next,option)
-                  .setAutoSelectAllowed(false).setDisplayName(login.resident).build())
-              }
-              val output = Intent()
-              PendingIntentHandler.setBeginGetCredentialResponse(output,response.build())
-              setResult(RESULT_OK,output)
-            }
-            finish()
-          }
-        }
-      }
-      "deliver" -> {
-        val final = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent) ?: return finish()
-        if (final.callingAppInfo.packageName != pkg || !final.callingAppInfo.trusted(this)) return finish()
-        val option = final.credentialOptions.singleOrNull() as? GetPasswordOption ?: return finish()
-        val (group,login) = CredentialChoice.consume(intent.data?.lastPathSegment ?: return finish()) ?: return finish()
-        if (login.target.packageName != pkg || (option.allowedUserIds.isNotEmpty() && login.identity !in option.allowedUserIds)) return finish()
-        choose(pkg,group,"Send this login?",listOf(login)) {
-          val output = Intent()
-          PendingIntentHandler.setGetCredentialResponse(output,GetCredentialResponse(PasswordCredential(it.identity,it.password)))
-          setResult(RESULT_OK,output)
-        }
-      }
+      "unlock" -> unlock(pkg)
+      "deliver" -> confirm(pkg)
       else -> finish()
     }
+  }
+
+  private fun unlock(pkg: String) {
+    val begin = PendingIntentHandler.retrieveBeginGetCredentialRequest(intent) ?: return finish()
+    val caller = begin.callingAppInfo ?: return finish()
+    val options = begin.beginGetCredentialOptions.filterIsInstance<BeginGetPasswordOption>()
+    if (options.isEmpty() || caller.packageName != pkg || !caller.trusted(this)) return finish()
+    act(Pose.PEEK, getString(R.string.harpoc_hello, label))
+    checking = true
+    root.postDelayed({
+      if (isFinishing || isDestroyed) return@postDelayed
+      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label)) { group ->
+        checking = false
+        if (group == null || !caller.trusted(this)) { group?.close(); finish(); return@select }
+        val response = BeginGetCredentialResponse.Builder()
+        CredentialChoice.begin(group)
+        // Android draws this list, so logins already used here come alone when there are any.
+        val known = group.logins.filter { VaultFill.likely(this, it, place) }
+        for (login in known.ifEmpty { group.logins.sortedBy { it.name.lowercase() } }.take(40)) {
+          val option = options.firstOrNull { it.allowedUserIds.isEmpty() || login.identity in it.allowedUserIds } ?: continue
+          val next = request("deliver", pkg, CredentialChoice.add(login))
+          response.addCredentialEntry(PasswordCredentialEntry.Builder(this, login.identity, next, option)
+            .setAutoSelectAllowed(false).setDisplayName(login.name).build())
+        }
+        val output = Intent()
+        PendingIntentHandler.setBeginGetCredentialResponse(output, response.build())
+        setResult(RESULT_OK, output)
+        finish()
+      }
+    }, if (motion) 700 else 0)
+  }
+
+  private fun confirm(pkg: String) {
+    val final = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent) ?: return finish()
+    if (final.callingAppInfo.packageName != pkg || !final.callingAppInfo.trusted(this)) return finish()
+    val option = final.credentialOptions.singleOrNull() as? GetPasswordOption ?: return finish()
+    val (group, login) = CredentialChoice.consume(intent.data?.lastPathSegment ?: return finish()) ?: return finish()
+    selection = group
+    if (option.allowedUserIds.isNotEmpty() && login.identity !in option.allowedUserIds) return finish()
+    if (VaultFill.likely(this, login, place)) use(login, root) else ask(login)
+  }
+
+  override fun use(login: SavedLogin, from: View) {
+    val held = selection ?: return
+    if (!VaultAccess.current(this, held)) return finish()
+    val output = Intent()
+    PendingIntentHandler.setGetCredentialResponse(output, GetCredentialResponse(PasswordCredential(login.identity, login.password)))
+    rememberIfAsked()
+    setResult(RESULT_OK, output)
+    act(Pose.DONE, getString(R.string.harpoc_done))
+    Sounds.play(this, "success")
+    hideCard()
+    if (motion) root.postDelayed({ finish() }, 620) else finish()
   }
 }

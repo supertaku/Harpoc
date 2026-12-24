@@ -1,4 +1,6 @@
-import { Canvas, Group, Path } from '@shopify/react-native-skia';
+import { Group, Path } from '@shopify/react-native-skia';
+import { Canvas } from './Canvas';
+import { memo } from 'react';
 import { palette } from './theme';
 
 // Each glyph has a 24-unit view box. The touch targets live on the parent buttons.
@@ -14,6 +16,7 @@ const paths = {
   photo: 'M3 4H21V20H3Z M4 17L10 11L14 15L17 12L21 16 M15 8H16',
   map: 'M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21Z M9 3V18 M15 6V21',
   down: 'M5 9L12 16L19 9',
+  up: 'M5 15L12 8L19 15',
   edit: 'M4 15L16 3L21 8L9 20L3 21Z M14 5L19 10',
   hidden: 'M3 3L21 21 M9 6Q16 4 22 12L19 16 M5 8L2 12Q9 22 16 18',
   guide: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20 M5 9L9 10 M5 13L9 14 M15 10L19 9 M15 14L19 13',
@@ -33,13 +36,21 @@ const paths = {
   footwear: 'M4 7H9Q10 13 19 14Q22 15 21 20H3V7Z M4 17H21',
   glasses: 'M2 9H10V13A4 4 0 0 1 2 13Z M14 9H22V13A4 4 0 0 1 14 13Z M10 11H14',
   earrings: 'M6 4V9C-2 20 14 20 6 9 M18 4V9C10 20 26 20 18 9',
+  copy: 'M8 8H20V21H8Z M16 8V3H4V16H8',
+  list: 'M4 6H5 M9 6H21 M4 12H5 M9 12H21 M4 18H5 M9 18H21',
+  bin: 'M4 7H20 M9 7V4H15V7 M6 7L7 21H17L18 7 M10 11V17 M14 11V17',
+  wand: 'M4 20L14 10 M17 3V7 M15 5H19 M20 10V12 M19 11H21 M10 3V5 M9 4H11',
+  phone: 'M7 2H17V22H7Z M11 18.5H13',
+  globe: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12 M2 12H22 M12 2Q6 12 12 22 M12 2Q18 12 12 22',
+  music: 'M9 18V5L20 3V16 M9 18a3 3 0 1 1 -6 0a3 3 0 1 1 6 0 M20 16a3 3 0 1 1 -6 0a3 3 0 1 1 6 0',
+  back: 'M10 6L4 12L10 18 M4 12H20',
   previous: 'M15 5L8 12L15 19',
   next: 'M9 5L16 12L9 19',
 };
 
 export type TownGlyph = keyof typeof paths;
 
-export function TownIcon({ name, color = palette.canvas, size = 26 }: {
+export const TownIcon = memo(function TownIcon({ name, color = palette.canvas, size = 26 }: {
   name: TownGlyph; color?: string; size?: number;
 }) {
   return <Canvas accessible={false} pointerEvents="none" style={{ width: size, height: size }}>
@@ -47,4 +58,4 @@ export function TownIcon({ name, color = palette.canvas, size = 26 }: {
       <Path path={paths[name]} color={color} style="stroke" strokeWidth={2.15} strokeJoin="round" strokeCap="round" />
     </Group>
   </Canvas>;
-}
+});

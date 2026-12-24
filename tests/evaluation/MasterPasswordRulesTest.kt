@@ -3,21 +3,11 @@ package expo.modules.harpocfeedback
 // Standalone JVM test. Compile alongside MasterPasswordRules.kt.
 fun main() {
   fun accepts(text: String) = MasterPasswordRules.check(StringBuilder(text)).valid
-  check(accepts("Pip123!"))
-  check(accepts("Pip123_"))
-  check(accepts("Pip123$"))
-  check(accepts("Pip123🦉"))
-  check(accepts("Äbcdef９。"))
-  check(accepts("A much longer phrase 4!"))
-  check(!accepts(""))
-  check(!accepts("Pip12!"))
-  check(!accepts("Pip12🦉"))
-  check(!accepts("pip123!"))
-  check(!accepts("PIP123!"))
-  check(!accepts("Pipppp!"))
-  check(!accepts("Pip1234"))
-  check(!accepts("Pip123 "))
-  check(!accepts("Pip123\u200B"))
-  check(!accepts("Pip123字"))
-  println("16 master password rule checks passed")
+  val good = listOf("mango boat sings", "three tired otters", "Sample.Lab7town", "Malamig na halo-halo", "correct horse battery",
+    "春のうららの隅田川のぼりくだりの", "🦉 owls eat noodles", "password for my green bike")
+  val bad = listOf("", "Pip123!", "short words", "passwordpassword", "Password1234!", "aaaaaaaaaaaaaaaa", "123456789012345",
+    "abcdefghijklmnop", "qwertyuiop123", "iloveyou12345", "Harpoc123456!", "            ", "abababababababab", "98765432109876")
+  for (text in good) check(accepts(text)) { "refused: $text" }
+  for (text in bad) check(!accepts(text)) { "accepted: $text" }
+  println("${good.size + bad.size} master password rule checks passed")
 }

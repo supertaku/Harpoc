@@ -1,42 +1,50 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc APK](https://github.com/supertaku/Harpoc/releases/download/v0.6.2-evaluation.1/Harpoc-v0.6.2-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.7.0-evaluation.1/Harpoc-v0.7.0-evaluation.1-arm64.apk)
 
-**ARM64 · v0.6.2 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.6.2-evaluation.1)**
+**v0.7.0 · [Watch the video, release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.7.0-evaluation.1)**
 
-Harpoc gives each login or note a character in a little pixel town. The new owl, Inspector Pip, shows you around. Tap the book on the lock screen to replay the tour.
+Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
-**Use fictional accounts for this prerelease.** The Android vault is local and evaluation-signed. There is no backup or independent security audit. Keep your master password safe. Removing the app or clearing its storage erases the vault. Imported pictures are ordinary local files. Use non-sensitive images.
+> **Early version. Please use made-up logins for now.** Your logins are locked on your phone and Harpoc has no internet access, but nobody outside the project has checked its security yet. This test version is also signed with a test key, so moving to the final app will mean making a backup and bringing it in again.
+
+## What it does
+
+- **Keeps your logins on your phone.** They're locked with your fingerprint, face or phone lock, plus a master password only you know.
+- **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and types it in. The first time, he asks which login to use, then remembers.
+- **Offers to save new logins** after you sign in, and to update a password when it changes.
+- **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
+- **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
+- **Makes one locked backup file** that you can keep wherever you like.
+- **Feels cosy.** 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 
 ## Getting started
 
-1. On Android 12+, set up a secure phone lock. Choose at least 7 characters with an uppercase letter, a lowercase letter, a number and a symbol. A longer phrase is safer. Tap the eye to check either entry. Once both match and all checks pass, tap **Continue** and follow the system prompt. Use your master password to reopen the vault if your phone lock changes. Android 7–11 supports only a temporary preview with code `0109`. Its entries disappear on lock.
-2. Start in Home with three empty characters. Tap one or tap **+**. Enter a service, username and password. Tap the eye to check your typing and **Customize** to preview the look, badge and face. A question is optional.
-3. Choose an image once. Still pictures open the square crop editor. GIFs keep their animation. The picker remembers your imported pictures and lets you move them between categories.
-4. Use **Spaces** to create and rename areas from 17 templates. Deleting a created area moves its characters and saved details to the first area. The original templates are always available.
-5. Add empty characters with **People**. Drag a resident to the exit or select a group with **Exit**. Confirming deletion removes the characters and their saved logins or notes. **Exit all** affects the current area.
+You need Android 12 or newer and a phone lock (PIN, pattern or password).
 
-## Android autofill
+1. Open Harpoc and tap the lock. Pick a master password of 12 or more letters. A few words that make a silly picture work well. Write it down somewhere safe, because nobody can reset it for you.
+2. Tap **Add** and type your first login.
+3. Tap Pip, then **Filling in passwords**, and follow the ticks. Android will ask you to choose Harpoc. Chrome has a switch of its own.
+4. Tap Pip, then **Lock and backup**, and make a backup. Removing Harpoc also removes your logins.
 
-On Android 12+, tap Pip → **Open Android autofill settings**, then select Harpoc. Android 14+ also supports password requests through Credential Manager. Check your device's preferred password service.
+On Android 7 to 11, Harpoc is only a preview (code `0109`). Nothing you type there is kept.
 
-Save a login and tap **Link app**. Search by name or package, verify the installed app, then confirm the link. Open a compatible native sign-in form and choose Harpoc. When Pip peeks in, verify with your fingerprint or system screen lock and select the resident. A fresh verification is required even if Harpoc is already open.
+## Good to know about filling
 
-Only explicitly linked native apps with a matching signing certificate are eligible. Support depends on the individual login screen. Browser pages, WebViews, OTP fields, registration forms, notes and question-protected records are excluded. Harpoc doesn't submit forms or save credentials from another app. See [the Android compatibility review](docs/research/android-passwords.md).
+- Harpoc fills sign-in screens in apps. Filling in Chrome is built in but still being tested. Some banking apps block every password manager. Open the login in Harpoc and copy it instead.
+- Websites are matched by their real address, so a look-alike site never gets your login by itself. Pages without `https` are never filled.
+- Harpoc never fills one-time codes, card numbers or sign-up forms, and never presses the sign-in button for you.
+- A login with a secret question isn't filled in. You can still copy it.
+- On some phones Android won't let the save screen open by itself. You'll see a short message, and the login waits a couple of minutes for you to open Harpoc.
 
-## Quiet Hours
+## Around town
 
-**Lighting is automatic.** Harpoc uses the phone's local time for morning (05:00), afternoon (12:00), sunset (17:00) and evening (19:00). Settings previews return to the local lighting after 18 seconds. No location access is needed.
+- Drag to look about and pinch to zoom. Walk off the edge to visit the next place.
+- Hold a character to move them. Drop them on **Drop to delete** to say goodbye. Deleted logins wait in **Recently deleted** for 30 days.
+- The sky follows your phone's clock.
+- Tap the moon for Quiet Hours, or set a daily schedule in Settings.
 
-Tap the **moon beside the lock** for silent taps, slower walks and a gentler arrival. Tap Pip → **Daily schedule** to choose start and end times in 15-minute steps. The schedule starts off. The suggested hours run from 22:00 to 07:00 local time. A manual change lasts until the next scheduled change. Pip puts on headphones and real-world lighting continues.
-
-Use **Account marker** to distinguish repeated services with a symbol and color. Turning off login badges also hides markers on the map.
-
-## Pocket spaces
-
-Pinch to zoom, then pan past an edge and hold to travel. Lift or pull back to cancel. Drag a resident past an edge to move them. Interiors include a library, café, office, home, music studio and museum. Tap Pip for settings and artwork credits.
-
-See [implementation status](docs/IMPLEMENTATION_STATUS.md), the [Phase 3 status](docs/phase3/IMPLEMENTATION_STATUS.md), the [Phase 2 status](docs/phase2/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md), and [known limitations](docs/KNOWN_LIMITATIONS.md).
+More: [known limitations](docs/KNOWN_LIMITATIONS.md), [security design](docs/SECURITY_DESIGN.md), [implementation status](docs/IMPLEMENTATION_STATUS.md), [test report](docs/TEST_REPORT.md), [architecture](docs/ARCHITECTURE.md).
 
 ## Development
 
@@ -55,7 +63,7 @@ See [development commands and build profiles](docs/DEVELOPMENT.md) before runnin
 
 ## Asset development
 
-`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 442 semantic definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
+`placeholder` and synthetic `alternate` contain generated development artwork. When its private local inputs are available, the LimeZu integration prepares a selected 16×16 subset from the supplied Exteriors and Interiors files: 641 definitions. On a fresh checkout without those ignored inputs, automatic preparation disables the optional Premium provider and keeps the development app and tests usable. The animated wall candle is limited to the Premium shared home. The extracted pack versions are unverified. Original purchased files under `Harpoc Assets/` and generated premium images under `assets/generated/premium/` are excluded by `.gitignore`; see the asset integration and current implementation status for local-state details.
 
 To build explicit JavaScript exports:
 

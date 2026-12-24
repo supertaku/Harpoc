@@ -2,8 +2,10 @@ import { useQuiet } from './QuietHours';
 import { Lighting } from './Lighting';
 import { memo, useContext, useEffect, useState } from 'react';
 import { View, StyleSheet, PixelRatio } from 'react-native';
-import { Canvas, Group } from '@shopify/react-native-skia';
+import { Group } from '@shopify/react-native-skia';
+import { Canvas } from '../../ui/Canvas';
 import { Landmark, pack, Sprite, Tiles } from './Art';
+import { wardrobe } from './model';
 import { Still } from './Sakuga';
 import { Emote } from './Speech';
 import { plaza, passers } from './plaza';
@@ -11,7 +13,7 @@ import { Wanderers } from './Wanderers';
 import type { Lane } from './locals';
 
 type Size = { width: number; height: number };
-const costumes = passers.map((_, i) => ({ sprite: i + 6 }));
+const costumes = passers.map((_, i) => ({ sprite: wardrobe + i + 6 }));
 const animalRoutes: Lane[] = [
   { a: { x: 0.1, y: 0.7 }, b: { x: 0.43, y: 0.7 }, look: { sprite: 1 } },
   { a: { x: 0.42, y: 0.32 }, b: { x: 0.64, y: 0.32 }, look: { sprite: 2 } },
@@ -122,6 +124,7 @@ export const LockTown = memo(function LockTown({ width, height }: Size) {
         height={height}
         size={Math.min(width * 0.1, height * 0.055)}
         paused={false}
+        petsOnly
       />
     </View>
   );
