@@ -7,8 +7,7 @@ spec = importlib.util.spec_from_file_location('sheets', here + '/pip-sheets.py')
 src = sys.argv[1]
 RES = 'modules/harpoc-feedback/android/src/main/res/drawable-nodpi'
 load = lambda n: Image.open(f'{src}/{n}.png').convert('RGBA')
-for name, still in dict(key='key', secret='guard', find='find', fill='mobile', quiet='doze', peek='peek').items():
-    sheets.shrink(sheets.ink(load(still)), 512).save(f'assets/pocket/pip-{name}.png', optimize=True)
+sheets.shrink(sheets.ink(load('doze')), 512).save('assets/pocket/pip-quiet.png', optimize=True)
 
 
 def bust(m, cx, cy, rx, ry):
@@ -25,5 +24,4 @@ out.resize((1024, 1024), Image.LANCZOS).save('assets/pocket/pip-logo.png', optim
 head = sheets.ink(bust(load('hum'), 627, 800, 560, 330), .009)
 box = head.getbbox(); side = max(box[2] - box[0], box[3] - box[1]) + 8; out = Image.new('RGBA', (side, side), (0, 0, 0, 0))
 out.paste(head.crop(box), ((side - box[2] + box[0]) // 2, side - (box[3] - box[1])))
-out.resize((512, 512), Image.LANCZOS).save('assets/pocket/pip-head.png', optimize=True)
 out.resize((192, 192), Image.LANCZOS).save(f'{RES}/harpoc_pip_head.webp', quality=90)

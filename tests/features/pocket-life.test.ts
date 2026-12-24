@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 import selection from '../../scripts/assets/limezu-selection.json';
-import { worldToScreen } from '../../src/engine/camera/geometry';
 import { footprints } from '../../src/features/pocket/geography';
 import { edgeIntent, holdMs, boundCamera, pinchCamera, pinchStart } from '../../src/features/pocket/camera';
 import { nearHome, nearestCell, walkingMap, planWalk } from '../../src/features/pocket/routes';
@@ -26,7 +25,9 @@ describe('Pocket camera', () => {
     const start = pinchStart(cam, a, b);
     const next = pinchCamera(frame, start, c, d);
     expect(next.zoom).toBeCloseTo(2);
-    expect(worldToScreen(start.anchor, next)).toEqual({ x: 170, y: 370 });
+    // The point first held between the fingers stays between them.
+    expect(start.anchor.x * next.zoom + next.translation.x).toBe(170);
+    expect(start.anchor.y * next.zoom + next.translation.y).toBe(370);
     expect(pinchCamera(frame, pinchStart(next, c, d), a, b)).toEqual(cam);
   });
   it('can reveal each whole island and clamp an extreme zoom or pan', () => {

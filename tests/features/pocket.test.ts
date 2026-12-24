@@ -88,8 +88,7 @@ describe('Pocket scenes', () => {
     expect(search(sample, sampleSpaces, 'bank')).toHaveLength(3);
     expect(search(sample, sampleSpaces, ' STUDIO@ gmail ')).toEqual([sample[5]]);
     expect(search(sample, sampleSpaces, 'piko@').length).toBeGreaterThan(3);
-    expect(locate(sample, sample[14]!, 0)).toEqual({ room: 11, page: 0 });
-    expect(locate(sample, sample[14]!, 1)).toEqual({ room: 11, page: 0 });
+    expect(locate(sample, sample[14]!)).toEqual({ room: 11, page: 0 });
     expect(members(sample, 0)).toHaveLength(0);
   });
 });

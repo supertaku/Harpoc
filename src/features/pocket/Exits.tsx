@@ -3,7 +3,7 @@ import { Animated, Easing, Modal, Text, View, StyleSheet, useWindowDimensions } 
 import { TownIcon } from '../../ui/TownIcon';
 import type { Friend } from './model';
 import { Sprite } from './Art';
-import { Button, Still, Wide, ui, cream, ink, mint, rose } from './kit';
+import { Still, Wide, ui, cream, ink, mint, rose } from './kit';
 import { play } from './audio';
 import { GamePress as Pressable } from './Sakuga';
 import type { Vector2 } from '../../contracts/world';

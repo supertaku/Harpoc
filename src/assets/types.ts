@@ -87,10 +87,3 @@ export interface AssetProvider {
   loadManifest(): Promise<AssetManifest>;
   resolveAsset(id: string): AssetDefinition | undefined;
 }
-
-export interface AssetResolution {
-  readonly requestedId: string;
-  readonly definition: AssetDefinition | undefined;
-  readonly providerId: string;
-  readonly usedFallback: boolean;
-}

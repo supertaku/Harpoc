@@ -1,5 +1,3 @@
-export const MAX_TEXTURE_CACHE_BYTES = 64 * 1024 * 1024;
-
 /** LRU cache for decoded textures, bounded by both entry count and estimated bytes. */
 export class TextureCache<T> {
   private readonly entries = new Map<string, { readonly value: T; readonly decodedBytes: number }>();

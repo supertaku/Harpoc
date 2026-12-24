@@ -60,16 +60,3 @@ export function placeCharacterLayer(
     height: source.height * scale,
   };
 }
-
-/** Orders character parts by the body's declared draw order, keeping unknown slots last. */
-export function orderCharacterLayers(
-  body: AssetDefinition,
-  layers: readonly CharacterLayer[],
-): readonly CharacterLayer[] {
-  const order = body.layerOrder ?? [];
-  const rank = new Map(order.map((layer, index) => [layer, index]));
-  return layers
-    .map((layer, index) => ({ layer, index, rank: rank.get(layer.layer) ?? Number.MAX_SAFE_INTEGER }))
-    .sort((left, right) => left.rank - right.rank || left.index - right.index)
-    .map(({ layer }) => layer);
-}

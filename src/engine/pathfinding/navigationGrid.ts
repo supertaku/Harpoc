@@ -1,15 +1,12 @@
 import type { Vector2 } from '../../contracts/world';
-import type { WorldMap, WorldObject, WorldObjectGeometry } from '../../contracts/world-map';
-import { doorwayFor } from '../simulation/doorway';
 
-/** A four-neighbour walkability grid in map pixels. `blocked` is row-major. */
+/** A four-neighbour walkability grid. `blocked` is row-major. */
 export interface NavigationGrid {
   readonly columns: number;
   readonly rows: number;
   readonly tileSize: Vector2;
   readonly origin: Vector2;
   readonly blocked: readonly boolean[];
-  readonly doorsteps?: readonly number[];
 }
 
 interface GridCell {
@@ -25,38 +22,8 @@ interface QueueEntry {
   readonly order: number;
 }
 
-/** Build a walkability grid from normalized Tiled objects. Unmarked cells are walkable. */
-export function createNavigationGrid(map: WorldMap): NavigationGrid {
-  const blocked = new Array<boolean>(map.columns * map.rows).fill(false);
-  const doorsteps: number[] = [];
-
-  for (const layer of map.layers) {
-    if (layer.kind !== 'object') continue;
-
-    for (const object of layer.objects) {
-      const door = doorwayFor(object, map.tileSize);
-      if (door) {
-        const column = Math.floor((door.approach.x - map.bounds.x) / map.tileSize.x);
-        const row = Math.floor((door.approach.y - map.bounds.y) / map.tileSize.y);
-        doorsteps.push(row * map.columns + column);
-      }
-      if (!blocksMovement(object)) continue;
-      blockGeometry(blocked, map, object.geometry);
-    }
-  }
-
-  return {
-    columns: map.columns,
-    rows: map.rows,
-    tileSize: map.tileSize,
-    origin: { x: map.bounds.x, y: map.bounds.y },
-    blocked,
-    ...(doorsteps.length ? { doorsteps } : {}),
-  };
-}
-
 /**
- * Find a deterministic four-neighbour A* route between map-pixel positions.
+ * Find a deterministic four-neighbour A* route between two positions.
  * The returned points are tile centers, including the destination tile center.
  * Invalid, blocked, or unreachable endpoints return `null`.
  */
@@ -64,7 +31,6 @@ export function findPath(
   grid: NavigationGrid,
   start: Vector2,
   destination: Vector2,
-  terminalCells?: ReadonlySet<number>,
 ): readonly Vector2[] | null {
   const startCell = cellAt(grid, start);
   const destinationCell = cellAt(grid, destination);
@@ -108,7 +74,6 @@ export function findPath(
       if (!isInside(grid, nextCell)) continue;
       const nextIndex = cellIndex(grid, nextCell);
       if (closed[nextIndex] || grid.blocked[nextIndex]) continue;
-      if (nextIndex !== destinationIndex && terminalCells?.has(nextIndex)) continue;
 
       const nextCost = current.cost + 1;
       if (nextCost >= costs[nextIndex]) continue;
@@ -127,31 +92,6 @@ export function findPath(
   }
 
   return null;
-}
-
-function blocksMovement(object: WorldObject): boolean {
-  return object.className === 'collision' || object.properties.walkable === false;
-}
-
-function blockGeometry(blocked: boolean[], map: WorldMap, geometry: WorldObjectGeometry): void {
-  if (geometry.kind === 'point') return;
-
-  const left = Math.max(map.bounds.x, geometry.x);
-  const top = Math.max(map.bounds.y, geometry.y);
-  const right = Math.min(map.bounds.x + map.bounds.width, geometry.x + geometry.width);
-  const bottom = Math.min(map.bounds.y + map.bounds.height, geometry.y + geometry.height);
-  if (right <= left || bottom <= top) return;
-
-  const firstColumn = Math.max(0, Math.floor((left - map.bounds.x) / map.tileSize.x));
-  const firstRow = Math.max(0, Math.floor((top - map.bounds.y) / map.tileSize.y));
-  const lastColumn = Math.min(map.columns - 1, Math.ceil((right - map.bounds.x) / map.tileSize.x) - 1);
-  const lastRow = Math.min(map.rows - 1, Math.ceil((bottom - map.bounds.y) / map.tileSize.y) - 1);
-
-  for (let row = firstRow; row <= lastRow; row += 1) {
-    for (let column = firstColumn; column <= lastColumn; column += 1) {
-      blocked[row * map.columns + column] = true;
-    }
-  }
 }
 
 function cellAt(grid: NavigationGrid, point: Vector2): GridCell | null {

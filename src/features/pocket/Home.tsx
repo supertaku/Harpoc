@@ -60,7 +60,6 @@ type Props = {
   switchMethod?: (method: LockSetting) => void;
   session: DemoSession;
   lock: () => void;
-  town: () => void;
   hidden: boolean;
   calm: boolean;
   setCalm: (calm: boolean) => void;
@@ -253,7 +252,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }
   function choose(friend: Friend, fromSearch = false) {
     if (session.remaining(friend.id)) return;
-    const target = locate(all, friend, room);
+    const target = locate(all, friend);
     go(target.room, target.page);
     play('arrive');
     beam(friend.id);
@@ -270,7 +269,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   function saveResident(friend: Friend) {
     const next = session.friends;
     update(next);
-    go(friend.space, locate(next, friend, friend.space).page);
+    go(friend.space, locate(next, friend).page);
     beam(friend.id);
     select(friend.id);
     play('save');
@@ -297,7 +296,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     if (mover && !session.replaceFriend({ ...mover, space: dest })) return Alert.alert('Not saved', words.notSaved);
     const next = session.friends;
     update(next);
-    go(dest, mover ? locate(next, { ...mover, space: dest }, dest).page : 0);
+    go(dest, mover ? locate(next, { ...mover, space: dest }).page : 0);
     if (mover) beam(mover.id);
     play('save');
     say(mover ? words.builtPlace(mover.name, name) : `${name} is ready!`, 'cheer');
@@ -399,7 +398,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     const moved = { ...friend, space: dest };
     if (!replace(moved)) return;
     const next = all.map((item) => (item.id === friend.id ? moved : item));
-    go(dest, locate(next, moved, dest).page);
+    go(dest, locate(next, moved).page);
     place((old) => ({ ...old, [dest]: { ...old[dest], [friend.id]: p ?? { x: 0.5, y: 0.51 } } }));
     if (!p) beam(friend.id);
     else track(friend.id);
@@ -618,7 +617,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
             <RecentlyDeleted session={session} changed={() => session.active ? update(session.friends) : lock()} restored={(friend) => {
               const next = session.friends;
               update(next);
-              go(friend.space, locate(next, friend, friend.space).page);
+              go(friend.space, locate(next, friend).page);
               beam(friend.id);
               play('arrive');
               say(words.restored(friend.name), 'cheer');

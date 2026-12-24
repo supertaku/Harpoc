@@ -1,10 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   assetFrame,
-  orderCharacterLayers,
   placeAsset,
   placeCharacterLayer,
-  type CharacterLayer,
 } from '../../src/assets/rendering/placement';
 import { alternateAssetProvider, placeholderAssetProvider } from '../../src/assets/providers/builtInAssetProviders';
 import type { AssetDefinition } from '../../src/assets/types';
@@ -78,26 +76,6 @@ describe('asset placement helpers', () => {
       width: 24,
       height: 16,
     });
-  });
-
-  it('orders layers by the manifest and preserves input order for equal or unlisted layers', () => {
-    const body = makeAsset({ layerOrder: ['body', 'pants', 'top'] });
-    const topFirst: CharacterLayer = { layer: 'top', definition: makeAsset({ id: 'character.top.first' }) };
-    const accessoryFirst: CharacterLayer = {
-      layer: 'accessory',
-      definition: makeAsset({ id: 'character.accessory.first' }),
-    };
-    const pants: CharacterLayer = { layer: 'pants', definition: makeAsset({ id: 'character.pants.jeans' }) };
-    const bodyLayer: CharacterLayer = { layer: 'body', definition: body };
-    const accessorySecond: CharacterLayer = {
-      layer: 'jewelry',
-      definition: makeAsset({ id: 'character.jewelry.second' }),
-    };
-    const topSecond: CharacterLayer = { layer: 'top', definition: makeAsset({ id: 'character.top.second' }) };
-
-    expect(
-      orderCharacterLayers(body, [topFirst, accessoryFirst, pants, bodyLayer, accessorySecond, topSecond]),
-    ).toEqual([bodyLayer, pants, topFirst, topSecond, accessoryFirst, accessorySecond]);
   });
 
   it('places placeholder front hair after the body and clothes while the alternate pack stays valid', async () => {

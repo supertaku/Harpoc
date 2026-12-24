@@ -1,5 +1,5 @@
 import type { Vector2, Direction } from '../../contracts/world';
-import type { CameraState, CameraViewport } from '../../contracts/world-map';
+import type { CameraState, CameraViewport } from '../../contracts/camera';
 import { clampCamera, screenToWorld } from '../../engine/camera/geometry';
 import { clamp } from './geography';
 

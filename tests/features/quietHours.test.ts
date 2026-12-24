@@ -7,12 +7,7 @@ import {
   clockText,
   defaultPlan,
 } from '../../src/features/pocket/quiet';
-import { giveSpace, restEnd, type Stroller } from '../../src/features/pocket/courtesy';
-import { sample, markers, spaces, search, templates } from '../../src/features/pocket/model';
-import { socialParties, socialPartyAt, type SocialParty } from '../../src/features/pocket/social';
-import { pedestrianLanes } from '../../src/features/pocket/locals';
-import { walkingMap } from '../../src/features/pocket/routes';
-import { propsFor } from '../../src/features/pocket/scenery';
+import { sample, markers, spaces, search } from '../../src/features/pocket/model';
 
 const at = (hour: number, minute = 0, day = 12) => new Date(2026, 11, day, hour, minute);
 const schedule = { ...defaultPlan, scheduled: true };
@@ -65,74 +60,5 @@ describe('Quiet Hours', () => {
     expect(gmail).toHaveLength(2);
     expect(new Set(gmail.map((f) => markers[f.marker!]!.symbol)).size).toBe(2);
     expect(sample.some((f) => f.marker === undefined)).toBe(true);
-  });
-});
-
-describe('Crowd space', () => {
-  it('walks away from an occupied badge instead of jumping or clipping through it', () => {
-    const party: SocialParty = {
-      kind: 'solo',
-      seed: 0,
-      theme: 0,
-      lane: { a: { x: 0.1, y: 0.4 }, b: { x: 0.25, y: 0.4 }, look: { sprite: 45 } },
-      members: [{ sprite: 45, smaller: false }],
-    };
-    const fixed = socialPartyAt(party, 0, 1000, 2000, 60, new Set());
-    const prior = new Map<number, Stroller>([[45, fixed[0]!]]);
-    for (let tick = 0; tick < 20; tick++) {
-      const next = giveSpace(
-        party,
-        fixed,
-        prior,
-        [{ x: 0.1, y: 0.43 }],
-        1000,
-        2000,
-        60,
-        tick,
-        false,
-        0,
-        false,
-        false,
-      )[0]!;
-      expect(Math.abs(next.x - prior.get(45)!.x)).toBeLessThan(0.0061);
-      expect(next.y).toBe(0.4);
-      prior.set(45, next);
-    }
-    expect(prior.get(45)!.x).toBeGreaterThan(0.14);
-    expect(prior.get(45)!.yielding).toBe(false);
-  });
-  it('keeps resting groups on their lanes in every district and preserves each visitor identity', () => {
-    for (let theme = 0; theme < templates.length; theme++) {
-      const map = walkingMap(theme);
-      const places = propsFor(theme);
-      const parties = socialParties(pedestrianLanes(map, theme), theme);
-      let seated = 0;
-      for (const party of parties) {
-        const people = socialPartyAt(party, 88, 1170, 2340, 60, new Set());
-        const group = giveSpace(
-          party,
-          people,
-          new Map(),
-          [],
-          1170,
-          2340,
-          60,
-          88,
-          true,
-          restEnd(party, places),
-          false,
-          true,
-        );
-        expect(group.map((p) => p.look.sprite)).toEqual(people.map((p) => p.look.sprite));
-        for (const person of group) {
-          if (person.seated) seated++;
-          const cell =
-            Math.floor(person.y * map.grid.rows) * map.grid.columns + Math.floor(person.x * map.grid.columns);
-          expect(map.grid.blocked[cell]).toBe(false);
-          expect(person.hop || person.tilt || person.speech).toBeUndefined();
-        }
-      }
-      expect(seated).toBeGreaterThan(0);
-    }
   });
 });

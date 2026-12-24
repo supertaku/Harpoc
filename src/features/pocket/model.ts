@@ -131,7 +131,7 @@ export function members(all: Friend[], index: number) {
 }
 
 export const capacity = 6;
-export function locate(all: Friend[], friend: Friend, _current: number) {
+export function locate(all: Friend[], friend: Friend) {
   const room = friend.space;
   const list = members(all, room);
   return { room, page: Math.floor(list.findIndex((f) => f.id === friend.id) / capacity) };

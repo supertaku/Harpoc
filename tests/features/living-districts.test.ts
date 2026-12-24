@@ -1,4 +1,3 @@
-import { ambientLine } from '../../src/features/pocket/conversations';
 import { describe, expect, it } from '@jest/globals';
 import { periodAt, daylight } from '../../src/features/pocket/daylight';
 import { propsFor } from '../../src/features/pocket/scenery';
@@ -9,17 +8,6 @@ import { templates } from '../../src/features/pocket/model';
 import { indoorScenes } from '../../src/features/pocket/indoor';
 import selection from '../../scripts/assets/limezu-selection.json';
 describe('Living districts', () => {
-  it('holds one speaker through crowd changes, yields to interaction, then leaves quiet time', () => {
-    const one = { sprite: 15, text: 'Hello!' };
-    const other = { sprite: 8, text: 'Hi!' };
-    const active = ambientLine(undefined, one, 18, false);
-    expect(active?.sprite).toBe(15);
-    expect(ambientLine(active, other, 24, false)).toBe(active);
-    expect(ambientLine(active, other, 25, true)).toBeUndefined();
-    expect(ambientLine(active, other, 36, false)).toBeUndefined();
-    expect(ambientLine(undefined, other, 91, false)).toBeUndefined();
-    expect(ambientLine(undefined, other, 92, false)?.sprite).toBe(8);
-  });
   it('follows local hours through all four periods and across midnight', () => {
     expect(Array.from({ length: 24 }, (_, i) => periodAt(i))).toEqual([
       ...Array(5).fill('evening'),

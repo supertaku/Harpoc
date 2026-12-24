@@ -3,8 +3,8 @@ import { randomizeCharacterAppearance } from '../../assets/customization/charact
 import { limezuAssetProvider } from '../../assets/providers/builtInAssetProviders';
 import type { AssetManifest } from '../../assets/types';
 import type { Appearance } from '../../contracts/appearance';
-import { createEvaluationRandom } from '../evaluation/evaluationFixtures';
 import { wardrobe } from './model';
+import { seededRandom } from './seededRandom';
 import { socialCostume } from './social';
 
 export const pack = limezuAssetProvider ? (raw as unknown as AssetManifest) : undefined;
@@ -47,7 +47,7 @@ function drawLook(sprite: number) {
       topAssetId: '',
       footwearAssetId: '',
     },
-    createEvaluationRandom('pocket-look-' + sprite),
+    seededRandom('pocket-look-' + sprite),
   );
   // Keep faces visible by default. All accessories remain available in the studio.
   const accessory = ['glasses', '', 'beanie', '', '', 'snapback'][sprite]

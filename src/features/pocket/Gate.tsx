@@ -11,7 +11,6 @@ import {
   Linking,
   Image,
   Platform,
-  BackHandler,
   Text,
   View,
   useWindowDimensions,
@@ -194,7 +193,7 @@ function Lock({
   );
 }
 
-export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }> }) {
+export function Gate() {
   const [mode, setMode] = useState<VaultMode>(() => vault?.vaultMode?.() ?? 'off');
   const [ready, error] = useFonts({
     Pixel: require('@expo-google-fonts/pixelify-sans/700Bold/PixelifySans_700Bold.ttf'),
@@ -211,7 +210,6 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
   const still = system || calm;
   const [session, set] = useState<DemoSession>();
   const active = useRef<DemoSession | undefined>(undefined);
-  const [town, explore] = useState(false);
   const [busy, wait] = useState(false);
   const [method, chooseMethod] = useState<LockSetting>('device');
 
@@ -251,7 +249,6 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
     active.current?.clear();
     active.current = undefined;
     set(undefined);
-    explore(false);
     say('');
   }, []);
   useEffect(() => {
@@ -280,14 +277,6 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
       active.current?.clear();
     };
   }, [lock, closePad]);
-  useEffect(() => {
-    if (!town) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      explore(false);
-      return true;
-    });
-    return () => sub.remove();
-  }, [town]);
   function openSession() {
     if (AppState.currentState !== 'active') return;
     closePad();
@@ -426,22 +415,16 @@ export function Gate({ Town }: { Town: React.ComponentType<{ leave: () => void }
                 biometric={mode === 'open' || !evaluation || method === 'biometrics'}
               />
             ) : (
-              <>
-                <View style={{ flex: 1, display: town ? 'none' : 'flex' }}>
-                  <Home
-                    session={session}
-                    method={method}
-                    switchMethod={evaluation && !session.persistent ? switchMethod : undefined}
-                    lock={lock}
-                    town={() => explore(true)}
-                    hidden={town || covered}
-                    calm={calm}
-                    tour={() => showGuide(true)}
-                    setCalm={(value) => { choose('calm-motion', value); calmDown(value); }}
-                  />
-                </View>
-                {town && <Town leave={() => explore(false)} />}
-              </>
+              <Home
+                session={session}
+                method={method}
+                switchMethod={evaluation && !session.persistent ? switchMethod : undefined}
+                lock={lock}
+                hidden={covered}
+                calm={calm}
+                tour={() => showGuide(true)}
+                setCalm={(value) => { choose('calm-motion', value); calmDown(value); }}
+              />
             )}
             {evaluation && entry && !session && (
               <View

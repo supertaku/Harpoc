@@ -2,7 +2,7 @@ import { GamePress as Pressable } from '../pocket/Sakuga';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Atlas, FilterMode, Path, Skia, useImage } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
-import { Animated, Easing, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, FlatList, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Appearance } from '../../contracts/appearance';
 import type { AssetDefinition, AssetManifest } from '../../assets/types';
@@ -15,14 +15,13 @@ import {
   randomizeCharacterAppearance,
 } from '../../assets/customization/characterCatalog';
 import { characterThumbnailTextureFor } from '../../assets/characterTextures';
+import { textureSourceFor } from '../../assets/textureSources';
 import { MAX_TEXTURE_DECODED_RGBA_BYTES } from '../../assets/validation/manifest';
 import { appearancePreviewCache } from './appearancePreviewCache';
 import { assetLabel } from './appearanceLabels';
-import { resetAppearanceDraft } from './appearanceState';
 import { CharacterPreview } from './CharacterPreview';
 import { palette, radii } from '../../ui/theme';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
-import { Artwork } from '../../ui/TownControls';
 
 const PIXEL_SAMPLING = { filter: FilterMode.Nearest };
 const HD_SAMPLING = { filter: FilterMode.Linear };
@@ -64,6 +63,12 @@ function updatePalette(appearance: Appearance, assetId: string, palette: string 
   if (palette === null) delete selections[assetId];
   else selections[assetId] = palette;
   return { ...appearance, paletteSelections: selections };
+}
+
+function Artwork({ id, size }: { id: string; size: number }) {
+  const source = textureSourceFor('limezu', id);
+  return source ? <Image accessible={false} source={source} resizeMode="contain" fadeDuration={0}
+    style={{ width: size, height: size }} /> : null;
 }
 
 function Sky({ still }: { still: boolean }) {
@@ -330,7 +335,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
           </View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Back to the start"
-          onPress={() => replaceDraft(resetAppearanceDraft(appearance, resetAppearance))} style={styles.reset}>
+          onPress={() => replaceDraft({ ...resetAppearance, id: appearance.id })} style={styles.reset}>
           <TownIcon name="reset"/>
         </Pressable>
       </View>
