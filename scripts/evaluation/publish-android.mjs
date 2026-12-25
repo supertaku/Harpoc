@@ -3,6 +3,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import https from 'node:https';
+import { Readable } from 'node:stream';
 import assert from 'node:assert/strict';
 
 const repo = 'supertaku/Harpoc';
@@ -62,21 +64,47 @@ function authorization() {
 const token = authorization();
 assert(token, 'Sign in to GitHub with a credential helper or provide GH_TOKEN.');
 async function request(path, method = 'GET', data, type = 'application/vnd.android.package-archive') {
-  const binary = Buffer.isBuffer(data);
-  const response = await fetch((binary ? uploads : prefix) + path, {
+  const headers = {
+    Authorization: 'Bearer ' + token,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'Harpoc-evaluation-release',
+    'Content-Type': Buffer.isBuffer(data) ? type : 'application/json',
+  };
+  if (Buffer.isBuffer(data)) return upload(path, data, headers);
+  const response = await fetch(prefix + path, {
     method,
     redirect: 'error',
-    headers: {
-      Authorization: 'Bearer ' + token,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'Harpoc-evaluation-release',
-      'Content-Type': binary ? type : 'application/json',
-    },
-    body: binary ? data : JSON.stringify(data),
-    signal: AbortSignal.timeout(240000),
+    headers,
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(60000),
   });
   if (!response.ok) throw Error(method + ' ' + path + ' returned ' + response.status);
   return response.json();
+}
+// A slow connection may need many minutes. Give up only when nothing moves for two of them.
+// Built-in fetch can't do this: it stops waiting for an answer after five minutes.
+function upload(path, data, headers) {
+  return new Promise((resolve, reject) => {
+    const sending = https.request(uploads + path, { method: 'POST', headers: { ...headers, 'Content-Length': data.length } }, (response) => {
+      const parts = [];
+      response.on('data', (part) => parts.push(part));
+      response.on('error', reject);
+      response.on('end', () => {
+        if (response.statusCode < 200 || response.statusCode > 299) reject(Error('POST ' + path + ' returned ' + response.statusCode));
+        else resolve(JSON.parse(Buffer.concat(parts).toString('utf8')));
+      });
+    });
+    sending.setTimeout(120000, () => sending.destroy(Error('The upload stood still for two minutes')));
+    sending.on('error', reject);
+    let sent = 0, told = 0;
+    Readable.from((function* () {
+      for (; sent < data.length; sent += 65536) {
+        const percent = Math.floor((sent / data.length) * 10) * 10;
+        if (percent > told) console.log('Uploaded ' + (told = percent) + '%');
+        yield data.subarray(sent, sent + 65536);
+      }
+    })()).pipe(sending);
+  });
 }
 const target = await request('');
 assert.equal(target.full_name, repo);
