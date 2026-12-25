@@ -2,9 +2,9 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.9.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.10.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
 
-## After 0.9.0 — on `main`, not in an APK yet
+## Version 0.10.0 — 2026-12-25
 
 - **"They're different" is remembered.** Keep both, a new button under Twins in the check-up, and the same answer while bringing a list in all stop Harpoc from asking about those logins again.
 - **An eye beside each login** in the list shows its password before it moves in. One at a time, and it hides when you leave Harpoc.
@@ -12,7 +12,7 @@ What is built, what was checked, and what is still open. The owner's Master Impl
 
 Old logins and backups open as before. A backup made after someone used "They're different" can't be opened by 0.9.0.
 
-**Checks:** TypeScript passed. 735 app tests passed and 1 was skipped, in 45 suites. Both artwork checks passed. Kotlin rules on Android 14: 95 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login. On the Android 14 emulator, installed over an older test version: the answer was remembered after a restart when given in the check-up, by hand, in a pasted list and on the Android save screen. The eye showed one password at a time and hid when leaving Harpoc. None of the pasted passwords appeared in the phone log. Not tried on a real phone.
+**Checks:** TypeScript passed. 735 app tests passed and 1 was skipped, in 45 suites. Both artwork checks passed. Kotlin rules on Android 14: 95 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login. On the Android 14 emulator, installed over an older test version: the answer was remembered after a restart when given in the check-up, by hand, in a pasted list and on the Android save screen. The eye showed one password at a time and hid when leaving Harpoc. None of the pasted passwords appeared in the phone log. The released APK was installed over 0.9.0: the login, its password and the master password were kept, and both features worked. Not tried on a real phone.
 
 ## Version 0.9.0 — 2026-12-25
 
@@ -164,6 +164,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.10.0 | 2026-12-25 | 12 | 43,617,600 | `56f8be94a114a5578812f529ed26c845093d8245eac6adcb1432c7e967e32817` |
 | 0.9.0 | 2026-12-25 | 11 | 43,610,984 | `27ea0ee806433bda5ae3bb629f59ad8580b4aca1f2c76a2de6857f43d0044355` |
 | 0.8.0 | 2026-12-25 | 10 | 43,317,298 | `aea857d84403e4df6ef3ab1ab3906828ab460be3741d2b42c98b82895b64f59e` |
 | 0.7.0 | 2026-12-24 | 9 | 49,784,235 | `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc` |

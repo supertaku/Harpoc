@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.9.0-evaluation.1/Harpoc-v0.9.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.10.0-evaluation.1/Harpoc-v0.10.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.9.0-evaluation.1/Harpoc-v0.9.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.10.0-evaluation.1/Harpoc-v0.10.0-evaluation.1-arm64.apk)
 
-**v0.9.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.9.0-evaluation.1)**
+**v0.10.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.10.0-evaluation.1)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -16,7 +16,7 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
 - **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. Each one gets its own character.
 - **Tidies up your notes.** Keep passwords in a notes app? Copy them, paste them in, and Pip makes a character for each. He spots the ones you already have.
-- **Checks your passwords** for ones that are easy to guess, used twice or saved twice.
+- **Checks your passwords** for ones that are easy to guess, used twice or saved twice. Two logins that only look alike? Say so once, and Pip remembers.
 - **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
 - **Makes one locked backup file** that you can keep wherever you like, and brings it back on a new phone from the very first screen.
 - **Guards the door.** Try the wrong master password and Pip wants to know: WHO ARE YOU!?
