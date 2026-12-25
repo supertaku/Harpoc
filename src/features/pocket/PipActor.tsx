@@ -24,6 +24,11 @@ export const acts = {
   letter: { art: require('../../../assets/pocket/pip/letter.webp'), frames: 24, loop: false, pose: 20, zoom: 1.058, x: 0 },
   hum: { art: require('../../../assets/pocket/pip/hum.webp'), frames: 20, loop: true, pose: 0, zoom: 1, x: 0 },
   chat: { art: require('../../../assets/pocket/pip/chat.webp'), frames: 12, loop: true, pose: 4, zoom: 1, x: 0 },
+  angry: { art: require('../../../assets/pocket/pip/angry.webp'), frames: 24, loop: false, pose: 9, zoom: 1.192, x: 0 },
+  juggle: { art: require('../../../assets/pocket/pip/juggle.webp'), frames: 24, loop: true, pose: 3, zoom: 1.058, x: 0 },
+  packed: { art: require('../../../assets/pocket/pip/packed.webp'), frames: 24, loop: true, pose: 3, zoom: 1.192, x: 0 },
+  yawn: { art: require('../../../assets/pocket/pip/yawn.webp'), frames: 28, loop: true, pose: 13, zoom: 1.154, x: 0 },
+  dizzy: { art: require('../../../assets/pocket/pip/dizzy.webp'), frames: 32, loop: false, pose: 5, zoom: 1.096, x: 0 },
 } as const;
 export type Act = keyof typeof acts;
 const columns = 5;

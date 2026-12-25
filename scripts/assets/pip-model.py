@@ -112,6 +112,8 @@ M = dict(
     page=paint('page', 'D8B98A', 'FBEBCB', 'FFFAEA'),
     plum=paint('plum', '3F1730', '6E2C4E', '935070', gloss=.6, bright='D9A7BE'),
     slate=paint('slate', '0E2A2F', '1C4A4E', '2F6C6E', gloss=.5, bright='8CC4BE'),
+    spud=paint('spud', 'B8401A', 'E8853A', 'FFCB7E', .14, scale=(5, 5, 5), rim='FF5A1E'),
+    spot=flat('spot', '6E3C18'), steam=flat('steam', 'FFFAF0'),
     screen=flat('screen', '8FE6C4'), tick=flat('tick', 'FFFFFF'),
     glass=flat('glass', 'BFE3EA'),
     iris=vertical('iris', [(0, 'F2A02A'), (1, '2A0C06'), (.28, 'B8600F'), (.58, '5E230A')], -.31, .31),
@@ -359,7 +361,7 @@ def rounded(ring, n=6):
 
 decal('face', heart(), 'face', head, .014, 6)
 
-eyes, lids, shuts, smiles, pupils = [], [], [], [], []
+eyes, lids, shuts, smiles, pupils, glares, brows, swirls = [], [], [], [], [], [], [], []
 for s in (-1, 1):
     c = onhead(s * .55, .03, .035); e = empty('eye', head, c); e.rotation_euler = (R(-1), 0, R(s * 17)); eyes.append(e)
     decal('white', oval(.392, .392), 'white', e, wrap=False, y=0)
@@ -377,6 +379,15 @@ for s in (-1, 1):
     tube('lash', [(-.24 + .48 * i / 16, -.01, -.02 - .10 * math.sin(math.pi * i / 16)) for i in range(17)], .027, 'line', sh, line=0)
     sm = empty('smile', e, (0, -.03, 0)); smiles.append(sm); decal('cover', oval(.375, .375), 'face', sm, wrap=False, y=0)
     tube('lash', [(-.25 + .5 * i / 18, -.01, -.09 + .19 * math.sin(math.pi * i / 18)) for i in range(19)], .029, 'line', sm, line=0)
+    # an angry lid: low by the beak, high on the outside, with a heavy brow over the glasses
+    cut = lambda x: .10 + .46 * s * x
+    gl = empty('glare', e, (0, -.034, .375)); glares.append(gl)
+    top = [(.376 * math.cos(R(a)), .376 * math.sin(R(a))) for a in range(-90, 270, 5)]; top = [(x, z) for x, z in top if z > cut(x)]
+    decal('cover', [(x, z - .375) for x, z in top], 'feather', gl, wrap=False, y=0)
+    (x0, z0), (x1, z1) = top[0], top[-1]; tube('lash', [(x0 + (x1 - x0) * i / 8, -.008, z0 + (z1 - z0) * i / 8 - .375) for i in range(9)], .030, 'line', gl, line=0)
+    br = feather('brow', 1.02, .125, 'wing', e, .10, s * .10, .40, .030, 1.3); br.location = (-s * .40, -.13, .20); br.rotation_euler = (0, R(s * 64), 0); brows.append(br)
+    sw = empty('swirl', e, (0, -.016, 0)); swirls.append(sw)
+    tube('spiral', [(math.cos(k * .22) * (.03 + .0037 * k), 0, math.sin(k * .22) * (.03 + .0037 * k)) for k in range(78)], .024, 'line', sw, line=0)
     tube('ring', [(math.cos(k / 48 * 2 * math.pi) * .400, -.05, math.sin(k / 48 * 2 * math.pi) * .400) for k in range(48)], .036, 'rim', e, True, .020)
     tube('arm', [(s * .44, -.04, .06), (s * .60, .02, .085)], .040, 'rim', e, line=.020)
 tube('bridge', [onhead(.60 * (i / 10 - .5) * .52, .06 + .085 * math.sin(math.pi * i / 10), .10) for i in range(11)], .036, 'rim', head, line=.020)
@@ -395,7 +406,7 @@ decal('mouthline', [(x * 1.13, z * 1.07 + .008) for x, z in mouth], 'line', jaw,
 decal('mouthin', mouth, 'mouth', jaw, wrap=False, y=0)
 decal('tongue', [(x * .74, z) for x, z in rounded([(-.20, -.35), (-.13, -.27), (0, -.24), (.13, -.27), (.20, -.35), (.11, -.47), (0, -.525), (-.11, -.47)])], 'tongue', jaw, wrap=False, y=-.005)
 
-ears = []
+ears, cheeks = [], []
 for s in (-1, 1):
     ear = empty('ear', head, (-.84, -.34, .52) if s < 0 else (1.04, -.16, .34)); ears.append(ear)
     lie = 0 if s < 0 else 34
@@ -403,7 +414,10 @@ for s in (-1, 1):
         f = feather('horn', L, W, 'feather', ear, .15, s * -.10, .36); f.location = (s * x, y, z); f.rotation_euler = (0, R(s * (a + lie)), 0)
     for L, W, a, z, y in ((.34, .17, 126, .12, -.06), (.36, .19, 140, -.12, -.04), (.36, .19, 151, -.36, -.02), (.33, .18, 163, -.60, .0)):
         k = math.sqrt(max(0, 1 - (z / HEAD[2]) ** 2)); f = feather('cheek', L, W, 'feather', head, .13, s * -.22, .45, point=1.5)
-        f.location = (s * (HEAD[0] * k - .13), y, z); f.rotation_euler = (0, R(s * a), 0)
+        f.location = (s * (HEAD[0] * k - .13), y, z); f.rotation_euler = (0, R(s * a), 0); cheeks.append((f, s, a))
+crest = empty('crest', head)   # feathers that stand up under a hat pushed back
+for x, L, a in ((-.62, .40, -34), (-.36, .52, -19), (-.08, .60, -4), (.20, .54, 11), (.46, .42, 27)):
+    f = feather('tuft', L, .15, 'feather', crest, .10, a * -.003, .42, point=1.5); f.location = (x, -.52, .78 - abs(x) * .22); f.rotation_euler = (R(16), R(a), 0)
 
 # ---------- hat ----------
 hat = empty('hat', head, (.10, .06, .86)); hat.rotation_euler = (R(6), R(12), R(0))
@@ -431,6 +445,42 @@ for L, a, tw, x, z in ((.52, -14, 0, -.02, .16), (.62, 42, 0, .08, .13), (.46, 9
     f = feather('leaf', L, .135, 'leaf', fruit, .045, .08, .45, .026); f.location = (x, .06, z); f.rotation_euler = (R(8), R(a), 0)
     v = tube('vein', [(0, -.045, .06), (.02 * L, -.050, L * .5), (.055 * L, -.036, L * .84)], .008, 'line', f, line=0)
 
+# a nightcap for the small hours. Its long end can swing.
+cap = empty('cap', head, (.06, .04, .80)); cap.rotation_euler = (R(4), R(8), 0)
+CAP = [(0, 0, .14, .93), (0, 0, .36, .87), (.06, 0, .58, .74), (.22, -.04, .78, .58), (.48, -.12, .90, .44), (.80, -.24, .88, .33), (1.10, -.38, .72, .25), (1.32, -.50, .46, .19), (1.44, -.58, .18, .14), (1.48, -.62, -.04, .09)]
+
+
+def capline(swing):
+    path = []
+    for i in range(37):
+        t = i / 36 * (len(CAP) - 1); k = min(len(CAP) - 2, int(t)); q = [Vector(CAP[max(0, min(len(CAP) - 1, k + j))]) for j in (-1, 0, 1, 2)]; f = t - k
+        v = .5 * ((2 * q[1]) + (q[2] - q[0]) * f + (2 * q[0] - 5 * q[1] + 4 * q[2] - q[3]) * f * f + (3 * q[1] - q[0] - 3 * q[2] + q[3]) * f ** 3)
+        w = max(0, i / 36 - .42) ** 1.5; path.append((Vector((v[0] + swing * w * .9, v[1], v[2] + abs(swing) * w * .25)), v[3]))
+    return path
+
+
+def caprings(swing, seg=32):
+    path = capline(swing); out = []
+    for i, (c, r) in enumerate(path):
+        d = (path[min(36, i + 1)][0] - path[max(0, i - 1)][0]).normalized(); side = Vector((0, 1, 0)); up = side.cross(d).normalized(); side = d.cross(up)
+        out += [c + up * math.cos(a) * r + side * math.sin(a) * r * .96 for a in (k / seg * 2 * math.pi for k in range(seg))]
+    return out, path[-1][0]
+
+
+bm = bmesh.new(); vs = [bm.verts.new(p) for p in caprings(0)[0]]
+for i in range(36):
+    for k in range(32): bm.faces.new((vs[i * 32 + k], vs[i * 32 + (k + 1) % 32], vs[(i + 1) * 32 + (k + 1) % 32], vs[(i + 1) * 32 + k]))
+sock = finish('sock', bm, 'hat', cap)
+for m in ('page', 'ink'): sock.data.materials.append(M[m])
+for i, q in enumerate(sock.data.polygons): q.material_index = 2 if (i // 32) % 6 in (4, 5) else 0
+lathe('cuff', [(-.10, .93, .89), (-.09, 1.02, .98), (.0, 1.045, 1.005), (.13, 1.035, .995), (.17, 1.0, .96), (.16, .90, .86)], 'page', cap, 56, cap=False)
+pom = empty('pom', cap); ball('orange', (.20, .195, .19), 'orange', pom, line=.028)
+for L, a in ((.34, 58), (.30, 112)): f = feather('leaf', L, .10, 'leaf', pom, .045, .08, .45, .026); f.location = (.04, .03, .13); f.rotation_euler = (R(8), R(a), 0)
+
+# stars that circle a dizzy head
+five = lambda r, q: [((r if k % 2 == 0 else q) * math.sin(k * math.pi / 5), (r if k % 2 == 0 else q) * math.cos(k * math.pi / 5)) for k in range(10)][::-1]
+stars = [slab('star', five(.21, .10), .06, 'gold', head, line=.030, bevel=.025) for _ in range(5)]
+
 # headphones, only for quiet moments
 phones = empty('phones', head)
 tube('bandtop', [(math.cos(R(a)) * 1.44, -.36 + .40 * math.sin(R(a)), math.sin(R(a)) * 1.40 - .02) for a in range(6, 175, 6)], .075, 'plum', phones, line=.028)
@@ -456,11 +506,12 @@ class Arm:
         for i in range(3):
             q = ball('knuckle', (.155, .115, .085), 'wing', self.fist, (-s * .03, -.20, .06 + i * .125), line=.026); q.rotation_euler = (0, R(s * (-10 + i * 6)), 0)
 
-    def place(self, target, roll=0, open_=True, out=.35, tip=None):
+    def place(self, target, roll=0, open_=True, out=.35, tip=None, long=1):
         """Puts the hand at target, in body space. out pushes the elbow away from the body."""
-        a, t = self.shoulder, Vector(target); d = t - a; L = max(.12, min(self.UP + self.LOW - .02, d.length)); d = d.normalized(); t = a + d * L
+        UP, LOW = self.UP * long, self.LOW * long; self.upper.scale.z = self.lower.scale.z = long
+        a, t = self.shoulder, Vector(target); d = t - a; L = max(.12, min(UP + LOW - .02, d.length)); d = d.normalized(); t = a + d * L
         hint = Vector((self.s * out, .25, -.75)); side = (hint - d * hint.dot(d)).normalized()
-        q = (self.UP ** 2 - self.LOW ** 2 + L * L) / (2 * L); h = math.sqrt(max(0, self.UP ** 2 - q * q)); elbow = a + d * q + side * h
+        q = (UP ** 2 - LOW ** 2 + L * L) / (2 * L); h = math.sqrt(max(0, UP ** 2 - q * q)); elbow = a + d * q + side * h
         aim = lambda o, p, v: (setattr(o, 'location', p), setattr(o, 'rotation_euler', v.to_track_quat('Z', 'Y').to_euler()))
         aim(self.upper, a, elbow - a); aim(self.lower, elbow, t - elbow)
         self.hand.location = t - (t - elbow).normalized() * .04
@@ -515,7 +566,42 @@ letter = prop('letter')
 slab('envelope', rr(.42, .29, .04), .05, 'page', letter, line=.028, bevel=.02)
 tube('fold', [(-.38, -.05, .25), (0, -.055, -.03), (.38, -.05, .25)], .012, 'line', letter, line=0)
 ball('seal', (.085, .04, .085), 'orange', letter, (0, -.06, -.03), line=.018)
-PROPS = dict(key=key, lens=lens, mobile=mobile, book=book, letter=letter)
+
+quill = prop('quill')
+feather('plume', 1.12, .20, 'white', quill, .05, -.10, .50, .030, 1.2).location = (0, 0, .10)
+tube('rib', [(-.10 * (i / 8) ** 2 * 1.2, -.045, .12 + i * .115) for i in range(9)], .011, 'spot', quill, line=0)
+lathe('shank', [(-.30, .034, .034), (.16, .044, .044)], 'white', quill, 16, line=.020)
+lathe('nib', [(-.50, .006, .006), (-.40, .050, .040), (-.28, .056, .050)], 'gold', quill, 16, line=.020)
+
+# his notebook, open at a fresh page. The marks are only wavy lines: never letters, and always the same three.
+pad = prop('pad')
+slab('back', rr(.45, .54, .06), .04, 'green', pad, line=.028, bevel=.02).location = (0, .05, 0)
+slab('sheet', rr(.39, .47, .03), .03, 'page', pad, line=.018, bevel=.008).location = (0, -.01, -.02)
+for x in (-.24, 0, .24): tube('loop', [(x, -.05 + .07 * math.cos(R(a)), .50 + .075 * math.sin(R(a))) for a in range(0, 360, 30)], .020, 'gold', pad, True, .016)
+marks = []
+for i, w in enumerate((.56, .56, .40)):
+    o = tube('mark', [(w * k / 40, 0, .038 * math.sin(k * .95 + i) * (.6 + .4 * math.sin(k * .37 + i * 2))) for k in range(41)], .015, 'line', pad, line=0); o.location = (-.28, -.050, .24 - i * .20); marks.append(o)
+
+spud = prop('spud')
+ball('tuber', (.37, .31, .29), 'spud', spud, shape=lambda p: Vector((p.x, p.y, p.z + .05 * math.sin(p.x * 5) + .02 * math.sin(p.x * 11))))
+for x, z, r in ((-.20, .08, .030), (.03, -.10, .026), (.17, .10, .032), (-.06, .15, .020), (.24, -.05, .020)): ball('dent', (r * 1.5, .02, r), 'spot', spud, (x, -.31 * math.sqrt(max(.1, 1 - (x / .37) ** 2 - (z / .29) ** 2)) - .005, z), line=0)
+wisps = []
+for x, L in ((-.17, .22), (.03, .32), (.21, .20)):
+    w = tube('wisp', [(.050 * math.sin(k * .52), 0, L * k / 14) for k in range(15)], .040, 'steam', spud, line=.024); w.location = (x, -.05, .37); wisps.append(w)
+
+# a suitcase that would not quite close
+case = prop('case')
+slab('trunk', rr(1.16, .40, .10), 1.10, 'plum', case, line=.034, bevel=.05).location = (0, .10, .47)
+slab('seam', rr(1.19, .022, .015), 1.16, 'line', case, line=0, bevel=.004).location = (0, .10, .60)
+for s in (-1, 1):
+    slab('strap', rr(.085, .43, .02), 1.20, 'coat', case, line=.026, bevel=.02).location = (s * .78, .10, .47)
+    slab('buckle', rr(.13, .09, .03), .05, 'gold', case, line=.026, bevel=.02).location = (s * .78, -.56, .60)
+    for z, f in ((.12, 1), (.82, -1)): slab('corner', [(s * x, f * y) for x, y in ([(0, 0), (.20, 0), (0, .20)] if s * f > 0 else [(0, 0), (0, .20), (.20, 0)])], .05, 'gold', case, line=.024, bevel=.02).location = (s * -1.15 + s * 0, -.49, z)
+tube('handle', [(-.20, -.56, .40), (-.19, -.66, .34), (-.12, -.70, .29), (.12, -.70, .29), (.19, -.66, .34), (.20, -.56, .40)], .040, 'coat', case, line=.024)
+o = slab('scarf', [(-.17, 0), (-.20, -.36), (-.10, -.32), (-.02, -.39), (.07, -.33), (.17, -.37), (.15, 0)], .05, 'green', case, line=.026, bevel=.015); o.location = (1.08, -.60, .62); o.rotation_euler = (0, R(-12), 0)
+for z in (-.12, -.24): q = slab('stripe', rr(.150, .025, .005), .05, 'page', o, line=0, bevel=.004); q.location = (-.012, -.022, z)
+o = slab('shirt', [(-.14, 0), (-.17, -.22), (-.05, -.30), (.08, -.24), (.14, 0)], .05, 'page', case, line=.024, bevel=.015); o.location = (-1.10, -.60, .62); o.rotation_euler = (0, R(14), 0)
+PROPS = dict(key=key, lens=lens, mobile=mobile, book=book, letter=letter, quill=quill, pad=pad, spud=spud, case=case)
 
 # ---------- light and camera ----------
 def sun(rot, e, shadow=True):
@@ -528,13 +614,14 @@ cam.data.type = 'PERSP'; cam.data.lens = 85; cam.location = (0, -17, 2.7); cam.r
 
 # ---------- posing ----------
 REST = dict(x=0, z=0, lean=0, sq=1, hz=0, roll=5, yaw=-6, pitch=0, look=(0, 0), lid=0, eyes='open', mouth=.0, ear=0, hatz=0, hatroll=0,
-            R=((-1.02, -.34, 1.02), 0, True), L=((1.02, -.34, 1.02), 0, True), prop=None, hold='R', ptilt=0, pz=0, quiet=False, footL=0, footR=0, flap=0, twist=0, tail=0, prop2=None)
+            R=((-1.02, -.34, 1.02), 0, True), L=((1.02, -.34, 1.02), 0, True), prop=None, hold='R', ptilt=0, pz=0, quiet=False, footL=0, footR=0, flap=0, twist=0, tail=0,
+            prop2=None, hold2='R', ptilt2=0, at=(0, 0, 0), at2=(0, 0, 0), glare=0, puff=0, hatback=0, cap=None, spin=0, stars=None, marks=1, steam=0, sit=0)
 
 
 def pose(**k):
     p = {**REST, **k}
     root.location = (p['x'], 0, 0); body.location.z = p['z']; body.rotation_euler = (0, R(p['lean']), R(p['twist'])); body.scale = (1 / math.sqrt(p['sq']), 1 / math.sqrt(p['sq']), p['sq'])
-    for f, lift in zip(feet, (p['footR'], p['footL'])): f.location.z = .13 + p['z'] + lift; f.rotation_euler = (R(-18 * min(1, (lift + p['z']) * 4)), 0, 0)
+    for f, lift in zip(feet, (p['footR'], p['footL'])): f.location.y = -.18 - .72 * p['sit']; f.location.z = .13 + p['z'] + lift; f.rotation_euler = (R(-18 * min(1, (lift + p['z']) * 4) * (1 - p['sit'])), 0, 0)
     tail.rotation_euler = (0, 0, R(p['tail']))
     hips.rotation_euler = (0, R(-p['lean'] * .25), 0); hips.scale = (1 + p['flap'], 1 + p['flap'], 1)
     neck.location.z = 1.72 + p['hz']; neck.rotation_euler = Euler((R(p['pitch']), R(p['roll']), R(p['yaw'])), 'XYZ')
@@ -544,20 +631,33 @@ def pose(**k):
         li.scale.z = max(.05, 1 - (1 - 2 * p['lid']) ** 2) ** .5 if p['lid'] < .5 else 1; li.scale.x = max(.2, (1 - (1 - 2 * min(.98, p['lid'])) ** 2)) ** .5
     for o in shuts: show(o, p['eyes'] == 'shut')
     for o in smiles: show(o, p['eyes'] == 'smile')
+    for u, w in zip(pupils, swirls): show(u, p['eyes'] != 'dizzy'); show(w, p['eyes'] == 'dizzy'); w.rotation_euler = (0, R(p['spin']), 0)
+    for g, b in zip(glares, brows):
+        show(g, p['glare'] > .02 and p['eyes'] == 'open'); g.scale.z = max(.05, p['glare']); show(b, p['glare'] > .02)
+    show(crest, p['puff'] > .02); crest.scale = (1, 1, max(.05, p['puff']))
+    for f, s, a in cheeks: f.rotation_euler = (0, R(s * (a - 26 * p['puff'])), 0); f.scale = (1 + .10 * p['puff'],) * 2 + (1 + .42 * p['puff'],)
     jaw.scale = (.35 + .65 * min(1, p['mouth'] * 2.2), 1, max(.02, p['mouth'])); show(jaw, p['mouth'] > .04)
-    for e, s in zip(ears, (-1, 1)): e.rotation_euler = (0, R(s * p['ear']), 0)
-    hat.location.z = .86 + p['hatz']; hat.rotation_euler = (R(6), R(12 + p['hatroll']), 0)
+    for e, s in zip(ears, (-1, 1)): e.rotation_euler = (0, R(s * p['ear']), 0); e.scale = (1 + .12 * p['puff'],) * 2 + (1 + .30 * p['puff'],)
+    hat.location = (.10, .06 + .013 * p['hatback'], .86 + p['hatz']); hat.rotation_euler = (R(6 - p['hatback']), R(12 + p['hatroll']), 0)
+    show(hat, p['cap'] is None); show(cap, p['cap'] is not None)
+    if p['cap'] is not None:
+        ring, end = caprings(p['cap']); sock.data.vertices.foreach_set('co', [c for v in ring for c in v]); sock.data.update(); pom.location = end + Vector((.03 + .10 * p['cap'], -.02, -.12))
+    for i, o in enumerate(stars):
+        show(o, p['stars'] is not None)
+        if p['stars'] is not None: a = (i / len(stars) + p['stars']) * 2 * math.pi; o.location = (.08 + 1.66 * math.cos(a), 1.46 * math.sin(a), 1.30 + .16 * math.cos(a) + .05 * math.sin(a * 2)); o.rotation_euler = (0, R(p['spin'] + i * 40), 0)
+    for i, o in enumerate(marks): o.scale.x = max(.001, min(1, p['marks'] * len(marks) - i))
+    for i, o in enumerate(wisps): o.scale = (math.cos(p['steam'] * 2 * math.pi + i * 2), 1, 1 + .14 * math.sin(p['steam'] * 2 * math.pi + i * 2))
     for arm, side in ((armR, 'R'), (armL, 'L')):
         t, roll, op, *rest = p[side]; arm.place(t, roll, op, *rest)
     show(phones, p['quiet'])
     for n, o in PROPS.items():
-        show(o, n == p['prop'])
-        if n == p['prop']:
-            g = {'R': armR.grip, 'L': armL.grip, 'chest': body}[p['hold']]; o.parent = g
-            o.location = (0, -1.20, 1.42 + p['pz']) if p['hold'] == 'chest' else (0, .06, p['pz'])
-            base = 0
-            if p['hold'] != 'chest': base = -(armR if p['hold'] == 'R' else armL).hand.rotation_euler.y
-            o.rotation_euler = (0, base + R(p['ptilt']), 0); o.scale = (1.14,) * 3 if n == 'key' else (1, 1, 1)
+        show(o, n in (p['prop'], p['prop2']))
+        if n not in (p['prop'], p['prop2']): continue
+        hold, tilt, at = (p['hold'], p['ptilt'], p['at']) if n == p['prop'] else (p['hold2'], p['ptilt2'], p['at2'])
+        o.parent = {'R': armR.grip, 'L': armL.grip, 'chest': body, 'ground': root}[hold]
+        o.location = Vector((0, -1.20, 1.42 + p['pz']) if hold == 'chest' else (0, 0, 0) if hold == 'ground' else (0, .06, p['pz'])) + Vector(at)
+        base = -(armR if hold == 'R' else armL).hand.rotation_euler.y if hold in 'RL' else 0
+        o.rotation_euler = (0, base + R(tilt), 0); o.scale = (1.14,) * 3 if n == 'key' else (1, 1, 1)
 
 
 try: from importlib.util import spec_from_file_location, module_from_spec

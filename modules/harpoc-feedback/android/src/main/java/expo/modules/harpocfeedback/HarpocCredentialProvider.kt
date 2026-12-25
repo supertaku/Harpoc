@@ -146,19 +146,17 @@ class CredentialChoiceActivity : LoginPicker() {
     val (group, login) = CredentialChoice.consume(intent.data?.lastPathSegment ?: return finish()) ?: return finish()
     selection = group
     if (option.allowedUserIds.isNotEmpty() && login.identity !in option.allowedUserIds) return finish()
-    if (VaultFill.likely(this, login, place)) use(login, root) else ask(login)
+    if (VaultFill.likely(this, login, place)) use(login) else ask(login)
   }
 
-  override fun use(login: SavedLogin, from: View) {
+  override fun use(login: SavedLogin) {
     val held = selection ?: return
     if (!VaultAccess.current(this, held)) return finish()
     val output = Intent()
     PendingIntentHandler.setGetCredentialResponse(output, GetCredentialResponse(PasswordCredential(login.identity, login.password)))
     rememberIfAsked()
     setResult(RESULT_OK, output)
-    act(Pose.DONE, getString(R.string.harpoc_done))
-    Sounds.play(this, "success")
-    hideCard()
-    if (motion) root.postDelayed({ finish() }, 620) else finish()
+    // Android doesn't say where the boxes are, so there is nothing to light up.
+    write(emptyList(), ::signOff)
   }
 }

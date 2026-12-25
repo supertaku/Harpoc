@@ -22,7 +22,8 @@ class HarpocFeedbackModule : Module() {
     Name("HarpocFeedback")
     OnCreate { context?.let { Sounds.prepare(it.applicationContext) } }
     // Someone the phone doesn't know touched the sensor. Only the count travels.
-    Events("stranger")
+    // And a copied password left the clipboard by itself.
+    Events("stranger", "dropped")
     Function("play") { name: String -> context?.let { Sounds.play(it, name) }; Unit }
     Function("lastFillCheck") { appContext.reactContext?.let { FillCheck.last(it) } }
     Function("vaultMode") {
@@ -66,7 +67,7 @@ class HarpocFeedbackModule : Module() {
         mapOf("packageName" to it.packageName, "label" to it.label, "signers" to it.signers) } }.getOrDefault(emptyList())
     }
     Function("readSite") { address: String -> runCatching { Browsers.typed(requireNotNull(context), address) }.getOrNull() }
-    Function("copyText") { value: String, secret: Boolean -> context?.let { Clipboard.copy(it, value, secret) } ?: false }
+    Function("copyText") { value: String, secret: Boolean -> context?.let { Clipboard.copy(it, value, secret) { sendEvent("dropped", mapOf("gone" to true)) } } ?: false }
     Function("pasteText") { context?.let { Clipboard.paste(it) } }
     Function("forgetCopied") { context?.let { Clipboard.forget(it) } ?: false }
     Function("hearing") { context?.let { Sounds.hearing(it) } }

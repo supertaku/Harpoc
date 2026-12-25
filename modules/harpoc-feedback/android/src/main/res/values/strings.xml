@@ -20,7 +20,10 @@
   <string name="harpoc_no_results">Hmm, I can’t find that one. Try a shorter word.</string>
   <string name="harpoc_cancelled">No problem. Nothing was filled in.</string>
   <string name="harpoc_changed">This screen changed, so I didn’t fill anything. Tap the box and try again.</string>
-  <string name="harpoc_done">There you go!</string>
+  <string name="harpoc_writing">Writing it in…</string>
+  <!-- Screen readers hear the plain sentence. -->
+  <string name="harpoc_written">There. Neat handwriting, if I say so myself.</string>
+  <string name="harpoc_written_plain">All filled in.</string>
   <string-array name="harpoc_quips">
     <item>Hoo-hoo! That tickles.</item>
     <item>I only fill in what you pick.</item>

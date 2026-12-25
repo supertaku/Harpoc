@@ -15,7 +15,7 @@ import { maxNewResidents, type DemoSession } from '../demo/session';
 import { CreditsModal } from '../credits/CreditsModal';
 import { PipSays } from './PipSays';
 import type { Act } from './PipActor';
-import { Toast, type Notice } from './Toast';
+import { copiedNotice, Toast, type Notice } from './Toast';
 import { AddTabs, BottomBar, isAddKind, ManyAtOnce, Pager, TopBar } from './HomeBars';
 import { LockChoice } from './LockChoice';
 import { PocketWorld } from './PocketWorld';
@@ -35,6 +35,7 @@ import { type Friend, locate, members, neighbor, pagesOf, templates, wardrobe } 
 import { arrival } from './geography';
 import { clearRemovedImages } from './badgeLibrary';
 import { DepartureLine, ExitPicker, ExitWarning } from './Exits';
+import { backupOverdue, isLate, oneNight } from './moments';
 import { choose as remember, chosen, putOff, putOffFor } from './prefs';
 import { refused } from './refused';
 import { AwayTime } from './AwayTime';
@@ -114,10 +115,25 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const [badge, setBadge] = useState('');
   const [head, setHead] = useState<string>();
   const [credits, credit] = useState(false);
-  const [toast, setToast] = useState<(Notice & { key: number }) | undefined>(greeting ? { text: greeting, act: 'cheer', key: 0 } : undefined);
+  const [toast, setToast] = useState<(Notice & { key: number }) | undefined>(() => greeting ? { text: greeting, act: 'cheer', key: 0 }
+    : !firstStep && isLate(new Date()) && !putOffFor('late-hello', oneNight) ? { text: words.late, act: 'yawn', key: 0 } : undefined);
   const serial = useRef(0);
   const say = useCallback((text: string, act?: Act, button?: Notice['button']) =>
     setToast({ text, button, act, key: ++serial.current }), []);
+  const juggling = useRef(false);
+  const copied = useCallback((text: string) => {
+    juggling.current = text === words.passwordCopied;
+    setToast({ ...copiedNotice(text), key: ++serial.current });
+  }, []);
+  useEffect(() => {
+    const listener = phoneTools()?.addListener?.('dropped', () => {
+      if (!juggling.current) return;
+      juggling.current = false;
+      // Never over another message. That one may have an Undo.
+      setToast((old) => old ?? { ...words.dropped, act: 'giggle', key: ++serial.current });
+    });
+    return () => listener?.remove();
+  }, []);
   const [searching, seek] = useState(false);
   const [settingsAt, openSettingsAt] = useState<'fill' | 'safety' | 'look'>();
   const [asked, ask] = useState<QuestionId>();
@@ -176,7 +192,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }, [running, session]);
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(undefined), toast.button ? 8000 : 3100);
+    // Once a night is enough.
+    if (toast.act === 'yawn') putOff('late-hello');
+    const timer = setTimeout(() => setToast(undefined), toast.button ? 8000 : toast.act === 'yawn' ? 4600 : 3100);
     return () => clearTimeout(timer);
   }, [toast]);
   // Little portraits, so logins are easy to recognise on sign-in screens.
@@ -453,7 +471,8 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     if (result.status !== 'visible') return choose(friend);
     const ok = phoneTools()?.copyText(result.value, true);
     play(ok ? 'copy' : 'oops');
-    say(ok ? words.passwordCopied : words.copyFailed, ok ? 'mobile' : 'oops');
+    if (ok) copied(words.passwordCopied);
+    else say(words.copyFailed, 'oops');
   }
   function changedMind() {
     const kept = waitingIn((departing ?? []).map(({ id }) => id));
@@ -503,11 +522,11 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   };
   const logins = all.filter((friend) => !friend.empty).length;
   // One gentle next step at a time, never a wall of setup.
-  const step = !session.persistent || panel || summon !== undefined || quiet ? undefined
+  const step = !session.persistent || panel || summon !== undefined || quiet || toast?.act === 'yawn' ? undefined
     : !logins ? later.includes('add') ? undefined : { kind: 'add', text: 'Let’s move your first login in. It takes a minute!', action: 'Add a login', go: () => openAdd() }
       : !later.includes('fill') && !chosen('first-steps-done') && !readyToFill(readSetup()) ? { kind: 'fill', text: 'Want me to type your passwords for you in apps and websites?', action: 'Show me how',
         go: () => { openSettingsAt('fill'); open('help'); } }
-        : !later.includes('backup') && !putOffFor('backup-later', 7 * 86_400_000) && needsBackup(session, logins) ? { kind: 'backup', text: 'You’re collecting quite a crowd! Shall we make a backup?', action: 'Back up',
+        : !later.includes('backup') && !putOffFor('backup-later', 7 * 86_400_000) && needsBackup(session, logins) ? { kind: 'backup', ...(backupOverdue(session.backedUp) ? { text: words.packed, act: 'packed' as const } : { text: 'You’re collecting quite a crowd! Shall we make a backup?' }), action: 'Back up',
           go: openBackup } : undefined;
   const parent = panel === 'howto' ? helpFrom : panel && backTo[panel];
   const previous = parent === 'detail' && f?.empty ? 'visitor' : parent;
@@ -578,7 +597,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           <Pager page={page} pages={pages} go={(p) => go(room, p)} />
           {step && (
             <View style={{ width: '100%', maxWidth: 430 }}>
-              <PipSays float size={66} text={step.text}>
+              <PipSays float size={66} text={step.text} act={'act' in step ? step.act : undefined}>
                 <View style={[ui.row, { gap: 7 }]}>
                   <View style={ui.fill}><Wide label={step.action} tint={honey} onPress={step.go} /></View>
                   <Wide plain label="Later" onPress={() => {
@@ -628,7 +647,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               touched={touched}
               run={run}
               changed={(message) => { update(session.friends); play('save'); say(message); }}
-              copied={say}
+              copied={copied}
               move={() => open('move')}
               badge={() => {
                 setMarker(f.marker);
@@ -758,7 +777,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       {exitRequest && <ExitWarning friends={all.filter((friend) => exitRequest.ids.includes(friend.id))}
         all={exitRequest.all} cancel={() => requestExit(undefined)} confirm={startExit} />}
       {departing && <DepartureLine friends={departing} finish={finishExit} cancel={changedMind} />}
-      {toast && <Toast key={toast.key} text={toast.text} act={toast.act} button={toast.button} />}
+      {toast && <Toast {...toast} key={toast.key} />}
       <CreditsModal visible={credits} onClose={() => credit(false)} reduceMotion={still} />
     </View>
   );

@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.10.0-evaluation.1/Harpoc-v0.10.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.0-evaluation.1/Harpoc-v0.11.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.10.0-evaluation.1/Harpoc-v0.10.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.0-evaluation.1/Harpoc-v0.11.0-evaluation.1-arm64.apk)
 
-**v0.10.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.10.0-evaluation.1)**
+**v0.11.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.0-evaluation.1)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -11,7 +11,7 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 ## What it does
 
 - **Keeps your logins on your phone.** They're locked with your fingerprint, face or phone lock, plus a master password only you know.
-- **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and types it in. The first time, he asks which login to use, then remembers.
+- **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and writes it in with his quill. The first time, he asks which login to use, then remembers.
 - **Offers to save new logins** after you sign in, and to update a password when it changes.
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
 - **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. Each one gets its own character.
@@ -19,7 +19,7 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 - **Checks your passwords** for ones that are easy to guess, used twice or saved twice. Two logins that only look alike? Say so once, and Pip remembers.
 - **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
 - **Makes one locked backup file** that you can keep wherever you like, and brings it back on a new phone from the very first screen.
-- **Guards the door.** Try the wrong master password and Pip wants to know: WHO ARE YOU!?
+- **Guards the door.** Try the wrong master password and a very cross Pip wants to know: WHO ARE YOU!?
 - **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for every feature.
 - **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 

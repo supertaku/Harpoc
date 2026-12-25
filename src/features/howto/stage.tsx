@@ -26,7 +26,7 @@ import { Reveal } from '../pocket/Sheet';
 import { Speech } from '../pocket/Speech';
 import { Sprite } from '../pocket/Sprite';
 import { TakeOut } from '../pocket/TakeOut';
-import { Toast } from '../pocket/Toast';
+import { copiedNotice, Toast } from '../pocket/Toast';
 import { CardOver, ChromeSettings, GoogleSteps, NewPhone, PhonePasswords, SignIn } from './examples';
 import { Fold } from './Fold';
 import { PretendSession } from './pretend';
@@ -86,7 +86,7 @@ export function Stage({ start, hand }: { start?: Partial<World>; hand: Ref<Stage
           </Panel>
         )}
         {world.card && <CardOver card={world.card} />}
-        {!!world.toast && <Toast text={world.toast} />}
+        {!!world.toast && <Toast {...copiedNotice(world.toast)} />}
       </View>
     </SafeAreaInsetsContext.Provider>
   );

@@ -2,14 +2,20 @@ import { useContext } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { words } from '../../copy';
 import { Still, Wide, cream, honey, ink, ui } from './kit';
 import { PipActor, type Act } from './PipActor';
 import { PipHead } from './PipSays';
 
-export type Notice = { text: string; act?: Act; button?: { label: string; go: () => void } };
+// `plain` is what screen readers hear when the text is a joke.
+export type Notice = { text: string; plain?: string; act?: Act; button?: { label: string; go: () => void } };
+
+/** After copying. A password is a hot potato; anything else is just a note. */
+export const copiedNotice = (text: string): Notice =>
+  text === words.passwordCopied ? { text: words.hotPassword, plain: text, act: 'juggle' } : { text };
 
 // Pip's short messages at the top of the town.
-export function Toast({ text, act, button }: Notice) {
+export function Toast({ text, plain, act, button }: Notice) {
   const still = useContext(Still);
   const safe = useSafeAreaInsets();
   return (
@@ -29,12 +35,12 @@ export function Toast({ text, act, button }: Notice) {
         ) : <PipHead size={46} beat={text} />}
         {act && button ? (
           <View style={{ flexShrink: 1, paddingVertical: 9, gap: 7 }}>
-            <Text style={[ui.name, { fontSize: 15 }]}>{text}</Text>
+            <Text accessibilityLabel={plain} style={[ui.name, { fontSize: 15 }]}>{text}</Text>
             <Wide tint={honey} label={button.label} onPress={button.go} />
           </View>
         ) : (
           <>
-            <Text style={[ui.name, { flexShrink: 1, fontSize: 15 }]}>{text}</Text>
+            <Text accessibilityLabel={plain} style={[ui.name, { flexShrink: 1, fontSize: 15 }]}>{text}</Text>
             {button && <Wide plain label={button.label} onPress={button.go} />}
           </>
         )}

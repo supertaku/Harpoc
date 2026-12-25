@@ -46,7 +46,7 @@ Android asks first. Harpoc then shows its own screen, checks the person and save
 
 ## How it should feel
 
-Pip leans in from the side and names the app or site. The person picks a character, the username and password travel to the boxes as two sealed envelopes, and Harpoc gets out of the way. The password is never shown. The delivery takes under a second, and is instant when animations are off. When something goes wrong, Pip says what happened and what to do next.
+Pip leans in from the side and names the app or site. The person picks a character, Pip writes the login in with a quill while the real boxes light up, and Harpoc gets out of the way. The password is never shown, and Pip's page always has the same three wavy lines, so it says nothing about the length. The writing takes under a second, his goodbye about one more, and both are skipped when animations are off. When something goes wrong, Pip says what happened and what to do next.
 
 ## Code to change together
 

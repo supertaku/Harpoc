@@ -106,7 +106,15 @@ abstract class LoginPicker : PipScene() {
   internal var selection: VaultAccess.Selection? = null
 
   internal val label by lazy { VaultFill.label(this, place) }
-  internal abstract fun use(login: SavedLogin, from: View)
+  internal abstract fun use(login: SavedLogin)
+
+  // Long enough to read, short enough not to be in the way.
+  internal fun signOff() {
+    Sounds.play(this, "success")
+    if (!motion) return finish()
+    speak(getString(R.string.harpoc_written), getString(R.string.harpoc_written_plain), 7L)
+    root.postDelayed({ finish() }, 900)
+  }
 
   // Pip says hello first, then Android's own lock check opens underneath.
   internal fun begin() {
@@ -165,10 +173,8 @@ abstract class LoginPicker : PipScene() {
       known.size == 1 -> {
         act(Pose.KEY, getString(R.string.harpoc_match))
         show {
-          lateinit var row: View
-          row = loginRow(known[0], mint) { use(known[0], it) }
-          gap(row)
-          gap(button(getString(R.string.harpoc_fill), honey) { use(known[0], row) })
+          gap(loginRow(known[0], mint) { use(known[0]) })
+          gap(button(getString(R.string.harpoc_fill), honey) { use(known[0]) })
           if (logins.size > 1) gap(quiet(getString(R.string.harpoc_another)) { everyone(logins, known) }, 4)
           gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 0)
         }
@@ -196,7 +202,7 @@ abstract class LoginPicker : PipScene() {
         val rest = others.filter(::hit)
         if (first.isNotEmpty()) {
           list.gap(text(getString(R.string.harpoc_heading_match, label), 14f, soft))
-          first.forEach { login -> list.gap(loginRow(login, mint) { use(login, it) }, 7) }
+          first.forEach { login -> list.gap(loginRow(login, mint) { use(login) }, 7) }
         }
         if (rest.isNotEmpty()) {
           if (first.isNotEmpty()) list.gap(text(getString(R.string.harpoc_heading_all), 14f, soft), 14)
@@ -235,11 +241,9 @@ abstract class LoginPicker : PipScene() {
     val page = place.kind == PlaceKind.PAGE
     act(if (page) Pose.SEARCH else Pose.THINK, if (page) getString(R.string.harpoc_page_warning) else getString(R.string.harpoc_remember, label))
     show {
-      val row = loginRow(login) { }
-      row.isClickable = false
-      gap(row)
-      if (!page) gap(button(getString(R.string.harpoc_fill_remember), honey) { remembering = login.id; use(login, row) })
-      gap(button(getString(R.string.harpoc_fill_once), if (page) honey else Color.WHITE) { use(login, row) })
+      gap(loginRow(login) { }.apply { isClickable = false })
+      if (!page) gap(button(getString(R.string.harpoc_fill_remember), honey) { remembering = login.id; use(login) })
+      gap(button(getString(R.string.harpoc_fill_once), if (page) honey else Color.WHITE) { use(login) })
       gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
     }
   }
@@ -295,7 +299,7 @@ class VaultFillActivity : LoginPicker() {
     begin()
   }
 
-  override fun use(login: SavedLogin, from: View) {
+  override fun use(login: SavedLogin) {
     val held = selection
     if (used || held == null) return
     if (!VaultAccess.current(this, held) || SystemClock.elapsedRealtime() >= deadline) {
@@ -311,13 +315,10 @@ class VaultFillActivity : LoginPicker() {
     for (field in boxes) dataset.setValue(field.id, AutofillValue.forText(if (field.password) login.password else login.identity))
     val result = Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset.build())
       .putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET, true)
-    act(Pose.DONE, getString(R.string.harpoc_done))
     rememberIfAsked()
-    deliver(from, boxes.mapNotNull { it.box }) {
+    write(boxes.mapNotNull { it.box }) {
       setResult(RESULT_OK, result)
-      Sounds.play(this, "success")
-      // Long enough to see it land, short enough not to be in the way.
-      if (motion) root.postDelayed({ finish() }, 700) else finish()
+      signOff()
     }
   }
 }

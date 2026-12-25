@@ -3,7 +3,9 @@ import { Text } from 'react-native';
 import { Alert } from './Ask';
 import type { DemoSession } from '../demo/session';
 import { play } from './audio';
+import { words } from '../../copy';
 import { Wide, honey, ui } from './kit';
+import { backupOverdue } from './moments';
 import { PipSays } from './PipSays';
 
 function ago(time: number) {
@@ -45,8 +47,7 @@ export async function bringBackup(session: DemoSession, restored: () => void, ch
 export function needsBackup(session: DemoSession, logins: number) {
   const last = session.backedUp;
   if (!session.persistent || logins < 3) return false;
-  if (last?.older) return true;
-  return !last || (last.changes > 0 && Date.now() - last.time > 14 * 86_400_000);
+  return !last || !!last.older || backupOverdue(last);
 }
 
 export function Backup({ session, restored }: { session: DemoSession; restored: () => void }) {
@@ -71,6 +72,7 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
       : 'Nothing changed. Your old master password still works.';
   });
   const save = () => run(async () => {
+    const waited = backupOverdue(session.backedUp);
     const result = await session.saveBackup();
     if (result === 'cancelled') return 'No backup made this time.';
     if (result === 'saved' || result === 'partial') play('success');
@@ -80,7 +82,7 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
         { text: 'Not now', style: 'cancel' }, { text: 'Change it', onPress: change },
       ]);
     return {
-      saved: 'Backed up, and I checked that it opens. Keep a copy off this phone too.',
+      saved: `${waited ? words.unpacked + ' ' : ''}Backed up, and I checked that it opens. Keep a copy off this phone too.`,
       partial: 'Backed up! A few big pictures didn’t fit, so those will use a drawn icon.',
       weak: 'Change your master password, then back up.',
       wrong: 'That isn’t your master password. Please try again.',

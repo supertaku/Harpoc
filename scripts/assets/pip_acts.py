@@ -123,9 +123,56 @@ def chat(i, n, u):
     return dict(**breath(u, 1, .015), mouth=m, roll=4 + 5 * wave(u), pitch=-2 + 3 * wave(u, 2), **blink(i, 9))
 
 
-ACTS = dict(idle=(idle, 28), talk=(talk, 12), hello=(hello, 22), key=(keyup, 24), guard=(guard, 20), find=(find, 28), mobile=(mobile, 20), cheer=(cheer, 20), think=(think, 24), oops=(oops, 20), doze=(doze, 24), giggle=(giggle, 16), letter=(letter, 24), peek=(peek, 28), hum=(hum, 20), chat=(chat, 12))
-LOOPS = ('idle', 'talk', 'guard', 'find', 'mobile', 'think', 'doze', 'peek', 'hum', 'chat')
-VIEWS = dict(hum=FACE, chat=FACE, cheer=(0, 2.78, 6.2), letter=(0, 2.40, 5.5), peek=(-.30, 2.25, 5.3), key=(-.3, 2.76, 6.2), hello=(0, 2.76, 6.2), oops=(0, 2.76, 6.2), doze=(0, 2.28, 5.2))
+def write(i, n, u):
+    """Writes it into his notebook: three quick lines, then a flourish. The lines are only waves."""
+    w = clamp(u / .58); row = min(2, int(w * 3)); f = clamp(w * 3 - row); up = ease((u - .60) / .14)
+    x = -.28 + (.56, .56, .40)[row] * f; z = .24 - .20 * row + .03 * wave(w, 16)
+    hand = mix((x - .27, -1.25, 1.27 + z), (-1.10, -.95, 1.84), up)
+    return dict(sq=1 + .012 * wave(u, 3) - .03 * bump(u, .60, .74), pitch=9 * (1 - up), roll=8 - 5 * up, yaw=-2 + 5 * x * (1 - up), look=(.35 + x * .9, -.85) if up < .5 else (0, .1), lid=.20 * (up < .3), eyes='smile' if up > .55 else 'open', mouth=.22 * (1 - up) + .75 * up, ear=6 * up, hatz=.06 * bump(u, .62, .84), tail=8 * wave(u, 3),
+                R=(hand, 0, False, .5, (.35 - .5 * up, 0, 1), 1.42 - .42 * up), L=((.80, -1.16, .98), -34, True, .8, (-.5, 0, 1), 1.24), prop='quill', ptilt=-54 + 30 * up + 5 * wave(w, 16) * (1 - up), prop2='pad', hold2='chest', at2=(.18, 0, -.27), ptilt2=4, marks=w)
+
+
+def angry(i, n, u):
+    """WHO ARE YOU!? Every feather up, hat knocked back, one wing shaking at the stranger."""
+    k = key(u, (0, 0.), (.10, -.15), (.22, 1.12), (.32, 1.), (.84, 1.), (1, 0.)); on = clamp(k); shake = on * wave(u, 6) * (u > .22)
+    return dict(sq=1 - .10 * bump(u, 0, .12) + .07 * bump(u, .12, .32) + .012 * shake, z=.20 * bump(u, .12, .32), glare=on, puff=max(0, k), hatback=17 * on, hatz=.08 * on + .22 * bump(u, .12, .34), hatroll=-7 * on, flap=.07 * on, ear=-13 * on, lean=-2 * on, pitch=3 * on, roll=5 - 5 * on + 1.5 * shake, yaw=-6 + 6 * on, look=(-.05 * on, -.1 * on), mouth=on * (.92 + .08 * wave(u, 6)),
+                R=(mix(REST_R, (-1.34, -.62, 1.98 + .10 * shake), on), 10 * shake, on < .4), L=(mix(REST_L, (.98, -.40, .98), on), -58 * on, on < .4, .35 + .75 * on), footL=.10 * max(0, shake), tail=14 * shake)
+
+
+def juggle(i, n, u):
+    """A copied password is a hot potato: over, back, over, back."""
+    t = u * 4; hop = int(t) % 2; f = t % 1; arc = 4 * f * (1 - f); side = (-1 if hop == 0 else 1) * (1 - 2 * f); hit = max(0, 1 - 4 * min(f, 1 - f))
+    left, right = (hit if side < 0 else 0), (hit if side > 0 else 0)
+    return dict(z=.07 * arc, sq=1 - .05 * hit + .03 * arc, lean=3.5 * side, roll=5 + 5 * side, yaw=-3 + 9 * side, look=(.75 * side, -.45 + .5 * arc), mouth=.55 + .25 * arc, ear=10 * arc, hatz=.10 * arc, hatroll=-4 * side, footL=.16 * max(0, -side) * arc ** .5, footR=.16 * max(0, side) * arc ** .5, tail=14 * side, steam=u * 2,
+                R=((-.84, -.92, 1.12 - .10 * left + .14 * arc), -38, True, .7, (-.35, 0, 1)), L=((.84, -.92, 1.12 - .10 * right + .14 * arc), 38, True, .7, (.35, 0, 1)), prop='spud', hold='chest', at=(.72 * side, -.10, -.02 + .32 * arc), ptilt=70 * side)
+
+
+def packed(i, n, u):
+    """Sitting on a full suitcase, swinging his feet, waiting for a backup."""
+    kick = wave(u, 2); pat = max(0, wave(u, 4)) * (u > .5)
+    look = key(u, (0, (.55, .75)), (.36, (.55, .75)), (.44, (0., .05)), (.88, (0., .05)), (1, (.55, .75)))
+    return dict(**breath(u, 2, .012), z=.62, sit=1, look=look, lid=.24, roll=11 + 2 * wave(u), yaw=2 + 4 * look[0], pitch=-2, footL=.09 * max(0, kick), footR=.09 * max(0, -kick), tail=7 * wave(u, 2), ear=5 * wave(u),
+                R=((-.60, -1.06, 1.80), 46, True, .5, (.35, 0, 1), 1.08), L=((1.12, -.52, .86 + .07 * pat), 34, True, .5, (.9, 0, .35)), prop='case', hold='ground')
+
+
+def yawn(i, n, u):
+    """Nightcap on. One enormous yawn, then a sleepy blink."""
+    k = key(u, (0, 0.), (.12, -.08), (.36, 1.), (.60, 1.), (.80, 0.), (1, 0.)); o = clamp(k)
+    return dict(sq=1 + .055 * k, hz=.05 * k, pitch=-7 * o + 4 * (1 - o), roll=8 - 3 * o + 2 * wave(u), yaw=-5 + 3 * o, eyes='shut' if o > .30 else 'open', lid=.42 + .10 * wave(u, 2), look=(0, -.2), mouth=o, ear=16 * o, cap=.55 * wave(u, 1, -.12) + .35 * o, tail=5 * wave(u),
+                R=(mix(REST_R, (-.66, -1.06, 1.72), o), 40 * o, True, .45, mix((-.10, 0., 1.), (.30, 0., 1.), o)), L=(mix(REST_L, (1.72, -.35, 2.10), o), 10 * o * wave(u, 3), True, .35, None, 1 + .22 * o))
+
+
+def dizzy(i, n, u):
+    """Tapped too many times. Everything spins, then he shuts his eyes and shakes it off."""
+    t = clamp(u / .80); s, c = wave(t), wave(t, 1, .25); d = 1 - ease((u - .78) / .10); no = bump(u, .80, 1) * wave(u, 11)
+    return dict(sq=1 + .015 * wave(t, 2) * d, lean=6 * s * d, x=.05 * s * d, roll=5 + 9 * c * d, yaw=-3 + 8 * s * d + 15 * no, pitch=4 * c * d, eyes='dizzy' if u < .80 else 'shut' if u < .97 else 'open', spin=-450 * t, stars=t * .5 if u < .82 else None, mouth=(.30 + .14 * wave(t, 2)) * d, hatroll=(-10 + 4 * s) * d + 3 * no, hatz=.04, ear=(12 + 5 * s) * d, footL=.07 * max(0, s), footR=.07 * max(0, -s), tail=10 * c * d,
+                R=(mix(REST_R, (-1.34, -.42, 1.50 + .14 * c), d), -14 * s * d, True), L=(mix(REST_L, (1.34, -.42, 1.50 - .14 * c), d), -14 * s * d, True))
+
+
+ACTS = dict(idle=(idle, 28), talk=(talk, 12), hello=(hello, 22), key=(keyup, 24), guard=(guard, 20), find=(find, 28), mobile=(mobile, 20), cheer=(cheer, 20), think=(think, 24), oops=(oops, 20), doze=(doze, 24), giggle=(giggle, 16), letter=(letter, 24), peek=(peek, 28), hum=(hum, 20), chat=(chat, 12),
+            write=(write, 18), angry=(angry, 24), juggle=(juggle, 24), packed=(packed, 24), yawn=(yawn, 28), dizzy=(dizzy, 32))
+LOOPS = ('idle', 'talk', 'guard', 'find', 'mobile', 'think', 'doze', 'peek', 'hum', 'chat', 'juggle', 'packed', 'yawn')
+VIEWS = dict(hum=FACE, chat=FACE, cheer=(0, 2.78, 6.2), letter=(0, 2.40, 5.5), peek=(-.30, 2.25, 5.3), key=(-.3, 2.76, 6.2), hello=(0, 2.76, 6.2), oops=(0, 2.76, 6.2), doze=(0, 2.28, 5.2), angry=(0, 2.76, 6.2), packed=(0, 2.76, 6.2), yawn=(0, 2.68, 6.0), dizzy=(0, 2.53, 5.7), juggle=(0, 2.43, 5.5), write=(0, 2.33, 5.3))
 
 
 def clip(name, only=None):
@@ -136,7 +183,7 @@ def clip(name, only=None):
 
 
 STILLS = {'rest': dict()}
-for _name, _at in dict(idle=0, talk=4, hello=9, key=20, guard=5, find=8, mobile=3, cheer=5, think=6, oops=8, doze=5, giggle=6, letter=18, peek=14, hum=0, chat=4).items(): STILLS[_name] = clip(_name)[_at]
+for _name, _at in dict(idle=0, talk=4, hello=9, key=20, guard=5, find=8, mobile=3, cheer=5, think=6, oops=8, doze=5, giggle=6, letter=18, peek=14, hum=0, chat=4, write=6, angry=9, juggle=3, packed=3, yawn=13, dizzy=5).items(): STILLS[_name] = clip(_name)[_at]
 STILLS['logo'] = dict(view=(-.25, 2.6, 4.7), roll=9, yaw=2, mouth=1, look=(-.05, .1), R=((-1.12, -1.0, 1.30), 0, False), L=((.9, -.30, .7), 0, True), prop='key', ptilt=-14, pz=.16)
 
 

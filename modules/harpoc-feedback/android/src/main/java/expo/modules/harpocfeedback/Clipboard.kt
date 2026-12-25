@@ -16,14 +16,15 @@ internal object Clipboard {
   // When the pasted text was copied. Tells it from anything copied since, without reading that.
   private var pasted: Long? = null
 
-  fun copy(c: Context, value: String, secret: Boolean): Boolean = runCatching {
+  /** `gone` is called if Harpoc sees its own secret leave the clipboard when the minute is up. */
+  fun copy(c: Context, value: String, secret: Boolean, gone: () -> Unit = {}): Boolean = runCatching {
     val board = c.applicationContext.getSystemService(ClipboardManager::class.java)
     val clip = ClipData.newPlainText(LABEL, value)
     clip.description.extras = PersistableBundle().apply {
       putBoolean(if (android.os.Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE", secret) }
     handler.removeCallbacksAndMessages(null)
     board.setPrimaryClip(clip)
-    handler.postDelayed({ clear(board) }, KEEP_MS)
+    handler.postDelayed({ if (clear(board) && secret) runCatching(gone) }, KEEP_MS)
     true
   }.getOrDefault(false)
 
@@ -45,8 +46,9 @@ internal object Clipboard {
 
   // Android hides the clipboard from apps in the background, so the label can't always be read.
   // Clearing something copied since is better than leaving a password behind.
-  private fun clear(board: ClipboardManager) = runCatching {
+  private fun clear(board: ClipboardManager): Boolean = runCatching {
     val label = board.primaryClipDescription?.label
     if (label == null || label == LABEL) board.clearPrimaryClip()
-  }
+    label == LABEL && board.primaryClipDescription == null
+  }.getOrDefault(false)
 }

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +6,7 @@ import { words } from '../../copy';
 import { evaluation } from './build';
 import { Button, cream, honey, ink, ui } from './kit';
 import { LockTown } from './LockTown';
+import { dizzyAt, tapsInARow } from './moments';
 import { PipActor, type Act } from './PipActor';
 import { Bubble, Typed } from './PipSays';
 import { useQuiet } from './QuietHours';
@@ -92,19 +93,25 @@ export function LockScreen({
   const [line, set] = useState(0);
   const [talking, speak] = useState(false);
   const [turns, turn] = useState(0);
+  const taps = useRef({ row: 0, at: 0 });
+  // Goes up at every tenth quick tap. Zero is steady on his feet.
+  const [spun, spin] = useState(0);
   useEffect(() => {
     if (!talking) return;
     const timer = setTimeout(() => speak(false), 1100);
     return () => clearTimeout(timer);
   }, [talking, line]);
   useEffect(() => {
-    if (hint) set(0);
+    if (!hint) return;
+    set(0);
+    spin(0);
   }, [hint]);
   // One jump and one shake for a stranger. With movement off he simply stands there, staring.
   const jump = useSharedValue(0), shake = useSharedValue(0);
   useEffect(() => {
     if (!strangers) return;
     set(0);
+    spin(0);
     if (still) return;
     jump.value = withSequence(withTiming(-26, { duration: 110 }), withSpring(0, { damping: 6, stiffness: 240 }));
     shake.value = withSequence(...[-9, 8, -6, 4, 0].map((x) => withTiming(x, { duration: 62 })));
@@ -127,7 +134,7 @@ export function LockScreen({
   // He waves when you arrive, does something different each time he's tapped, and jumps if opening didn't work.
   const rest: Act = quiet ? 'doze' : line === 2 ? 'mobile' : 'guard';
   const tickled = turns > 0 && turns % 7 === 0;
-  const act: Act = shout ? (strangers === 2 ? 'find' : strangers > 2 ? 'think' : 'oops') : tickled ? 'giggle' : line === 0 && hint ? 'oops' : quiet ? (turns ? 'giggle' : 'doze') : !turns ? 'hello' : (['key', 'guard', 'cheer', 'giggle'] as const)[line]!;
+  const act: Act = shout ? (strangers === 2 ? 'find' : 'angry') : spun ? 'dizzy' : tickled ? 'giggle' : line === 0 && hint ? 'oops' : quiet ? (turns ? 'giggle' : 'doze') : !turns ? 'hello' : (['key', 'guard', 'cheer', 'giggle'] as const)[line]!;
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
@@ -155,6 +162,9 @@ export function LockScreen({
           accessibilityLabel="Hear another tip from Pip"
           cue="hoot"
           onPress={() => {
+            const now = Date.now();
+            taps.current = { row: tapsInARow(taps.current.row, now - taps.current.at), at: now };
+            spin(Math.floor(taps.current.row / dizzyAt));
             speak(true);
             turn((n) => n + 1);
             set((n) => (n + 1) % lines.length);
@@ -165,12 +175,12 @@ export function LockScreen({
             <Bubble tail="down" fill={loud ? '#FFD3C4' : undefined} style={{ width: Math.min(width * 0.72, 298) }}>
               {loud ? <Text adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.2} accessibilityLabel={who.plain}
                 style={{ fontFamily: 'Pixel', fontSize: 33, textAlign: 'center', color: ink }}>{shout}</Text>
-                : <Typed center text={shout || (tickled ? 'Hoo-hoo! That tickles!' : line === 0 && hint ? hint : lines[line]!)} />}
+                : <Typed center text={shout || (spun ? words.dizzy : tickled ? 'Hoo-hoo! That tickles!' : line === 0 && hint ? hint : lines[line]!)} />}
             </Bubble>
           </Animated.View>
           <Animated.View style={[{ marginRight: width * 0.22, marginTop: 1 }, startled]}>
-            <PipActor act={act} then={shout ? 'guard' : rest} beat={turns + shout + (line === 0 ? hint : '')} size={size * 1.16} />
-            {talking && (
+            <PipActor act={act} then={shout ? 'guard' : rest} beat={spun ? `spun${spun}` : turns + shout + (line === 0 ? hint : '')} size={size * 1.16} />
+            {talking && !spun && (
               <View style={{ position: 'absolute', left: -9, top: size * 0.17 }}>
                 <Emote index={[0, 5, 2, 3][line]!} />
               </View>

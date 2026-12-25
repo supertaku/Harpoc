@@ -51,7 +51,7 @@ class SaveLoginActivity : LoginPicker() {
   private var saving = false
   override val backdrop get() = if (intent.getBooleanExtra("home", false)) Color.rgb(170, 233, 250) else super.backdrop
 
-  override fun use(login: SavedLogin, from: View) = Unit
+  override fun use(login: SavedLogin) = Unit
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)

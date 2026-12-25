@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -319,6 +319,9 @@ writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml')
 // private sources are absent, instead of rewriting this checkout's ignored PNGs.
 runNode(["--experimental-strip-types", assetPipeline, "prepare", "--mode=auto"]);
 runNode(["--experimental-strip-types", assetPipeline, "validate"]);
+// Gradle packs every picture in these folders, also ones the app stopped using. Each build fills them again.
+for (const kind of ["res", "assets"])
+  rmSync(path.join(androidDirectory, "app", "build", "generated", kind, "react"), { recursive: true, force: true });
 runGradleReleaseBuild();
 
 const apkPath = path.join(androidDirectory, "app", "build", "outputs", "apk", "release", "app-release.apk");

@@ -2,7 +2,26 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.10.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.11.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+
+## Version 0.11.0 — 2026-12-25
+
+Pip's six rare moments, drawn in Blender at last. The words, triggers and rules are in [Artwork](ASSETS.md#rare-moments).
+
+- **Writing** replaces the two envelopes when he fills a login, both from the keyboard's suggestion and from Android 14's sign-in button. The real boxes light up as he writes.
+- **Angry** replaces the startled Pip for "WHO ARE YOU!?", on the lock screen and on Android's own screens. Cancel stays calm.
+- **Juggling** after a password is copied, and "Phew. Gone." only when Harpoc really saw its own copy leave the clipboard.
+- **Packed suitcase** when the last backup is over 14 days old and something changed since. "Now I can unpack." after a new one.
+- **Nightcap** once a night between 11 pm and 4 am.
+- **Dizzy** after ten quick taps on the lock screen. The giggle at seven stays.
+
+**Fixed:** signing in through Android 14's own sign-in window. After the phone lock check, Harpoc closed its screen twice and crashed, so the login picked next was never filled in. 0.10.0 has the same code.
+
+**Build script:** a build on a PC that had built Harpoc before also packed old pictures the app no longer uses. The script now clears Gradle's two picture folders before each build.
+
+The saved format and backups did not change.
+
+**Checks:** TypeScript passed. 774 app tests passed and 1 was skipped, in 47 suites. Both artwork checks passed. Kotlin rules on Android 14: 95 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login. On the Android 14 emulator, each of the six moments played at the right time and stayed away at the wrong one: no second nightcap the same night, no juggling for a username, no shouting after Cancel, no "Now I can unpack." after an early backup. Filling worked with movement on, and at once with movement off. In Quiet Hours he whispers "...who are you?". After the crash fix, two sign-ins through Android 14's own sign-in window ran without a crash. With movement off the test app received the login at once, and with movement on Pip wrote it in first. Normal filling still worked on that version. The release APK was installed over 0.7.0 on that emulator: the vault opened, a login saved in 0.7.0 was still there, and Angry Pip and the juggling played. Not tried on a real phone.
 
 ## Version 0.10.0 — 2026-12-25
 
@@ -40,7 +59,7 @@ A polish release from two reviews of 0.8.0. The saved format stays at version 3,
 **Decided**
 
 - **No AI model on the phone.** Most help questions that found nothing simply had no topic. Suggested models would add tens to hundreds of megabytes to a 43 MB app. Think again only if people still can't find answers.
-- **New Pip drawings wait for Blender.** See [Artwork](ASSETS.md#drawings-still-to-make).
+- **New Pip drawings waited for Blender.** They came in 0.11.0.
 
 **Checks**
 
@@ -164,6 +183,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.11.0 | 2026-12-25 | 13 | 46,585,355 | `555cfb69c3ff39e52d0fdf69b8234af1c333062c04771e6b89719481c1beb098` |
 | 0.10.0 | 2026-12-25 | 12 | 43,617,600 | `56f8be94a114a5578812f529ed26c845093d8245eac6adcb1432c7e967e32817` |
 | 0.9.0 | 2026-12-25 | 11 | 43,610,984 | `27ea0ee806433bda5ae3bb629f59ad8580b4aca1f2c76a2de6857f43d0044355` |
 | 0.8.0 | 2026-12-25 | 10 | 43,317,298 | `aea857d84403e4df6ef3ab1ab3906828ab460be3741d2b42c98b82895b64f59e` |

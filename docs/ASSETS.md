@@ -117,17 +117,19 @@ You need Blender 5.2 and Python with NumPy, SciPy and Pillow. `DIR` is an empty 
 
 Poses and timing are in `scripts/assets/pip_acts.py`. The app plays 12 drawings a second. If an act's frame count or view changes, update `src/features/pocket/PipActor.tsx` and `PipAct` in `PipView.kt` too.
 
-### Drawings still to make
+### Rare moments
 
-These moments have their words ready but no drawing of their own. Blender wasn't installed when 0.9.0 was made. Until then, only the first one is in the app, using Pip's usual acts.
+Six acts belong to one moment each. When each one plays is decided in `src/features/pocket/moments.ts` or on the screen itself, never by what a login holds.
 
-| Moment | Drawing | Words |
-| --- | --- | --- |
-| Someone else tries to open Harpoc | Truly angry: feathers up, hat pushed back | "WHO ARE YOU!?" · "Hmm. You again." · "Blink twice if you're really you." |
-| A password was copied | Juggles it like a hot potato | "Hot, hot, hot! Paste it quick, I drop it in a minute." · When it clears: "Phew. Gone." |
-| No backup for a long time | Sits on a packed suitcase | "My bags are packed. Where's our backup?" · After one is made: "Now I can unpack." |
-| Filling in a password | Writes it down with a quill, in place of the two envelopes | "Writing it in…" · "There. Neat handwriting, if I say so myself." |
-| Opened late at night | Yawns in a nightcap | "Still up? Me too. I'm an owl, what's your excuse?" |
-| Tapped again and again | Dizzy, stars around his hat | "Whoa. Which one of you is real?" |
+| Act | Moment | Drawing | Words |
+| --- | --- | --- | --- |
+| `write` | Filling in a login in another app or website | Writes three wavy lines with a quill. They are always the same three. | "Writing it in…" · "There. Neat handwriting, if I say so myself." |
+| `angry` | A wrong finger, face or master password. Never after Cancel. | Feathers up, hat pushed back, one fist raised | "WHO ARE YOU!?" · third time: "Blink twice if you're really you." The second, "Hmm. You again.", uses `find`. |
+| `juggle` | A password was copied. Not for a username or note. | Tosses it like a hot potato | "Hot, hot, hot! Paste it quick, I drop it in a minute." · if Harpoc sees it clear: "Phew. Gone." |
+| `packed` | The last backup is over 14 days old and something changed since | Sits on a packed suitcase | "My bags are packed. Where's our backup?" · after one is made: "Now I can unpack." |
+| `yawn` | Harpoc is opened between 11 pm and 4 am, once a night | Yawns in a nightcap | "Still up? Me too. I'm an owl, what's your excuse?" |
+| `dizzy` | Ten quick taps on Pip on the lock screen | Swirly eyes and stars, then shakes it off | "Whoa. Which one of you is real?" |
+
+`write` and `angry` are also in the Android module, because they play on Android's own screens. A joke that carries news has a plain sentence for screen readers. `tests/features/pip-acts.test.ts` checks that every strip has as many drawings as the code expects.
 
 Keep the rules the others follow: one reaction per event, it never blocks a button, one still drawing when movement is off, no sound in Quiet Hours, and never a word about which login it is.

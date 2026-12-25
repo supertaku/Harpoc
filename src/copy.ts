@@ -15,6 +15,9 @@ export const words = {
   visitBody: 'This phone’s Android is too old to keep logins safely, so everything here disappears when Harpoc locks. Please don’t type real passwords.',
 
   passwordCopied: 'Password copied. It clears itself in 1 minute.',
+  // Pip's own way of saying it. Screen readers hear `passwordCopied`.
+  hotPassword: 'Hot, hot, hot! Paste it quick, I drop it in a minute.',
+  dropped: { text: 'Phew. Gone.', plain: 'The copied password is cleared.' },
   usernameCopied: 'Username copied.',
   detailsCopied: 'Details copied. They clear themselves in 1 minute.',
   noteCopied: 'Note copied. It clears itself in 1 minute.',
@@ -46,6 +49,10 @@ export const words = {
   },
   stillShut: 'Still locked. I’m here whenever you’re ready.',
   welcomeHome: 'Welcome home, everyone!',
+  late: 'Still up? Me too. I’m an owl, what’s your excuse?',
+  dizzy: 'Whoa. Which one of you is real?',
+  packed: 'My bags are packed. Where’s our backup?',
+  unpacked: 'Now I can unpack.',
   restore: {
     cancelled: 'No backup opened. You can try again, or set up Harpoc fresh.',
     wrong: 'That backup stayed shut. It needs the master password you had when you made it.',

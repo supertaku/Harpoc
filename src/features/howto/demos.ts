@@ -1,3 +1,4 @@
+import { words } from '../../copy';
 import type { QuestionId } from './questions';
 import { me } from './pretend';
 import type { Demo, Step } from './world';
@@ -71,7 +72,7 @@ export const demos: Record<QuestionId, Demo> = {
   ] },
   copy: { steps: [
     openList('Tap My logins.'),
-    { say: 'Tap the copy button beside the login.', tap: 'Copy password for Photo album', then: { toast: 'Password copied. It clears itself in 1 minute.' }, wait: 1300 },
+    { say: 'Tap the copy button beside the login.', tap: 'Copy password for Photo album', then: { toast: words.passwordCopied }, wait: 1300 },
     { say: 'Now go to the app and hold the password box.', then: { at: 'app' } },
     { tap: 'Password box', then: { at: 'app', typed: true } },
     { say: 'Tap Paste, and you’re ready to sign in.', tap: 'Sign in', then: { signedIn: true }, wait: 900 },
@@ -116,11 +117,11 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'Now try the box again.', then: { at: 'app' } },
     { tap: 'Password box', then: { card: 'suggest' }, wait: 1000 },
     { say: 'Still nothing? That app may not allow it. Copy the password instead.', then: { card: undefined, at: 'logins' } },
-    { tap: 'Copy password for Photo album', then: { toast: 'Password copied. It clears itself in 1 minute.' }, wait: 1200 },
+    { tap: 'Copy password for Photo album', then: { toast: words.passwordCopied }, wait: 1200 },
   ] },
   'fill-bank': { steps: [
     openList('Some bank apps keep helpers out. Open My logins.'),
-    { say: 'Tap the copy button beside your bank.', tap: 'Copy password for My bank', then: { toast: 'Password copied. It clears itself in 1 minute.' }, wait: 1300 },
+    { say: 'Tap the copy button beside your bank.', tap: 'Copy password for My bank', then: { toast: words.passwordCopied }, wait: 1300 },
     { say: 'In the bank app, hold the password box and tap Paste.', then: { at: 'app' } },
     { tap: 'Password box', then: { typed: true }, wait: 1100 },
   ] },

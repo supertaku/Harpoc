@@ -66,6 +66,8 @@ export type PhoneTools = {
   // What was copied last, for pasting many logins at once.
   pasteText?(): string | null;
   forgetCopied?(): boolean;
+  // A copied password left the clipboard by itself, while Harpoc was open to see it.
+  addListener?(event: 'dropped', heard: () => void): { remove(): void };
   // Why a sound might not be heard. `volume` goes from 0 to 1.
   hearing?(): { ringer: 'normal' | 'vibrate' | 'silent'; volume: number; resting: boolean };
   makePassword(length: number, symbols: boolean): string;

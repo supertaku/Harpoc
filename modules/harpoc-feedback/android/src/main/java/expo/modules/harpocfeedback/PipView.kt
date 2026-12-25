@@ -25,7 +25,9 @@ internal enum class PipAct(val art: Int, val frames: Int, val loop: Boolean, val
   OOPS(R.drawable.harpoc_act_oops, 20, false, 10, 1.192f),
   GIGGLE(R.drawable.harpoc_act_giggle, 16, false, 7),
   HUM(R.drawable.harpoc_act_hum, 20, true, 0),
-  CHAT(R.drawable.harpoc_act_chat, 12, true, 4)
+  CHAT(R.drawable.harpoc_act_chat, 12, true, 4),
+  WRITE(R.drawable.harpoc_act_write, 18, false, 13, 1.019f),
+  ANGRY(R.drawable.harpoc_act_angry, 24, false, 9, 1.192f)
 }
 
 internal class PipView(context: Context, private val motion: Boolean) : View(context) {

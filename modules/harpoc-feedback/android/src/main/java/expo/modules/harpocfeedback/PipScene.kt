@@ -26,8 +26,11 @@ import kotlin.math.sin
 // What Pip is up to, and what he settles into when a short act ends.
 internal enum class Pose(val act: PipAct, val then: PipAct? = null) {
   PEEK(PipAct.PEEK), GUARD(PipAct.GUARD), SEARCH(PipAct.FIND), THINK(PipAct.THINK), KEY(PipAct.KEY, PipAct.TALK),
-  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), WHO(PipAct.OOPS, PipAct.GUARD), DONE(PipAct.CHEER, PipAct.GUARD)
+  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), WHO(PipAct.ANGRY, PipAct.GUARD), DONE(PipAct.CHEER, PipAct.GUARD), WRITE(PipAct.WRITE)
 }
+
+// How long the three lines of the WRITE act take.
+private const val WRITING_MS = 870L
 
 // The stage for filling and saving: the other app stays visible behind, Pip leans in from the
 // side and talks, and a card holds the choices. A normal protected screen, never an overlay
@@ -125,7 +128,7 @@ abstract class PipScene : Activity() {
   private fun lean() { pip.translationX = if (pose == Pose.PEEK) px(44).toFloat() else px(8).toFloat() }
 
   private fun tickle() {
-    if (!alive || checking) return
+    if (!alive || checking || pose == Pose.WRITE) return
     Sounds.play(this, "hoot")
     val quips = resources.getStringArray(R.array.harpoc_quips)
     speak(quips[quip++ % quips.size])
@@ -171,10 +174,10 @@ abstract class PipScene : Activity() {
   }
 
   // Letters appear as Pip talks. The full line is laid out at once so nothing jumps, and
-  // screen readers hear it whole.
-  private fun speak(line: String) {
+  // screen readers hear it whole, or the plain sentence behind a joke.
+  internal fun speak(line: String, plain: String = line, pace: Long = 17L) {
     typing?.cancel()
-    bubble.contentDescription = line
+    bubble.contentDescription = plain
     if (!motion) { bubble.text = line; return }
     if (bubble.alpha < 1f) {
       bubble.pivotX = bubble.width.toFloat(); bubble.pivotY = px(40).toFloat()
@@ -183,7 +186,7 @@ abstract class PipScene : Activity() {
         .setDuration(260).setInterpolator(OvershootInterpolator(1.8f)).start()
     }
     typing = ValueAnimator.ofInt(0, line.length).apply {
-      duration = minOf(900L, line.length * 17L)
+      duration = minOf(900L, line.length * pace)
       startDelay = if (bubble.text.isEmpty()) 300 else 0
       interpolator = null
       addUpdateListener {
@@ -289,14 +292,13 @@ abstract class PipScene : Activity() {
     layoutParams = LinearLayout.LayoutParams(px(size), px(size))
   }
 
-  internal fun loginRow(login: SavedLogin, fill: Int = Color.WHITE, action: (View) -> Unit): View {
-    val face = portrait(login.portrait, 52)
+  internal fun loginRow(login: SavedLogin, fill: Int = Color.WHITE, action: () -> Unit): View {
     val row = LinearLayout(this).apply {
       gravity = Gravity.CENTER_VERTICAL
       background = panel(fill)
       setPadding(px(10), px(6), px(14), px(9))
       minimumHeight = px(66)
-      addView(face)
+      addView(portrait(login.portrait, 52))
       addView(LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(px(10), 0, 0, 0)
@@ -305,49 +307,21 @@ abstract class PipScene : Activity() {
       }, LinearLayout.LayoutParams(0, -2, 1f))
       contentDescription = login.name + ", " + login.identity
     }
-    return pressable(row) { action(face) }
+    return pressable(row, action)
   }
 
-  // Sealed envelopes hop from the character to the real boxes behind. No value is ever drawn.
-  internal fun deliver(from: View, boxes: List<Rect>, landed: () -> Unit) {
-    if (!motion || boxes.isEmpty()) return landed()
-    val start = IntArray(2).also(from::getLocationOnScreen)
-    val origin = IntArray(2).also(root::getLocationOnScreen)
-    val x0 = start[0] - origin[0] + from.width / 2f
-    val y0 = start[1] - origin[1] + from.height / 2f
-    shade.animate().alpha(0.35f).setDuration(240).start()
+  // Pip writes it in himself, and each real box lights up as its line is done.
+  // His page only ever has the same three waves. No value, letter or length is drawn.
+  internal fun write(boxes: List<Rect>, written: () -> Unit) {
+    if (!motion) return written()
     hideCard()
-    Sounds.play(this, "whoosh")
+    act(Pose.WRITE, getString(R.string.harpoc_writing))
+    shade.animate().alpha(0.35f).setDuration(240).start()
+    val origin = IntArray(2).also(root::getLocationOnScreen)
     boxes.forEachIndexed { i, box ->
-      val x1 = (box.centerX() - origin[0]).toFloat()
-      val y1 = (box.centerY() - origin[1]).toFloat()
-      val note = View(this).apply { background = EnvelopeShape(Color.WHITE, ink, honey, px(2).toFloat()) }
-      val w = px(44); val h = px(32)
-      root.addView(note, FrameLayout.LayoutParams(w, h))
-      note.translationX = x0 - w / 2; note.translationY = y0 - h / 2; note.scaleX = 0.2f; note.scaleY = 0.2f
-      ValueAnimator.ofFloat(0f, 1f).apply {
-        startDelay = i * 90L
-        duration = 440
-        interpolator = DecelerateInterpolator(1.4f)
-        addUpdateListener {
-          val t = it.animatedValue as Float
-          note.translationX = x0 + (x1 - x0) * t - w / 2
-          note.translationY = y0 + (y1 - y0) * t - h / 2 - sin(t * Math.PI).toFloat() * px(56)
-          note.rotation = (1 - t) * (if (i % 2 == 0) -24f else 22f)
-          val size = if (t < 0.25f) 0.2f + t * 4f else 1.2f - (t - 0.25f) * 0.55f
-          note.scaleX = size; note.scaleY = size
-        }
-        addListener(object : AnimatorListenerAdapter() {
-          override fun onAnimationEnd(animation: Animator) {
-            root.removeView(note)
-            if (!alive) return
-            sparkle(x1, y1, box)
-            if (i == boxes.lastIndex) landed()
-          }
-        })
-        start()
-      }
+      root.postDelayed({ if (alive) sparkle((box.centerX() - origin[0]).toFloat(), (box.centerY() - origin[1]).toFloat(), box) }, WRITING_MS * (i + 1) / boxes.size)
     }
+    root.postDelayed({ if (alive) written() }, WRITING_MS)
   }
 
   private fun sparkle(x: Float, y: Float, box: Rect) {
@@ -382,8 +356,10 @@ abstract class PipScene : Activity() {
     }, after)
   }
 
+  // Only once. Android 14 refuses to take the same list of logins twice, and Harpoc would crash.
   override fun finish() {
     ending = true
+    if (isFinishing) return
     super.finish()
     @Suppress("DEPRECATION") overridePendingTransition(0, 0)
   }
@@ -432,22 +408,6 @@ private class SpeechShape(private val fill: Int, private val line: Int, private 
     shape.op(point, Path.Op.UNION)
     paint.style = Paint.Style.FILL; paint.color = fill; canvas.drawPath(shape, paint)
     paint.style = Paint.Style.STROKE; paint.strokeWidth = stroke; paint.color = line; canvas.drawPath(shape, paint)
-  }
-  override fun setAlpha(alpha: Int) {}
-  override fun setColorFilter(filter: ColorFilter?) {}
-  @Deprecated("Deprecated in Java") override fun getOpacity() = PixelFormat.TRANSLUCENT
-}
-
-private class EnvelopeShape(private val fill: Int, private val line: Int, private val seal: Int, private val stroke: Float) : Drawable() {
-  private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeJoin = Paint.Join.ROUND }
-  override fun draw(canvas: Canvas) {
-    val b = RectF(bounds).apply { inset(stroke, stroke) }
-    val flap = Path().apply { moveTo(b.left, b.top); lineTo(b.centerX(), b.top + b.height() * 0.58f); lineTo(b.right, b.top) }
-    paint.style = Paint.Style.FILL; paint.color = fill; canvas.drawRoundRect(b, stroke * 2, stroke * 2, paint)
-    paint.style = Paint.Style.STROKE; paint.strokeWidth = stroke; paint.color = line
-    canvas.drawRoundRect(b, stroke * 2, stroke * 2, paint); canvas.drawPath(flap, paint)
-    for ((style, color) in listOf(Paint.Style.FILL to seal, Paint.Style.STROKE to line)) {
-      paint.style = style; paint.color = color; canvas.drawCircle(b.centerX(), b.top + b.height() * 0.58f, b.height() * 0.2f, paint) }
   }
   override fun setAlpha(alpha: Int) {}
   override fun setColorFilter(filter: ColorFilter?) {}

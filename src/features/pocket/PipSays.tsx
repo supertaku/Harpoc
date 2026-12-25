@@ -93,8 +93,10 @@ export function PipHead({ size = 62, beat = '' }: { size?: number; beat?: string
   );
 }
 
-export function PipSays({ text, children, size = 66, float }: {
+export function PipSays({ text, children, size = 66, float, act }: {
   text: string;
+  /** All of Pip acting it out, instead of his face in the round window. */
+  act?: Act;
   children?: React.ReactNode;
   size?: number;
   float?: boolean;
@@ -106,9 +108,11 @@ export function PipSays({ text, children, size = 66, float }: {
       exiting={still || !float ? undefined : FadeOutDown.duration(160)}
       style={[ui.row, { gap: 4, width: '100%' }]}
     >
-      <View style={{ borderRadius: size / 2, borderWidth: 2, borderColor: ink, backgroundColor: '#FFE3A3', overflow: 'hidden' }}>
-        <PipHead size={size - 4} beat={text} />
-      </View>
+      {act ? <PipActor act={act} size={size * 1.7} /> : (
+        <View style={{ borderRadius: size / 2, borderWidth: 2, borderColor: ink, backgroundColor: '#FFE3A3', overflow: 'hidden' }}>
+          <PipHead size={size - 4} beat={text} />
+        </View>
+      )}
       <Bubble tail="left" style={{ flex: 1, gap: 8 }}>
         <Typed text={text} size={15} />
         {children}

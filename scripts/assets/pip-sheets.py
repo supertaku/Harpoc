@@ -6,10 +6,11 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
 
-LOOPS = ('idle', 'talk', 'guard', 'find', 'mobile', 'think', 'doze', 'peek', 'hum', 'chat')
+LOOPS = ('idle', 'talk', 'guard', 'find', 'mobile', 'think', 'doze', 'peek', 'hum', 'chat', 'juggle', 'packed', 'yawn')
 SMALL = ('hum', 'chat')
 COLS = 5
-NATIVE = ('peek', 'talk', 'guard', 'find', 'think', 'key', 'letter', 'cheer', 'oops', 'giggle', 'hum', 'chat')  # Kotlin's PipAct
+NATIVE = ('peek', 'talk', 'guard', 'find', 'think', 'key', 'letter', 'cheer', 'oops', 'giggle', 'hum', 'chat', 'write', 'angry')  # Kotlin's PipAct
+ONLY = ('peek', 'write')  # seen on Android's own screens and nowhere else
 RES = 'modules/harpoc-feedback/android/src/main/res/drawable-nodpi'
 
 
@@ -37,9 +38,9 @@ def strip(name, files, out):
     sheet = Image.new('RGBA', (cell * COLS, cell * rows), (0, 0, 0, 0))
     for i, f in enumerate(files):
         sheet.paste(shrink(ink(Image.open(f).convert('RGBA')), cell), (i % COLS * cell, i // COLS * cell))
-    p = f'{RES}/harpoc_act_peek.webp' if name == 'peek' else f'{out}/{name}.webp'   # only the fill screen peeks
+    p = f'{RES}/harpoc_act_{name}.webp' if name in ONLY else f'{out}/{name}.webp'
     sheet.save(p, quality=80, method=5, alpha_quality=88)
-    if name in NATIVE and name != 'peek': shutil.copyfile(p, f'{RES}/harpoc_act_{name}.webp')
+    if name in NATIVE and name not in ONLY: shutil.copyfile(p, f'{RES}/harpoc_act_{name}.webp')
     return name, dict(frames=n, rows=rows, loop=name in LOOPS), os.path.getsize(p)
 
 
