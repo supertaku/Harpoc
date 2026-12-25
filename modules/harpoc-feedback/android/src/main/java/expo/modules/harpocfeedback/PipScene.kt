@@ -26,7 +26,7 @@ import kotlin.math.sin
 // What Pip is up to, and what he settles into when a short act ends.
 internal enum class Pose(val act: PipAct, val then: PipAct? = null) {
   PEEK(PipAct.PEEK), GUARD(PipAct.GUARD), SEARCH(PipAct.FIND), THINK(PipAct.THINK), KEY(PipAct.KEY, PipAct.TALK),
-  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), WHO(PipAct.ANGRY, PipAct.GUARD), DONE(PipAct.CHEER, PipAct.GUARD), WRITE(PipAct.WRITE)
+  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), WHO(PipAct.ANGRY, PipAct.FIND), DONE(PipAct.CHEER, PipAct.GUARD), WRITE(PipAct.WRITE)
 }
 
 // How long the three lines of the WRITE act take.

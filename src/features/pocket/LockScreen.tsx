@@ -179,7 +179,7 @@ export function LockScreen({
             </Bubble>
           </Animated.View>
           <Animated.View style={[{ marginRight: width * 0.22, marginTop: 1 }, startled]}>
-            <PipActor act={act} then={shout ? 'guard' : rest} beat={spun ? `spun${spun}` : turns + shout + (line === 0 ? hint : '')} size={size * 1.16} />
+            <PipActor act={act} then={shout ? 'find' : rest} beat={spun ? `spun${spun}` : turns + shout + (line === 0 ? hint : '')} size={size * 1.16} />
             {talking && !spun && (
               <View style={{ position: 'absolute', left: -9, top: size * 0.17 }}>
                 <Emote index={[0, 5, 2, 3][line]!} />

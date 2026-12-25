@@ -124,7 +124,7 @@ Six acts belong to one moment each. When each one plays is decided in `src/featu
 | Act | Moment | Drawing | Words |
 | --- | --- | --- | --- |
 | `write` | Filling in a login in another app or website | Writes three wavy lines with a quill. They are always the same three. | "Writing it in…" · "There. Neat handwriting, if I say so myself." |
-| `angry` | A wrong finger, face or master password. Never after Cancel. | Feathers up, hat pushed back, one fist raised | "WHO ARE YOU!?" · third time: "Blink twice if you're really you." The second, "Hmm. You again.", uses `find`. |
+| `angry` | A wrong finger, face or master password. Never after Cancel. | Feathers up, hat pushed back, one fist raised | "WHO ARE YOU!?" · third time: "Blink twice if you're really you." The second, "Hmm. You again.", uses `find`, and he keeps searching with it after each shout. |
 | `juggle` | A password was copied. Not for a username or note. | Tosses it like a hot potato | "Hot, hot, hot! Paste it quick, I drop it in a minute." · if Harpoc sees it clear: "Phew. Gone." |
 | `packed` | The last backup is over 14 days old and something changed since | Sits on a packed suitcase | "My bags are packed. Where's our backup?" · after one is made: "Now I can unpack." |
 | `yawn` | Harpoc is opened between 11 pm and 4 am, once a night | Yawns in a nightcap | "Still up? Me too. I'm an owl, what's your excuse?" |

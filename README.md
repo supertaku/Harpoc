@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.0-evaluation.1/Harpoc-v0.11.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.1-evaluation.1/Harpoc-v0.11.1-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.0-evaluation.1/Harpoc-v0.11.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.1-evaluation.1/Harpoc-v0.11.1-evaluation.1-arm64.apk)
 
-**v0.11.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.0-evaluation.1)**
+**v0.11.1 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.1-evaluation.1)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 

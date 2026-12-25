@@ -2,7 +2,13 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.11.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.11.1 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+
+## Version 0.11.1 — 2026-12-25
+
+- **After a shout, Pip keeps watching.** He looks through his magnifying glass instead of going straight back to hugging his book. After Cancel he hugs it, as before.
+
+**Checks:** TypeScript and 774 app tests passed. On the Android 14 emulator, he did it after the first and third wrong finger on the lock screen, and after a wrong master password. While he fills in a login, Android's own fingerprint window covers him, so nobody sees him shout there. 0.11.0 has that too. The release APK was installed over 0.11.0: the saved login was still there and he did it there too. Not tried on a real phone.
 
 ## Version 0.11.0 — 2026-12-25
 
@@ -183,6 +189,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.11.1 | 2026-12-25 | 14 | 46,585,359 | `ebf41bc5429e411a696e55cd64f5437c98c64eb0d96737a28b37a4ed637d85e7` |
 | 0.11.0 | 2026-12-25 | 13 | 46,585,355 | `555cfb69c3ff39e52d0fdf69b8234af1c333062c04771e6b89719481c1beb098` |
 | 0.10.0 | 2026-12-25 | 12 | 43,617,600 | `56f8be94a114a5578812f529ed26c845093d8245eac6adcb1432c7e967e32817` |
 | 0.9.0 | 2026-12-25 | 11 | 43,610,984 | `27ea0ee806433bda5ae3bb629f59ad8580b4aca1f2c76a2de6857f43d0044355` |

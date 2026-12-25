@@ -152,7 +152,7 @@ internal class MasterPasswordDialog(
       }
       addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
       pip = PipView(context, moves).apply {
-        if (tries > 0) play(if (!shouts) PipAct.OOPS else if (tries == 2) PipAct.FIND else PipAct.ANGRY, if (shouts) PipAct.GUARD else PipAct.HUM) else play(PipAct.HUM)
+        if (tries > 0) play(if (!shouts) PipAct.OOPS else if (tries == 2) PipAct.FIND else PipAct.ANGRY, if (shouts) PipAct.FIND else PipAct.HUM) else play(PipAct.HUM)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
       }
       addView(pip, dp(if (shouts) 96 else 76), dp(if (shouts) 96 else 76))

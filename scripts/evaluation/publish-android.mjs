@@ -131,6 +131,9 @@ const draft =
       'Harpoc is a password manager that feels like a little pixel town. Every login gets its own character, and Pip the owl fills it in for you.',
       [
         '**New in this version**',
+        '- After he shouts at a stranger, Pip keeps an eye on them through his magnifying glass.',
+        '',
+        '**New in 0.11.0**',
         '- Pip has six new drawings, all moving. He now writes your login in with a quill when he fills it.',
         '- Wrong finger or master password? He is properly cross about it now.',
         '- Copy a password and he juggles it like a hot potato. It still clears itself after a minute.',
