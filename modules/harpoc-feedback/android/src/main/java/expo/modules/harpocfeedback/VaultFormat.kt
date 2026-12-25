@@ -21,6 +21,7 @@ internal object VaultFormat {
   private fun need(valid: Boolean) = check(valid) { "Invalid saved logins" }
 
   // The same characters JavaScript's trim() removes. Kotlin's isBlank differs on a few.
+  fun isSpace(c: Char) = c.jsSpace()
   private fun Char.jsSpace() = this in '\t'..'\r' || this == ' ' || this == '\u00a0' || this == '\u1680' ||
     this in '\u2000'..'\u200a' || this == '\u2028' || this == '\u2029' || this == '\u202f' ||
     this == '\u205f' || this == '\u3000' || this == '\ufeff'
@@ -183,6 +184,14 @@ internal object VaultFormat {
           AppTarget(it.getString("packageName"), it.getString("label"), it.getString("signers")) }.orEmpty(),
         link?.getJSONArray("sites")?.let { list -> (0 until list.length()).map(list::getString) }.orEmpty())
     }
+  }
+
+  // Names only, so Harpoc can say one like this is already here. Their passwords stay behind the question.
+  fun guarded(doc: JSONObject): List<SameLogin.Known> {
+    val records = doc.getJSONArray("records").pairs().toMap()
+    return doc.getJSONArray("friends").objects().filter { friend ->
+      !friend.yes("empty") && !friend.yes("note") && !friend.has("deletedAt") && records[friend.id()]?.has("question") == true
+    }.map { SameLogin.Known(it.getString("name"), it.getString("identity"), emptyList(), emptyList()) }
   }
 
   private fun target(pkg: String, label: String, signers: String) =

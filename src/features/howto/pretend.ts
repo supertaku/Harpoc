@@ -1,5 +1,6 @@
 import type { AutofillApp, PasswordFile } from '../demo/autofill';
 import { DemoSession } from '../demo/session';
+import { example } from '../import/notes';
 import { wardrobe, type Friend } from '../pocket/model';
 import type { Card } from './world';
 
@@ -31,7 +32,7 @@ export class PretendSession extends DemoSession {
   private readonly wait: (card: Card) => Promise<void>;
 
   // `wait` lasts until the lesson has walked through the phone's own screens, starting with `card`.
-  constructor(wait: (card: Card) => Promise<void> = async () => undefined) {
+  constructor(wait: (card: Card) => Promise<void> = async () => undefined, twins = false) {
     super();
     this.wait = wait;
     this.createRoom({ name: 'Downtown', theme: 1 });
@@ -52,6 +53,10 @@ export class PretendSession extends DemoSession {
     this.add(first + ids.gone, { password: 'Puzzle-Moon-3' }, friend(ids.gone, 'Old forum', '💬', 0));
     this.deleteResidents([first + ids.gone]);
     this.addSite(first + ids.album, 'photos.example.com');
+    if (twins) {
+      this.add(first + ids.gone + 1, { password: 'Old-Picnic-1' }, friend(ids.gone + 1, 'Photo album', '📷', 1));
+      this.addSite(first + ids.gone + 1, 'photos.example.com');
+    }
     this.first = first;
   }
 
@@ -70,7 +75,7 @@ export class PretendSession extends DemoSession {
     return /^(?:https?:\/\/)?([\w.-]+)/.exec(address)?.[1] ?? null;
   }
   get backedUp() {
-    return this.last ? { time: this.last, changes: 0 } : undefined;
+    return this.last ? { time: this.last, changes: 0, older: false } : undefined;
   }
   async saveBackup() {
     await this.wait('master');
@@ -84,6 +89,13 @@ export class PretendSession extends DemoSession {
   async openPasswords(): Promise<PasswordFile> {
     await this.wait('pick');
     return { result: 'ready', text: file };
+  }
+  pasted() {
+    return example.map((login) => login.join('\n')).join('\n\n');
+  }
+  forgetPasted() {
+    // Nothing on the real phone was touched.
+    return true;
   }
   deletePasswords() {
     return true;

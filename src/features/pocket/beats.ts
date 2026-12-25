@@ -20,6 +20,8 @@ export function useBeats<T extends { ms: number }>(beats: readonly T[] | undefin
   return beats?.[at.turn === turn ? at.index : 0];
 }
 
+const rest: Omit<ReturnType<typeof gestureOf>, 'ms' | 'loop'> = { at: [0, 1] };
+
 /** Turns a gesture into a transform. `size` is the character's height. */
 export function useGesture(name: Gesture | undefined, turn: unknown, size: number, on: boolean) {
   const [t] = useState(() => new Animated.Value(0));
@@ -32,16 +34,16 @@ export function useGesture(name: Gesture | undefined, turn: unknown, size: numbe
     play.start();
     return () => play.stop();
   }, [name, turn, on, t]);
+  // Every part stays in the list, even at rest. Android keeps the last tilt it drew when a part goes missing,
+  // so someone cut short in the middle of a roll would walk on lying down.
   return useMemo(() => {
-    if (!name || !on) return [];
-    const { at, x, y, turn: turns, wide, tall } = gestureOf(name);
-    const follow = (list: number[], scale = 1) => t.interpolate({ inputRange: at, outputRange: list.map((n) => n * scale) });
+    const { at, x, y, turn: turns, wide, tall } = name && on ? gestureOf(name) : rest;
+    const follow = (list: number[] | undefined, still: number, scale = 1) =>
+      t.interpolate({ inputRange: at, outputRange: at.map((_, i) => (list?.[i] ?? still) * scale) });
     return [
-      ...(x ? [{ translateX: follow(x, size) }] : []),
-      ...(y ? [{ translateY: follow(y, size) }] : []),
-      ...(turns ? [{ rotate: t.interpolate({ inputRange: at, outputRange: turns.map((n) => n + 'deg') }) }] : []),
-      ...(wide ? [{ scaleX: follow(wide) }] : []),
-      ...(tall ? [{ scaleY: follow(tall) }] : []),
+      { translateX: follow(x, 0, size) }, { translateY: follow(y, 0, size) },
+      { rotate: t.interpolate({ inputRange: at, outputRange: at.map((_, i) => `${turns?.[i] ?? 0}deg`) }) },
+      { scaleX: follow(wide, 1) }, { scaleY: follow(tall, 1) },
     ];
   }, [name, on, size, t]);
 }

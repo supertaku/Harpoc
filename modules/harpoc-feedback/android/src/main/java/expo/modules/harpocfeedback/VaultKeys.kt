@@ -126,7 +126,7 @@ internal object VaultKeys {
 
   // Successful SQLCipher probe and a real, protected Android Keystore operation
   // are mandatory before a new database can exist. A missing half never triggers reset.
-  private fun create(c: Context, pass: CharArray, authorized: Cipher): ByteArray {
+  private fun create(c: Context, pass: CharArray, authorized: Cipher, payload: String): ByteArray {
     // A key file with no database protects nothing. It is what's left when setup was cut short.
     check(!VaultStore.exists(c))
     file(c).delete()
@@ -145,7 +145,7 @@ internal object VaultKeys {
         .put("device", encode(sealed)).put("deviceIV", encode(authorized.iv))
       val keys = file(c)
       writeEnvelope(c, data)
-      try { VaultStore.create(c, db, "{}") }
+      try { VaultStore.create(c, db, payload) }
       catch (e: Throwable) { if (!VaultStore.exists(c)) keys.delete(); throw e }
       return db
     } catch (e: Throwable) { db.fill(0); throw e }
@@ -182,6 +182,7 @@ internal object VaultKeys {
           }.getOrDefault(false)
           pass.fill(' ')
           opened.key.fill(0)
+          if (ok) Backups.masterChanged(a)
           a.runOnUiThread { done(ok) }
         }
       }.show()
@@ -190,15 +191,25 @@ internal object VaultKeys {
 
   data class Opened(val key: ByteArray, val payload: String)
 
+  // How the last try at opening went, in fixed words only: how often it was wrong, and why it stopped.
+  var misses = 0
+    private set
+  var problem = "failed"
+    private set
+
   fun phoneLocked(c: Context) = c.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
-  fun open(a: Activity, setup: Boolean, recovery: Boolean, title: String? = null, again: Boolean = false, done: (Opened?) -> Unit) {
+  // `given` and `payload` fill a new Harpoc from a backup, with the master password that opened it.
+  fun open(a: Activity, setup: Boolean, recovery: Boolean, title: String? = null, tries: Int = 0, given: CharArray? = null, payload: String = "{}",
+    stranger: (Int) -> Unit = {}, done: (Opened?) -> Unit) {
+    misses = tries
+    problem = "failed"
     if (Build.VERSION.SDK_INT < 31 || !VaultAccess.enabled(a) ||
         a.getSystemService(KeyguardManager::class.java)?.isDeviceSecure != true ||
-        setup == VaultStore.exists(a) || (!setup && !file(a).baseFile.exists())) return done(null)
+        setup == VaultStore.exists(a) || (!setup && !file(a).baseFile.exists())) { given?.fill(' '); return done(null) }
     secure(a)
     fun unlock(pass: CharArray?) {
-      fun cancel() { pass?.fill(' '); done(null) }
+      fun cancel(why: String = "failed") { problem = why; pass?.fill(' '); done(null) }
       var wrong = false
       fun finish(operation: () -> ByteArray) {
         worker.execute {
@@ -212,7 +223,7 @@ internal object VaultKeys {
             if (a.isFinishing || a.isDestroyed || a.getSystemService(KeyguardManager::class.java).isDeviceLocked) {
               result?.key?.fill(0)
               done(null)
-            } else if (wrong) open(a, setup, recovery, title, true, done)
+            } else if (wrong) { Sounds.play(a, "who"); open(a, setup, recovery, title, tries + 1, stranger = stranger, done = done) }
             else if (result != null && recovery && !phoneKeyWorks(a)) repairPhoneKey(a, result) { done(result) }
             else done(result)
           }
@@ -235,18 +246,28 @@ internal object VaultKeys {
           .setTitle(title ?: a.getString(if (setup) R.string.harpoc_protect_title else R.string.harpoc_unlock_title)).build()
         prompt.authenticate(BiometricPrompt.CryptoObject(crypt), CancellationSignal(), a.mainExecutor,
           object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationError(code: Int, message: CharSequence?) = cancel()
+            override fun onAuthenticationError(code: Int, message: CharSequence?) = cancel(when (code) {
+              BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT -> "rest"
+              BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT -> "phoneLock"
+              BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED, BiometricPrompt.BIOMETRIC_ERROR_CANCELED -> "cancelled"
+              else -> "failed"
+            })
+            // A real finger or face, but not one this phone knows.
+            override fun onAuthenticationFailed() { misses++; stranger(misses) }
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
               val authorized = result.cryptoObject?.cipher ?: return cancel()
               finish {
-                if (data == null) create(a, requireNotNull(pass), authorized)
+                if (data == null) create(a, requireNotNull(pass), authorized, payload)
                 else authorized.wrapKey(data.bytes("device"), "device")
               }
             }
           })
       } catch (_: Exception) { cancel() }
     }
-    if (setup || recovery) MasterPasswordDialog(a, if (setup) MasterPasswordDialog.Kind.SETUP else MasterPasswordDialog.Kind.OPEN, again) { if (it == null) done(null) else unlock(it) }.show()
+    if (given != null) unlock(given)
+    else if (setup || recovery) MasterPasswordDialog(a, if (setup) MasterPasswordDialog.Kind.SETUP else MasterPasswordDialog.Kind.OPEN, tries) {
+      if (it == null) { problem = "cancelled"; done(null) } else unlock(it)
+    }.show()
     else unlock(null)
   }
 }

@@ -34,6 +34,28 @@ export const words = {
   fileTitle: 'Leave the file there?',
   fileBody: 'It shows every password to anyone who opens it.',
 
+  testOnly: 'This is a test version of Harpoc. Please use made-up logins for now.',
+  // Pip meets a finger, face or master password he doesn't know. Screen readers hear `plain`.
+  who: {
+    first: 'WHO ARE YOU!?', hush: '…who are you?', second: 'Hmm. You again.', third: 'Blink twice if you’re really you.',
+    plain: 'That one didn’t match. Try again, or use your phone’s PIN.',
+    after: 'That didn’t match. Try again, or use your master password.',
+    you: 'Oh! It’s YOU! Come in, come in!',
+    rest: 'Let’s both take a breath. Try again in 30 seconds.',
+    phoneLock: 'Too many tries. Unlock your phone with its PIN first, then come back.',
+  },
+  stillShut: 'Still locked. I’m here whenever you’re ready.',
+  welcomeHome: 'Welcome home, everyone!',
+  restore: {
+    cancelled: 'No backup opened. You can try again, or set up Harpoc fresh.',
+    wrong: 'That backup stayed shut. It needs the master password you had when you made it.',
+    notBackup: 'That file isn’t a Harpoc backup, or it’s damaged. Try another copy.',
+    failed: 'I couldn’t finish that. Nothing was changed. Please try again.',
+    saved: 'Everyone is home! Open the lock and come in.',
+  },
+  backAgain: 'Press back again to lock.',
+  joined: (name: string) => `One ${name} now, with everything both of them knew.`,
+
   askFirst: 'First time you sign in somewhere, I’ll ask which login to use. Then I’ll remember.',
   badSite: 'That doesn’t look like a website. Try something like example.com.',
   forgetOldTitle: 'Forget the earlier passwords?',

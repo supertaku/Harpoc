@@ -4,7 +4,7 @@ import { choose, chosen } from './prefs';
 // Made on the phone in Sounds.kt. A sound says what kind of thing happened, never which login.
 export type Cue =
   | 'tap' | 'open' | 'close' | 'enter' | 'arrive' | 'travel' | 'back' | 'drop' | 'save' | 'copy'
-  | 'success' | 'oops' | 'lock' | 'delete' | 'switch' | 'whoosh' | 'hoot';
+  | 'success' | 'oops' | 'lock' | 'delete' | 'switch' | 'whoosh' | 'hoot' | 'who';
 const sound = requireOptionalNativeModule<{ play: (name: Cue) => void }>('HarpocFeedback');
 let enabled = !chosen('quiet-buttons');
 let quiet = false;
@@ -17,7 +17,8 @@ export function soundsEnabled() {
 export function setSounds(value: boolean) {
   enabled = value;
   choose('quiet-buttons', !value);
-  if (value) play('arrive');
+  // Long enough to hear that it works.
+  if (value) play('success');
 }
 let last = 0;
 // The small tap waits a moment, so a bigger sound from the same touch can take its place.

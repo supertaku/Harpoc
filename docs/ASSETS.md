@@ -116,3 +116,18 @@ You need Blender 5.2 and Python with NumPy, SciPy and Pillow. `DIR` is an empty 
 4. **Launcher icons:** `node scripts/assets/pip-sprites.cjs`.
 
 Poses and timing are in `scripts/assets/pip_acts.py`. The app plays 12 drawings a second. If an act's frame count or view changes, update `src/features/pocket/PipActor.tsx` and `PipAct` in `PipView.kt` too.
+
+### Drawings still to make
+
+These moments have their words ready but no drawing of their own. Blender wasn't installed when 0.9.0 was made. Until then, only the first one is in the app, using Pip's usual acts.
+
+| Moment | Drawing | Words |
+| --- | --- | --- |
+| Someone else tries to open Harpoc | Truly angry: feathers up, hat pushed back | "WHO ARE YOU!?" · "Hmm. You again." · "Blink twice if you're really you." |
+| A password was copied | Juggles it like a hot potato | "Hot, hot, hot! Paste it quick, I drop it in a minute." · When it clears: "Phew. Gone." |
+| No backup for a long time | Sits on a packed suitcase | "My bags are packed. Where's our backup?" · After one is made: "Now I can unpack." |
+| Filling in a password | Writes it down with a quill, in place of the two envelopes | "Writing it in…" · "There. Neat handwriting, if I say so myself." |
+| Opened late at night | Yawns in a nightcap | "Still up? Me too. I'm an owl, what's your excuse?" |
+| Tapped again and again | Dizzy, stars around his hat | "Whoa. Which one of you is real?" |
+
+Keep the rules the others follow: one reaction per event, it never blocks a button, one still drawing when movement is off, no sound in Quiet Hours, and never a word about which login it is.

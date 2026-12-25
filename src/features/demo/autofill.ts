@@ -10,10 +10,14 @@ export type BackupResult = 'saved' | 'partial' | 'weak' | 'wrong' | 'cancelled' 
 export type FoundBackup =
   | { result: 'ready'; made: number; logins: number; notes: number }
   | { result: 'wrong' | 'notBackup' | 'cancelled' | 'failed' };
+// A new Harpoc filled from a backup before anything else exists.
+// `saved`: everyone is in, but the phone locked before Harpoc could open.
+export type Restored = { token: string; payload: string } | { problem: 'wrong' | 'notBackup' | 'cancelled' | 'failed' | 'saved' };
 
-// A password file from another app. "wrongKind" isn't a plain table of text.
-export type PasswordFile = { result: 'ready'; text: string } | { result: 'wrongKind' | 'tooBig' | 'cancelled' | 'failed' };
-export type TakeOutResult = 'saved' | 'wrong' | 'cancelled' | 'failed';
+// A password file from another app. "wrongKind" isn't a plain table of text. "backup" is one of Harpoc's own.
+export type PasswordFile = { result: 'ready'; text: string } | { result: 'wrongKind' | 'backup' | 'tooBig' | 'cancelled' | 'failed' };
+// "leftover": the file is incomplete and the phone wouldn't delete it.
+export type TakeOutResult = 'saved' | 'leftover' | 'wrong' | 'cancelled' | 'failed';
 export type PractiseResult = 'right' | 'wrong' | 'cancelled' | 'failed';
 
 export type VaultBridge = {
@@ -27,9 +31,11 @@ export type VaultBridge = {
   // The owner part of a typed address, or null when it can't be used.
   readSite(address: string): string | null;
   saveBackup?(token: string): Promise<BackupResult>;
-  openBackup?(token: string): Promise<FoundBackup>;
+  // `chosen` opens the file picked last in Bring passwords in, instead of asking for one.
+  openBackup?(token: string, chosen: boolean): Promise<FoundBackup>;
   useBackup?(token: string): boolean;
-  backupInfo?(): { time: number; revision: number } | null;
+  // `older`: it still opens with the master password from before the last change.
+  backupInfo?(): { time: number; revision: number; older?: boolean } | null;
   changeMaster?(): Promise<boolean>;
   openPasswordFile?(token: string): Promise<PasswordFile>;
   // Deletes the file opened last, if the phone lets apps do that.
@@ -57,6 +63,11 @@ export type FillReason =
 export type PhoneTools = {
   // Secrets are hidden from Android's clipboard preview. Everything copied clears after a minute.
   copyText(value: string, secret: boolean): boolean;
+  // What was copied last, for pasting many logins at once.
+  pasteText?(): string | null;
+  forgetCopied?(): boolean;
+  // Why a sound might not be heard. `volume` goes from 0 to 1.
+  hearing?(): { ringer: 'normal' | 'vibrate' | 'silent'; volume: number; resting: boolean };
   makePassword(length: number, symbols: boolean): string;
   fillSetup(): SetupState;
   phoneLockChanged?(): boolean;

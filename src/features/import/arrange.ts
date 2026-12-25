@@ -9,7 +9,8 @@ const mostNew = 6;
 // Places that suit anyone, for when the town gets crowded.
 const anyone = [3, 0, 8, 9, 7, 6, 10, 16];
 
-export type Choice = { found: Found; replaces?: number };
+// `cut`: not all details fit. `details`: the password stays, only a website or details are new.
+export type Choice = { found: Found; replaces?: number; earlier?: string[]; cut?: boolean; details?: boolean };
 
 /** Finds everyone a look, an icon and a fitting place. New places come at the end of the town. */
 export function arrange(list: Choice[], rooms: Space[], here: number[], build: boolean) {

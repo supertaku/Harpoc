@@ -52,9 +52,9 @@ const life: Piece[] = [
 const look = (ms: number, more: Partial<Step> = {}): Step => ({ ms, look: 'stand', face: 'north', ...more });
 
 // Looking up, until a star falls.
-const stars = (face: Step['face']) => (random: () => number): Step[] => [
-  { ms: 3800 + random() * 2500, look: 'sit', face }, { ms: 1700, look: 'sit', face, feeling: pick(random, ['🌙', '⭐', '🪐']) }, { ms: 3400 + random() * 2500, look: 'sit', face },
-  { ms: 1500, look: 'sit', face, feeling: '🌠', spark: true }, { ms: 2600, look: 'sit', face, feeling: pick(random, ['love', '🙏', '😌']) },
+const stars = (face: Step['face'], look: Step['look'] = 'sit') => (random: () => number): Step[] => [
+  { ms: 3800 + random() * 2500, look, face }, { ms: 1700, look, face, feeling: pick(random, ['🌙', '⭐', '🪐']) }, { ms: 3400 + random() * 2500, look, face },
+  { ms: 1500, look, face, feeling: '🌠', spark: true }, { ms: 2600, look, face, feeling: pick(random, ['love', '🙏', '😌']) },
 ];
 // One candle after the other, and a wish at the last.
 const light = (random: () => number): Step[] => [
@@ -63,8 +63,8 @@ const light = (random: () => number): Step[] => [
   look(1700, { face: 'east', feeling: '🕯️' }), look(2200, { face: 'south', feeling: pick(random, ['😌', '✨', 'love']) }),
 ];
 const breathe = (random: () => number): Step[] => [
-  { ms: 3600, look: 'sit', face: 'south' }, ...times(2, (): Step[] => [{ ms: 2400, look: 'sit', face: 'south', move: 'stretch' }, { ms: 2600, look: 'sit', face: 'south', feeling: '😌' }]),
-  { ms: 2400 + random() * 2000, look: 'sit', face: 'south', feeling: '🍃' },
+  { ms: 3600, look: 'sit', face: 'east' }, ...times(2, (): Step[] => [{ ms: 2400, look: 'sit', face: 'east', move: 'stretch' }, { ms: 2600, look: 'sit', face: 'east', feeling: '😌' }]),
+  { ms: 2400 + random() * 2000, look: 'sit', face: 'east', feeling: '🍃' },
 ];
 // The ghost is friendly. It takes a moment to notice.
 const haunt = (random: () => number): Step[] => [
@@ -79,7 +79,7 @@ const seats = (x: number, y: number) => { const bench = on(parkPixel, x, y, 32, 
 const long = on(parkPixel, 76, 67.4, 48, 32);
 const spots: Spot[] = [
   { id: 'stargazing', shared: true, quiet: true, seats: [
-    { x: 69.6, y: 32.4, steps: stars('east') }, { x: 72.6, y: 32.4, steps: stars('west') }, { x: 81, y: 29.8, steps: stars('north') },
+    { x: 69.6, y: 32.4, steps: stars('east') }, { x: 72.6, y: 32.4, steps: stars('west') }, { x: 81, y: 29.8, steps: stars('north', 'stand') },
   ] },
   { id: 'sleeping bags', shared: true, quiet: true, seats: [{ x: 80, y: 37.1, steps: nap }, { x: 84.6, y: 37.1, steps: nap }] },
   { id: 'fountain bench', shared: true, quiet: true, seats: seats(40, 66.6) },

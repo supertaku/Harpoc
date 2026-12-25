@@ -2,7 +2,52 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.8.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.9.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+
+## Version 0.9.0 — 2026-12-25
+
+A polish release from two reviews of 0.8.0. The saved format stays at version 3, so 0.8.0 backups open.
+
+**Added**
+
+- **Paste my notes.** Three lines for each login: name, username, password. Harpoc reads common words such as "Password:", list marks and missing empty lines, shows what it couldn't read, and compares everyone with the logins already here.
+- **One rule for "is this the same login?"** in `src/features/demo/same.ts` and `SameLogin.kt`, with shared examples in `tests/same-login`. Saving a login that is already here asks "Wait… twins?!". The check-up can make twins one.
+- **I have a backup** on the first lock screen, so a new phone needs no setup first.
+- **WHO ARE YOU!?** after a wrong finger, face or master password. Pressing Cancel stays calm.
+- **Sounds on vibrate,** a setting that starts turned off. Sounds now follow the media volume, small ones are louder, and Settings says why Harpoc is quiet.
+- Search by website or app, five more help topics, "Press back again to lock", and a question before typed text is lost.
+
+**Fixed**
+
+- Two websites with one name could become one login, and one login could be saved twice.
+- A login without a username typed the words "No username" into sign-in boxes.
+- A list with more passwords for one login than Harpoc keeps would have dropped the oldest. They now move in as separate logins.
+- After bringing logins in, Harpoc advised deleting the notes or file without naming the logins that stayed behind.
+- Leaving Harpoc during a goodbye cancelled the deletion.
+- Characters walked sideways in several activities, and could walk while still lying down.
+- The new icon has a new file name inside the app, because some phones kept showing an older picture.
+
+**Decided**
+
+- **No AI model on the phone.** Most help questions that found nothing simply had no topic. Suggested models would add tens to hundreds of megabytes to a 43 MB app. Think again only if people still can't find answers.
+- **New Pip drawings wait for Blender.** See [Artwork](ASSETS.md#drawings-still-to-make).
+
+**Checks**
+
+| Check | Result |
+| --- | --- |
+| TypeScript | Passed |
+| App tests | 721 passed, 1 skipped, in 45 suites |
+| Artwork | Both checks passed, 788 definitions |
+| Kotlin rules, run on Android 14 | 84 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login |
+
+One test makes 150 random lists and checks that every password ends up in Harpoc or is named as left behind, and that two websites never become one login. It found a gap that the examples written by hand had missed.
+
+**Worked in a lab build** on an Android 14 emulator, with made-up logins: pasting messy notes, repeats and changed passwords, a password file with three passwords for one login, twins, a backup restored from the first screen after a wrong password, a wrong master password, a wrong phone PIN while filling, filling with and without a username, saving a new and a changed login from another app, sounds in every ringer mode, search by website, deleting and undoing, two backs to lock, dragging a character, and watching eight places move. One independent review read the changes, and its findings were fixed.
+
+**The release APK itself** was installed over 0.8.0 on the emulator. The old login, its password and the old master password still worked. A backup made in 0.8.0 then opened on a new install from "I have a backup".
+
+**Not checked:** a real phone, whether sounds are pleasant to hear, a wrong finger on a real sensor, Chrome, TalkBack, large text, and password files made by the real apps.
 
 ## Version 0.8.0 — 2026-12-25
 
@@ -98,7 +143,8 @@ Not repeated for this clean-up: filling and saving in other apps, backup and res
 ## Waiting for a person
 
 - Fill and save in a current Chrome on a real phone, and in real apps with test accounts.
-- Try pinch, sounds, GIF pictures, TalkBack and large text on a real phone.
+- Try pinch, GIF pictures, TalkBack and large text on a real phone.
+- On a real phone: can you hear taps, saves and Pip's hoot? Does a wrong finger make Pip shout, and does Cancel stay calm? Does the owl icon show on the home screen?
 - Decide on an outside security review, a production signing key and real logins.
 - Ask LimeZu about public distribution.
 
@@ -108,6 +154,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.9.0 | 2026-12-25 | 11 | 43,610,984 | `27ea0ee806433bda5ae3bb629f59ad8580b4aca1f2c76a2de6857f43d0044355` |
 | 0.8.0 | 2026-12-25 | 10 | 43,317,298 | `aea857d84403e4df6ef3ab1ab3906828ab460be3741d2b42c98b82895b64f59e` |
 | 0.7.0 | 2026-12-24 | 9 | 49,784,235 | `af88ab025c04bf0848572fade58a885870c1f9e37485914390d11ef4bab706bc` |
 | 0.6.2 | 2026-12-21 | 8 | 38,103,109 | `99899e18fb8b7769a954cecd952eb84ac284b1ae8e1d97f41ba48e5cb87c1d68` |

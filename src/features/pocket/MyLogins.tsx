@@ -14,11 +14,11 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
   blocked: Record<number, number>;
   session: DemoSession;
   focus: boolean;
-  // Found by searching? Then the character comes running first.
-  choose: (friend: Friend, called: boolean) => void;
+  choose: (friend: Friend) => void;
   copy: (friend: Friend) => void;
   add: () => void;
-  select: () => void;
+  // Tick several of the logins being looked at.
+  select: (ids: number[]) => void;
   bin: () => void;
   bring: () => void;
   checkup: () => void;
@@ -26,11 +26,17 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
   const [query, find] = useState('');
   const [place, filter] = useState<number>();
   const kept = all.filter((friend) => !friend.empty);
-  const list = search(kept, rooms, query)
+  const places = (id: number) => session.placesOf(id);
+  const list = search(kept, rooms, query, places)
     .filter((friend) => place === undefined || friend.space === place)
     .sort((a, b) => a.name.localeCompare(b.name));
   const used = rooms.map((room, i) => ({ ...room, i })).filter(({ i }) => kept.some((friend) => friend.space === i));
   const gone = session.deleted.length;
+  // Two rows that read the same also say where each one is used.
+  const written = ({ name, identity }: Friend) => `${name}\n${identity}`.toLowerCase();
+  const counts = new Map<string, number>();
+  for (const friend of kept) counts.set(written(friend), (counts.get(written(friend)) ?? 0) + 1);
+  const where = (friend: Friend) => friend.note || counts.get(written(friend)) === 1 ? '' : places(friend.id).join(', ') || 'No website yet';
   if (!kept.length)
     return (
       <>
@@ -42,7 +48,7 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
     );
   return (
     <>
-      <Field placeholder="Search name, email or place" value={query} onChangeText={find} autoFocus={focus} spellCheck={false} />
+      <Field placeholder="Search name, email or website" value={query} onChangeText={find} autoFocus={focus} spellCheck={false} />
       {used.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: 7, paddingBottom: 3 }}>
@@ -61,12 +67,13 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
       <View>
         {list.map((friend) => (
           <View key={friend.id} style={[ui.entry, { gap: 6 }]}>
-            <GamePress accessibilityRole="button" accessibilityLabel={`${friend.name}, ${friend.identity}`}
-              disabled={!!blocked[friend.id]} onPress={() => choose(friend, !!query.trim())} style={[ui.row, ui.fill, { minHeight: 52 }]}>
+            <GamePress accessibilityRole="button" accessibilityLabel={[friend.name, friend.identity, where(friend)].filter(Boolean).join(', ')}
+              disabled={!!blocked[friend.id]} onPress={() => choose(friend)} style={[ui.row, ui.fill, { minHeight: 52 }]}>
               <Badge mark={friend.badge} marker={friend.marker} />
               <View style={ui.fill}>
                 <Text style={ui.name} numberOfLines={1}>{friend.name}</Text>
                 <Text style={ui.sub} numberOfLines={1}>{friend.identity}</Text>
+                {!!where(friend) && <Text style={[ui.sub, { fontSize: 13 }]} numberOfLines={1}>{where(friend)}</Text>}
               </View>
             </GamePress>
             {blocked[friend.id] ? <Text style={ui.sub}>Back in {blocked[friend.id]}s</Text>
@@ -79,20 +86,32 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
       <View style={[ui.row, { justifyContent: 'center', flexWrap: 'wrap', gap: 2 }]}>
         <Wide plain icon="eyes" label="Password check-up" onPress={checkup} />
         {session.persistent && <Wide plain icon="inside" label="Bring passwords in" onPress={bring} />}
-        {!!list.length && <Wide plain icon="done" label="Select several" onPress={select} />}
+        {!!list.length && <Wide plain icon="done" label="Select several" onPress={() => select(list.map(({ id }) => id))} />}
         {gone > 0 && <Wide plain icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
       </View>
     </>
   );
 }
 
-export function RecentlyDeleted({ session, changed, restored }: {
+export function RecentlyDeleted({ session, changed, restored, opened }: {
   session: DemoSession;
   changed: () => void;
   restored: (friend: Friend) => void;
+  // It was here already, so go there instead.
+  opened: (id: number) => void;
 }) {
   const [, refresh] = useState(0);
   const list = session.deleted;
+  const back = (friend: Friend) => (session.restore([friend.id]) ? restored(friend) : changed());
+  function bringBack(friend: Friend) {
+    const twin = session.twinOf(friend.id);
+    if (!twin || twin.friend.deletedAt) return back(friend);
+    Alert.alert('Wait… twins?!', `${twin.friend.name} is already here with this username. Bring this one back too?`, [
+      { text: 'Open the one here', onPress: () => opened(twin.friend.id) },
+      { text: 'Bring it back too', onPress: () => back(friend) },
+      { text: 'Leave it', style: 'cancel' },
+    ], { pip: 'twins' });
+  }
   const forever = (friends: Friend[]) => Alert.alert(
     friends.length === 1 ? `Delete ${friends[0]!.name} forever?` : `Delete all ${friends.length} forever?`,
     'This can’t be undone.',
@@ -113,10 +132,7 @@ export function RecentlyDeleted({ session, changed, restored }: {
               <Text style={ui.name} numberOfLines={1}>{friend.name}</Text>
               <Text style={ui.sub}>{days === 1 ? '1 day left' : `${days} days left`}</Text>
             </View>
-            <Button label={`Bring back ${friend.name}`} icon="reset" tint={mint} onPress={() => {
-              if (session.restore([friend.id])) restored(friend);
-              else changed();
-            }} />
+            <Button label={`Bring back ${friend.name}`} icon="reset" tint={mint} onPress={() => bringBack(friend)} />
             <Button label={`Delete ${friend.name} forever`} icon="bin" tint={rose} onPress={() => forever([friend])} />
           </View>
         );

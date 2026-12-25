@@ -1,7 +1,7 @@
+import { noUsername } from '../demo/same';
 import { marks } from '../pocket/badgeLibrary';
 import type { Table } from './table';
 
-export const noUsername = 'No username';
 const longestNote = 1500;
 const longestDetails = 10_000;
 
@@ -16,8 +16,10 @@ export type Found = {
   changedAt?: number;
   // `password` holds the note itself.
   note?: boolean;
+  // A word such as "Password:" that stood in front of the password and was left out.
+  label?: string;
 };
-export type Skipped = { name: string; why: 'noPassword' | 'tooLong' };
+export type Skipped = { name: string; why: 'noPassword' | 'tooLong' | 'threeLines' | 'unclear' };
 export type Columns = {
   password?: number; name?: number; address?: number; code?: number; changed?: number; kind?: number;
   // The first filled one wins.
@@ -52,7 +54,7 @@ export const understood = ({ password, identity, address, name }: Columns) =>
   password !== undefined && (identity.length > 0 || address !== undefined || name !== undefined);
 
 const capital = (word: string) => marks.find((mark) => mark.toLowerCase() === word.toLowerCase()) ?? word.charAt(0).toUpperCase() + word.slice(1);
-const siteName = (site: string) => capital(site.split('.')[0]!);
+export const siteName = (site: string) => capital(site.split('.')[0]!);
 const appName = (pkg: string) => capital(pkg.split('.').filter((part) => !/^(com|org|net|ph|co|android|app|apps|mobile)$/.test(part)).at(-1) ?? pkg);
 
 /** Turns rows into logins and notes. `owner` gives example.com for any address on it, or nothing. */
@@ -93,10 +95,3 @@ export function readLogins({ rows }: Table, columns: Columns, owner: (address: s
   }
   return { found, skipped, codes };
 }
-
-const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
-const shared = (a: readonly string[], b: readonly string[]) => a.some((item) => b.includes(item));
-type Known = Pick<Found, 'name' | 'identity' | 'sites' | 'packages'>;
-/** The same account: one username at one website, app or name. */
-export const sameAccount = (a: Known, b: Known) => same(a.identity, b.identity) &&
-  (shared(a.sites, b.sites) || shared(a.packages, b.packages) || same(a.name, b.name));

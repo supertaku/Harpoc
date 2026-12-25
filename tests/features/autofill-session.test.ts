@@ -1,4 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
+import { answerFor, firstAnswer, gather, leftBehind, questionsIn } from '../../src/features/import/choices';
 import { company } from '../../src/features/pocket/activities';
 import { DemoSession, keepDeletedMs } from '../../src/features/demo/session';
 import type { SaveResult, VaultBridge } from '../../src/features/demo/autofill';
@@ -338,7 +339,8 @@ describe('bringing logins in from a file', () => {
     session.add(hidden, { password: 'hidden one', question: 'Fruit?', answer: 'Mango' }, { ...friend, id: hidden, name: 'Secret', identity: 'ana@example.com' });
     const list = [found('Shop'), found('Shop', 'newer'), found('Mail'), found('Mail'), { ...found('Secret', 'guess'), sites: [] }];
     const id = session.friends.find((person) => person.name === 'Shop')!.id;
-    expect(session.compare(list)).toEqual([{ kind: 'here' }, { kind: 'changed', id }, { kind: 'new' }, { kind: 'twice' }, { kind: 'here' }]);
+    expect(session.compare(list)).toEqual([{ kind: 'here', id }, { kind: 'changed', id, like: 'sure' }, { kind: 'new' }, { kind: 'twice', of: 2 },
+      { kind: 'here', id: hidden, asks: true }]);
     expect(session.bring([{ found: list[1]!, look, replaces: id }])).toBe(true);
     expect(session.reveal(id)).toMatchObject({ value: 'newer' });
     expect(session.about(id).old).toBe(1);
@@ -351,11 +353,143 @@ describe('bringing logins in from a file', () => {
     expect(session.friends.filter((person) => !person.empty)).toHaveLength(2000);
   });
 
+  it('never mixes up two websites with one name, and asks once about one login with several passwords', () => {
+    const session = open(phone().bridge);
+    const site = (name: string, address: string, password: string) => found(name, password, { sites: [address] });
+    session.bring([{ found: site('Portal', 'school.edu', 'school-pw'), look }]);
+    const school = session.friends.find(({ name }) => name === 'Portal')!.id;
+    expect(session.compare([site('Portal', 'library.org', 'library-pw'), found('Shop', 'one'), found('Shop', 'two'), found('Shop', 'two'),
+      site('Portal', 'school.edu', 'newer'), site('Portal', 'school.edu', 'newest')])).toEqual([
+      { kind: 'new' }, { kind: 'new' }, { kind: 'also', of: 1, like: 'sure' }, { kind: 'twice', of: 2 },
+      { kind: 'changed', id: school, like: 'sure' }, { kind: 'also', of: 4, like: 'sure' }]);
+    // The password not chosen waits under Earlier passwords.
+    expect(session.bring([{ found: found('Shop', 'two'), look, earlier: ['one'] }, { found: site('Portal', 'school.edu', 'newest'), look, replaces: school, earlier: ['newer'] }])).toBe(true);
+    const shop = session.friends.find(({ name }) => name === 'Shop')!.id;
+    expect(session.extras(shop)!.oldPasswords.map(({ value }) => value)).toEqual(['one']);
+    expect(session.extras(school)!.oldPasswords.map(({ value }) => value)).toEqual(['school-pw', 'newer']);
+  });
+
+  it('never makes one login of two websites, even when a third one fits both', () => {
+    const portal = (sites: string[], password: string) => found('Portal', password, { identity: 'sam', sites });
+    const files = [portal([], 'a'), portal(['school.edu'], 'b'), portal(['library.org'], 'c')];
+    const session = open(phone().bridge);
+    expect(session.compare(files)).toEqual([{ kind: 'new' }, { kind: 'also', of: 0, like: 'maybe' }, { kind: 'new' }]);
+    session.bring([{ found: files[0]!, look }]);
+    const id = session.friends.find(({ name }) => name === 'Portal')!.id;
+    expect(session.compare(files.slice(1))).toEqual([{ kind: 'changed', id, like: 'maybe' }, { kind: 'new' }]);
+    expect(session.compare([portal(['school.edu'], 'a'), portal(['library.org'], 'a')])).toEqual([{ kind: 'here', id, extra: true }, { kind: 'new' }]);
+  });
+
+  it('keeps every password when a list has more than one login can remember', () => {
+    const session = open(phone().bridge);
+    const wifi = Array.from({ length: 8 }, (_, i) => found('Wi-Fi', `made-up-${i}`, { identity: 'No username', sites: [] }));
+    // Nothing to ask when they are all new.
+    const rows = gather(wifi, session.compare(wifi));
+    expect(questionsIn(rows)).toEqual([]);
+    expect(rows.map(({ match }) => match.kind)).toEqual(wifi.map(() => 'new'));
+    // With one here already, it can stay as it is or they all move in next to it.
+    session.bring([{ found: found('Wi-Fi', 'here', { identity: 'No username', sites: [] }), look }]);
+    const [question, ...rest] = questionsIn(gather(wifi, session.compare(wifi)));
+    expect(rest).toEqual([]);
+    expect(question!.crowded).toBe(true);
+    expect(firstAnswer(question!)).toBe('here');
+    for (const answer of ['all', 0] as const)
+      expect(answerFor(question!, answer).map(({ found: { password } }) => password)).toEqual(wifi.map(({ password }) => password));
+  });
+
+  it('never loses a password from any list, or says who stayed behind', () => {
+    let seed = 7;
+    const next = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const one = <T,>(list: T[]) => list[next(list.length)]!;
+    const some = (n: number) => Array.from({ length: n }, () => found(one(['Portal', 'Shop']), `pw-${next(9)}`, {
+      identity: one(['ana', 'sam', 'No username']), sites: one([[], ['a.com'], ['b.com'], ['a.com', 'c.com']]), memo: one(['', 'PIN 1', 'PIN 2']) }));
+    for (let round = 0; round < 150; round++) {
+      const session = open(phone().bridge);
+      session.bring(some(next(3)).map((item) => ({ found: item, look })));
+      const list = some(1 + next(14)), rows = gather(list, session.compare(list)), questions = questionsIn(rows);
+      const asked = new Set(questions.map((question) => question.rows[0]!.i));
+      const ticked = new Set(rows.filter(({ match, i }) => (match.kind === 'new' && !asked.has(i)) || (match.kind === 'here' && match.extra)).map(({ i }) => i));
+      const answers = new Map(questions.map((question) => [question.rows[0]!.i, one([firstAnswer(question), 'all' as const, question.rows.at(-1)!.i])]));
+      const chosen = [...rows.filter(({ i }) => ticked.has(i)).map(({ found: item, match }) => ({ found: item, ...(match.kind === 'here' ? { replaces: match.id } : {}) })),
+        ...questions.flatMap((question) => answerFor(question, answers.get(question.rows[0]!.i)!))];
+      const behind = leftBehind({ rows, skipped: [], ticked, questions, answers });
+      if (chosen.length) expect(session.bring(chosen.map((item) => ({ ...item, look })))).toBe(true);
+      const people = session.friends.filter(({ empty, note }) => !empty && !note);
+      for (const item of list) {
+        const home = people.some(({ id, identity }) => identity === item.identity
+          && [session.reveal(id), ...session.extras(id)!.oldPasswords].some((saved) => 'value' in saved && saved.value === item.password)
+          && (session.extras(id)!.memo ?? '').includes(item.memo));
+        if (!home && !behind.length) throw new Error(JSON.stringify({ round, item, list, rows: rows.map(({ match }) => match), answers: [...answers], people: people.map(({ id, name, identity }) => [name, identity, session.reveal(id), session.extras(id)]) }));
+      }
+      // Two websites that share nothing never end up in one login.
+      for (const { id } of people) expect(['a.com', 'b.com'].every((site) => session.placesOf(id).includes(site))).toBe(false);
+    }
+  });
+
+  it('learns a website and details from a login that is here already', () => {
+    const session = open(phone().bridge);
+    session.bring([{ found: found('Shop', 'made-up', { sites: [], memo: 'PIN 1' }), look }]);
+    const id = session.friends.find(({ name }) => name === 'Shop')!.id;
+    const more = found('Shop', 'made-up', { sites: ['shop.com'], memo: 'recovery words' });
+    expect(session.compare([more, found('Shop', 'made-up', { sites: [], memo: 'PIN 1' })])).toEqual([{ kind: 'here', id, extra: true }, { kind: 'here', id }]);
+    expect(session.bring([{ found: more, look, replaces: id }])).toBe(true);
+    expect(session.extras(id)).toMatchObject({ memo: 'PIN 1\n\nrecovery words', oldPasswords: [] });
+    expect(session.placesOf(id)).toEqual(['shop.com']);
+    expect(session.compare([more])).toEqual([{ kind: 'here', id }]);
+    expect(session.hasRoom(id, 'x'.repeat(9_999))).toBe(false);
+    // Listed twice in one file: one login that knows both.
+    const twice = [found('Mail', 'pw', { sites: ['mail.com'], memo: 'one' }), found('Mail', 'pw', { sites: ['mail.com'], memo: 'two' })];
+    expect(gather(twice, session.compare(twice))[0]!.found.memo).toBe('one\n\ntwo');
+  });
+
+  it('asks about a login typed twice, and never tells on one behind a secret question', () => {
+    const session = open(phone().bridge);
+    const id = session.nextResidentId;
+    session.add(id, { password: 'made-up', memo: 'PIN 1' }, { ...friend, id, name: 'Netflix', identity: 'ana' });
+    const typed = { name: 'netflix ', identity: 'Ana', sites: [], packages: [] };
+    expect(session.twin(typed, { password: 'made-up' })).toMatchObject({ friend: { id }, like: 'maybe', asks: false, same: true });
+    expect(session.twin({ ...typed, identity: 'ben' })).toBeUndefined();
+    expect(session.twinOf(id)).toBeUndefined();
+    expect(session.updateFrom(id, 'newer', 'PIN 2')).toBe(true);
+    expect(session.extras(id)).toMatchObject({ memo: 'PIN 1\n\nPIN 2', oldPasswords: [{ value: 'made-up' }] });
+    session.deleteResident(id);
+    expect(session.twin(typed)?.friend.deletedAt).toBeTruthy();
+    expect(session.compare([found('Netflix', 'x', { identity: 'ana', sites: [] })])).toEqual([{ kind: 'new', left: true }]);
+    session.restore([id]);
+    session.addQuestion(id, 'Fruit?', 'Mango');
+    expect(session.twin(typed, { password: 'newer' })).toEqual({ friend: expect.objectContaining({ id }), like: 'maybe', asks: true });
+    expect(session.updateFrom(id, 'sneaky')).toBe(false);
+  });
+
+  it('makes twins one in a single save, and keeps everything they knew', () => {
+    const { bridge, doc } = phone();
+    const session = open(bridge);
+    session.bring([{ found: found('Shop', 'right', { memo: 'one' }), look }, { found: found('Shop', 'older', { memo: 'two', sites: ['shop.ph'] }), look }]);
+    const [a, b] = session.friends.filter(({ empty }) => !empty).map(({ id }) => id) as [number, number];
+    session.addApp(b, app);
+    expect(session.join([a, b], 99)).toBe(false);
+    bridge.saveVault.mockReturnValueOnce('failed');
+    expect(session.join([a, b], a)).toBe(false);
+    expect(session.friends.filter(({ empty }) => !empty)).toHaveLength(2);
+    const saves = bridge.saveVault.mock.calls.length;
+    expect(session.join([a, b], a)).toBe(true);
+    expect(bridge.saveVault).toHaveBeenCalledTimes(saves + 1);
+    expect(session.fillsIn(a)).toMatchObject({ sites: ['shop.com', 'shop.ph'], apps: [app] });
+    expect(session.extras(a)).toMatchObject({ memo: 'one\n\ntwo', oldPasswords: [{ value: 'older' }] });
+    expect(session.reveal(a)).toMatchObject({ value: 'right' });
+    expect(session.deleted.map(({ id }) => id)).toEqual([b]);
+    expect(doc().friends.find(({ id }: { id: number }) => id === b).deletedAt).toBeTruthy();
+    // A login that asks a question is never joined without its answer.
+    session.restore([b]);
+    session.addQuestion(b, 'Fruit?', 'Mango');
+    expect(session.join([a, b], a)).toBe(false);
+  });
+
   it('leaves logins behind a secret question out of the check-up', () => {
     const session = open(phone().bridge);
     const id = session.nextResidentId;
     expect(session.add(id, { password: 'same same', question: 'Fruit?', answer: 'Mango' }, { ...friend, id })).toBe(true);
-    expect(session.add(id + 1, { password: 'same same' }, { ...friend, id: id + 1 })).toBe(true);
+    expect(session.add(id + 1, { password: 'same same' }, { ...friend, id: id + 1, name: 'Other' })).toBe(true);
     expect(session.checkup()).toMatchObject({ reused: [], checked: 1 });
   });
 });

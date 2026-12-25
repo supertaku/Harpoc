@@ -23,7 +23,7 @@ export function AwayTime() {
               turn(now());
             }}
             style={[ui.button, ui.fill, { backgroundColor: on === i ? honey : '#FFFDF4' }]}>
-            <Text style={ui.sub} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+            <Text style={[ui.sub, { textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
           </GamePress>
         ))}
       </View>

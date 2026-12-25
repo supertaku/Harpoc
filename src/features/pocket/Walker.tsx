@@ -212,6 +212,8 @@ export function Walker({
   }, [drag, still, paused, friend.id, kick, pull]);
   const finger = useRef({ x: 0, y: 0 });
   const start = useRef({ x: 0, y: 0 });
+  // Where the finger was when they last turned to the way it goes.
+  const turned = useRef({ x: 0, y: 0 });
   const x = point.x * width,
     y = point.y * height;
   useEffect(() => {
@@ -267,7 +269,7 @@ export function Walker({
   const speaking = drag || !!chat;
   const towards = peer && heading((peer.x - roam.agent.point.x) * width, (peer.y - roam.agent.point.y) * height);
   const facing: Direction = drag
-      ? (direction === 'east' ? 'west' : direction === 'west' ? 'east' : 'south')
+      ? direction
       : beat?.face === 'them' || beat?.face === 'away'
         ? (beat.face === 'them' ? towards : towards && around[(around.indexOf(towards) + 2) % 4]) ?? 'south'
         : beat?.face ?? (chat && towards ? towards : roam.direction ?? direction);
@@ -285,14 +287,19 @@ export function Walker({
     onStartShouldSetResponder: () => !running && !paused,
     onResponderGrant: (e) => {
       hold(true);
-      start.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+      start.current = turned.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
     },
     onResponderMove: (e) => {
       finger.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
       const d = delta(e);
       if (Math.hypot(d.x, d.y) < 7) return;
       if (!drag) setDragging(friend.id);
-      turn(heading(d.x, d.y));
+      const x = finger.current.x - turned.current.x, y = finger.current.y - turned.current.y;
+      if (Math.hypot(x, y) > 14) {
+        turned.current = finger.current;
+        // Nobody turns their back while being carried.
+        turn(Math.abs(x) > Math.abs(y) ? heading(x, 0) : 'south');
+      }
       pos.setValue({ x: d.x / zoom.current, y: d.y / zoom.current });
     },
     onResponderTerminationRequest: () => true,

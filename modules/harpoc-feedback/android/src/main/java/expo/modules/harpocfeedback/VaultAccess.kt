@@ -132,7 +132,7 @@ internal object VaultAccess {
 
   // One authorised look at the logins for one request. It never unlocks the town, holds the key
   // only so the person can choose to remember or save, and wipes it when closed.
-  class Selection(val logins: List<SavedLogin>, private val key: ByteArray, internal var revision: Long) {
+  class Selection(val logins: List<SavedLogin>, val guarded: List<SameLogin.Known>, private val key: ByteArray, internal var revision: Long) {
     internal val expires = SystemClock.elapsedRealtime() + 90_000L
     internal fun key() = key
     fun close() = key.fill(0)
@@ -158,12 +158,16 @@ internal object VaultAccess {
   }
 
   // Every outside request needs its own fresh fingerprint or phone lock check.
-  fun select(a: Activity, title: String, result: (Selection?) -> Unit) {
+  // `stranger` hears about every finger or face that isn't the owner's.
+  fun select(a: Activity, title: String, stranger: (Int) -> Unit = {}, result: (Selection?) -> Unit) {
     if (!enabled(a) || !unlocked(a) || !VaultStore.exists(a)) return result(null)
     val before = synchronized(this) { expire(); revision }
-    VaultKeys.open(a, setup = false, recovery = false, title = title) { opened ->
+    VaultKeys.open(a, setup = false, recovery = false, title = title, stranger = stranger) { opened ->
       val selection = opened?.let {
-        runCatching { Selection(VaultFormat.parse(it.payload)?.let(VaultFormat::logins).orEmpty(), it.key, before) }
+        runCatching {
+          val doc = VaultFormat.parse(it.payload)
+          Selection(doc?.let(VaultFormat::logins).orEmpty(), doc?.let(VaultFormat::guarded).orEmpty(), it.key, before)
+        }
           .getOrElse { _ -> it.key.fill(0); null }
       }
       if (selection != null && !current(a, selection)) { selection.close(); result(null) } else result(selection)

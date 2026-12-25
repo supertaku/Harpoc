@@ -42,7 +42,7 @@ internal object PasswordTable {
         val more = listOf(record.optString("memo"),
           if (sites.size > 1) "Also used on: " + sites.drop(1).joinToString(", ") else "",
           if (apps.isNotEmpty()) "Apps: " + apps.joinToString(", ") else "").filter { it.isNotEmpty() }
-        listOf(name, sites.firstOrNull()?.let { "https://$it/" } ?: "", friend.getString("identity"), record.getString("value"), more.joinToString("\n"))
+        listOf(name, sites.firstOrNull()?.let { "https://$it/" } ?: "", friend.getString("identity").takeIf(SameLogin::hasUsername).orEmpty(), record.getString("value"), more.joinToString("\n"))
       }
       out.append(line.joinToString(",", transform = ::cell)).append("\r\n")
     }

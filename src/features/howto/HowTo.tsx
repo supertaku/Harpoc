@@ -82,7 +82,7 @@ function Entry({ item, open, toggle, demo, watch, show }: {
             <View style={[ui.center, { minWidth: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: ink, backgroundColor: honey }]}>
               <Text style={ui.sub} maxFontSizeMultiplier={1.4}>{i + 1}</Text>
             </View>
-            <Text style={[ui.name, ui.fill, { fontSize: 16, lineHeight: 22 }]}>{step}</Text>
+            <Text textBreakStrategy="balanced" style={[ui.name, ui.fill, { fontSize: 16, lineHeight: 22 }]}>{step}</Text>
           </View>
         ))}
       </View>

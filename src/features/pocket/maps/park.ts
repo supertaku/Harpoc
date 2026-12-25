@@ -67,7 +67,7 @@ const slideDown = (random: () => number): Step[] => times(1 + Math.floor(random(
   { ms: 420, look: 'walk', face: 'west', to: slide(29, 21) },
   { ms: 900, look: 'sit', face: 'west', move: 'wobble', feeling: i ? '🤩' : '😳' },
   { ms: 260, look: 'sit', face: 'west', to: slide(10, 27), rush: true },
-  { ms: 480, look: 'sit', face: 'south', to: slide(8, 61), rush: true, feeling: '🤩' },
+  { ms: 480, look: 'sit', face: 'west', to: slide(8, 61), rush: true, feeling: '🤩' },
   { ms: 260, look: 'stand', face: 'south', to: slide(9, 70), move: 'hop', puff: true },
   { ms: 800, look: 'stand', face: 'south', move: 'hops', feeling: '✨', spark: true },
 ]);

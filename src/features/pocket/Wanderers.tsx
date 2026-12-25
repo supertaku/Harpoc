@@ -70,11 +70,11 @@ export const Wanderers = memo(function Wanderers({ lanes, width, height, size, p
         ) : (
           <Ambient
             key={index}
-            piece={[theme % 2 ? 'pigeon' : 'cat', actor.x * 100, actor.y * 100, (size * 85) / width]}
+            // These two have no walking pictures, so they keep to one place.
+            piece={[theme % 2 ? 'pigeon' : 'cat', lane.a.x * 100, lane.a.y * 100, (size * 85) / width]}
             width={width}
             height={height}
             paused={paused || still}
-            facingLeft={facingLeft}
           />
         );
       })}

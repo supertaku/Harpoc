@@ -18,6 +18,8 @@ internal object PendingLogin {
   private val handler = Handler(Looper.getMainLooper())
   private var id: String? = null
   private var entry: Entry? = null
+  // Set while Harpoc itself is on screen, where the offer can open straight away.
+  @Volatile var front: (() -> Unit)? = null
 
   @Synchronized fun clear() {
     handler.removeCallbacksAndMessages(null)
@@ -67,7 +69,7 @@ class SaveLoginActivity : LoginPicker() {
     checking = true
     root.postDelayed({
       if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_save_title)) { found ->
+      VaultAccess.select(this, getString(R.string.harpoc_save_title), ::stranger) { found ->
         checking = false
         if (isFinishing || isDestroyed) { found?.close(); return@select }
         selection = found
@@ -86,12 +88,16 @@ class SaveLoginActivity : LoginPicker() {
 
   private fun decide(held: VaultAccess.Selection) {
     val here = held.logins.filter { VaultFill.likely(this, it, place) }
-    val same = here.firstOrNull { it.identity.equals(identity, ignoreCase = true) }
-      ?: here.singleOrNull()?.takeIf { identity.isEmpty() }
-    // The same login may have been typed by hand before Harpoc knew this place. Many people reuse a
-    // password, so the name has to agree too, and a login that already belongs somewhere is left alone.
-    val elsewhere = held.logins.firstOrNull { it.identity.equals(identity, ignoreCase = true) && it.password == entry.password &&
-      it.apps.isEmpty() && it.sites.isEmpty() && alike(it) }
+    val same = here.firstOrNull { SameLogin.sameUser(it.identity, identity) }
+      ?: here.singleOrNull()?.takeIf { identity.isBlank() }
+    // The same login may have been typed by hand before Harpoc knew this place. A name that only looks
+    // alike is never enough to change a password, so a different one is always a question.
+    val typed = SameLogin.Known(name, identity, listOfNotNull(place.host.takeIf { place.kind == PlaceKind.SITE }),
+      if (place.kind == PlaceKind.APP) listOf(place.packageName) else emptyList())
+    val alikes = held.logins.filter { it !in here && SameLogin.sameUser(it.identity, identity) &&
+      (if (place.kind == PlaceKind.SITE) it.sites else it.apps).isEmpty() &&
+      (alike(it) || SameLogin.plain(it.name) == SameLogin.plain(name)) }
+    val elsewhere = alikes.firstOrNull { it.password == entry.password } ?: alikes.firstOrNull()
     when {
       same != null && same.password == entry.password -> done(R.string.harpoc_save_same, Pose.GUARD)
       same != null -> {
@@ -103,36 +109,54 @@ class SaveLoginActivity : LoginPicker() {
           gap(button(getString(R.string.harpoc_keep_old), Color.WHITE) { leave() })
         }
       }
-      elsewhere != null -> {
+      elsewhere != null && elsewhere.password == entry.password -> {
         VaultFill.remember(this, held, elsewhere.id, place)
         done(R.string.harpoc_save_same, Pose.GUARD)
       }
-      else -> {
-        act(Pose.LETTER, getString(R.string.harpoc_save_ask))
+      elsewhere != null -> {
+        act(Pose.THINK, getString(R.string.harpoc_save_twin))
         show {
-          lateinit var save: View
-          fun refresh() { val ok = name.isNotBlank() && identity.isNotBlank(); save.isEnabled = ok; save.alpha = if (ok) 1f else 0.45f }
-          val first = field(getString(R.string.harpoc_name_label)) { name = it; refresh() }
-          val second = field(getString(R.string.harpoc_identity_label)) { identity = it; refresh() }
-          save = button(getString(R.string.harpoc_save), honey) {
-            store(R.string.harpoc_saved) { VaultAccess.write(this@SaveLoginActivity, held) { doc ->
-              val id = VaultFormat.addLogin(doc, name, identity, entry.password, 2_000_000 + kotlin.random.Random.nextInt(1_000_000))
-              when (place.kind) {
-                PlaceKind.SITE -> VaultFormat.addSite(doc, id, place.host!!)
-                else -> InstalledApps.target(this@SaveLoginActivity, place.packageName)?.let { VaultFormat.addApp(doc, id, it) }
-              }
-            } }
-          }
-          // Kept short: a long page name would push the button off small phones.
-          val startName = name.take(40); val startIdentity = identity
-          first.setText(startName); second.setText(startIdentity)
-          gap(text(getString(R.string.harpoc_name_label), 13f, soft)); gap(first, 4)
-          gap(text(getString(R.string.harpoc_identity_label), 13f, soft)); gap(second, 4)
-          gap(text(getString(R.string.harpoc_password_hidden), 15f, soft), 12)
-          gap(save, 14)
+          gap(loginRow(elsewhere) { }.apply { isClickable = false })
+          gap(button(getString(R.string.harpoc_update_this), honey) {
+            store { VaultAccess.write(this@SaveLoginActivity, held) { doc ->
+              VaultFormat.setPassword(doc, elsewhere.id, entry.password)
+              belongs(doc, elsewhere.id)
+            } } })
+          gap(button(getString(R.string.harpoc_save_new), Color.WHITE) { ask(held) })
           gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
         }
       }
+      else -> ask(held, held.guarded.any { SameLogin.likeness(it, typed) != null || (SameLogin.sameUser(it.identity, identity) && alike(it.name)) })
+    }
+  }
+
+  // Where it was typed. Next time Harpoc offers it here right away.
+  private fun belongs(doc: org.json.JSONObject, id: Int) = when (place.kind) {
+    PlaceKind.SITE -> VaultFormat.addSite(doc, id, place.host!!)
+    else -> InstalledApps.target(this, place.packageName)?.let { VaultFormat.addApp(doc, id, it) } ?: Unit
+  }
+
+  private fun ask(held: VaultAccess.Selection, guarded: Boolean = false) {
+    act(Pose.LETTER, getString(if (guarded) R.string.harpoc_save_guarded else R.string.harpoc_save_ask))
+    show {
+      lateinit var save: View
+      fun refresh() { val ok = name.isNotBlank(); save.isEnabled = ok; save.alpha = if (ok) 1f else 0.45f }
+      val first = field(getString(R.string.harpoc_name_label)) { name = it; refresh() }
+      val second = field(getString(R.string.harpoc_identity_label)) { identity = it }
+      save = button(getString(R.string.harpoc_save), honey) {
+        store(R.string.harpoc_saved) { VaultAccess.write(this@SaveLoginActivity, held) { doc ->
+          val who = if (VaultFormat.isText(identity)) identity else SameLogin.NO_USERNAME
+          belongs(doc, VaultFormat.addLogin(doc, name, who, entry.password, 2_000_000 + kotlin.random.Random.nextInt(1_000_000)))
+        } }
+      }
+      // Kept short: a long page name would push the button off small phones.
+      val startName = name.take(40); val startIdentity = identity
+      first.setText(startName); second.setText(startIdentity)
+      gap(text(getString(R.string.harpoc_name_label), 13f, soft)); gap(first, 4)
+      gap(text(getString(R.string.harpoc_identity_label), 13f, soft)); gap(second, 4)
+      gap(text(getString(R.string.harpoc_password_hidden), 15f, soft), 12)
+      gap(save, 14)
+      gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
     }
   }
 

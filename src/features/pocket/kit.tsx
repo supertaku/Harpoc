@@ -108,7 +108,7 @@ export function Tile({ label, icon, tint = '#FFFDF4', onPress }: {
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={[ui.button, { flex: 1, gap: 4, paddingVertical: 9, paddingHorizontal: 4, backgroundColor: tint }]}>
       <TownIcon name={icon} size={24} color={ink} />
-      <Text numberOfLines={1} adjustsFontSizeToFit style={ui.sub}>{label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={[ui.sub, { textAlign: 'center' }]}>{label}</Text>
     </Pressable>
   );
 }

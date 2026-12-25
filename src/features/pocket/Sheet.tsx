@@ -6,8 +6,8 @@ import { Arrive } from './Arrive';
 import { play } from './audio';
 import { Button, Still, ui } from './kit';
 
-// Lets a page bring freshly opened choices into view.
-export const Reveal = createContext<() => void>(() => undefined);
+// Lets a page bring freshly opened choices into view, or start a new step at its top.
+export const Reveal = createContext<(top?: 'top') => void>(() => undefined);
 
 // One panel that rises from the bottom. Moving between pages keeps it in place and swaps the
 // contents, so people never lose their bearings.
@@ -25,7 +25,10 @@ export function Sheet({ title, close, back, help, preview, page = title, childre
   const screen = useWindowDimensions();
   const still = useContext(Still);
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const reveal = useCallback(() => { setTimeout(() => scroller.current?.scrollToEnd({ animated: !still }), 90); }, [still]);
+  const reveal = useCallback((top?: 'top') => {
+    if (top) scroller.current?.scrollTo({ y: 0, animated: false });
+    else setTimeout(() => scroller.current?.scrollToEnd({ animated: !still }), 90);
+  }, [still]);
   useEffect(() => {
     play('open');
     return () => play('close');

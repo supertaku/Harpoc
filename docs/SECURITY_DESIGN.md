@@ -64,7 +64,7 @@ Sources: [SQLCipher API](https://www.zetetic.net/sqlcipher/sqlcipher-api/), [And
 - The typed login from another app stays in memory for at most two minutes. It is written only after a fresh check and a tap on Save.
 - `revision` stops an old copy from overwriting a newer one.
 - If the phone dies during a save, the next opening goes back to the last complete copy.
-- A new app or site joins an existing login only when that login has none yet and the name matches. Otherwise Harpoc offers a separate login, so an update can't replace another account's password.
+- A new app or site joins an existing login without a question only when the username and the password both match and the name fits. With another password, Harpoc shows the login it means and asks first. See the [same-login rule](ARCHITECTURE.md#the-vault).
 
 ## Backup
 
@@ -72,6 +72,8 @@ One file holds the vault document and imported pictures.
 
 - It is encrypted with AES-256-GCM. Its key comes from the master password with PBKDF2-HMAC-SHA256, 600,000 rounds and a new salt every time. The header is protected too.
 - Before offering to save, Harpoc opens the file it made and compares it. After writing, it reads the file back and checks its hash.
+- **On a new phone** a backup can be opened from the first lock screen. The file and its master password are proven good before any key or database is made, so a wrong password or a cancel leaves nothing behind.
+- After the master password changes, older files still need the earlier one. Harpoc says so until a new backup is made.
 - A restore is opened and checked in full, then replaces everything in one step. A bad file never touches saved logins.
 - Limits: 48 MB of pictures and 90 MB for the file.
 - A wrong password and a damaged file give the same message, because the two can't be told apart.
@@ -84,6 +86,16 @@ Other apps can only hand passwords over in a plain file that anyone can read. Ha
 - **Websites** from a file follow the same domain rules as typed ones. **Apps** are linked only when installed, using the certificate on this phone.
 - **Taking out** needs the vault open, the master password and a warning first. The file is read back and checked. If that fails, it is deleted.
 - A login behind a secret question is never compared out loud: Harpoc only says it is already here. The password check-up skips those logins too.
+
+## Pasted notes
+
+- Harpoc reads the clipboard only when someone taps **Paste**. The text goes to the list on screen, never to a file, a log or the town.
+- After moving in, the clipboard is cleared if it still holds what was pasted. Anything copied since stays. The note itself stays in the other app, and Harpoc says so.
+- Before it says to delete the note or the file, Harpoc names every login that did not come along.
+
+## Wrong tries
+
+Pip's "WHO ARE YOU!?" says nothing about the logins. It is counted in memory only and changes none of the limits: Android still decides how many fingerprints may fail, and each master password try still costs the full key work. In other apps' screens he never names a login.
 
 ## The app package
 

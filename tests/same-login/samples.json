@@ -1,0 +1,13 @@
+[
+  { "why": "one username at one website", "a": ["Shop", "ana@example.com", ["shop.com"], []], "b": ["My shop", "ANA@example.com ", ["shop.com", "shop.ph"], []], "is": "sure" },
+  { "why": "one username in one app", "a": ["Shop", "ana", [], ["com.shop"]], "b": ["Other", "ana", ["shop.com"], ["com.shop"]], "is": "sure" },
+  { "why": "two websites that share a name", "a": ["Portal", "sam", ["school.edu"], []], "b": ["Portal", "sam", ["library.org"], []], "is": null },
+  { "why": "typed by hand, then brought in with a website", "a": ["Netflix", "ana", [], []], "b": ["netflix ", "ana", ["netflix.com"], []], "is": "maybe" },
+  { "why": "both typed by hand", "a": ["My  Bank", "ana", [], []], "b": ["my bank", "Ana", [], []], "is": "maybe" },
+  { "why": "an app and a website with one name", "a": ["Shop", "ana", [], ["com.shop"]], "b": ["Shop", "ana", ["shop.com"], []], "is": "maybe" },
+  { "why": "one person, two names", "a": ["Shop", "ana", [], []], "b": ["Mail", "ana", [], []], "is": null },
+  { "why": "two people at one website", "a": ["Shop", "ana", ["shop.com"], []], "b": ["Shop", "ben", ["shop.com"], []], "is": null },
+  { "why": "no usernames at one website", "a": ["Shop", "No username", ["shop.com"], []], "b": ["Shop two", "", ["shop.com"], []], "is": "maybe" },
+  { "why": "no usernames, one name", "a": ["Wi-Fi", "No username", [], []], "b": ["wi-fi", "No username", [], []], "is": "maybe" },
+  { "why": "only one has a username", "a": ["Shop", "No username", ["shop.com"], []], "b": ["Shop", "ana", ["shop.com"], []], "is": null }
+]

@@ -8,14 +8,14 @@ import { offLimits } from '../../src/features/howto/perform';
 
 // The list the owner approved, group by group, and the features added since.
 const approved: Record<string, string[]> = {
-  start: ['add', 'import', 'find', 'copy', 'see'],
+  start: ['add', 'import', 'notes-in', 'find', 'copy', 'see'],
   filling: ['fill-on', 'fill-app', 'fill-site', 'fill-save', 'fill-why', 'fill-bank'],
-  changing: ['change', 'strong', 'rename', 'delete', 'restore', 'earlier', 'details'],
-  notes: ['note', 'secret', 'unsecret'],
+  changing: ['change', 'strong', 'rename', 'delete', 'restore', 'earlier', 'details', 'twins'],
+  notes: ['note', 'secret', 'unsecret', 'wifi'],
   characters: ['dress', 'icon', 'picture', 'move', 'extra'],
   places: ['visit', 'build', 'place-name'],
-  safe: ['lock', 'fingerprint', 'forgot', 'backup', 'use-backup', 'new-phone', 'lost-phone', 'trusted', 'timing', 'checkup', 'take-out', 'practise'],
-  look: ['sounds', 'movement', 'quiet', 'sky', 'hide-icons', 'list-first'],
+  safe: ['lock', 'fingerprint', 'forgot', 'backup', 'use-backup', 'new-phone', 'lost-phone', 'trusted', 'timing', 'checkup', 'take-out', 'practise', 'is-safe'],
+  look: ['sounds', 'hear', 'big-text', 'movement', 'quiet', 'sky', 'hide-icons', 'list-first'],
 };
 
 describe('How-to questions', () => {
@@ -48,9 +48,9 @@ describe('Redrawn buttons', () => {
   it.each([
     ['pocket/Settings.tsx', ['Filling in passwords', 'Lock and backup', 'Sound and look', 'Sounds', 'Movement', 'Icons in town', 'Start with My logins', 'Night']],
     ['pocket/AwayTime.tsx', ['Lock after leaving Harpoc', 'Lock after leaving: ', 'Right away', '1 minute', '5 minutes']],
-    ['pocket/Home.tsx', ['Bring passwords in from another app', 'Move them in', 'Rename', 'Save name', 'Use this icon']],
+    ['pocket/Home.tsx', ['Move them in', 'Rename', 'Save name', 'Use this icon']],
     ['pocket/FillSetup.tsx', ['Choose Harpoc']], ['pocket/TakeOut.tsx', ['Make the file']], ['pocket/Backup.tsx', ['Bring it in']],
-    ['pocket/LockScreen.tsx', ['Open Harpoc', 'Use master password']], ['customization/AppearanceEditor.tsx', ['Surprise me', 'Looks good!']],
+    ['pocket/LockScreen.tsx', ['Open Harpoc', 'Use master password', 'Set up Harpoc', 'I have a backup']], ['customization/AppearanceEditor.tsx', ['Surprise me', 'Looks good!']],
   ])('%s still says the same', (file, names) => {
     for (const name of names) {
       expect(read(file)).toContain(name);
@@ -76,6 +76,20 @@ describe('How-to search', () => {
     ['turn on autofill', 'fill-on'], ['log in to website', 'fill-site'], ['export', 'take-out'], ['strong pasword', 'strong'], ['add', 'add'],
   ])('“%s” finds %s', (query, id) => {
     expect(findQuestions(query).slice(0, 2).map((item) => item.id)).toContain(id);
+  });
+  // Asked in other people's words, by someone who hadn't read the help. Twenty of these must land in the first three.
+  it('answers what people really type', () => {
+    const asked: [string, string[]][] = [
+      ['why can’t I hear anything', ['hear']], ['no sound even if it’s on', ['hear']], ['app is silent', ['hear']],
+      ['i have two of the same login', ['twins']], ['remove duplicates', ['twins']], ['i bought a new phone', ['new-phone']],
+      ['my phone was stolen', ['lost-phone']], ['transfer everything to my other phone', ['new-phone']], ['i forgot my master password', ['forgot']],
+      ['face unlock not working', ['fingerprint']], ['how to change my netflix password', ['change']], ['is it safe', ['is-safe']],
+      ['can hackers see my passwords', ['is-safe']], ['it doesn’t pop up when i log in', ['fill-why', 'fill-app']], ['chrome doesn’t suggest harpoc', ['fill-on', 'fill-why', 'fill-site']],
+      ['i deleted something by mistake', ['restore']], ['share wifi password with family', ['wifi']], ['make the letters bigger', ['big-text']],
+      ['stop the characters from moving', ['movement']], ['export to another password manager', ['take-out']], ['my passwords are in my notes', ['notes-in']], ['is there dark mode', ['sky']],
+    ];
+    const missed = asked.filter(([query, ids]) => !findQuestions(query).slice(0, 3).some(({ id }) => ids.includes(id))).map(([query]) => query);
+    expect(asked.length - missed.length >= 20 ? [] : missed).toEqual([]);
   });
   it('finds every question by its own words', () => {
     for (const item of questions) expect(findQuestions(item.question)[0]!.id).toBe(item.id);

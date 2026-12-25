@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   compactPart: { width: 56, height: 52, gap: 1, borderRadius: 15 },
   activePart: { backgroundColor: palette.accentText },
   shuffle: { backgroundColor: palette.badge },
-  partLabel: { color: palette.text, fontWeight: '700', fontSize: 12 },
+  partLabel: { textAlign: 'center', color: palette.text, fontWeight: '700', fontSize: 12 },
   activeLabel: { color: palette.canvas },
   tray: { paddingHorizontal: 12, backgroundColor: palette.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 },
   trayHeading: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, minHeight: 52, gap: 10 },

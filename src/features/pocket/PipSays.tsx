@@ -26,7 +26,7 @@ export function Typed({ text, size = 16, center }: { text: string; size?: number
     return () => clearInterval(timer);
   }, [text, still]);
   return (
-    <Text accessible accessibilityLabel={text} accessibilityLiveRegion="polite"
+    <Text accessible accessibilityLabel={text} accessibilityLiveRegion="polite" textBreakStrategy={center ? 'balanced' : 'highQuality'}
       style={[ui.name, { fontSize: size, lineHeight: size * 1.35, textAlign: center ? 'center' : 'left' }]}>
       {text.slice(0, shown)}
       <Text style={{ color: 'transparent' }}>{text.slice(shown)}</Text>

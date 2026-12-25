@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -271,6 +271,13 @@ resource("drawable", "harpoc_launch.xml", `<layer-list xmlns:android="http://sch
   <item android:drawable="@color/splashscreen_background"/>
   <item android:gravity="center" android:width="192dp" android:height="192dp" android:drawable="@mipmap/ic_launcher_foreground"/>
 </layer-list>`);
+// The owl has a launcher name of its own. Some phones kept showing the capybara from 0.4 under the old name.
+for (const [name, old] of [["harpoc_owl", "ic_launcher"], ["harpoc_owl_round", "ic_launcher_round"]])
+  for (const folder of readdirSync(path.join(androidDirectory, "app/src/main/res")).filter((item) => item.startsWith("mipmap-")))
+    for (const file of readdirSync(path.join(androidDirectory, "app/src/main/res", folder)).filter((item) => path.parse(item).name === old)) {
+      mkdirSync(path.join(res, folder), { recursive: true });
+      copyFileSync(path.join(androidDirectory, "app/src/main/res", folder, file), path.join(res, folder, name + path.extname(file)));
+    }
 resource("values", "harpoc.xml", `<resources>
   <string name="app_name">${process.env.HARPOC_VAULT_TEST === '1' ? 'Harpoc Vault Lab' : 'Harpoc'}</string>
   <color name="splashscreen_background">${launcher.backgroundColor}</color>
@@ -297,9 +304,9 @@ writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml')
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove"/>
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" tools:node="remove"/>
-    <application>
+    <application android:icon="@mipmap/harpoc_owl" android:roundIcon="@mipmap/harpoc_owl_round" tools:replace="android:icon,android:roundIcon">
       ${lab ? '<activity android:name="expo.modules.harpocfeedback.VaultCheckActivity" android:exported="true" android:permission="android.permission.DUMP"/>' : ''}
-      <activity android:name=".MainActivity">
+      <activity android:name=".MainActivity" android:icon="@mipmap/harpoc_owl" android:roundIcon="@mipmap/harpoc_owl_round">
         <intent-filter tools:node="removeAll"/>
         <intent-filter>
           <action android:name="android.intent.action.MAIN"/>

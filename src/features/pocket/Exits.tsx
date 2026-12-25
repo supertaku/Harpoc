@@ -34,15 +34,14 @@ export function ExitDropZone() {
   );
 }
 
-export function ExitPicker({ friends, room, confirm }: {
+export function ExitPicker({ friends, confirm }: {
   friends: Friend[];
-  room: string;
   confirm: (ids: number[]) => void;
 }) {
   const [selected, choose] = useState<number[]>([]);
   return (
     <>
-      <Text style={ui.sub}>Choose who should leave {room}. Logins and notes wait in Recently deleted for 30 days.</Text>
+      <Text style={ui.sub}>Choose who should leave. Logins and notes wait in Recently deleted for 30 days.</Text>
       {friends.map((friend) => {
         const checked = selected.includes(friend.id);
         return (
@@ -68,15 +67,14 @@ export function ExitPicker({ friends, room, confirm }: {
       })}
       <Wide icon="bin" tint={danger} disabled={!selected.length} onPress={() => confirm(selected)}
         label={selected.length ? `Delete ${selected.length}` : 'Delete'} />
-      <Wide plain disabled={!friends.length} label={`Delete everyone here (${friends.length})`}
+      <Wide plain disabled={!friends.length} label={`Delete everyone on this list (${friends.length})`}
         onPress={() => confirm(friends.map((f) => f.id))} />
     </>
   );
 }
 
-export function ExitWarning({ friends, room, all, cancel, confirm }: {
+export function ExitWarning({ friends, all, cancel, confirm }: {
   friends: Friend[];
-  room: string;
   all: boolean;
   cancel: () => void;
   confirm: () => void;
@@ -91,7 +89,7 @@ export function ExitWarning({ friends, room, all, cancel, confirm }: {
             {friends.slice(0, 4).map((friend) => <Sprite key={friend.id} friend={friend} size={72} />)}
           </View>
           <Text accessibilityRole="header" style={[ui.title, { textAlign: 'center' }]}>
-            {one ? `Delete ${one.name}?` : all ? `Delete everyone in ${room}?` : `Delete these ${friends.length}?`}
+            {one ? `Delete ${one.name}?` : all ? `Delete all ${friends.length}?` : `Delete these ${friends.length}?`}
           </Text>
           <Text style={[ui.name, { textAlign: 'center' }]}>
             {kept

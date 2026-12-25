@@ -69,8 +69,8 @@ const balance = (random: () => number): Step[] => [
   { ms: 420, look: 'stand', face: 'east', to: { x: 81.4, y: 66.4 }, move: 'hop', puff: true }, stand(1300, { move: 'hops', feeling: pick(random, ['🤸', '🥳', '💪']), spark: true }),
 ];
 const crawl = (random: () => number): Step[] => [
-  { ms: 1200, look: 'sit', face: 'north', feeling: '🔦' }, { ms: 700, look: 'stand', face: 'north', move: 'shrink' }, { ms: 260, look: 'stand', face: 'north', tuck: 32 },
-  { ms: 2600, look: 'stand', tuck: 32, to: { x: 89, y: 72 } }, { ms: 460, look: 'stand', face: 'south', move: 'startle', feeling: 'oh', puff: true },
+  { ms: 1200, look: 'sit', face: 'east', feeling: '🔦' }, { ms: 700, look: 'stand', face: 'north', move: 'shrink' }, { ms: 260, look: 'stand', face: 'north', tuck: 32 },
+  { ms: 2600, look: 'stand', face: 'east', tuck: 32, to: { x: 89, y: 72 } }, { ms: 460, look: 'stand', face: 'south', move: 'startle', feeling: 'oh', puff: true },
   stand(1300, { move: 'giggle', feeling: pick(random, ['😆', '🕸️', '💪']) }),
 ];
 // Somebody left the hydrant open. In and out of the water, until it gets too cold.
@@ -82,7 +82,7 @@ const splash = (random: () => number): Step[] => [
 // The whole row trains together; one of them gives up early.
 const drill = (tired: boolean) => (random: () => number): Step[] => [
   stand(700, { feeling: tired ? undefined : '📣' }), stand(2640, { move: 'hops' }), stand(1600, { move: 'stretch' }),
-  tired ? { ms: 2640, look: 'sit', face: 'south', feeling: '🥵' } : stand(2640, { move: 'hops', feeling: '💪' }),
+  tired ? { ms: 2640, look: 'sit', face: 'east', feeling: '🥵' } : stand(2640, { move: 'hops', feeling: '💪' }),
   stand(1800, { move: 'left' }), stand(1500, { move: 'giggle', feeling: pick(random, ['😮‍💨', '💧', '💪']) }),
 ];
 

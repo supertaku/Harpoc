@@ -59,6 +59,9 @@ internal object PasswordFiles {
     return runCatching { DocumentsContract.deleteDocument(a.contentResolver, uri) }.getOrDefault(false).also { if (it) chosen = null }
   }
 
+  // It turned out to be a Harpoc backup, so Backups opens it instead. It is never offered for deleting.
+  fun handOver(token: String): Uri? = chosen?.takeIf { it.first == token }?.second.also { chosen = null }
+
   // The master password is asked every time, because this file can be read by anyone.
   fun takeOut(a: Activity, token: String, done: (String) -> Unit) {
     askMaster(a, token, MasterPasswordDialog.Kind.TAKE_OUT) { result ->
@@ -96,12 +99,13 @@ internal object PasswordFiles {
       worker.execute {
         val found = runCatching {
           val bytes = a.contentResolver.openInputStream(uri)!!.use { read(it) }
-          if (bytes.size > MOST) answer("tooBig")
+          if (BackupCodec.looksRight(bytes)) answer("backup")
+          else if (bytes.size > MOST) answer("tooBig")
           else PasswordTable.text(bytes)?.let { mapOf("result" to "ready", "text" to it) } ?: answer("wrongKind")
         }.getOrDefault(answer("failed"))
         a.runOnUiThread {
           if (!VaultAccess.active(token)) return@runOnUiThread done(answer("failed"))
-          if (found["result"] == "ready") chosen = token to uri
+          if (found["result"] == "ready" || found["result"] == "backup") chosen = token to uri
           done(found)
         }
       }
@@ -117,8 +121,8 @@ internal object PasswordFiles {
           sha(a.contentResolver.openInputStream(uri)!!.use { it.readBytes() }).contentEquals(sha(file)).also { file.fill(0) }
         }.getOrDefault(false)
         // Never leave half a file with passwords behind.
-        if (!ok) runCatching { DocumentsContract.deleteDocument(a.contentResolver, uri) }
-        a.runOnUiThread { done(if (ok) "saved" else "failed") }
+        val gone = ok || runCatching { DocumentsContract.deleteDocument(a.contentResolver, uri) }.getOrDefault(false)
+        a.runOnUiThread { done(if (ok) "saved" else if (gone) "failed" else "leftover") }
       }
     }
   }

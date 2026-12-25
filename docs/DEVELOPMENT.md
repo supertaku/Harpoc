@@ -14,7 +14,7 @@ npm run validate:premium-assets
 bash tests/evaluation/kotlin-tests.sh
 ```
 
-`kotlin-tests.sh` checks the native rules that need no phone: master password, website matching, saved format, sign-in forms and backup encryption.
+`kotlin-tests.sh` checks the native rules: master password, website matching, saved format, same-login rule, sign-in forms and backup encryption. It uses the tools under `.tmp`. Two of the checks need Android's own JSON code, so name a running emulator with `HARPOC_SERIAL` and `HARPOC_ADB`.
 
 The private LimeZu pictures are optional. Without them the app runs on plain backgrounds and the tests still pass. See [Artwork](ASSETS.md).
 

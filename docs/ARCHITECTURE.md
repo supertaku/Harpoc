@@ -73,9 +73,10 @@ Leaving the app starts a window of five minutes, one minute or no time at all, a
 | --- | --- |
 | `VaultStore`, `VaultKeys`, `VaultAccess` | Encrypted database, keys, and who may read right now. |
 | `VaultFormat` | The same format checks as `vaultDocument.ts`. |
+| `SameLogin` | When two logins are one. The same rule as `src/features/demo/same.ts`. |
 | `HarpocAutofillService`, `HarpocCredentialProvider`, `VaultFillActivity`, `SaveLoginActivity` | Android's entry points for filling and saving. |
 | `SignInReader`, `LoginFields`, `SiteRules`, `Browsers`, `InstalledApps` | Reading a sign-in form and deciding who it belongs to. |
-| `Backups`, `BackupCodec` | The locked backup file. |
+| `Backups`, `BackupCodec` | The locked backup file, also opened from the first lock screen when nothing exists yet. |
 | `PasswordFiles`, `PasswordTable` | Opening and deleting another app's password file, and taking logins out as one. |
 | `ReminderSheet` | Prints a page with empty lines to fill in by hand. |
 | `MasterPasswordDialog`, `MasterPasswordRules`, `PasswordMaker`, `Clipboard` | Master password, new passwords and copying. |
@@ -113,6 +114,19 @@ Rules worth knowing:
 
 - **Saves can't overwrite newer data.** The store compares `revision` inside the same transaction. A save answers `saved`, `stale` or `failed`. After `stale`, the app reloads. It also checks when it comes back to the front, because the fill screen can save too.
 - **Kotlin and TypeScript apply the same checks.** This repetition is deliberate: the fill screen reads the vault without starting the app. Both run `tests/vault-samples/samples.json`, so change both together.
+- **One rule decides whether two logins are the same,** for adding, editing, bringing in and bringing back. A name alone never joins two. Both sides run `tests/same-login/samples.json`, so change them together.
+
+  | Username | Website or app | Name | Treated as |
+  | --- | --- | --- | --- |
+  | Same | They share one | Any | The same login |
+  | Same | Both have websites, none shared | Same | Two logins |
+  | Same | Anything else, such as no website | Same | Maybe the same. Pip asks |
+  | Neither has one | They share one | Any | Maybe the same. Pip asks |
+  | Anything else | | | Two logins |
+
+- **Saving from another app** uses the same rule, and also offers a login whose name only looks alike, such as "Shop" for shop.com. It never changes a password without asking.
+- **A list never drops a password.** Everyone in one question has to fit with everyone else in it, so two websites can't become one login. When there are more passwords than one login can keep, they all move in as separate logins. `leftBehind` in `src/features/import/choices.ts` names whoever stays behind.
+- **No username** is saved as the marker `No username`. It is never shown in a box, filled, copied or taken out.
 - **Versions 1 and 2 still open.** Version 1 allowed one app per login. Version 2 had no extra details or earlier passwords. They are converted in memory and written as version 3 on the next save. A failed conversion changes nothing. An older Harpoc can't open version 3.
 - **Free characters** come with every new place, enough to use its activities. Deleting a place sends them away, while its logins and notes move to the first place.
 - **Blank characters** have no record. **Notes**, blank characters and logins with a secret question can't have links.
@@ -129,7 +143,8 @@ There are no tables for families, email identities or single sign-on. Those idea
 | --- | --- | --- |
 | Wrapped database keys | `vault-keys-v1`, no-backup folder | Yes |
 | Imported pictures and their groups | `resident-images`, app documents | No |
-| Switches such as `quiet-buttons`, `calm-motion`, `hide-resident-badges`, `first-steps-done`, `lock-right-away`, `lock-one-minute`, `list-first`, `pip-tour-owl-v2` | Empty marker files, app documents | No |
+| Switches such as `quiet-buttons`, `calm-motion`, `hide-resident-badges`, `first-steps-done`, `lock-right-away`, `lock-one-minute`, `list-first`, `sounds-on-vibrate`, `pip-tour-owl-v2` | Empty marker files, app documents | No |
+| When a backup reminder was put off | `backup-later`, a time | No |
 | Quiet Hours times | `quiet-hours-v1.json`, app documents | No |
 | Preview lock on older Android | SecureStore, `harpoc.evaluation.lock.v1` | Yes |
 | Last sign-in screen result | `fill-check`, one fixed code with no names | No |
@@ -143,7 +158,8 @@ Changing any of these names would lose people's settings.
 - Each character layer is drawn as one frame at whole screen pixels to keep pixel art sharp.
 - The town stops moving while a panel covers it, in the background, and when Android's "remove animations" or Harpoc's own movement switch is on. Opening a panel does not redraw the town.
 - Light follows the phone's clock: morning from 05:00, afternoon from noon, sunset from 17:00, night from 19:00.
-- Sounds are generated on the phone. They follow Harpoc's switch and silent mode, and never reveal which login was used.
+- Whoever walks faces the way they go. `facing` in `steps.ts` works it out from the movement, because the shape of the screen changes the angle. Floating, swinging and hopping keep the side written in the activity. A test covers every activity on four screen shapes.
+- Sounds are generated on the phone and follow the media volume. They rest on silent, on Do Not Disturb, in Quiet Hours and, unless a switch says otherwise, on vibrate. They never reveal which login was used.
 
 ## Choices to keep
 

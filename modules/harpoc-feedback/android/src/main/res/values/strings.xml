@@ -9,17 +9,17 @@
   <string name="harpoc_repair_title">Turn quick unlock back on</string>
   <string name="harpoc_repair_text">Your phone lock changed. Check it once and your fingerprint or phone lock will open Harpoc again.</string>
 
-  <string name="harpoc_hello">Hi! Quick check, then I\'ll sign you in to %1$s.</string>
+  <string name="harpoc_hello">Hi! Quick check, then I’ll sign you in to %1$s.</string>
   <string name="harpoc_hello_page">Hi! Quick check, then you can pick a login.</string>
   <string name="harpoc_match">Found it! Shall I fill this in?</string>
   <string name="harpoc_matches">I know this place! Which one?</string>
   <string name="harpoc_pick">First time here. Which login is for %1$s?</string>
-  <string name="harpoc_page_warning">I can\'t check whose page this is. Only pick a login if you trust it.</string>
+  <string name="harpoc_page_warning">I can’t check whose page this is. Only pick a login if you trust it.</string>
   <string name="harpoc_remember">Shall I remember %1$s for next time?</string>
-  <string name="harpoc_none">Nothing saved yet. Add a login in Harpoc and I\'ll bring it here.</string>
-  <string name="harpoc_no_results">Hmm, I can\'t find that one. Try a shorter word.</string>
+  <string name="harpoc_none">Nothing saved yet. Add a login in Harpoc and I’ll bring it here.</string>
+  <string name="harpoc_no_results">Hmm, I can’t find that one. Try a shorter word.</string>
   <string name="harpoc_cancelled">No problem. Nothing was filled in.</string>
-  <string name="harpoc_changed">This screen changed, so I didn\'t fill anything. Tap the box and try again.</string>
+  <string name="harpoc_changed">This screen changed, so I didn’t fill anything. Tap the box and try again.</string>
   <string name="harpoc_done">There you go!</string>
   <string-array name="harpoc_quips">
     <item>Hoo-hoo! That tickles.</item>
@@ -32,7 +32,7 @@
   <string name="harpoc_fill_remember">Yes, remember</string>
   <string name="harpoc_fill_once">Just this once</string>
   <string name="harpoc_another">Use a different login</string>
-  <string name="harpoc_lock_changed">Your phone\'s lock changed. Open Harpoc with your master password once, and I can help here again.</string>
+  <string name="harpoc_lock_changed">Your phone’s lock changed. Open Harpoc with your master password once, and I can help here again.</string>
   <string name="harpoc_try_again">Try again</string>
   <string name="harpoc_not_now">Not now</string>
   <string name="harpoc_open">Open Harpoc</string>
@@ -42,14 +42,25 @@
   <string name="harpoc_heading_match">For %1$s</string>
   <string name="harpoc_heading_all">Your logins</string>
 
-  <string name="harpoc_save_hello">Good idea! Quick check and I\'ll keep it safe.</string>
+  <string name="harpoc_save_hello">Good idea! Quick check and I’ll keep it safe.</string>
   <string name="harpoc_save_ask">Almost done. Is this right?</string>
   <string name="harpoc_save_update">This password looks new. Shall I update it?</string>
   <string name="harpoc_save_same">I already have this one safe and sound!</string>
   <string name="harpoc_saved">All safe! %1$s now has a home in your town.</string>
-  <string name="harpoc_updated">Updated! I\'ll use the new password from now on.</string>
-  <string name="harpoc_save_cancelled">Okay, I didn\'t save anything.</string>
-  <string name="harpoc_save_failed">That didn\'t save yet, but I still have what you typed. Shall we try again?</string>
+  <string name="harpoc_updated">Updated! I’ll use the new password from now on.</string>
+  <string name="harpoc_save_cancelled">Okay, I didn’t save anything.</string>
+  <string name="harpoc_save_failed">That didn’t save yet, but I still have what you typed. Shall we try again?</string>
+  <string name="harpoc_save_twin">Wait… twins? This looks like one I know, but with another password.</string>
+  <string name="harpoc_save_guarded">You have one like this behind a secret question, so I can’t check it here. Save this as a new one?</string>
+  <string name="harpoc_update_this">Update this one</string>
+  <string name="harpoc_save_new">Save as a new login</string>
+  <string name="harpoc_no_username">This login has no username, so there’s nothing to type here. Try the password box.</string>
+  <!-- Pip, when a finger, face or master password isn’t the right one. Screen readers hear the plain sentence. -->
+  <string name="harpoc_who">WHO ARE YOU!?</string>
+  <string name="harpoc_who_hush">…who are you?</string>
+  <string name="harpoc_who_again">Hmm. You again.</string>
+  <string name="harpoc_who_third">Blink twice if you’re really you.</string>
+  <string name="harpoc_who_plain">That one didn’t match. Try again, or use your phone’s PIN.</string>
   <string name="harpoc_save">Save login</string>
   <string name="harpoc_update">Update password</string>
   <string name="harpoc_keep_old">Keep the old one</string>
@@ -58,21 +69,23 @@
   <string name="harpoc_password_hidden">Password ••••••••</string>
 
   <string name="harpoc_change_title">Change your master password</string>
-  <string name="harpoc_master_setup_tag">Let\'s get started</string>
+  <string name="harpoc_master_setup_tag">Let’s get started</string>
   <string name="harpoc_master_setup">Pick a master password</string>
   <string name="harpoc_master_setup_text">A few words that make a silly picture are strong and easy to remember. Write them down somewhere safe.</string>
   <string name="harpoc_master_setup_button">Continue</string>
   <string name="harpoc_master_open_tag">Welcome back</string>
   <string name="harpoc_master_open">Open Harpoc</string>
   <string name="harpoc_master_open_text">Type your master password to come in.</string>
-  <string name="harpoc_master_wrong">That\'s not the one. Check for capital letters and try again.</string>
+  <string name="harpoc_master_wrong">That’s not the master password. Check for capital letters and try again.</string>
+  <string name="harpoc_master_help">Still not it. Your fingerprint or phone lock opens Harpoc too. Tap Not now, then the fingerprint.</string>
+  <string name="harpoc_master_restore_wrong">That didn’t open it. Use the master password you had when you made this backup.</string>
   <string name="harpoc_master_open_button">Open</string>
   <string name="harpoc_master_change_tag">Fresh start</string>
   <string name="harpoc_master_change">New master password</string>
   <string name="harpoc_master_change_button">Change it</string>
   <string name="harpoc_master_backup_tag">Backup</string>
   <string name="harpoc_master_backup">Lock your backup</string>
-  <string name="harpoc_master_backup_text">Type your master password. You\'ll need the same one to open this backup later.</string>
+  <string name="harpoc_master_backup_text">Type your master password. You’ll need the same one to open this backup later.</string>
   <string name="harpoc_master_backup_button">Continue</string>
   <string name="harpoc_master_restore_tag">Backup</string>
   <string name="harpoc_master_restore">Open this backup</string>
@@ -87,20 +100,20 @@
   <string name="harpoc_master_practice_text">Type your master password. Nothing changes, and a wrong try is fine.</string>
   <string name="harpoc_master_practice_button">Check</string>
   <string name="harpoc_sheet_title">My Harpoc reminder sheet</string>
-  <string name="harpoc_sheet_text">Fill this in by hand and keep it somewhere safe, like with your passport. Don\'t take a photo of it.</string>
+  <string name="harpoc_sheet_text">Fill this in by hand and keep it somewhere safe, like with your passport. Don’t take a photo of it.</string>
   <string-array name="harpoc_sheet_lines">
     <item>My master password (check the capital letters):</item>
     <item>Where I keep my backup file:</item>
     <item>When I made my last backup:</item>
     <item>Who may use this if something happens to me:</item>
   </string-array>
-  <string name="harpoc_sheet_end">New phone? Install Harpoc, tap Settings, then Lock and backup, then Bring in a backup. Use the master password above.</string>
+  <string name="harpoc_sheet_end">New phone? Install Harpoc, open it and tap I have a backup. Use the master password above.</string>
   <string name="harpoc_master_field">Master password</string>
   <string name="harpoc_master_again">Type it again</string>
   <string name="harpoc_master_length">%1$d or more letters</string>
   <string name="harpoc_master_uncommon">Hard to guess</string>
   <string name="harpoc_master_match">Both match</string>
-  <string name="harpoc_master_mismatch">They don\'t match yet</string>
+  <string name="harpoc_master_mismatch">They don’t match yet</string>
   <string name="harpoc_master_met">Done:</string>
   <string name="harpoc_master_needed">Still needed:</string>
   <string name="harpoc_master_warning">Nobody can reset it for you, not even Harpoc. Removing the app also removes your logins, so make a backup.</string>

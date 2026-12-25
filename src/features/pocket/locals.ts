@@ -14,7 +14,8 @@ export function animalLanes(lanes: readonly Lane[]) {
       Math.hypot((a.x + b.x) / 2 - target.x, ((a.y + b.y) / 2 - target.y) * 2.2);
     const route = [...lanes]
       .filter((lane) => !selected.includes(lane))
-      .sort((a, b) => distance(a) - distance(b))[0];
+      // The mascot and the pets are drawn from the side, so they stroll along a street rather than up it.
+      .sort((a, b) => Number(a.a.y !== a.b.y) - Number(b.a.y !== b.b.y) || distance(a) - distance(b))[0];
     if (route) selected.push(route);
     return selected;
   }, []);

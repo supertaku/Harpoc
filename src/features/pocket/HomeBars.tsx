@@ -2,7 +2,7 @@ import { Image, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { Arrive } from './Arrive';
-import { Button, cream, honey, ink, mint, ui } from './kit';
+import { Button, Tile, cream, honey, ink, mint, ui } from './kit';
 import { MoonButton, quietPip, useQuiet } from './QuietHours';
 import { GamePress as Pressable } from './Sakuga';
 import { Pip, Speech } from './Speech';
@@ -118,6 +118,19 @@ function Tab({ icon, label, on, tint, onPress }: { icon: TownGlyph; label: strin
   );
 }
 
+// For people who arrive with many logins, above the form for one.
+export function ManyAtOnce({ app, notes }: { app: () => void; notes: () => void }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={ui.sub}>Got a lot of them? Bring them all in at once.</Text>
+      <View style={[ui.row, { gap: 8 }]}>
+        <Tile icon="copy" label="Paste my notes" onPress={notes} />
+        <Tile icon="inside" label="From another app" onPress={app} />
+      </View>
+    </View>
+  );
+}
+
 const kinds = [['add', 'lock', 'Login'], ['memory', 'edit', 'Note'], ['populate', 'skin', 'Characters'], ['create', 'map', 'Place']] as const;
 export type AddKind = (typeof kinds)[number][0];
 
@@ -134,7 +147,7 @@ export function AddTabs({ on, go, only }: { on: AddKind; go: (kind: AddKind) => 
           style={[ui.center, ui.fill, { minHeight: 58, borderRadius: 15, borderWidth: on === kind ? 2 : 1,
             borderColor: on === kind ? ink : '#DCC8A7', backgroundColor: on === kind ? mint : '#FFFDF4' }]}>
           <TownIcon name={icon} size={20} color={ink} />
-          <Text style={[ui.sub, { fontSize: 12, color: ink }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+          <Text style={[ui.sub, { fontSize: 12, color: ink, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
         </Pressable>
       ))}
     </Arrive>

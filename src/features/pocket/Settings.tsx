@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { words } from '../../copy';
 import { phoneTools } from '../demo/autofill';
 import { Arrive } from './Arrive';
 import { play, setSounds, soundsEnabled } from './audio';
+import { whySilent } from './hearing';
 import { FillSetup, readSetup, readyToFill } from './FillSetup';
 import { useDaylight, usePreview } from './Lighting';
 import { QuietSettings, useQuiet } from './QuietHours';
@@ -82,6 +83,14 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
   const [open, show] = useState<string | undefined>(start);
   const [audible, changeAudio] = useState(soundsEnabled);
   const [listFirst, startWithList] = useState(() => chosen('list-first'));
+  const [onVibrate, buzz] = useState(() => chosen('sounds-on-vibrate'));
+  const [heard, listen] = useState(() => phoneTools()?.hearing?.());
+  useEffect(() => {
+    // The volume buttons and the phone's own switches work while this page is open.
+    if (open !== 'look') return;
+    const timer = setInterval(() => listen(phoneTools()?.hearing?.()), 1200);
+    return () => clearInterval(timer);
+  }, [open]);
   const { active: quiet } = useQuiet();
   const { local, show: preview } = usePreview();
   const phase = useDaylight();
@@ -95,8 +104,12 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
         text={!ready ? 'A few switches to go' : setup?.chrome === 'unknown' ? 'Ready for your apps' : 'Ready to help'}><FillSetup /></Group>
       <Group {...group('safety')} title="Lock and backup" icon="lock" tint="#CFE6FF" text="Keep your logins safe">{safety}</Group>
       <Group {...group('look')} title="Sound and look" icon="music" tint="#E4D8FF" text="Make it cosy">
-        <Switch icon="music" label="Sounds" text={quiet && audible ? 'Resting while the moon is on' : undefined} on={audible}
-          toggle={() => { setSounds(!audible); changeAudio(!audible); }} />
+        <Switch icon="music" label="Sounds" text={!audible ? undefined : quiet ? 'Resting while the moon is on' : whySilent(heard, onVibrate) || undefined} on={audible}
+          toggle={() => { setSounds(!audible); changeAudio(!audible); listen(phoneTools()?.hearing?.()); }} />
+        {audible && (
+          <Switch icon="phone" label="Sounds on vibrate" text="Also play when your phone is on vibrate" on={onVibrate}
+            toggle={() => { if (choose('sounds-on-vibrate', !onVibrate)) buzz(!onVibrate); }} />
+        )}
         <Switch icon="shuffle" label="Movement" text="Bouncing, walking and other animations" on={!calm} toggle={() => setCalm(!calm)} />
         <Switch icon="eyes" label="Icons in town" text="Show what each character looks after" on={badges} toggle={toggleBadges} />
         <Switch icon="list" label="Start with My logins" text="Open on the list instead of the town" on={listFirst}

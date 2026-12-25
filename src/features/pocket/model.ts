@@ -79,10 +79,11 @@ export type Friend = {
   deletedAt?: number;
 };
 
-export function search(all: Friend[], rooms: Space[], query: string) {
+/** `places` gives the websites and apps a login is used in, so those words find it too. */
+export function search(all: Friend[], rooms: Space[], query: string, places: (id: number) => string[] = () => []) {
   const terms = query.trim().toLowerCase().split(/\s+/);
   return all.filter((friend) => {
-    const haystack = [friend.identity, friend.name, rooms[friend.space]?.name]
+    const haystack = [friend.identity, friend.name, rooms[friend.space]?.name, ...places(friend.id)]
       .join(' ')
       .toLowerCase();
     return terms.every((term) => haystack.includes(term));

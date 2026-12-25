@@ -25,7 +25,7 @@ Harpoc uses the app's own hints first. Without hints, it looks at the box type, 
 
 If Harpoc isn't sure, it offers nothing. Some real sign-in screens will be missed because of this.
 
-**Never filled:** one-time codes, PINs, cards, sign-up and password-change forms, pages without https, look-alike sites, apps with a different signature, Harpoc itself and Android's own screens. Logins with a secret question, notes and deleted logins are left out too. Harpoc never presses the sign-in button. It does not use accessibility access, overlays or clipboard watching.
+**Never filled:** one-time codes, PINs, cards, sign-up and password-change forms, pages without https, look-alike sites, apps with a different signature, Harpoc itself and Android's own screens. Logins with a secret question, notes and deleted logins are left out too. A login without a username fills only the password, and is left out of Android 14's own sign-in list, which needs one. Harpoc never presses the sign-in button. It does not use accessibility access, overlays or clipboard watching.
 
 ## Websites
 

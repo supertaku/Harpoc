@@ -60,7 +60,7 @@ class HarpocAutofillService : AutofillService() {
     callback.onSuccess(sender)
     // Early Android 14 won't open the save screen over newer apps. It waits two minutes inside Harpoc instead.
     Handler(Looper.getMainLooper()).postDelayed({
-      if (PendingLogin.waiting() == request) Toast.makeText(this, R.string.harpoc_save_waiting, Toast.LENGTH_LONG).show()
+      if (PendingLogin.waiting() == request) PendingLogin.front?.invoke() ?: Toast.makeText(this, R.string.harpoc_save_waiting, Toast.LENGTH_LONG).show()
     }, 1_500L)
   }
 

@@ -1,9 +1,10 @@
 import {
-  nativeVault, type AutofillApp, type BackupResult, type FoundBackup, type PasswordFile, type PractiseResult, type TakeOutResult,
+  nativeVault, phoneTools, type AutofillApp, type BackupResult, type FoundBackup, type PasswordFile, type PractiseResult, type TakeOutResult,
   type VaultBridge,
 } from './autofill';
 import { checkUp } from './checkup';
-import { sameAccount, type Found } from '../import/logins';
+import type { Found } from '../import/logins';
+import { likeness, Lookup, type Known, type Likeness } from './same';
 import { company } from '../pocket/activities';
 import { newLook, spaces, templates, type Friend, type Space } from '../pocket/model';
 import {
@@ -12,8 +13,22 @@ import {
 
 type Entry = { password: string; question?: string; answer?: string; memo?: string };
 // One login or note on its way in. `replaces` updates the password of someone already here.
-export type Arrival = { found: Found; look: Pick<Friend, 'space' | 'sprite' | 'badge'>; replaces?: number };
-export type Match = { kind: 'new' | 'here' | 'twice' } | { kind: 'changed'; id: number };
+// `earlier` holds other passwords found for the same login. They go under Earlier passwords.
+export type Arrival = { found: Found; look: Pick<Friend, 'space' | 'sprite' | 'badge'>; replaces?: number; earlier?: string[] };
+export type Match =
+  // `left`: one like this waits in Recently deleted.
+  | { kind: 'new'; left?: boolean }
+  // `asks`: it has a secret question, so nothing is said about its password.
+  // `extra`: the same password, with a website or details this login doesn't have yet.
+  | { kind: 'here'; id: number; asks?: boolean; extra?: boolean }
+  // Exactly like an earlier row.
+  | { kind: 'twice'; of: number }
+  // Here with another password.
+  | { kind: 'changed'; id: number; like: Likeness }
+  // Another password for the login in row `of`.
+  | { kind: 'also'; of: number; like: Likeness };
+/** A login that looks like one being saved. `same` is only told when it has no secret question. */
+export type Twin = { friend: Friend; like: Likeness; asks: boolean; same?: boolean };
 export const keepDeletedMs = 30 * 24 * 60 * 60 * 1000;
 
 export const maxNewResidents = 100;
@@ -35,6 +50,21 @@ function withPassword(record: RecordState, value: string, now: number): RecordSt
   if (value === record.value || record.note) return { ...record, value };
   const oldPasswords = [{ value: record.value, replacedAt: now }, ...record.oldPasswords ?? []].slice(0, keptPasswords);
   return { ...record, value, changedAt: now, oldPasswords };
+}
+
+// Newest first, each only once, and never the password in use.
+function tidyEarlier(list: { value: string; replacedAt: number }[], current: string) {
+  const seen = new Set([current]);
+  const kept = [...list].sort((a, b) => b.replacedAt - a.replacedAt)
+    .filter(({ value }) => !seen.has(value) && !!seen.add(value)).slice(0, keptPasswords);
+  return kept.length ? kept : undefined;
+}
+
+// Both texts, unless one already says it all or they no longer fit.
+function joined(old: string | undefined, more: string | undefined) {
+  if (!old || !more || old.includes(more)) return old ?? more;
+  const both = old + '\n\n' + more;
+  return both.length <= longestMemo ? both : old;
 }
 
 export class DemoSession {
@@ -288,21 +318,164 @@ export class DemoSession {
     return this.commit({ records, links });
   }
 
-  /** What is already here, for each login found in a file. Never says anything about one behind a secret question. */
+  // What the rule for "is this the same login?" needs to know.
+  private known(friend: Friend) {
+    const links = this.links.get(friend.id);
+    return { friend, record: this.records.get(friend.id)!, name: friend.name, identity: friend.identity,
+      sites: links?.sites ?? [], packages: links?.apps.map(({ packageName }) => packageName) ?? [] };
+  }
+
+  /** What is already here, for each login found in a file. Never says anything about a password behind a secret question. */
   compare(list: Found[]): Match[] {
     this.refresh();
-    const here = this.friends.filter(({ empty }) => !empty).map((friend) => {
-      const links = this.links.get(friend.id);
-      return { ...friend, record: this.records.get(friend.id)!, sites: links?.sites ?? [], packages: links?.apps.map(({ packageName }) => packageName) ?? [] };
+    const holders = (friends: Friend[]) => friends.filter(({ empty, note }) => !empty && !note).map((friend) => this.known(friend));
+    const living = holders(this.friends);
+    const here = new Lookup(living);
+    const gone = new Lookup(holders(this.deleted));
+    const noteKey = (name: string, body: string) => name.trim().toLowerCase() + '\n' + body;
+    const notes = new Map(this.friends.filter(({ note }) => note)
+      .map((friend) => [noteKey(friend.name, this.records.get(friend.id)!.value), friend.id]));
+    const before = new Lookup<Found & { i: number }>();
+    const seenNotes = new Map<string, number>();
+    const result: Match[] = [];
+    // The first row asking about each login that is here. Later rows join its question.
+    const asking = new Map<number, number>();
+    // Who ends up together, starting with the login that is here. Everyone has to fit with everyone,
+    // or two websites could become one login.
+    const together = new Map<string, Known[]>(living.map((item) => [`here ${item.friend.id}`, [item]]));
+    const joins = (key: string, found: Found) => {
+      const members = together.get(key) ?? [];
+      if (!members.every((other) => likeness(other, found))) return false;
+      together.set(key, [...members, found]);
+      return true;
+    };
+    const root = (i: number): number => {
+      const match = result[i]!;
+      return match.kind === 'also' || match.kind === 'twice' ? root(match.of) : i;
+    };
+    const home = (i: number) => {
+      const match = result[root(i)]!;
+      return match.kind === 'here' || match.kind === 'changed' ? `here ${match.id}` : `new ${root(i)}`;
+    };
+    // The same password again can still bring a website or some details nobody has yet.
+    const known = (id: number, { sites, memo }: Found): Match => {
+      const mine = this.links.get(id)?.sites ?? [], text = memo.trim();
+      const extra = (this.persistent && sites.some((site) => isSite(site) && !mine.includes(site))) || (!!text && !this.records.get(id)!.memo?.includes(text));
+      return { kind: 'here', id, ...(extra ? { extra } : {}) };
+    };
+    const about = (id: number, like: Likeness, i: number): Match => {
+      const first = asking.get(id);
+      if (first !== undefined) return { kind: 'also', of: first, like };
+      asking.set(id, i);
+      return { kind: 'changed', id, like };
+    };
+    list.forEach((found, i) => {
+      result.push(((): Match => {
+        if (found.note) {
+          const key = noteKey(found.name, found.password);
+          const id = notes.get(key), first = seenNotes.get(key);
+          if (id !== undefined) return { kind: 'here', id, ...(this.records.get(id)!.question ? { asks: true } : {}) };
+          if (first !== undefined) return { kind: 'twice', of: first };
+          seenNotes.set(key, i);
+          return { kind: 'new' };
+        }
+        const rows = before.find(found);
+        before.add({ ...found, i });
+        const all = here.find(found);
+        const surest = all.filter(({ like }) => like === all[0]!.like);
+        const guarded = surest.find(({ item }) => item.record.question);
+        const equal = surest.find(({ item }) => !item.record.question && item.record.value === found.password)?.item.friend.id;
+        if (equal !== undefined && joins(`here ${equal}`, found)) return known(equal, found);
+        for (const { item } of rows) {
+          if (item.password !== found.password || !joins(home(item.i), found)) continue;
+          const match = result[item.i]!;
+          if (match.kind === 'here') return match.asks ? match : known(match.id, found);
+          return { kind: 'twice', of: match.kind === 'twice' ? match.of : item.i };
+        }
+        if (guarded) return { kind: 'here', id: guarded.item.friend.id, asks: true };
+        const first = surest[0];
+        if (first && joins(`here ${first.item.friend.id}`, found)) return about(first.item.friend.id, first.like, i);
+        for (const { item, like } of rows) {
+          if (!joins(home(item.i), found)) continue;
+          const of = root(item.i), match = result[of]!;
+          if (match.kind !== 'here') return { kind: 'also', of, like };
+          return match.asks ? match : about(match.id, like, i);
+        }
+        together.set(`new ${i}`, [found]);
+        return gone.find(found).length ? { kind: 'new', left: true } : { kind: 'new' };
+      })());
     });
-    return list.map((found, i) => {
-      const before = list.slice(0, i).some((other) => !!other.note === !!found.note && other.password === found.password && sameAccount(other, found));
-      if (before) return { kind: 'twice' };
-      const matches = here.filter((friend) => !!friend.note === !!found.note && sameAccount(friend, found));
-      if (matches.some(({ record }) => record.question || record.value === found.password)) return { kind: 'here' };
-      const other = matches[0];
-      return other && !found.note ? { kind: 'changed', id: other.id } : { kind: 'new' };
-    });
+    return result;
+  }
+
+  /** The login most like this one, for asking "is it the same?" before saving. Deleted ones come last. */
+  twin(login: Known, { password, except }: { password?: string; except?: number } = {}): Twin | undefined {
+    this.refresh();
+    const matches = [this.friends, this.deleted].flatMap((friends) => friends.flatMap((friend): Twin[] => {
+      if (friend.empty || friend.note || friend.id === except) return [];
+      const known = this.known(friend);
+      const like = likeness(login, known);
+      const asks = !!known.record.question;
+      return like ? [{ friend, like, asks, ...(asks || password === undefined ? {} : { same: known.record.value === password }) }] : [];
+    }));
+    const rank = ({ friend, like, same }: Twin) => (friend.deletedAt ? 4 : 0) + (like === 'sure' ? 0 : 2) + (same ? 0 : 1);
+    return matches.sort((a, b) => rank(a) - rank(b))[0];
+  }
+
+  /** The same question for a login that is saved already. */
+  twinOf(id: number, changes: Partial<Pick<Known, 'name' | 'identity'>> = {}) {
+    const friend = this.residents.find((item) => item.id === id);
+    if (!friend || friend.empty || friend.note || !this.records.has(id)) return;
+    const { name, identity, sites, packages } = this.known(friend);
+    return this.twin({ name, identity, sites, packages, ...changes }, { except: id });
+  }
+
+  /** Gives a login that is here the password and details typed for its twin. Nothing typed is dropped. */
+  updateFrom(id: number, password: string, memo = '') {
+    this.refresh();
+    const record = this.records.get(id);
+    if (!record || record.question) return false;
+    const more = memo.trim();
+    return this.edit(id, { password, ...(more && !record.memo?.includes(more) ? { memo: [record.memo, more].filter(Boolean).join('\n\n') } : {}) });
+  }
+
+  /** Makes several logins one. The one whose password is right stays and learns everything the others knew. They wait in Recently deleted. */
+  join(ids: number[], keep: number, now = Date.now()) {
+    this.refresh();
+    const records = new Map(this.records);
+    const links = new Map(this.links);
+    const kept = records.get(keep);
+    const others = [...new Set(ids)].filter((id) => id !== keep);
+    if (!kept || !others.length || [keep, ...others].some((id) => {
+      const record = records.get(id);
+      return !record || record.note || record.question || !this.friends.some((friend) => friend.id === id);
+    })) return false;
+    const earlier = [...kept.oldPasswords ?? []];
+    const memos = kept.memo ? [kept.memo] : [];
+    const known = links.get(keep) ?? { portrait: '', apps: [], sites: [] };
+    let { apps, sites } = known;
+    for (const id of others) {
+      const { value, memo, oldPasswords = [] } = records.get(id)!;
+      earlier.push({ value, replacedAt: now }, ...oldPasswords);
+      if (memo && !memos.some((text) => text.includes(memo))) memos.push(memo);
+      const link = links.get(id);
+      apps = [...apps, ...(link?.apps ?? []).filter((app) => !apps.some(({ packageName }) => packageName === app.packageName))];
+      sites = [...new Set([...sites, ...link?.sites ?? []])];
+    }
+    const memo = memos.join('\n\n');
+    // Never cut details short. Someone has to shorten them first.
+    if (memo.length > longestMemo) return false;
+    const oldPasswords = tidyEarlier(earlier, kept.value);
+    records.set(keep, { ...kept, memo: memo || undefined, oldPasswords });
+    if (apps.length || sites.length) links.set(keep, { ...known, apps, sites });
+    return this.commit({ records, links, friends: this.residents.map((friend) =>
+      others.includes(friend.id) ? { ...friend, deletedAt: now } : friend) });
+  }
+
+  /** Is there room for these details, on top of the ones a login has? */
+  hasRoom(id: number, memo: string) {
+    const text = memo.trim();
+    return !text || !!joined(this.records.get(id)?.memo, text)?.includes(text);
   }
 
   /** Moves everyone in with one single save: all of them or none. New places come first in `build`. */
@@ -320,18 +493,20 @@ export class DemoSession {
     const records = new Map(this.records);
     const links = new Map(this.links);
     const installed = this.fillAvailable && list.some(({ found }) => found.packages.length) ? this.apps() : [];
-    for (const { found, look, replaces } of list) {
+    for (const { found, look, replaces, earlier = [] } of list) {
+      const older = earlier.map((value) => ({ value, replacedAt: now }));
       if (!isText(found.password) || !isText(found.name) || !isText(found.identity) || !isIndex(look.space, rooms.length)) return false;
       const id = replaces ?? nextId++;
       const old = records.get(id);
       const memo = found.memo.trim() || undefined;
       if (replaces !== undefined) {
         if (!old || old.note || old.question || !this.friends.some((friend) => friend.id === id)) return false;
-        records.set(id, { ...withPassword(old, found.password, now), memo: old.memo ?? memo });
+        const next = withPassword(old, found.password, now);
+        records.set(id, { ...next, memo: joined(old.memo, memo), oldPasswords: tidyEarlier([...next.oldPasswords ?? [], ...older], next.value) });
       } else {
         friends.push({ id, name: found.name, identity: found.identity, ...look, ...(found.note ? { note: true } : {}) });
         records.set(id, { value: found.password, note: !!found.note, misses: 0, until: 0,
-          ...(found.note ? {} : { memo, changedAt: found.changedAt ?? now }) });
+          ...(found.note ? {} : { memo, changedAt: found.changedAt ?? now, oldPasswords: tidyEarlier(older, found.password) }) });
       }
       const apps = installed.filter(({ packageName, signers }) => signers && found.packages.includes(packageName))
         .map(({ packageName, label, signers }) => ({ packageName, label, signers }));
@@ -346,12 +521,23 @@ export class DemoSession {
     return this.commit({ friends, rooms, records, links, nextId });
   }
 
+  /** Does another login use this password? Those behind a secret question stay out of it, as in the check-up. */
+  shares(password: string, except?: number) {
+    this.refresh();
+    return this.friends.some(({ id, note, empty }) => {
+      const record = this.records.get(id);
+      return id !== except && !note && !empty && !!record && !record.question && record.value === password;
+    });
+  }
+
   // Logins behind a secret question are left out, because a shared password would give theirs away.
   checkup(now = Date.now()) {
     this.refresh();
     return checkUp(this.friends.flatMap(({ id, name, identity, note, empty }) => {
       const record = this.records.get(id);
-      return note || empty || !record || record.question ? [] : [{ id, name, identity, password: record.value, changedAt: record.changedAt }];
+      const links = this.links.get(id);
+      return note || empty || !record || record.question ? [] : [{ id, name, identity, password: record.value, changedAt: record.changedAt,
+        sites: links?.sites ?? [], packages: links?.apps.map(({ packageName }) => packageName) ?? [] }];
     }), now);
   }
 
@@ -424,6 +610,12 @@ export class DemoSession {
     }
   }
 
+  // For search: every website and app a login is used in. Looked up in the list only, never shown in town.
+  placesOf(id: number) {
+    const links = this.fillsIn(id);
+    return links ? [...links.sites, ...links.apps.map(({ label }) => label)] : [];
+  }
+
   fillsIn(id: number): LoginLinks | undefined {
     return this.active ? this.links.get(id) : undefined;
   }
@@ -489,7 +681,7 @@ export class DemoSession {
   get backedUp() {
     try {
       const info = this.fillAvailable ? this.vault!.bridge.backupInfo?.() : undefined;
-      return info ? { time: info.time, changes: Math.max(0, this.revision - info.revision) } : undefined;
+      return info ? { time: info.time, changes: Math.max(0, this.revision - info.revision), older: !!info.older } : undefined;
     } catch {
       return undefined;
     }
@@ -504,9 +696,9 @@ export class DemoSession {
   }
 
   // Opens and checks a backup. Nothing changes until useBackup.
-  async openBackup(): Promise<FoundBackup> {
+  async openBackup(chosen = false): Promise<FoundBackup> {
     try {
-      return (this.fillAvailable && (await this.vault!.bridge.openBackup?.(this.vault!.token))) || { result: 'failed' };
+      return (this.fillAvailable && (await this.vault!.bridge.openBackup?.(this.vault!.token, chosen))) || { result: 'failed' };
     } catch {
       return { result: 'failed' };
     }
@@ -526,6 +718,16 @@ export class DemoSession {
     } catch {
       return { result: 'failed' };
     }
+  }
+
+  /** What was copied last, only when someone asks to paste it. */
+  pasted() {
+    return this.active ? phoneTools()?.pasteText?.() ?? '' : '';
+  }
+
+  /** True when what was pasted was still copied, and is cleared now. Anything copied since stays. */
+  forgetPasted() {
+    return !!phoneTools()?.forgetCopied?.();
   }
 
   deletePasswords() {
@@ -568,6 +770,11 @@ export class DemoSession {
     } catch {
       return false;
     }
+  }
+
+  /** How many logins and notes ask a secret question first. */
+  get guarded() {
+    return this.friends.filter(({ id }) => this.records.get(id)?.question).length;
   }
 
   remaining(id: number, now = Date.now()) {

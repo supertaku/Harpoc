@@ -22,8 +22,8 @@ import androidx.core.widget.doAfterTextChanged
 internal class MasterPasswordDialog(
   private val activity: Activity,
   private val kind: Kind,
-  // The last try was wrong, so say so.
-  private val again: Boolean = false,
+  // How many tries were wrong so far, so say so.
+  private val tries: Int = 0,
   private val done: (CharArray?) -> Unit,
 ) : Dialog(activity) {
   enum class Kind(val fresh: Boolean, val tag: Int, val title: Int, val text: Int, val button: Int) {
@@ -36,6 +36,9 @@ internal class MasterPasswordDialog(
     PRACTICE(false, R.string.harpoc_master_practice_tag, R.string.harpoc_master_practice, R.string.harpoc_master_practice_text, R.string.harpoc_master_practice_button),
   }
   private val setup = kind.fresh
+  // Pip only shouts at Harpoc's own door. A wrong try with a backup or in practice stays gentle.
+  private val shouts = tries > 0 && kind == Kind.OPEN
+  private val moves by lazy { android.animation.ValueAnimator.areAnimatorsEnabled() && !java.io.File(context.filesDir, "calm-motion").exists() }
   private fun words(id: Int) = context.getString(id)
   private val ink = Color.rgb(64, 44, 54)
   private val muted = Color.rgb(106, 84, 82)
@@ -120,6 +123,8 @@ internal class MasterPasswordDialog(
   }
 
   private lateinit var first: PasswordField
+  private lateinit var pip: PipView
+  private var shout: View? = null
   private var repeat: PasswordField? = null
   private lateinit var submit: Button
   private val checks = mutableListOf<TextView>()
@@ -146,13 +151,29 @@ internal class MasterPasswordDialog(
         addView(label(words(kind.title), 22, true))
       }
       addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
-      addView(PipView(context, android.animation.ValueAnimator.areAnimatorsEnabled() && !java.io.File(context.filesDir, "calm-motion").exists())
-        .apply { play(PipAct.HUM); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, dp(76), dp(76))
+      pip = PipView(context, moves).apply {
+        if (tries > 0) play(if (shouts && tries == 2) PipAct.FIND else PipAct.OOPS, if (shouts) PipAct.GUARD else PipAct.HUM) else play(PipAct.HUM)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      }
+      addView(pip, dp(if (shouts) 96 else 76), dp(if (shouts) 96 else 76))
     }
     block(heading)
-    block(label(words(if (again) R.string.harpoc_master_wrong else kind.text), 15).apply {
-      if (again) accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-    }, 4)
+    if (shouts) {
+      val hush = Sounds.resting(context)
+      shout = label(words(if (tries > 2) R.string.harpoc_who_third else if (tries == 2) R.string.harpoc_who_again else if (hush) R.string.harpoc_who_hush else R.string.harpoc_who),
+        if (tries > 1 || hush) 18 else 27, true).apply {
+        gravity = Gravity.CENTER
+        background = panel(if (tries > 1 || hush) Color.WHITE else 0xffffd3c4.toInt(), 18, if (tries > 1) 2 else 3)
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        // The sentence below says what to do. The joke is only for eyes.
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      }
+      block(shout!!, 6)
+    }
+    block(label(words(if (tries == 0) kind.text else if (kind == Kind.RESTORE) R.string.harpoc_master_restore_wrong
+      else if (tries > 2) R.string.harpoc_master_help else R.string.harpoc_master_wrong), 15).apply {
+      if (tries > 0) accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+    }, if (shouts) 10 else 4)
     first = PasswordField(words(R.string.harpoc_master_field), setup)
     if (setup) {
       repeat = PasswordField(words(R.string.harpoc_master_again), false)
@@ -216,12 +237,29 @@ internal class MasterPasswordDialog(
       window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
       first.edit.requestFocus()
     }
+    if (shouts && moves) startle(scroll)
     setOnDismissListener {
       first.edit.text.clear()
       repeat?.edit?.text?.clear()
       if (!finished) {
         finished = true
         done(null)
+      }
+    }
+  }
+
+  // One jump and one shake, then everything is still and ready to type.
+  private fun startle(window: View) {
+    window.post {
+      android.animation.ObjectAnimator.ofFloat(window, View.TRANSLATION_X, 0f, -dp(11).toFloat(), dp(10).toFloat(), -dp(7).toFloat(), dp(5).toFloat(), -dp(2).toFloat(), 0f)
+        .setDuration(430).start()
+      val bounce = android.view.animation.OvershootInterpolator(3f)
+      pip.translationY = 0f
+      pip.animate().translationY(-dp(16).toFloat()).setDuration(110).withEndAction {
+        pip.animate().translationY(0f).setDuration(340).setInterpolator(bounce).start() }.start()
+      shout?.apply {
+        scaleX = 0.5f; scaleY = 0.5f; rotation = -5f
+        animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(380).setInterpolator(bounce).start()
       }
     }
   }

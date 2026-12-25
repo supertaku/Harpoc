@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.8.0-evaluation.1/Harpoc-v0.8.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.9.0-evaluation.1/Harpoc-v0.9.0-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.8.0-evaluation.1/Harpoc-v0.8.0-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.9.0-evaluation.1/Harpoc-v0.9.0-evaluation.1-arm64.apk)
 
-**v0.8.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.8.0-evaluation.1)**
+**v0.9.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.9.0-evaluation.1)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -15,9 +15,11 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 - **Offers to save new logins** after you sign in, and to update a password when it changes.
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
 - **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. Each one gets its own character.
-- **Checks your passwords** for ones that are easy to guess or used twice.
+- **Tidies up your notes.** Keep passwords in a notes app? Copy them, paste them in, and Pip makes a character for each. He spots the ones you already have.
+- **Checks your passwords** for ones that are easy to guess, used twice or saved twice.
 - **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
-- **Makes one locked backup file** that you can keep wherever you like.
+- **Makes one locked backup file** that you can keep wherever you like, and brings it back on a new phone from the very first screen.
+- **Guards the door.** Try the wrong master password and Pip wants to know: WHO ARE YOU!?
 - **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for every feature.
 - **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 
@@ -26,11 +28,21 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 You need Android 12 or newer and a phone lock (PIN, pattern or password).
 
 1. Open Harpoc and tap the lock. Pick a master password of 12 or more letters. A few words that make a silly picture work well. Write it down somewhere safe, because nobody can reset it for you.
-2. Tap **Add** and type your first login, or tap **Bring passwords in from another app**.
+2. Tap **Add** and type your first login, or tap **Paste my notes** or **From another app**.
 3. Tap Pip, then **Filling in passwords**, and follow the ticks. Android will ask you to choose Harpoc. Chrome has a switch of its own.
 4. Tap Pip, then **Lock and backup**, and make a backup. Removing Harpoc also removes your logins.
 
-Bringing passwords in uses a file that anyone could read. Harpoc offers to delete it for you when you finish.
+Notes should look like this, with an empty line between logins:
+
+```text
+Facebook
+0912 345 6789
+Blue-Mango-7
+```
+
+The first line is the app or website, then the email, username or phone number, then the password.
+
+Bringing passwords in from another app uses a file that anyone could read. Harpoc offers to delete it for you when you finish. Pasted notes are cleared from the clipboard, but delete the note itself too.
 
 On Android 7 to 11, Harpoc is only a preview (code `0109`). Nothing you type there is kept.
 
@@ -69,4 +81,5 @@ The town's artwork is bought from [LimeZu](https://limezu.itch.io/) and isn't in
 | [Artwork](docs/ASSETS.md) | Pictures, their rules and licences, and how Pip is made |
 | [Known limitations](docs/KNOWN_LIMITATIONS.md) | What doesn't work or hasn't been tested |
 | [Implementation status](docs/IMPLEMENTATION_STATUS.md) | What is built, test results and releases |
+| [Project memories](docs/MEMORIES.md) | What the owner has decided, and ideas for later |
 | [Glossary](GLOSSARY.md) | The words we use on screen and in code |

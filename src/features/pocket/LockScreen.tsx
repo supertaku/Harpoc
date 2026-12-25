@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { words } from '../../copy';
@@ -8,7 +9,7 @@ import { LockTown } from './LockTown';
 import { PipActor, type Act } from './PipActor';
 import { Bubble, Typed } from './PipSays';
 import { useQuiet } from './QuietHours';
-import { GamePress as Pressable } from './Sakuga';
+import { GamePress as Pressable, Still } from './Sakuga';
 import { Emote } from './Speech';
 
 export type VaultMode = 'off' | 'unsupported' | 'create' | 'open';
@@ -69,6 +70,8 @@ export function LockScreen({
   hint,
   biometric,
   guide,
+  restore,
+  strangers,
 }: {
   mode: VaultMode;
   recover: () => void;
@@ -77,10 +80,15 @@ export function LockScreen({
   hint: string;
   biometric: boolean;
   guide: () => void;
+  /** On a new phone: start from a backup. */
+  restore: () => void;
+  /** How many fingers or faces in a row were not the right one. */
+  strangers: number;
 }) {
   const safe = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { active: quiet } = useQuiet();
+  const still = useContext(Still);
   const [line, set] = useState(0);
   const [talking, speak] = useState(false);
   const [turns, turn] = useState(0);
@@ -92,22 +100,44 @@ export function LockScreen({
   useEffect(() => {
     if (hint) set(0);
   }, [hint]);
+  // One jump and one shake for a stranger. With movement off he simply stands there, staring.
+  const jump = useSharedValue(0), shake = useSharedValue(0);
+  useEffect(() => {
+    if (!strangers) return;
+    set(0);
+    if (still) return;
+    jump.value = withSequence(withTiming(-26, { duration: 110 }), withSpring(0, { damping: 6, stiffness: 240 }));
+    shake.value = withSequence(...[-9, 8, -6, 4, 0].map((x) => withTiming(x, { duration: 62 })));
+  }, [strangers, still, jump, shake]);
+  const startled = useAnimatedStyle(() => ({ transform: [{ translateY: jump.value }] }));
+  const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  const { who } = words;
+  const shout = !strangers ? '' : strangers > 2 ? who.third : strangers === 2 ? who.second : quiet ? who.hush : who.first;
+  const loud = shout === who.first;
   const lines = [
     mode === 'create' ? 'Tap the lock and let’s get you set up!' :
     mode === 'unsupported' ? words.tooOld :
     mode === 'off' && evaluation && Platform.OS === 'android' ? 'Just a visit! Nothing is kept on this version of Android.' :
     biometric ? 'Tap the fingerprint to come in.' : 'Your four digits, please.',
     'I’m Pip. I never tell a secret.',
-    'Your logins stay on this phone. No internet needed.',
+    mode === 'create' ? 'New phone? Tap I have a backup and everyone comes home.' : 'Your logins stay on this phone. No internet needed.',
     'Tap me in town. I like company!',
   ];
   const size = Math.min(194, width * 0.46, height * 0.193);
   // He waves when you arrive, does something different each time he's tapped, and jumps if opening didn't work.
   const rest: Act = quiet ? 'doze' : line === 2 ? 'mobile' : 'guard';
-  const act: Act = line === 0 && hint ? 'oops' : quiet ? (turns ? 'giggle' : 'doze') : !turns ? 'hello' : (['key', 'guard', 'cheer', 'giggle'] as const)[line]!;
+  const tickled = turns > 0 && turns % 7 === 0;
+  const act: Act = shout ? (strangers === 2 ? 'find' : strangers > 2 ? 'think' : 'oops') : tickled ? 'giggle' : line === 0 && hint ? 'oops' : quiet ? (turns ? 'giggle' : 'doze') : !turns ? 'hello' : (['key', 'guard', 'cheer', 'giggle'] as const)[line]!;
   return (
     <View style={[ui.fill, { alignItems: 'center', backgroundColor: '#AAE9FA' }]}>
       <LockTown width={width} height={height} />
+      {mode === 'create' && (
+        <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
+          <Button label="I have a backup" onPress={restore} disabled={busy}>
+            <Text style={[ui.sub, { paddingHorizontal: 12 }]}>I have a backup</Text>
+          </Button>
+        </View>
+      )}
       {mode === 'open' && (
         <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
           <Button label="Use master password" onPress={recover} disabled={busy}>
@@ -131,17 +161,21 @@ export function LockScreen({
           }}
           style={{ alignItems: 'center', marginRight: width * 0.14 }}
         >
-          <Bubble tail="down" style={{ width: Math.min(width * 0.72, 298) }}>
-            <Typed center text={line === 0 && hint ? hint : lines[line]!} />
-          </Bubble>
-          <View style={{ marginRight: width * 0.22, marginTop: 1 }}>
-            <PipActor act={act} then={rest} beat={turns + (line === 0 ? hint : '')} size={size * 1.16} />
+          <Animated.View style={shaken}>
+            <Bubble tail="down" fill={loud ? '#FFD3C4' : undefined} style={{ width: Math.min(width * 0.72, 298) }}>
+              {loud ? <Text adjustsFontSizeToFit numberOfLines={1} maxFontSizeMultiplier={1.2} accessibilityLabel={who.plain}
+                style={{ fontFamily: 'Pixel', fontSize: 33, textAlign: 'center', color: ink }}>{shout}</Text>
+                : <Typed center text={shout || (tickled ? 'Hoo-hoo! That tickles!' : line === 0 && hint ? hint : lines[line]!)} />}
+            </Bubble>
+          </Animated.View>
+          <Animated.View style={[{ marginRight: width * 0.22, marginTop: 1 }, startled]}>
+            <PipActor act={act} then={shout ? 'guard' : rest} beat={turns + shout + (line === 0 ? hint : '')} size={size * 1.16} />
             {talking && (
               <View style={{ position: 'absolute', left: -9, top: size * 0.17 }}>
                 <Emote index={[0, 5, 2, 3][line]!} />
               </View>
             )}
-          </View>
+          </Animated.View>
         </Pressable>
         <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button

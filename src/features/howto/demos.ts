@@ -23,6 +23,13 @@ const bringBack: Step[] = [
   { say: 'Type the master password you had back then.', tap: 'Open', then: { card: 'nudge' } },
 ];
 
+const startFrom: Step[] = [
+  { say: 'Tap I have a backup.', tap: 'I have a backup', then: { card: 'backups' } },
+  { say: 'Choose the backup file.', tap: 'Harpoc backup', then: { card: 'restore' } },
+  { say: 'Type the master password you had back then.', tap: 'Open', then: { card: 'finger' } },
+  { say: 'And check your phone lock once.', tap: 'Fingerprint', then: { card: undefined } },
+];
+
 /** What the finger does for each question. Buttons are found by the names screen readers use, so a changed screen breaks a test and not a lesson. */
 export const demos: Record<QuestionId, Demo> = {
   add: { steps: [
@@ -34,8 +41,8 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'Look, someone moved in to keep it safe!', wait: 1500 },
   ] },
   import: { steps: [
-    { say: 'Tap Add, then Bring passwords in from another app.', tap: 'Add' },
-    { tap: 'Bring passwords in from another app' },
+    { say: 'Tap Add, then From another app.', tap: 'Add' },
+    { tap: 'From another app' },
     { say: 'Pick the app you use now.', tap: 'Google or Chrome', wait: 900 },
     { say: 'Follow these steps in that app. It makes a file with your passwords.', then: { at: 'google' }, wait: 900 },
     { say: 'In Google’s app, tap Export passwords.', tap: 'Export passwords', then: { at: 'import' }, wait: 250 },
@@ -47,9 +54,19 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'That file shows every password, so delete it.', tap: 'Delete the file', wait: 900 },
     { say: 'Last thing: make a backup.', tap: 'Make a backup now' },
   ] },
+  'notes-in': { steps: [
+    { say: 'Copied your notes? Then tap Add.', tap: 'Add' },
+    { say: 'Tap Paste my notes.', tap: 'Paste my notes', wait: 1500 },
+    { say: 'Three lines each: what it’s for, the username, the password.', wait: 1500 },
+    { say: 'Tap Paste what I copied.', tap: 'Paste what I copied', wait: 1200 },
+    { say: 'Tap Check my logins.', tap: 'Check my logins', wait: 1300 },
+    { say: 'My bank is here already, so I ask which password is right.', tap: 'Keep the one here, My bank', wait: 1300 },
+    { say: 'All good? Move the new one in!', tap: 'Move 1 login in', wait: 2400 },
+    { say: 'Now delete them from your notes, so only I know them.', wait: 1100 },
+  ] },
   find: { steps: [
     { say: 'Tap Find a login.', tap: 'Find a login' },
-    { say: 'Type a bit of its name or your email.', type: ['Search name, email or place', 'photo'] },
+    { say: 'Type a bit of its name or your email.', type: ['Search name, email or website', 'photo'] },
     { say: 'Tap it, and here they come!', tap: album, wait: 2600 },
   ] },
   copy: { steps: [
@@ -156,6 +173,13 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'Tap the round arrow.', tap: 'Bring back Old forum', wait: 1700 },
     { say: 'Welcome back! Nothing was lost.', wait: 800 },
   ] },
+  twins: { start: { twins: true }, steps: [
+    openList('Tap My logins.'),
+    pick('Password check-up', 'Go down and tap Password check-up.'),
+    { say: 'Look, twins! Tap Make them one.', tap: 'Make them one', wait: 1100 },
+    { say: 'Tap the password that’s right.', tap: 'Use password 1, Photo album', wait: 1500 },
+    { say: 'Now there’s only one, and it knows everything both knew.', wait: 1000 },
+  ] },
   note: { steps: [
     { say: 'Tap Add, then Note.', tap: 'Add' },
     { tap: 'Note' },
@@ -180,6 +204,12 @@ export const demos: Record<QuestionId, Demo> = {
     { tap: 'Show note' },
     pick(more, 'Tap Dress up, move and more.'),
     { say: 'Tap Stop asking the secret question.', tap: 'Stop asking the secret question', wait: 1300 },
+  ] },
+  wifi: { steps: [
+    openList('Kept it as a note? Tap My logins.'),
+    pick('Wi-Fi at home, Private note', 'Tap the note.'),
+    { say: 'Tap the eye and let them read it.', tap: 'Show note', wait: 1700 },
+    { say: 'Or tap copy, and paste it in a message.', tap: 'Copy note', then: { toast: 'Note copied. It clears itself in 1 minute.' }, wait: 1300 },
   ] },
   dress: { steps: [
     openList('Tap My logins.'),
@@ -277,16 +307,16 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'On your old phone, tap Back up now.', tap: 'Back up now' },
     { say: 'Type your master password and pick a memory card, or send the file to your new phone.', tap: 'Continue', then: { card: 'folder' } },
     { tap: 'Save here', then: { card: undefined }, wait: 1300 },
-    { say: 'On the new phone, open Harpoc and set it up.', then: { at: 'newPhone' }, wait: 400 },
-    { tap: 'Harpoc', then: { at: 'settings', group: 'safety' } },
-    ...bringBack,
-    { say: 'And everyone comes along!', tap: 'Bring it in', then: { card: undefined, at: 'town', parade: true, toast: 'Welcome home, everyone!' }, wait: 2400 },
+    { say: 'On the new phone, open Harpoc.', then: { at: 'newPhone' }, wait: 400 },
+    { tap: 'Harpoc', then: { at: 'locked', brandNew: true } },
+    ...startFrom,
+    { say: 'And everyone comes along!', then: { card: undefined, at: 'town', parade: true, toast: 'Welcome home, everyone!' }, wait: 2400 },
   ] },
   'lost-phone': { start: { at: 'locked' }, steps: [
     { say: 'Whoever finds your phone sees only this lock.', wait: 900 },
-    { say: 'On your next phone, open Harpoc and bring in your backup.', then: { at: 'settings', group: 'safety' } },
-    ...bringBack,
-    { say: 'Everyone’s home! No backup yet? Make one today.', tap: 'Bring it in', then: { card: undefined, at: 'town', parade: true, toast: 'Welcome home, everyone!' }, wait: 2400 },
+    { say: 'Got a new phone? Open Harpoc there.', then: { at: 'locked', brandNew: true }, wait: 700 },
+    ...startFrom,
+    { say: 'Everyone’s home! No backup yet? Make one today.', then: { card: undefined, at: 'town', parade: true, toast: 'Welcome home, everyone!' }, wait: 2400 },
   ] },
   trusted: { start: { at: 'settings', group: 'safety' }, steps: [
     { say: 'First, tap Back up now. That file stays locked.', tap: 'Back up now' },
@@ -300,6 +330,12 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'I look at every password, right here on your phone.', wait: 1400 },
     pick(shop, 'Tap one to fix it.'),
     { say: 'Change it in the app or website first. Then tap Edit login and save the new one.', tap: 'Edit login', wait: 900 },
+  ] },
+  'is-safe': { start: { at: 'locked' }, steps: [
+    { say: 'Everything stays on this phone. I have no internet.', wait: 1400 },
+    { say: 'Only your fingerprint, phone lock or master password opens me.', tap: 'Open Harpoc', then: { card: 'finger' } },
+    { tap: 'Fingerprint', then: { card: undefined, at: 'settings', group: 'safety' }, wait: 700 },
+    { say: 'Make a backup too. It’s locked just as tightly.', tap: 'Back up now', then: { toast: 'All backed up!' }, wait: 1400 },
   ] },
   'take-out': { steps: [
     ...settings('Lock and backup'),
@@ -318,6 +354,17 @@ export const demos: Record<QuestionId, Demo> = {
   sounds: { steps: [
     ...settings('Sound and look'),
     { say: 'Tap Sounds. Shh!', tap: 'Sounds', then: { sounds: false }, wait: 1300 },
+  ] },
+  hear: { steps: [
+    ...settings('Sound and look'),
+    { say: 'Is Sounds on? If the phone keeps me quiet, I say why right here.', wait: 1500 },
+    { say: 'Turn the volume up with the buttons on the side.', wait: 1300 },
+    { say: 'And check the moon. When it’s on, I whisper.', tap: 'Close', wait: 1200 },
+  ] },
+  'big-text': { steps: [
+    { say: 'Harpoc uses the letter size of your phone.', wait: 1100 },
+    { say: 'Open your phone’s Settings and look for Display, then Font size.', wait: 1500 },
+    { say: 'Make it bigger, then come back.', tap: 'My logins', wait: 1300 },
   ] },
   movement: { start: { parade: true }, steps: [
     ...settings('Sound and look'),
@@ -353,7 +400,7 @@ export const welcome: Demo[] = [
   { start: { at: 'add' }, steps: [
     { type: ['Name', 'Library'], wait: 250 }, { type: ['Password', 'Quiet-Fox'], wait: 250 }, { then: { at: 'town', parade: true, toast: 'Everyone moved in!' }, wait: 2800 },
   ] },
-  { start: { at: 'logins' }, steps: [{ type: ['Search name, email or place', 'photo'], wait: 400 }, { tap: album, wait: 2300 }] },
+  { start: { at: 'logins' }, steps: [{ type: ['Search name, email or website', 'photo'], wait: 400 }, { tap: album, wait: 2300 }] },
   { start: { at: 'app' }, steps: [
     { tap: 'Username box', then: { card: 'suggest' }, wait: 400 }, { tap: 'Fill with Harpoc', then: { card: 'match' }, wait: 700 },
     { tap: 'Fill it in', then: { card: undefined, typed: true }, wait: 900 }, { tap: 'Sign in', then: { signedIn: true }, wait: 900 },

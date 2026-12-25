@@ -1,5 +1,6 @@
 import type { Direction, Vector2 } from '../../contracts/world';
 import type { Beat } from './duets';
+import { heading } from './model';
 
 // The building blocks of every activity: what a body does, step by step. Positions are percentages of the scene, like the scenery they belong to.
 export type Step = Beat & {
@@ -22,6 +23,14 @@ export type Spot = {
   // More fun with someone else, so a friend may join.
   shared?: boolean;
 };
+
+// Whoever walks looks where they are going, on every screen shape. Other steps keep the side they were given:
+// people float, swing and hop sideways on purpose. `from` and `to` are percentages of the scene.
+export function facing({ look, face, to }: Step, from: Vector2, width: number, height: number): Step['face'] {
+  if (look !== 'walk' || !to) return face;
+  const x = ((to.x - from.x) * width) / 100, y = ((to.y - from.y) * height) / 100;
+  return Math.hypot(x, y) < 2 ? face : heading(x, y);
+}
 
 // One picture pixel in percent of the scene. Rooms are two phones wide, outdoor places three.
 export const roomPixel = { x: 0.2125, y: 0.0982 };

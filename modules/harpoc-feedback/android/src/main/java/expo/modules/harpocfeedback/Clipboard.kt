@@ -13,6 +13,8 @@ internal object Clipboard {
   private const val LABEL = "Harpoc"
   private const val KEEP_MS = 60_000L
   private val handler = Handler(Looper.getMainLooper())
+  // When the pasted text was copied. Tells it from anything copied since, without reading that.
+  private var pasted: Long? = null
 
   fun copy(c: Context, value: String, secret: Boolean): Boolean = runCatching {
     val board = c.applicationContext.getSystemService(ClipboardManager::class.java)
@@ -23,6 +25,22 @@ internal object Clipboard {
     board.setPrimaryClip(clip)
     handler.postDelayed({ clear(board) }, KEEP_MS)
     true
+  }.getOrDefault(false)
+
+  // Read only when someone taps Paste. Long notes are cut at the same length as the box they land in.
+  fun paste(c: Context): String? = runCatching {
+    val clip = c.applicationContext.getSystemService(ClipboardManager::class.java).primaryClip
+    pasted = clip?.description?.timestamp
+    clip?.getItemAt(0)?.text?.toString()?.take(200_000)
+  }.getOrNull()
+
+  /** Clears what was pasted, unless something else was copied since. */
+  fun forget(c: Context): Boolean = runCatching {
+    val board = c.applicationContext.getSystemService(ClipboardManager::class.java)
+    val mine = pasted != null && board.primaryClipDescription?.timestamp == pasted
+    pasted = null
+    if (mine) board.clearPrimaryClip()
+    mine
   }.getOrDefault(false)
 
   // Android hides the clipboard from apps in the background, so the label can't always be read.

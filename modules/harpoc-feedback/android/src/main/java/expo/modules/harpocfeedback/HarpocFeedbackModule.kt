@@ -21,6 +21,8 @@ class HarpocFeedbackModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("HarpocFeedback")
     OnCreate { context?.let { Sounds.prepare(it.applicationContext) } }
+    // Someone the phone doesn't know touched the sensor. Only the count travels.
+    Events("stranger")
     Function("play") { name: String -> context?.let { Sounds.play(it, name) }; Unit }
     Function("lastFillCheck") { appContext.reactContext?.let { FillCheck.last(it) } }
     Function("vaultMode") {
@@ -36,15 +38,21 @@ class HarpocFeedbackModule : Module() {
       val a = appContext.currentActivity
       if (a == null || !VaultAccess.enabled(a)) promise.resolve(null)
       else a.runOnUiThread {
-        VaultKeys.open(a, setup, recovery) { result ->
-          if (result == null) promise.resolve(null)
+        VaultKeys.open(a, setup, recovery, stranger = { sendEvent("stranger", mapOf("misses" to it)) }) { result ->
+          if (result == null) promise.resolve(mapOf("problem" to VaultKeys.problem, "misses" to VaultKeys.misses))
           else {
-            promise.resolve(mapOf("token" to VaultAccess.start(a, result), "payload" to result.payload))
+            promise.resolve(mapOf("token" to VaultAccess.start(a, result), "payload" to result.payload, "misses" to VaultKeys.misses))
             // Let the town appear first.
             if (recovery) a.window.decorView.postDelayed({ if (!VaultKeys.phoneLockChanged(a)) offerWaiting(a) }, 1200)
           }
         }
       }
+    }
+    // A new Harpoc, filled from a backup before anything else exists.
+    AsyncFunction("restoreVault") { promise: Promise ->
+      val a = appContext.currentActivity
+      if (a == null || !VaultAccess.enabled(a) || VaultStore.exists(a)) promise.resolve(mapOf("problem" to "failed"))
+      else a.runOnUiThread { Backups.open(a, null) { answer -> promise.resolve(if ("token" in answer) answer else mapOf("problem" to answer["result"])) } }
     }
     Function("saveVault") { token: String, payload: String ->
       context?.let { VaultAccess.save(it, token, payload) } ?: "failed"
@@ -59,6 +67,9 @@ class HarpocFeedbackModule : Module() {
     }
     Function("readSite") { address: String -> runCatching { Browsers.typed(requireNotNull(context), address) }.getOrNull() }
     Function("copyText") { value: String, secret: Boolean -> context?.let { Clipboard.copy(it, value, secret) } ?: false }
+    Function("pasteText") { context?.let { Clipboard.paste(it) } }
+    Function("forgetCopied") { context?.let { Clipboard.forget(it) } ?: false }
+    Function("hearing") { context?.let { Sounds.hearing(it) } }
     Function("makePassword") { length: Int, symbols: Boolean -> PasswordMaker.make(length, symbols) }
 
     AsyncFunction("saveBackup") { token: String, promise: Promise ->
@@ -66,10 +77,13 @@ class HarpocFeedbackModule : Module() {
       if (a == null || !VaultAccess.active(token)) promise.resolve("failed")
       else a.runOnUiThread { Backups.save(a, token) { promise.resolve(it) } }
     }
-    AsyncFunction("openBackup") { token: String, promise: Promise ->
+    AsyncFunction("openBackup") { token: String, chosen: Boolean, promise: Promise ->
       val a = appContext.currentActivity
       if (a == null || !VaultAccess.active(token)) promise.resolve(mapOf("result" to "failed"))
-      else a.runOnUiThread { Backups.open(a, token) { promise.resolve(it) } }
+      else a.runOnUiThread {
+        val file = if (chosen) PasswordFiles.handOver(token) else null
+        if (chosen && file == null) promise.resolve(mapOf("result" to "failed")) else Backups.open(a, token, file) { promise.resolve(it) }
+      }
     }
     Function("useBackup") { token: String -> context?.let { Backups.use(it, token) } ?: false }
     Function("backupInfo") { context?.let { Backups.info(it) } }
@@ -121,6 +135,7 @@ class HarpocFeedbackModule : Module() {
     Function("phoneLockChanged") { context?.let { VaultKeys.phoneLockChanged(it) } ?: false }
     Function("openSetup") { step: String -> context?.let { VaultAccess.errand(true); open(*FillSetup.screens(it, step)) } ?: false }
     OnActivityEntersBackground {
+      PendingLogin.front = null
       context?.let { VaultAccess.background(it, true) }
     }
     OnActivityEntersForeground {
@@ -128,8 +143,11 @@ class HarpocFeedbackModule : Module() {
       // Keep the last visible login out of the task switcher during the return window.
       appContext.currentActivity?.let { activity ->
         activity.runOnUiThread {
+          activity.volumeControlStream = android.media.AudioManager.STREAM_MUSIC
           // After a phone lock reset the master password comes first, or the two screens would go in circles.
-          if (!VaultKeys.phoneLockChanged(activity)) offerWaiting(activity)
+          val offer = { if (!VaultKeys.phoneLockChanged(activity)) offerWaiting(activity) }
+          PendingLogin.front = offer
+          offer()
           if (VaultAccess.enabled(activity)) VaultKeys.secure(activity)
           if (Build.VERSION.SDK_INT >= 33) activity.setRecentsScreenshotEnabled(false)
           else activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
@@ -137,6 +155,7 @@ class HarpocFeedbackModule : Module() {
       }
     }
     OnActivityDestroys {
+      PendingLogin.front = null
       VaultAccess.close()
     }
     OnDestroy {

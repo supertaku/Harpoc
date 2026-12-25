@@ -5,6 +5,8 @@ import { File, Paths } from 'expo-file-system';
 import { TownIcon } from '../../ui/TownIcon';
 import { DemoPlayer } from '../howto/DemoPlayer';
 import { welcome } from '../howto/demos';
+import { words } from '../../copy';
+import { evaluation } from './build';
 import { Button, Wide, cream, honey, ink, mint, ui } from './kit';
 import { GamePress, Still, Subtle } from './Sakuga';
 import { PipActor } from './PipActor';
@@ -13,7 +15,7 @@ import { useBack } from './hooks';
 
 const pages = [
   { title: 'Hi, I’m Pip!', copy: 'Every character in this town keeps one login safe for you.', act: 'hello', then: 'talk', icon: 'lock', tint: honey },
-  { title: 'Move them in', copy: 'Type a login once, or bring them all in from another app.', act: 'letter', then: 'guard', icon: 'add', tint: '#FFB9A3' },
+  { title: 'Move them in', copy: 'Type a login once, or bring them all in from another app or your notes.', act: 'letter', then: 'guard', icon: 'add', tint: '#FFB9A3' },
   { title: 'Call them over', copy: 'Search for a login, and its character comes running.', act: 'find', then: 'find', icon: 'find', tint: '#CDBEFF' },
   { title: 'I’ll do the typing', copy: 'Signing in somewhere? I fill in your username and password.', act: 'cheer', then: 'mobile', icon: 'wand', tint: mint },
   { title: 'Only you can open it', copy: 'Nobody can reset your master password, not even me. Write it down, and make a backup.', act: 'key', then: 'guard', icon: 'fingerprint', tint: '#CFE6FF' },
@@ -36,9 +38,9 @@ export function finishGuide() {
 }
 
 /** What someone wants to do right after the welcome. */
-export type FirstStep = 'add' | 'import' | 'look';
+export type FirstStep = 'add' | 'import' | 'paste' | 'look';
 const firstSteps = [
-  ['add', 'Add my first login', 'add', honey], ['import', 'Bring passwords in', 'inside', undefined], ['look', 'Look around', 'home', undefined],
+  ['add', 'Add my first login', 'add', honey], ['import', 'Bring passwords in', 'inside', undefined], ['paste', 'Paste from my notes', 'copy', undefined], ['look', 'Look around', 'home', undefined],
 ] as const;
 
 export function Guide({ close, choose }: {
@@ -55,7 +57,7 @@ export function Guide({ close, choose }: {
   const quiet = useContext(Subtle);
   const [entry] = useState(() => new Animated.Value(1));
   // The picture gives way first on short phones, so the words and buttons always fit.
-  const picture = Math.round(Math.min(280, width * 0.66, (height - safe.top - safe.bottom - (last && choose ? 452 : 330)) * 0.6));
+  const picture = Math.round(Math.min(280, width * 0.66, (height - safe.top - safe.bottom - (last && choose ? 540 : 330)) * 0.6));
   const small = Math.max(last && choose ? 108 : 150, picture);
   useBack(() => (index ? turn(index - 1) : close()));
   useEffect(() => {
@@ -102,6 +104,7 @@ export function Guide({ close, choose }: {
               </Text>
             </View>
             <Text style={[ui.name, { textAlign: 'center', lineHeight: 24, minHeight: 72 }]}>{page.copy}</Text>
+            {last && evaluation && <Text style={[ui.sub, { textAlign: 'center' }]}>{words.testOnly}</Text>}
             {last && choose && firstSteps.map(([step, label, icon, tint]) => (
               <Wide key={step} label={label} icon={icon} tint={tint} onPress={() => choose(step)} />
             ))}

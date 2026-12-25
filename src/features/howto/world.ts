@@ -18,6 +18,12 @@ export type World = {
   room: number;
   // Several people walking in together.
   parade?: boolean;
+  // The very first screen, on a new phone.
+  brandNew?: boolean;
+  // Someone saved twice, for the lesson about twins.
+  twins?: boolean;
+  // Bring passwords in, on the page for notes.
+  pasting?: boolean;
   typed?: boolean;
   signedIn?: boolean;
   chosen?: boolean;

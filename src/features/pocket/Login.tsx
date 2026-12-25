@@ -8,6 +8,8 @@ import { TownIcon } from '../../ui/TownIcon';
 import { words } from '../../copy';
 import { phoneTools } from '../demo/autofill';
 import type { DemoSession } from '../demo/session';
+import { opinionOf } from '../demo/checkup';
+import { hasUsername, noUsername } from '../demo/same';
 import { longestMemo } from '../demo/vaultDocument';
 import { Arrive } from './Arrive';
 import { play } from './audio';
@@ -18,9 +20,11 @@ import { DressUpRow, type ResidentLook } from './DressUp';
 import { GamePress } from './Sakuga';
 import { Badge, Button, Field, PasswordField, Still, Tile, Wide, honey, ink, mint, ui } from './kit';
 import { templates, type Friend, type Space } from './model';
+import { Opinion } from './Opinion';
 import { PasswordMaker } from './PasswordMaker';
 import { refused } from './refused';
 import { Reveal } from './Sheet';
+import { askAboutTwin } from './twins';
 
 // Tells the panel that leaving now would lose something typed.
 type Touched = (typed: boolean) => void;
@@ -67,7 +71,7 @@ function Joy({ beat, children }: { beat: number; children: React.ReactNode }) {
   );
 }
 
-export function Details({ session, friend, move, style, run, badge, remove, lock, changed, copied }: {
+export function Details({ session, friend, move, style, run, badge, remove, lock, changed, copied, touched }: {
   session: DemoSession;
   friend: Friend;
   move: () => void;
@@ -78,6 +82,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
   lock: () => void;
   changed: (message: string) => void;
   copied: (message: string) => void;
+  touched: Touched;
 }) {
   const still = useContext(Still);
   const reveal = useContext(Reveal);
@@ -100,11 +105,13 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
       type('');
       accept('');
       say('');
+      // Something behind a secret question asks again. Any other half-made change waits behind the cover.
+      if (!question) return;
       hold('');
-      turn((mode) => (mode === 'edit' && (friend.note || body) ? 'view' : mode));
+      turn('view');
     });
     return () => subscription.remove();
-  }, [friend.note, body]);
+  }, [question]);
   useEffect(() => {
     if (!value) return;
     const timer = setTimeout(() => show(''), seconds * 1000);
@@ -141,7 +148,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
   }
   const waiting = !!question && !accepted;
   if (mode === 'edit')
-    return <EditLogin session={session} friend={friend} lock={lock} body={body}
+    return <EditLogin session={session} friend={friend} lock={lock} body={body} touched={touched}
       cancel={() => { hold(''); turn('view'); }} saved={() => { hold(''); turn('view'); show(''); changed(words.updated); }} />;
   if (mode === 'question')
     return <AskQuestion save={(q, a) => {
@@ -162,7 +169,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
       </View>
       {!friend.note && (
         <Line label="Username, email or phone" value={friend.identity}>
-          <Button icon="copy" label="Copy username" onPress={() => copy(friend.identity, false, words.usernameCopied)} />
+          {hasUsername(friend.identity) && <Button icon="copy" label="Copy username" onPress={() => copy(friend.identity, false, words.usernameCopied)} />}
         </Line>
       )}
       {waiting ? (
@@ -266,7 +273,7 @@ function Extras({ session, id, answer, copy, changed, lock }: {
   );
 }
 
-function EditLogin({ session, friend, body, cancel, saved, lock }: {
+function EditLogin({ session, friend, body, cancel, saved, lock, touched }: {
   session: DemoSession;
   friend: Friend;
   // The note itself, or a login's extra details.
@@ -274,18 +281,31 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
   cancel: () => void;
   saved: () => void;
   lock: () => void;
+  touched: Touched;
 }) {
   const [name, setName] = useState(friend.name);
-  const [identity, setIdentity] = useState(friend.identity);
+  const [identity, setIdentity] = useState(hasUsername(friend.identity) ? friend.identity : '');
   const [secret, setSecret] = useState(friend.note ? body : '');
   const [memo, setMemo] = useState(friend.note ? '' : body);
   const reveal = useContext(Reveal);
   const [making, make] = useState(false);
-  const ready = !!name.trim() && (friend.note ? !!secret.trim() : !!identity.trim());
+  const ready = !!name.trim() && (!friend.note || !!secret.trim());
+  const who = friend.note ? friend.identity : identity.trim() || noUsername;
+  const dirty = name !== friend.name || who !== friend.identity || secret !== (friend.note ? body : '') || memo !== (friend.note ? '' : body);
+  useEffect(() => { touched(dirty); }, [touched, dirty]);
+  useEffect(() => () => touched(false), [touched]);
+  function check() {
+    // Renaming can turn it into a login that is already here.
+    const twin = name.trim() !== friend.name || who !== friend.identity ? session.twinOf(friend.id, { name, identity: who }) : undefined;
+    if (!twin || twin.friend.deletedAt) return save();
+    Alert.alert('Wait… twins?!', `${twin.friend.name} already has this username. Are they two different logins?`, [
+      { text: 'Yes, keep both', onPress: save }, { text: 'Go back', style: 'cancel' },
+    ], { pip: 'twins' });
+  }
   function save() {
     const ok = session.edit(friend.id, friend.note
       ? { name, password: secret }
-      : { name, identity, ...(memo.trim() !== body ? { memo } : {}), ...(secret.trim() ? { password: secret } : {}) });
+      : { name, identity: who, ...(memo.trim() !== body ? { memo } : {}), ...(secret.trim() ? { password: secret } : {}) });
     if (ok) saved();
     else refused(session, lock);
   }
@@ -300,10 +320,10 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
       ) : (
         <>
           <Labelled label="Username, email or phone">
-            <Field placeholder="Username, email or phone" value={identity} onChangeText={setIdentity} spellCheck={false} textContentType="none" />
+            <Field placeholder="Leave empty if there isn’t one" accessibilityLabel="Username, email or phone" value={identity} onChangeText={setIdentity} spellCheck={false} textContentType="none" />
           </Labelled>
           {making ? <PasswordMaker use={(made) => { setSecret(made); make(false); }} cancel={() => make(false)} /> : (
-            <Labelled label="New password">
+            <Labelled label="New password" aside={<Opinion session={session} password={secret} name={name} identity={identity} id={friend.id} />}>
               <PasswordField placeholder="Keeps the old one if empty" maxLength={4096} value={secret} onChangeText={setSecret} />
               <Wide plain icon="wand" label="Make a strong one for me" onPress={() => { make(true); reveal(); }} />
             </Labelled>
@@ -312,14 +332,24 @@ function EditLogin({ session, friend, body, cancel, saved, lock }: {
           <Text style={ui.sub}>Changing it here doesn’t change it in the app or website. Do that there too.</Text>
         </>
       )}
-      <Wide icon="done" tint={mint} label="Save changes" disabled={!ready || making} onPress={save} />
-      <Wide plain label="Cancel" onPress={cancel} />
+      <Wide icon="done" tint={mint} label="Save changes" disabled={!ready || making} onPress={check} />
+      <Wide plain label="Cancel" onPress={() => !dirty ? cancel() : Alert.alert(words.leaveTitle, words.leaveBody, [
+        { text: 'Stay', style: 'cancel' }, { text: 'Leave', style: 'destructive', onPress: cancel },
+      ])} />
     </>
   );
 }
 
-function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
-  return <View style={{ gap: 4 }}><Text style={ui.sub}>{label}</Text>{children}</View>;
+function Labelled({ label, aside, children }: { label: string; aside?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={[ui.row, { justifyContent: 'space-between', gap: 12 }, !!aside && { minHeight: 27 }]}>
+        <Text style={ui.sub}>{label}</Text>
+        {aside}
+      </View>
+      {children}
+    </View>
+  );
 }
 
 function Memo({ value, change }: { value: string; change: (text: string) => void }) {
@@ -405,12 +435,14 @@ function notSaved(session: DemoSession) {
   Alert.alert('Not saved', session.active ? words.notSaved : words.locked);
 }
 
-export function AddLogin({ session, rooms, initial, id, save, initialFriend, touched, sprite, all }: {
+export function AddLogin({ session, rooms, initial, id, save, opened, initialFriend, touched, sprite, all }: {
   session: DemoSession;
   rooms: Space[];
   initial: number;
   id: number;
   save: (friend: Friend) => void;
+  // It turned out to be here already.
+  opened: (id: number, learned: boolean) => void;
   initialFriend?: Friend;
   touched: Touched;
   sprite: number;
@@ -428,26 +460,37 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
   const [ownIcon, pickedIcon] = useState(false);
   const [placed, place] = useState<number>();
   const space = placed ?? (initialFriend ? initial : guessPlace(name, rooms) ?? initial);
-  const valid = !!(name.trim() && identity.trim() && password.trim() && look.badge.trim());
+  const valid = !!(name.trim() && password.trim() && look.badge.trim());
   useEffect(() => touched(!!(name || identity || password || memo)), [touched, name, identity, password, memo]);
   const friend: Friend = {
-    id, name: name.trim(), identity: identity.trim(), space, ...look,
+    id, name: name.trim(), identity: identity.trim() || noUsername, space, ...look,
     originRoom: initialFriend?.originRoom, originSprite: initialFriend?.originSprite,
   };
   // The usernames people already use most, one tap away.
-  const known = Object.entries(all.filter((item) => !item.empty && !item.note).reduce<Record<string, number>>(
+  const known = Object.entries(all.filter((item) => !item.empty && !item.note && hasUsername(item.identity)).reduce<Record<string, number>>(
     (count, item) => ({ ...count, [item.identity]: (count[item.identity] ?? 0) + 1 }), {}))
     .sort((a, b) => b[1] - a[1]).slice(0, 3).map(([value]) => value);
   function submit() {
     if (!valid) return;
     const { question, answer } = secret;
     withQuestion(secret, (guarded) => {
-      if (!session.add(id, { password, memo, ...(guarded ? { question, answer } : {}) }, friend)) return notSaved(session);
-      touched(false);
-      setPassword('');
-      setMemo('');
-      secret.reply('');
-      save(friend);
+      const settled = () => {
+        touched(false);
+        setPassword('');
+        setMemo('');
+        secret.reply('');
+      };
+      const add = () => {
+        if (!session.add(id, { password, memo, ...(guarded ? { question, answer } : {}) }, friend)) return notSaved(session);
+        settled();
+        save(friend);
+      };
+      const { name, identity } = friend;
+      const twin = session.twin({ name, identity, sites: [], packages: [] }, { password });
+      if (!twin) return add();
+      askAboutTwin(session, twin, { name, identity, password, memo }, {
+        guarded, keepBoth: add, failed: () => notSaved(session), open: (id, learned) => { settled(); opened(id, learned); },
+      });
     });
   }
   return (
@@ -463,7 +506,7 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
         }} />
       </Labelled>
       <Labelled label="Username, email or phone">
-        <Field placeholder="you@example.com" accessibilityLabel="Username, email or phone" value={identity} onChangeText={setIdentity}
+        <Field placeholder="you@example.com, or leave empty" accessibilityLabel="Username, email or phone" value={identity} onChangeText={setIdentity}
           keyboardType="email-address" spellCheck={false} textContentType="none" />
         {!identity && known.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
@@ -478,9 +521,9 @@ export function AddLogin({ session, rooms, initial, id, save, initialFriend, tou
         )}
       </Labelled>
       {making ? <PasswordMaker use={(made) => { setPassword(made); make(false); }} cancel={() => make(false)} /> : (
-        <Labelled label="Password">
+        <Labelled label="Password" aside={<Opinion session={session} password={password} name={name} identity={identity} />}>
           <PasswordField placeholder="Password" value={password} onChangeText={setPassword} maxLength={4096} />
-          {!password && <Wide plain icon="wand" label="Make a strong one for me" onPress={() => { make(true); reveal(); }} />}
+          {opinionOf(session, { password, name, identity }) !== 'strong' && <Wide plain icon="wand" label="Make a strong one for me" onPress={() => { make(true); reveal(); }} />}
         </Labelled>
       )}
       <Wide icon="done" tint={mint} label="Save login" disabled={!valid || making} onPress={submit} />

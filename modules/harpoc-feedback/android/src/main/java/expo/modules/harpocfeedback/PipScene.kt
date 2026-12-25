@@ -26,7 +26,7 @@ import kotlin.math.sin
 // What Pip is up to, and what he settles into when a short act ends.
 internal enum class Pose(val act: PipAct, val then: PipAct? = null) {
   PEEK(PipAct.PEEK), GUARD(PipAct.GUARD), SEARCH(PipAct.FIND), THINK(PipAct.THINK), KEY(PipAct.KEY, PipAct.TALK),
-  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), DONE(PipAct.CHEER, PipAct.GUARD)
+  LETTER(PipAct.LETTER, PipAct.TALK), OOPS(PipAct.OOPS, PipAct.THINK), WHO(PipAct.OOPS, PipAct.GUARD), DONE(PipAct.CHEER, PipAct.GUARD)
 }
 
 // The stage for filling and saving: the other app stays visible behind, Pip leans in from the
@@ -65,6 +65,7 @@ abstract class PipScene : Activity() {
     if (!VaultAccess.enabled(this) || !VaultAccess.unlocked(this) || savedInstanceState != null) return finish()
     VaultKeys.secure(this)
     Sounds.prepare(applicationContext)
+    volumeControlStream = android.media.AudioManager.STREAM_MUSIC
     window.setDecorFitsSystemWindows(false)
     window.statusBarColor = Color.TRANSPARENT
     window.navigationBarColor = Color.TRANSPARENT
@@ -83,7 +84,7 @@ abstract class PipScene : Activity() {
       accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
     stage.addView(bubble, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply {
-      setMargins(px(14), px(20), px(134), px(52)) })
+      setMargins(px(12), px(20), px(146), px(52)) })
     pip = PipView(this, motion).apply {
       play(pose.act, pose.then)
       contentDescription = getString(R.string.harpoc_pip)
@@ -121,7 +122,7 @@ abstract class PipScene : Activity() {
   }
 
   // Peeking keeps half his coat past the edge of the screen. Otherwise he steps right in.
-  private fun lean() { pip.translationX = if (pose == Pose.PEEK) px(44).toFloat() else px(20).toFloat() }
+  private fun lean() { pip.translationX = if (pose == Pose.PEEK) px(44).toFloat() else px(8).toFloat() }
 
   private fun tickle() {
     if (!alive || checking) return
@@ -149,6 +150,24 @@ abstract class PipScene : Activity() {
       } else lean()
     }
     speak(line)
+  }
+
+  // A finger or face this phone doesn't know. Pip never says which login or how many there are.
+  internal fun stranger(misses: Int) {
+    if (!alive) return
+    val hush = Sounds.resting(this)
+    Sounds.play(this, "who")
+    pose = Pose.PEEK
+    act(if (misses == 2) Pose.SEARCH else Pose.WHO, getString(
+      if (misses > 2) R.string.harpoc_who_third else if (misses == 2) R.string.harpoc_who_again else if (hush) R.string.harpoc_who_hush else R.string.harpoc_who))
+    bubble.contentDescription = getString(R.string.harpoc_who_plain)
+    if (!motion || misses > 1) return
+    pip.animate().cancel()
+    // He may still have been sliding in.
+    lean(); pip.rotation = 0f
+    pip.animate().translationY(-px(26).toFloat()).setStartDelay(0).setDuration(110).withEndAction {
+      pip.animate().translationY(0f).setDuration(380).setInterpolator(OvershootInterpolator(3f)).start() }.start()
+    android.animation.ObjectAnimator.ofFloat(sheet, View.TRANSLATION_X, 0f, -px(9).toFloat(), px(8).toFloat(), -px(5).toFloat(), px(3).toFloat(), 0f).setDuration(420).start()
   }
 
   // Letters appear as Pip talks. The full line is laid out at once so nothing jumps, and

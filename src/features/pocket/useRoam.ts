@@ -5,7 +5,7 @@ import { choose, habit, seesawFrame, seesawFrameMs, seesawLift } from './activit
 import { heading } from './model';
 import { isIndoor } from './indoor';
 import { nearestCell, nearHome, planWalk, routeTo, type WalkingMap } from './routes';
-import { parkPixel, roomPixel, type Step } from './steps';
+import { facing, parkPixel, roomPixel, type Step } from './steps';
 import { Taken } from './Taken';
 
 export type Crowd = Map<number, { point: Vector2; target?: Vector2; busy?: boolean }>;
@@ -137,7 +137,8 @@ export function useRoam(
         return;
       }
       agent.busy = true;
-      act({ step: beat, turn: ++turns.current });
+      const from = { x: agent.point.x * 100, y: agent.point.y * 100 };
+      act({ step: { ...beat, face: facing(beat, from, width, height) }, turn: ++turns.current });
       if (beat.puff) land((n) => n + 1);
       if (beat.to && !beat.ride) glide({ x: beat.to.x / 100, y: beat.to.y / 100 }, beat.ms, undefined, beat.rush ? Easing.in(Easing.quad) : Easing.linear);
       if (beat.ride) {

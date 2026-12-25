@@ -9,7 +9,7 @@ import { BringIn } from '../import/BringIn';
 import { Backup } from '../pocket/Backup';
 import { BadgePicker } from '../pocket/BadgePicker';
 import { CheckUp } from '../pocket/CheckUp';
-import { AddTabs, BottomBar, isAddKind, TopBar } from '../pocket/HomeBars';
+import { AddTabs, BottomBar, isAddKind, ManyAtOnce, TopBar } from '../pocket/HomeBars';
 import { useTicks } from '../pocket/hooks';
 import { Badge, Button, Field, Still, Wide, cream, honey, ink, mint, ui } from '../pocket/kit';
 import { LockTown } from '../pocket/LockTown';
@@ -50,7 +50,7 @@ export function Stage({ start, hand }: { start?: Partial<World>; hand: Ref<Stage
   const [session] = useState(() => new PretendSession((card) => new Promise((done) => {
     waiting.current = done;
     set((old) => ({ ...old, card }));
-  })));
+  }), start?.twins));
   const [world, set] = useState<World>(() => ({ ...fresh, ...start }));
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -110,7 +110,10 @@ const titles: Partial<Record<Place, string>> = {
 function Panel({ title, close, scroller, moved, page, children }: {
   title: string; close: () => void; scroller: React.RefObject<React.ComponentRef<typeof ScrollView> | null>; moved: (y: number) => void; page: string; children: ReactNode;
 }) {
-  const reveal = useCallback(() => { setTimeout(() => scroller.current?.scrollToEnd({ animated: false }), 90); }, [scroller]);
+  const reveal = useCallback((top?: 'top') => {
+    if (top) scroller.current?.scrollTo({ y: 0, animated: false });
+    else setTimeout(() => scroller.current?.scrollToEnd({ animated: false }), 90);
+  }, [scroller]);
   useEffect(() => moved(0), [moved, page]);
   return (
     <View style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', backgroundColor: '#38273566', paddingTop: 30 }]}>
@@ -140,21 +143,20 @@ function Inside({ world, set, session, friend }: Inner) {
     case 'logins':
       return (
         <MyLogins all={all} rooms={rooms} blocked={{}} session={session} focus={false} copy={none} add={() => set({ at: 'add' })} select={none}
-          bring={() => set({ at: 'import' })} checkup={() => set({ at: 'checkup' })} bin={() => set({ at: 'bin' })} choose={(person, called) => set(called
-            ? { at: 'town', room: person.space, coming: person.id } : { at: 'detail', who: person.id, coming: undefined })} />
+          bring={() => set({ at: 'import' })} checkup={() => set({ at: 'checkup' })} bin={() => set({ at: 'bin' })} choose={(person) => set({ at: 'detail', who: person.id, coming: undefined })} />
       );
     case 'bin':
-      return <RecentlyDeleted session={session} changed={none}
+      return <RecentlyDeleted session={session} changed={none} opened={none}
         restored={(person) => set({ at: 'town', room: person.space, coming: person.id, toast: words.restored(person.name) })} />;
     case 'detail':
-      return <Details key={friend.id} session={session} friend={friend} run={none} lock={none} changed={(toast) => set({ toast })} copied={(toast) => set({ toast })}
+      return <Details key={friend.id} session={session} friend={friend} run={none} lock={none} touched={none} changed={(toast) => set({ toast })} copied={(toast) => set({ toast })}
         remove={() => set({ card: 'delete' })} move={() => set({ at: 'move' })} badge={() => set({ at: 'icon' })} style={() => set({ at: 'clothes' })} />;
     case 'add':
       return (
         <>
           {kind}
-          <Wide icon="inside" label="Bring passwords in from another app" onPress={() => set({ at: 'import' })} />
-          <AddLogin session={session} rooms={rooms} initial={room} all={all} id={session.nextResidentId} sprite={wardrobe + 5} touched={none} save={arrived} />
+          <ManyAtOnce app={() => set({ at: 'import', pasting: false })} notes={() => set({ at: 'import', pasting: true })} />
+          <AddLogin session={session} rooms={rooms} initial={room} all={all} id={session.nextResidentId} sprite={wardrobe + 5} touched={none} save={arrived} opened={none} />
         </>
       );
     case 'memory':
@@ -189,9 +191,9 @@ function Inside({ world, set, session, friend }: Inner) {
     case 'fill':
       return <FillSteps world={world} />;
     case 'checkup':
-      return <CheckUp session={session} choose={(person) => set({ at: 'detail', who: person.id })} />;
+      return <CheckUp session={session} lock={none} joined={none} choose={(person) => set({ at: 'detail', who: person.id })} />;
     case 'import':
-      return <BringIn session={session} rooms={rooms} lock={none} touched={none} moved={none} backup={() => set({ at: 'settings', group: 'safety' })}
+      return <BringIn session={session} rooms={rooms} lock={none} touched={none} moved={none} restored={none} notes={world.pasting} backup={() => set({ at: 'settings', group: 'safety' })}
         close={() => set({ at: 'town', parade: true })} />;
   }
 }
@@ -381,13 +383,15 @@ function Locked({ world }: { world: World }) {
   return (
     <View style={[ui.fill, { alignItems: 'center', justifyContent: 'flex-end', backgroundColor: '#AAE9FA', paddingBottom: 72 }]}>
       <LockTown width={stageWidth} height={stageHeight} />
-      <Bubble tail="down" style={{ width: 270 }}><Typed center text={world.chosen ? 'Your master password, please.' : 'Tap the fingerprint to come in.'} /></Bubble>
+      <Bubble tail="down" style={{ width: 270 }}><Typed center text={world.brandNew ? 'New phone? Tap I have a backup.' : world.chosen ? 'Your master password, please.' : 'Tap the fingerprint to come in.'} /></Bubble>
       <View style={[ui.row, { gap: 4 }]}>
         <PipActor act="guard" size={170} />
-        <Button label="Open Harpoc" icon="fingerprint" big tint={honey} onPress={none} />
+        <Button label={world.brandNew ? 'Set up Harpoc' : 'Open Harpoc'} icon={world.brandNew ? 'lock' : 'fingerprint'} big tint={honey} onPress={none} />
       </View>
       <View style={{ position: 'absolute', left: 12, bottom: 14 }}>
-        <Button label="Use master password" onPress={none}><Text style={[ui.sub, { paddingHorizontal: 12 }]}>Use master password</Text></Button>
+        <Button label={world.brandNew ? 'I have a backup' : 'Use master password'} onPress={none}>
+          <Text style={[ui.sub, { paddingHorizontal: 12 }]}>{world.brandNew ? 'I have a backup' : 'Use master password'}</Text>
+        </Button>
       </View>
     </View>
   );

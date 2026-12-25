@@ -114,7 +114,7 @@ abstract class LoginPicker : PipScene() {
     checking = true
     root.postDelayed({
       if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label)) { found ->
+      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label), ::stranger) { found ->
         checking = false
         if (isFinishing || isDestroyed) { found?.close(); return@select }
         selection = found
@@ -191,7 +191,7 @@ abstract class LoginPicker : PipScene() {
       fun fill(query: String) {
         list.removeAllViews()
         val terms = query.lowercase().split(' ').filter { it.isNotBlank() }
-        fun hit(login: SavedLogin) = terms.all { it in (login.name + " " + login.identity).lowercase() }
+        fun hit(login: SavedLogin) = terms.all { it in (listOf(login.name, login.identity) + login.sites + login.apps.map { app -> app.label }).joinToString(" ").lowercase() }
         val first = known.filter(::hit)
         val rest = others.filter(::hit)
         if (first.isNotEmpty()) {
@@ -246,7 +246,8 @@ abstract class LoginPicker : PipScene() {
 
   private fun words(text: String) = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 && it !in plainWords }.toSet()
   private val here by lazy { words(label + " " + place.packageName) }
-  internal fun alike(login: SavedLogin) = words(login.name).any { it in here }
+  internal fun alike(login: SavedLogin) = alike(login.name)
+  internal fun alike(name: String) = words(name).any { it in here }
 
   private var remembering: Int? = null
 
@@ -301,15 +302,18 @@ class VaultFillActivity : LoginPicker() {
       act(Pose.OOPS, getString(R.string.harpoc_changed))
       return leave(2600)
     }
+    // Nothing goes in the username box of a login that has none.
+    val boxes = signIn.fields.filter { it.password || SameLogin.hasUsername(login.identity) }
+    if (boxes.isEmpty()) return act(Pose.THINK, getString(R.string.harpoc_no_username))
     used = true
     val blank = RemoteViews(packageName, R.layout.harpoc_suggestion)
     @Suppress("DEPRECATION") val dataset = Dataset.Builder(blank)
-    for (field in signIn.fields) dataset.setValue(field.id, AutofillValue.forText(if (field.password) login.password else login.identity))
+    for (field in boxes) dataset.setValue(field.id, AutofillValue.forText(if (field.password) login.password else login.identity))
     val result = Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, dataset.build())
       .putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET, true)
     act(Pose.DONE, getString(R.string.harpoc_done))
     rememberIfAsked()
-    deliver(from, signIn.fields.mapNotNull { it.box }) {
+    deliver(from, boxes.mapNotNull { it.box }) {
       setResult(RESULT_OK, result)
       Sounds.play(this, "success")
       // Long enough to see it land, short enough not to be in the way.

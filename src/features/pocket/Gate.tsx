@@ -5,7 +5,7 @@ import * as Auth from 'expo-local-authentication';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import * as SecureStore from 'expo-secure-store';
 import { words } from '../../copy';
-import { phoneTools } from '../demo/autofill';
+import { phoneTools, type Restored } from '../demo/autofill';
 import { ReturnWindow, returnWindowMs } from '../demo/returnWindow';
 import { DemoSession } from '../demo/session';
 import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
@@ -25,9 +25,14 @@ import { QuietHours } from './QuietHours';
 import { SakugaLayer } from './Sakuga';
 import { SymbolPad } from './SymbolPad';
 
+// Why it stayed shut, in fixed words, and how many wrong tries came first.
+type Opened = { token: string; payload: string; misses: number }
+  | { problem: 'cancelled' | 'rest' | 'phoneLock' | 'failed'; misses: number } | null;
 const vault = requireOptionalNativeModule<{
   vaultMode?(): VaultMode;
-  openVault(setup: boolean, recovery: boolean): Promise<{ token: string; payload: string } | null>;
+  openVault(setup: boolean, recovery: boolean): Promise<Opened>;
+  restoreVault?(): Promise<Restored>;
+  addListener?(event: 'stranger', heard: (event: { misses: number }) => void): { remove(): void };
   closeVault(token: string): void;
 }>('HarpocFeedback');
 
@@ -77,6 +82,17 @@ export function Gate() {
     showPad(undefined);
   }, []);
   const [hint, say] = useState('');
+  // Fingers or faces the phone didn't know, during one try.
+  const [strangers, meet] = useState(0);
+  const [greeting, greet] = useState('');
+  useEffect(() => {
+    const listener = vault?.addListener?.('stranger', ({ misses }) => {
+      meet(misses);
+      play('who');
+      AccessibilityInfo.announceForAccessibility(words.who.plain);
+    });
+    return () => listener?.remove();
+  }, []);
   useEffect(() => {
     if (session || !evaluation || mode !== 'off') return;
     let live = true;
@@ -217,36 +233,74 @@ export function Gate() {
       wait(false);
     }
   }
-  async function unlockVault(recovery = false) {
-    if (busy || !vault || mode === 'unsupported') return;
-    // Without a phone lock Android can't protect anything, so say so and open the right page.
-    if (phoneTools()?.fillSetup().phoneLock === false) {
-      say(words.needPhoneLock);
-      Alert.alert('Lock your phone first', 'Harpoc uses your phone’s PIN, pattern or fingerprint to keep logins safe.', [
-        { text: 'Not now', style: 'cancel' },
-        { text: 'Set a phone lock', onPress: () => phoneTools()?.openSetup('phoneLock') },
-      ]);
-      return;
-    }
+  // Without a phone lock Android can't protect anything, so say so and open the right page.
+  function phoneLocked() {
+    if (phoneTools()?.fillSetup().phoneLock !== false) return true;
+    say(words.needPhoneLock);
+    Alert.alert('Lock your phone first', 'Harpoc uses your phone’s PIN, pattern or fingerprint to keep logins safe.', [
+      { text: 'Not now', style: 'cancel' },
+      { text: 'Set a phone lock', onPress: () => phoneTools()?.openSetup('phoneLock') },
+    ]);
+    return false;
+  }
+  function enter({ token, payload }: { token: string; payload: string }, hello: string) {
+    if (AppState.currentState !== 'active') throw new Error('App inactive');
+    const next = DemoSession.fromVault(token, payload);
+    active.current = next;
+    greet(hello);
+    set(next);
+    say('');
+    play('enter');
+  }
+  // A new phone and an old backup: no need to set anything up first.
+  async function restore() {
+    if (busy || !vault?.restoreVault || !phoneLocked()) return;
     wait(true);
     let token: string | undefined;
     try {
-      const result = await vault.openVault(mode === 'create', recovery);
-      if (!result) throw new Error();
+      const result = await vault.restoreVault();
+      if ('problem' in result) {
+        if (result.problem !== 'cancelled') play(result.problem === 'saved' ? 'success' : 'oops');
+        say(words.restore[result.problem]);
+        return;
+      }
       token = result.token;
-      if (AppState.currentState !== 'active') throw new Error('App inactive');
-      const next = DemoSession.fromVault(result.token, result.payload);
-      active.current = next;
-      set(next);
-      say('');
-      play('enter');
+      enter(result, words.welcomeHome);
     } catch {
       if (token) vault.closeVault(token);
       play('oops');
-      // After a phone lock reset, trying again can never work. Only the master password can.
-      const keyLost = !recovery && mode !== 'create' && phoneTools()?.phoneLockChanged?.() === true;
-      say(token ? words.cantOpen : mode === 'create' ? words.setupStopped : keyLost ? words.phoneLockChanged : words.stillLocked);
+      say(token ? words.cantOpen : words.restore.failed);
     } finally {
+      setMode(vault.vaultMode?.() ?? 'unsupported');
+      wait(false);
+    }
+  }
+  async function unlockVault(recovery = false) {
+    if (busy || !vault || mode === 'unsupported' || !phoneLocked()) return;
+    wait(true);
+    meet(0);
+    let token: string | undefined;
+    try {
+      const result = await vault.openVault(mode === 'create', recovery);
+      if (result && 'problem' in result) {
+        const { problem, misses } = result;
+        // After a phone lock reset, trying again can never work. Only the master password can.
+        const keyLost = !recovery && mode !== 'create' && phoneTools()?.phoneLockChanged?.() === true;
+        // Changing your mind is no reason for a fuss.
+        if (problem !== 'cancelled' || keyLost) play('oops');
+        say(keyLost ? words.phoneLockChanged : mode === 'create' ? words.setupStopped : problem === 'rest' ? words.who.rest
+          : problem === 'phoneLock' ? words.who.phoneLock : misses && !recovery ? words.who.after : problem === 'cancelled' ? words.stillShut : words.stillLocked);
+        return;
+      }
+      if (!result) throw new Error();
+      token = result.token;
+      enter(result, result.misses ? words.who.you : '');
+    } catch {
+      if (token) vault.closeVault(token);
+      play('oops');
+      say(token ? words.cantOpen : mode === 'create' ? words.setupStopped : words.stillLocked);
+    } finally {
+      meet(0);
       setMode(vault.vaultMode?.() ?? 'unsupported');
       wait(false);
     }
@@ -267,12 +321,15 @@ export function Gate() {
                 hint={hint}
                 unlock={() => mode === 'off' ? void unlock() : void unlockVault()}
                 guide={() => showGuide(true)}
+                restore={() => void restore()}
+                strangers={strangers}
                 biometric={mode === 'open' || !evaluation || method === 'biometrics'}
               />
             ) : (
               <Home
                 session={session}
                 firstStep={firstStep}
+                greeting={greeting}
                 method={method}
                 switchMethod={evaluation && !session.persistent ? switchMethod : undefined}
                 lock={lock}

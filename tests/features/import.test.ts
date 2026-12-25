@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { arrange } from '../../src/features/import/arrange';
-import { matchColumns, noUsername, readLogins, understood } from '../../src/features/import/logins';
+import { matchColumns, readLogins, understood } from '../../src/features/import/logins';
+import { noUsername } from '../../src/features/demo/same';
 import { readTable } from '../../src/features/import/table';
 
 const owner = (address: string) => {

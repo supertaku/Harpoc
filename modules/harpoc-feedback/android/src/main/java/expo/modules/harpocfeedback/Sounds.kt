@@ -22,9 +22,9 @@ internal object Sounds {
     hz.mapIndexed { i, note -> Note(note.toDouble(), i * step, length, gain) }
 
   private val cues: Map<String, List<Note>> = mapOf(
-    "tap" to listOf(Note(790.0, 0.0, 0.05, 0.7, 640.0)),
-    "open" to listOf(Note(420.0, 0.0, 0.09, 0.5, 640.0), Note(880.0, 0.05, 0.12, 0.5)),
-    "close" to listOf(Note(620.0, 0.0, 0.10, 0.5, 400.0)),
+    "tap" to listOf(Note(790.0, 0.0, 0.06, 1.0, 640.0)),
+    "open" to listOf(Note(420.0, 0.0, 0.10, 0.8, 640.0), Note(880.0, 0.05, 0.14, 0.8)),
+    "close" to listOf(Note(620.0, 0.0, 0.12, 0.9, 400.0)),
     "enter" to bells(660, 988, 1318), "arrive" to bells(784, 1175), "travel" to bells(523, 659),
     "back" to bells(440, 330), "drop" to bells(523, 784),
     "save" to bells(587, 784, 1175, length = 0.24), "copy" to bells(1046, 1318, step = 0.045, length = 0.09),
@@ -33,22 +33,25 @@ internal object Sounds {
     "lock" to listOf(Note(520.0, 0.0, 0.05, 0.8, 300.0), Note(260.0, 0.07, 0.09, 0.9, 200.0)),
     "delete" to listOf(Note(520.0, 0.0, 0.22, 0.6, 180.0)),
     "switch" to listOf(Note(700.0, 0.0, 0.04, 0.6), Note(930.0, 0.045, 0.06, 0.6)),
-    "whoosh" to listOf(Note(300.0, 0.0, 0.34, 0.25, 900.0, air = 1.0)),
+    "whoosh" to listOf(Note(300.0, 0.0, 0.34, 0.6, 900.0, air = 1.0)),
     "hoot" to listOf(Note(410.0, 0.0, 0.13, 0.8, 350.0, air = 0.05), Note(390.0, 0.19, 0.24, 0.9, 320.0, air = 0.05)),
+    // "Whoo?!" Two quick hoots that jump up.
+    "who" to listOf(Note(430.0, 0.0, 0.12, 0.9, 520.0, air = 0.05), Note(560.0, 0.13, 0.34, 1.0, 880.0, air = 0.05)),
   )
   private var pool: SoundPool? = null
   private val ids = mutableMapOf<String, Int>()
   private val ready = mutableSetOf<Int>()
 
+  // Games and music share one volume, the one the side buttons change while Harpoc is open.
   @Synchronized fun prepare(c: Context) {
     if (pool != null) return
     val player = SoundPool.Builder().setMaxStreams(5).setAudioAttributes(AudioAttributes.Builder()
-      .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+      .setUsage(AudioAttributes.USAGE_GAME)
       .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
     player.setOnLoadCompleteListener { _, id, status -> if (status == 0) synchronized(this) { ready.add(id) } }
     pool = player
     for ((name, notes) in cues) runCatching {
-      val file = File(c.cacheDir, "harpoc-sound-2-$name.wav")
+      val file = File(c.cacheDir, "harpoc-sound-3-$name.wav")
       if (!file.exists()) file.writeBytes(wave(notes))
       ids[name] = player.load(file.absolutePath, 1)
     }
@@ -57,11 +60,35 @@ internal object Sounds {
   // The same switch as Settings in the app. See src/features/pocket/audio.ts.
   private fun off(c: Context) = File(c.filesDir, "quiet-buttons").exists()
 
+  // Do Not Disturb. Reading it needs no permission.
+  private fun disturbed(c: Context) = c.getSystemService(android.app.NotificationManager::class.java)?.currentInterruptionFilter.let {
+    it != null && it > android.app.NotificationManager.INTERRUPTION_FILTER_ALL }
+
+  // Quiet Hours, for the windows Harpoc shows over other apps. The same plan as src/features/pocket/quiet.ts.
+  fun resting(c: Context, now: java.util.Calendar = java.util.Calendar.getInstance()): Boolean = runCatching {
+    val plan = org.json.JSONObject(File(c.filesDir, "quiet-hours-v1.json").readText())
+    if (!plan.getBoolean("scheduled") || plan.optDouble("until", 0.0) > now.timeInMillis) return plan.getBoolean("manual")
+    val t = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
+    val start = plan.getInt("start"); val end = plan.getInt("end")
+    if (start < end) t in start until end else t >= start || t < end
+  }.getOrDefault(false)
+
+  // Why a sound might not be heard, for the line beside the switch.
+  fun hearing(c: Context): Map<String, Any>? {
+    val manager = c.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
+    return mapOf("ringer" to when (manager.ringerMode) { AudioManager.RINGER_MODE_SILENT -> "silent"; AudioManager.RINGER_MODE_VIBRATE -> "vibrate"; else -> "normal" },
+      "volume" to manager.getStreamVolume(AudioManager.STREAM_MUSIC).toDouble() / manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1),
+      "resting" to disturbed(c))
+  }
+
   @Synchronized fun play(c: Context, name: String) {
     val id = ids[name] ?: return
     val manager = c.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-    if (id !in ready || off(c) || manager?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
-    val level = if (name == "tap") 0.34f else 0.46f
+    if (id !in ready || off(c) || manager == null || resting(c)) return
+    // On vibrate Harpoc is quiet too, unless someone chose otherwise in Settings.
+    if (manager.ringerMode == AudioManager.RINGER_MODE_SILENT || disturbed(c)) return
+    if (manager.ringerMode == AudioManager.RINGER_MODE_VIBRATE && !File(c.filesDir, "sounds-on-vibrate").exists()) return
+    val level = if (name == "tap") 0.6f else 0.85f
     pool?.play(id, level, level, 1, 0, 1f)
   }
 

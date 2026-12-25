@@ -3,7 +3,8 @@ import { Modal, Text, View } from 'react-native';
 import type { Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
 import { BadgePicker } from './BadgePicker';
-import { Badge, Button, Still, honey, mint, ui } from './kit';
+import { Badge, Button, Still, honey, ink, mint, ui } from './kit';
+import { TownIcon } from '../../ui/TownIcon';
 import { newLook, type Friend } from './model';
 import { Sheet } from './Sheet';
 import { Sprite } from './Sprite';
@@ -117,8 +118,11 @@ export function DressUpRow({ friend, change, size }: { friend: Friend; change: (
       {open && <ResidentCustomization friend={friend} change={change} done={() => show(false)} />}
       <View style={ui.row}>
         <ResidentPreview friend={friend} size={size} />
-        <Button label="Dress up" icon="outfit" tint={honey} onPress={() => show(true)}>
-          <Text style={[ui.sub, { paddingHorizontal: 12, paddingBottom: 4 }]}>Dress up</Text>
+        <Button label="Dress up" tint={honey} onPress={() => show(true)}>
+          <View style={{ alignItems: 'center', gap: 2, paddingHorizontal: 14, paddingTop: 7, paddingBottom: 6 }}>
+            <TownIcon name="outfit" size={24} color={ink} />
+            <Text style={[ui.sub, { color: ink }]}>Dress up</Text>
+          </View>
         </Button>
       </View>
     </>

@@ -30,8 +30,9 @@ export function TakeOut({ session }: { session: DemoSession }) {
     }[result];
   });
   const print = () => run(async () => (await phoneTools()?.printSheet?.()) ? '' : 'I couldn’t open the print screen.');
+  const hidden = session.guarded;
   const takeOut = () => Alert.alert('Take your logins out?',
-    'This makes a file other password apps can read. Anyone who opens it sees every password, so delete it once you’re done. For keeping safe, use a backup instead.', [
+    'This makes a file other password apps can read. Anyone who opens it sees every password, so delete it once you’re done. For keeping safe, use a backup instead.' + (hidden ? ` ${hidden === 1 ? 'One login or note' : `${hidden} logins and notes`} behind a secret question ${hidden === 1 ? 'is' : 'are'} in it too, for anyone to read.` : ''), [
       { text: 'Not now', style: 'cancel' },
       { text: 'Make the file', style: 'destructive', onPress: () => void run(async () => {
         const result = await session.takeOut();
@@ -40,6 +41,7 @@ export function TakeOut({ session }: { session: DemoSession }) {
           saved: 'The file is ready. Pictures, places and secret questions stay here. Remember to delete the file afterwards!',
           wrong: 'That isn’t your master password. Please try again.',
           cancelled: 'No file made.',
+          leftover: 'The file didn’t finish, and your phone kept a part of it. Open your Files app and delete the one that starts with “Harpoc logins”. Your logins here are safe.',
           failed: 'The file didn’t save. Your logins here are safe. Try another folder.',
         }[result];
       }) },

@@ -11,9 +11,41 @@ function ago(time: number) {
   return days < 1 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
+/** Opens a backup, says what's in it, and brings it in when someone says yes. Tells them how it went. */
+export async function bringBackup(session: DemoSession, restored: () => void, chosen = false) {
+  const found = await session.openBackup(chosen);
+  if (found.result !== 'ready') {
+    if (found.result !== 'cancelled') play('oops');
+    return {
+      cancelled: 'Nothing changed.',
+      wrong: 'That didn’t open it. Check the password, or try another copy of the file. Nothing changed.',
+      notBackup: 'That file isn’t a Harpoc backup, or it’s damaged. Nothing changed.',
+      failed: 'I couldn’t open that file. Nothing changed.',
+    }[found.result];
+  }
+  const made = new Date(found.made).toLocaleDateString();
+  const count = `${found.logins} ${found.logins === 1 ? 'login' : 'logins'}` +
+    (found.notes ? ` and ${found.notes} ${found.notes === 1 ? 'note' : 'notes'}` : '');
+  return new Promise<string>((done) => Alert.alert('Bring this backup in?',
+    `It’s from ${made}, with ${count}. It replaces everything in Harpoc now.`, [
+      { text: 'Keep what I have', style: 'cancel', onPress: () => done('Nothing changed.') },
+      { text: 'Bring it in', onPress: () => {
+        if (session.useBackup()) {
+          play('success');
+          restored();
+          done('Welcome home, everyone!');
+        } else {
+          play('oops');
+          done('I couldn’t bring it in. Everything here is as it was.');
+        }
+      } },
+    ], { onDismiss: () => done('Nothing changed.') }));
+}
+
 export function needsBackup(session: DemoSession, logins: number) {
   const last = session.backedUp;
   if (!session.persistent || logins < 3) return false;
+  if (last?.older) return true;
   return !last || (last.changes > 0 && Date.now() - last.time > 14 * 86_400_000);
 }
 
@@ -35,7 +67,7 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
   const change = () => run(async () => {
     const ok = await session.changeMaster();
     play(ok ? 'success' : 'oops');
-    return ok ? 'Your new master password is ready. Make a fresh backup so it uses the new one too.'
+    return ok ? 'Your new master password is ready. Backups you made before still open with the earlier one, so make a fresh backup.'
       : 'Nothing changed. Your old master password still works.';
   });
   const save = () => run(async () => {
@@ -55,39 +87,12 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
       failed: 'The backup didn’t save. Your logins here are safe. Try another folder.',
     }[result];
   });
-  const open = () => run(async () => {
-    const found = await session.openBackup();
-    if (found.result !== 'ready') {
-      if (found.result !== 'cancelled') play('oops');
-      return {
-        cancelled: 'Nothing changed.',
-        wrong: 'That didn’t open it. Check the password, or try another copy of the file. Nothing changed.',
-        notBackup: 'That file isn’t a Harpoc backup, or it’s damaged. Nothing changed.',
-        failed: 'I couldn’t open that file. Nothing changed.',
-      }[found.result];
-    }
-    const made = new Date(found.made).toLocaleDateString();
-    const count = `${found.logins} ${found.logins === 1 ? 'login' : 'logins'}` +
-      (found.notes ? ` and ${found.notes} ${found.notes === 1 ? 'note' : 'notes'}` : '');
-    return new Promise<string>((done) => Alert.alert('Bring this backup in?',
-      `It’s from ${made}, with ${count}. It replaces everything in Harpoc now.`, [
-        { text: 'Keep what I have', style: 'cancel', onPress: () => done('Nothing changed.') },
-        { text: 'Bring it in', onPress: () => {
-          if (session.useBackup()) {
-            play('success');
-            restored();
-            done('Welcome home, everyone!');
-          } else {
-            play('oops');
-            done('I couldn’t bring it in. Everything here is as it was.');
-          }
-        } },
-      ], { onDismiss: () => done('Nothing changed.') }));
-  });
+  const open = () => run(() => bringBackup(session, restored));
   return (
     <>
       <PipSays text={message || (last
-        ? last.changes ? `Last backup ${ago(last.time)}. A few things changed since.` : `All backed up ${ago(last.time)}!`
+        ? last.older ? `Last backup ${ago(last.time)}. It still opens with your earlier master password, until you make a new one.`
+          : last.changes ? `Last backup ${ago(last.time)}. A few things changed since.` : `All backed up ${ago(last.time)}!`
         : 'If this phone gets lost, a backup brings everyone home.')} />
       <Wide icon="layers" label={busy ? 'One moment…' : 'Back up now'} tint={honey} disabled={busy} onPress={save} />
       <Wide icon="reset" label="Bring in a backup" disabled={busy} onPress={open} />

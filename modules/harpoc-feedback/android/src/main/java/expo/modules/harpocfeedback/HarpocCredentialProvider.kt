@@ -116,14 +116,16 @@ class CredentialChoiceActivity : LoginPicker() {
     checking = true
     root.postDelayed({
       if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label)) { group ->
+      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label), ::stranger) { group ->
         checking = false
         if (group == null || !caller.trusted(this)) { group?.close(); finish(); return@select }
         val response = BeginGetCredentialResponse.Builder()
         CredentialChoice.begin(group)
         // Android draws this list, so logins already used here come alone when there are any.
-        val known = group.logins.filter { VaultFill.likely(this, it, place) }
-        for (login in known.ifEmpty { group.logins.sortedBy { it.name.lowercase() } }.take(40)) {
+        // It also needs a username for each one.
+        val able = group.logins.filter { SameLogin.hasUsername(it.identity) }
+        val known = able.filter { VaultFill.likely(this, it, place) }
+        for (login in known.ifEmpty { able.sortedBy { it.name.lowercase() } }.take(40)) {
           val option = options.firstOrNull { it.allowedUserIds.isEmpty() || login.identity in it.allowedUserIds } ?: continue
           val next = request("deliver", pkg, CredentialChoice.add(login))
           response.addCredentialEntry(PasswordCredentialEntry.Builder(this, login.identity, next, option)

@@ -11,6 +11,9 @@ Harpoc is an evaluation build. Please use made-up logins.
 - An older genuine copy of the database, put back by someone with deep access to the phone, would not be noticed.
 - Files for bringing passwords in or taking them out are ordinary, readable files. Harpoc offers to delete the one you brought in, but a copy may remain in the phone's bin, downloads or cloud folder.
 - Bringing passwords in keeps the name, username, password, website and note. Two-step codes, passkeys, bank cards and attached files don't come along.
+- Pasted notes stay in your notes app until you delete them there, and some keyboards keep their own copy of what you copied.
+- Harpoc understands notes written as name, username, password on separate lines. Anything it can't read is shown and left out.
+- A login without a username isn't offered in Android 14's own sign-in list. It still fills the usual way.
 - The check-up works on the phone only. It can't tell whether a password was leaked on the internet.
 - If another password app is chosen on the phone, Android 14 may let it offer to save a login while you type it into Harpoc. Nothing is saved unless you agree. The master password box is never offered.
 - Android 7 to 11 gets a preview only. It keeps nothing.
@@ -23,6 +26,11 @@ Harpoc is an evaluation build. Please use made-up logins.
 - Real social and banking apps have not been tested.
 - Android 14 may stop the save screen from opening over apps made for Android 14 or newer. This was seen on the September 2023 build. The login waits in memory for two minutes and is offered when Harpoc opens. The short reminder appears only if Harpoc may send notifications.
 - Pages inside other apps can be filled by hand but are never matched or remembered.
+
+## Pip and sounds
+
+- Pip shouts at a finger or face Android doesn't know, and at a wrong master password. Android may not tell apps about a wrong phone PIN, so he may stay quiet then.
+- Sounds follow the media volume. They rest on silent, on Do Not Disturb and, unless you choose otherwise, on vibrate.
 
 ## Town
 

@@ -18,7 +18,9 @@ This glossary has two layers. **On screen** are the only words people see. The o
 | **Fill in this app** | Harpoc types the login for you | link app, autofill target |
 | **Master password** | The one password that opens Harpoc without the phone lock | vault key, passphrase |
 | **Backup** | One locked file with everything in it | export, archive |
-| **Bring passwords in** | Read the file another app made, and move its logins in | import, CSV |
+| **Bring passwords in** | Read the file another app made, or logins pasted from notes, and move them in | import, CSV |
+| **Paste my notes** | Copy logins from a notes app and let Harpoc make a character for each | import, parse |
+| **Twins** | The same login saved twice | duplicate |
 | **Take your logins out** | Save an ordinary, unlocked file for another app | export |
 | **Password check-up** | Finds passwords that are easy to guess or used twice | audit, health score |
 | **How do I…?** | Questions with short steps and a little demo | tutorial, FAQ, documentation |
