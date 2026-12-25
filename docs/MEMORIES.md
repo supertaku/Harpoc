@@ -12,6 +12,7 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 - **Commits to this repository use the name `supertaku`.** Check `git log -1 --format='%an %cn'` before pushing. Published history has not been rewritten, and that needs the owner's clear yes.
 - **Keep the `.tmp` folder.** It holds the emulator and build tools.
 - **Show a still of each new Pip drawing first,** then animate it after a yes. (2026-12-25)
+- **Promo videos feel like the app:** professional, cute and warm, with Pip talking to the characters as he gives them passwords to keep. Show Harpoc as ready for real use, and keep the repository's address out of the picture. (2026-12-25)
 
 ## What the app must do
 

@@ -191,6 +191,12 @@ Not repeated for this clean-up: filling and saving in other apps, backup and res
 - Decide on an outside security review and a private signing key.
 - Ask LimeZu about public distribution.
 
+## Promo film — 2026-12-25
+
+- [`docs/media/harpoc-promo.mp4`](media/harpoc-promo.mp4): 50 seconds, 1920×1080, 60 frames a second, 9.7 MB, with sound. The README links to it.
+- Pip hands passwords to the characters, fills one in, guards the door and welcomes everyone home. The town, the characters, Pip and the New login screen are Harpoc's own. The email sign-in page is drawn for the film.
+- Checked: both tracks last 50.0 seconds, there are no black, frozen or silent gaps, loudness is -14 LUFS, and every spoken line was checked in the finished picture. The sound was measured, not listened to.
+
 ## Releases
 
 All are ARM64, share one signing certificate and use the package `com.harpoc.app.uievaluation`. Each was checked with Android's build tools for its signature. Every APK is on the [releases page](https://github.com/supertaku/Harpoc/releases).

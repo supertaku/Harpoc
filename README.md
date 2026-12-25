@@ -6,6 +6,10 @@
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
+[![Watch Harpoc in 50 seconds](docs/media/harpoc-promo.jpg)](docs/media/harpoc-promo.mp4)
+
+**[▶ Watch the 50-second film](docs/media/harpoc-promo.mp4)** and turn the sound on. Pip has a lot to say.
+
 > Your logins are locked on your phone, and Harpoc has no internet access. Removing the app removes your logins, so make a backup. See [Known limitations](docs/KNOWN_LIMITATIONS.md) too.
 
 ## What it does
