@@ -37,7 +37,6 @@ export const words = {
   fileTitle: 'Leave the file there?',
   fileBody: 'It shows every password to anyone who opens it.',
 
-  testOnly: 'This is a test version of Harpoc. Please use made-up logins for now.',
   // Pip meets a finger, face or master password he doesn't know. Screen readers hear `plain`.
   who: {
     first: 'WHO ARE YOU!?', hush: '…who are you?', second: 'Hmm. You again.', third: 'Blink twice if you’re really you.',

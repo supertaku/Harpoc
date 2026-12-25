@@ -5,8 +5,6 @@ import { File, Paths } from 'expo-file-system';
 import { TownIcon } from '../../ui/TownIcon';
 import { DemoPlayer } from '../howto/DemoPlayer';
 import { welcome } from '../howto/demos';
-import { words } from '../../copy';
-import { evaluation } from './build';
 import { Button, Wide, cream, honey, ink, mint, ui } from './kit';
 import { GamePress, Still, Subtle } from './Sakuga';
 import { PipActor } from './PipActor';
@@ -104,7 +102,6 @@ export function Guide({ close, choose }: {
               </Text>
             </View>
             <Text style={[ui.name, { textAlign: 'center', lineHeight: 24, minHeight: 72 }]}>{page.copy}</Text>
-            {last && evaluation && <Text style={[ui.sub, { textAlign: 'center' }]}>{words.testOnly}</Text>}
             {last && choose && firstSteps.map(([step, label, icon, tint]) => (
               <Wide key={step} label={label} icon={icon} tint={tint} onPress={() => choose(step)} />
             ))}

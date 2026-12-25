@@ -1,6 +1,6 @@
 # Security design
 
-Harpoc keeps logins in an encrypted vault on an Android 12 or newer phone. **No outside expert has reviewed it. Use made-up logins.** [ADR 0001](adr/0001-fail-closed-vault-feasibility.md) sets the rule: no real logins until the owner decides that the native checks are enough.
+Harpoc keeps logins in an encrypted vault on an Android 12 or newer phone. **No outside expert has reviewed it.** [ADR 0001](adr/0001-fail-closed-vault-feasibility.md) left the moment for real logins to the owner, who asked on 2026-12-25 to stop calling Harpoc a test version.
 
 ## What we protect, and from whom
 
@@ -104,9 +104,9 @@ Pip's "WHO ARE YOU!?" says nothing about the logins. It is counted in memory onl
 - The vault runs only in the evaluation and lab packages. The production package id is not enabled.
 - Imported pictures are ordinary, unencrypted app files. People should not import private images.
 
-## Before real logins
+## Still to do for safety
 
-- An outside security review, and a private production signing key with a plan for moving people over.
+- An outside security review, and a private signing key instead of Android's shared debug key, with a plan for moving people over.
 - Checks on more phones and Android versions: lock, background, fingerprint changes, upgrades and restores.
 - A look through logs and saved files on a real phone to confirm no secret appears.
 - A rule for detecting an older copy of the database, or a decision to accept that risk.

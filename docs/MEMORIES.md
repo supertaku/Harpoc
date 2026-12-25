@@ -7,7 +7,7 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 - **Polish until it feels premium.** A review doesn't stop at the first pass. Making something that exists better needs no permission. Anything additional needs a yes first. *Why: a premium feel, without surprise features.* (2026-12-25)
 - **Test on the emulator** and send a few screenshots along the way. No phone is connected by USB. (2026-12-25)
 - **Few agents.** Use several only when really necessary.
-- **Ask before publishing.** Pushing and publishing were approved for 0.8.0, 0.9.0, 0.10.0, 0.11.0 and 0.11.1. Ask again for later releases.
+- **Ask before publishing.** Pushing and publishing were approved for 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.11.1 and 0.11.2. Ask again for later releases.
 - **The APK comes from the [releases page](https://github.com/supertaku/Harpoc/releases).** The owner shares it with friends before Google Play.
 - **Commits to this repository use the name `supertaku`.** Check `git log -1 --format='%an %cn'` before pushing. Published history has not been rewritten, and that needs the owner's clear yes.
 - **Keep the `.tmp` folder.** It holds the emulator and build tools.
@@ -15,6 +15,7 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 
 ## What the app must do
 
+- **Never call Harpoc a test version** or say it isn't for real use, in the app, the README or the release notes. (2026-12-25)
 - **Start empty,** with no made-up logins.
 - **Stay quiet on vibrate** unless the person turns on "Sounds on vibrate". (2026-12-25)
 - **Take logins pasted from a notes app,** three lines each, and notice the ones already here. (2026-12-25)

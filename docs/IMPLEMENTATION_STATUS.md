@@ -2,7 +2,15 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.11.1 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
+**Today:** version 0.11.2 is an Android app with a working encrypted vault. What hasn't been checked is in [Known limitations](KNOWN_LIMITATIONS.md).
+
+## Version 0.11.2 — 2026-12-25
+
+- **The owl on every home screen.** A Xiaomi phone with Android 17 still drew the capybara. The installed file was right, every icon in it is the owl, and Android's own App info page showed the owl. Only the home screen app kept an old picture. Renaming the picture in 0.9.0 didn't help, so the start button itself has a new name now, `.Owl`.
+- **Harpoc no longer calls itself a test version** on the welcome, while bringing passwords in, in the README or in the release notes. Releases are now normal ones, named `v0.11.2` without "evaluation".
+- The app keeps its Android name, `com.harpoc.app.uievaluation`. Changing it would make a second app without the saved logins.
+
+**Checks:** TypeScript and 774 app tests passed. On the Android 14 emulator, the release APK was installed over 0.11.1. It opened from the new start button, the app list showed one Harpoc with the owl, and the saved login was still there. The welcome and the screen for bringing passwords in no longer show the phrase. Not seen yet on the Xiaomi home screen.
 
 ## Version 0.11.1 — 2026-12-25
 
@@ -179,8 +187,8 @@ Not repeated for this clean-up: filling and saving in other apps, backup and res
 
 - Fill and save in a current Chrome on a real phone, and in real apps with test accounts.
 - Try pinch, GIF pictures, TalkBack and large text on a real phone.
-- On a real phone: can you hear taps, saves and Pip's hoot? Does a wrong finger make Pip shout, and does Cancel stay calm? Does the owl icon show on the home screen?
-- Decide on an outside security review, a production signing key and real logins.
+- On a real phone: can you hear taps, saves and Pip's hoot? Does a wrong finger make Pip shout, and does Cancel stay calm? Does the owl icon show on the Xiaomi home screen after updating to 0.11.2?
+- Decide on an outside security review and a private signing key.
 - Ask LimeZu about public distribution.
 
 ## Releases
@@ -189,6 +197,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.11.2 | 2026-12-25 | 15 | 46,585,175 | `1a9a325eebbd313ea443a4ac94b11a10e2df637378efbae5255fee240f865385` |
 | 0.11.1 | 2026-12-25 | 14 | 46,585,359 | `ebf41bc5429e411a696e55cd64f5437c98c64eb0d96737a28b37a4ed637d85e7` |
 | 0.11.0 | 2026-12-25 | 13 | 46,585,355 | `555cfb69c3ff39e52d0fdf69b8234af1c333062c04771e6b89719481c1beb098` |
 | 0.10.0 | 2026-12-25 | 12 | 43,617,600 | `56f8be94a114a5578812f529ed26c845093d8245eac6adcb1432c7e967e32817` |

@@ -9,11 +9,10 @@ Run from the Harpoc root on Windows. Confirm the requested scope before external
 
 ## Build and check
 
-Read `AGENTS.md` and `docs/DEVELOPMENT.md`. Confirm `origin` is `https://github.com/supertaku/Harpoc.git`. Use a new tag matching the version in `app.json`, for example `v0.2.0-evaluation.2`. Increment Android versionCode for a new app update. Check existing tags and releases. The release helper targets the evaluation ID, uses the configured GitHub credential helper or GH_TOKEN in memory, and never needs a token printed in chat.
+Read `AGENTS.md` and `docs/DEVELOPMENT.md`. Confirm `origin` is `https://github.com/supertaku/Harpoc.git`. Use a new tag matching the version in `app.json`, for example `v0.11.2`. Increment Android versionCode for a new app update. Check existing tags and releases. The release helper targets the evaluation ID, uses the configured GitHub credential helper or GH_TOKEN in memory, and never needs a token printed in chat.
 
 ```powershell
-$tag = 'v' + (Get-Content app.json -Raw | ConvertFrom-Json).expo.version + '-evaluation.1'
-# Adjust the final ordinal to an unused number before proceeding.
+$tag = 'v' + (Get-Content app.json -Raw | ConvertFrom-Json).expo.version
 git ls-remote --tags origin
 node scripts/evaluation/publish-android.mjs $tag --check-access
 $env:HARPOC_JAVA_HOME = "$env:ProgramFiles\Android\Android Studio\jbr"
@@ -41,12 +40,12 @@ Choose an installed build-tools version. Verify signature, expected signer for u
 
 ## Publish and verify
 
-With explicit publishing authorization and a clean checkout at remote main, run `node scripts/evaluation/publish-android.mjs $tag --publish`. It uploads one APK to a draft, verifies the GitHub digest and publishes a prerelease. On interruption inspect the draft, commit, name and checksum. Retry only the same matching draft. Stop on a different commit, conflicting asset, published release or mismatched digest. Never delete or replace an existing release automatically.
+With explicit publishing authorization and a clean checkout at remote main, run `node scripts/evaluation/publish-android.mjs $tag --publish`. It uploads one APK to a draft, verifies the GitHub digest and publishes a normal release. On interruption inspect the draft, commit, name and checksum. Retry only the same matching draft. Stop on a different commit, conflicting asset, published release or mismatched digest. Never delete or replace an existing release automatically.
 
-Verify the tag resolves to the release commit with `git ls-remote origin "refs/tags/$tag"`. Download the public asset to a fresh ignored path and compare `Get-FileHash -Algorithm SHA256` with the local APK. Return the release page, direct download, supported architecture and prototype limitations.
+Verify the tag resolves to the release commit with `git ls-remote origin "refs/tags/$tag"`. Download the public asset to a fresh ignored path and compare `Get-FileHash -Algorithm SHA256` with the local APK. Return the release page, direct download, supported architecture and known limitations. Don't call Harpoc a test version in anything people read.
 
 ## Keep the APK easy to find
 
-Before committing, update both top README download targets, version and tag link. Use the exact tagged asset URL since evaluation prereleases are excluded from the automatic latest release link. Check the download heading, Pip image and release notes.
+Before committing, update both top README download targets, version and tag link. Use the exact tagged asset URL. Check the download heading, Pip image and release notes.
 
 If the user requested a GitHub About download link, run `node scripts/evaluation/publish-android.mjs $tag --link-download` after publishing and verifying the APK. It links the latest matching release file and preserves any unrelated homepage. Verify the public repository homepage field matches the download. If metadata access fails, leave the verified release and README intact and report the issue.

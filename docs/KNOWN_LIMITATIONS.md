@@ -1,10 +1,10 @@
 # Known limitations
 
-Harpoc is an evaluation build. Please use made-up logins.
+What Harpoc can't do, and what hasn't been checked.
 
 ## Safety of your logins
 
-- No outside expert has checked the security. The app is signed with a test key, so moving to a final version will need a backup and restore.
+- No outside expert has checked the security. The app is signed with Android's shared debug key, so only install Harpoc from [its releases page](https://github.com/supertaku/Harpoc/releases).
 - There is no cloud sync. If the phone is lost or Harpoc is removed, only a backup file can bring logins back.
 - A backup is only as strong as its master password. Nobody can reset that password.
 - Imported pictures are ordinary, unencrypted files inside the app. Don't use private ones. A picture removed from the collection stays while a saved character uses it. Unused files are cleaned up at the next unlock.

@@ -1,12 +1,12 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.1-evaluation.1/Harpoc-v0.11.1-evaluation.1-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.2/Harpoc-v0.11.2-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.1-evaluation.1/Harpoc-v0.11.1-evaluation.1-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.2/Harpoc-v0.11.2-arm64.apk)
 
-**v0.11.1 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.1-evaluation.1)**
+**v0.11.2 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.2)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
-> **Early version. Please use made-up logins for now.** Your logins are locked on your phone and Harpoc has no internet access, but nobody outside the project has checked its security yet. This test version is also signed with a test key, so moving to the final app will mean making a backup and bringing it in again.
+> Your logins are locked on your phone, and Harpoc has no internet access. Removing the app removes your logins, so make a backup. See [Known limitations](docs/KNOWN_LIMITATIONS.md) too.
 
 ## What it does
 
@@ -48,7 +48,7 @@ On Android 7 to 11, Harpoc is only a preview (code `0109`). Nothing you type the
 
 ## Good to know about filling
 
-- Harpoc fills sign-in screens in apps. Filling in Chrome is built in but still being tested. Some banking apps block every password manager. Open the login in Harpoc and copy it instead.
+- Harpoc fills sign-in screens in apps. Filling in Chrome is built in, but may not work everywhere. Some banking apps block every password manager. Open the login in Harpoc and copy it instead.
 - Websites are matched by their real address, so a look-alike site never gets your login by itself. Pages without `https` are never filled.
 - Harpoc never fills one-time codes, card numbers or sign-up forms, and never presses the sign-in button for you.
 - A login with a secret question isn't filled in. You can still copy it.

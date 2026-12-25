@@ -3,7 +3,7 @@
     "name": "Harpoc",
     "slug": "harpoc",
     "scheme": "harpoc",
-    "version": "0.11.1",
+    "version": "0.11.2",
     "orientation": "portrait",
     "icon": "./assets/pocket/pip-legacy.png",
     "userInterfaceStyle": "light",
@@ -22,7 +22,7 @@
     },
     "android": {
       "package": "com.harpoc.app",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./assets/pocket/pip-icon.png",
         "monochromeImage": "./assets/pocket/pip-mono.png",

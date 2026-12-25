@@ -6,7 +6,6 @@ import { words } from '../../copy';
 import { Alert } from '../pocket/Ask';
 import { play } from '../pocket/audio';
 import { bringBackup } from '../pocket/Backup';
-import { evaluation } from '../pocket/build';
 import { guessBadge } from '../pocket/guess';
 import { Badge, Button, Wide, honey, ink, mint, ui } from '../pocket/kit';
 import type { Space } from '../pocket/model';
@@ -188,7 +187,6 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
   if (!source) return (
     <>
       <PipSays text="I’ll bring everyone over. Where are your passwords now?" />
-      {evaluation && <Notice text={words.testOnly} />}
       <SourceRow name="My notes" text="Copy and paste them" mark="📝" press={() => pick('notes')} />
       {sources.map((item) => (
         <SourceRow key={item.id} name={item.name} mark={item.mark} press={() => pick(item)} />

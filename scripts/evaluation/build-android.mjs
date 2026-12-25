@@ -297,6 +297,8 @@ resource("values-v31", "harpoc.xml", `<resources>
   </style>
 </resources>`);
 
+// Home screens remember an icon by the name of the start button. A Xiaomi phone still drew the capybara under
+// MainActivity after the picture itself was renamed, so the owl has a start button of its own. Keep its name.
 // Both variants are offline. Only the isolated laboratory APK includes a probe activity.
 const lab = process.env.HARPOC_VAULT_TEST === '1';
 writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml'),
@@ -308,11 +310,13 @@ writeFileSync(path.join(androidDirectory, 'app/src/release/AndroidManifest.xml')
       ${lab ? '<activity android:name="expo.modules.harpocfeedback.VaultCheckActivity" android:exported="true" android:permission="android.permission.DUMP"/>' : ''}
       <activity android:name=".MainActivity" android:icon="@mipmap/harpoc_owl" android:roundIcon="@mipmap/harpoc_owl_round">
         <intent-filter tools:node="removeAll"/>
+      </activity>
+      <activity-alias android:name=".Owl" android:targetActivity=".MainActivity" android:exported="true" android:label="@string/app_name" android:icon="@mipmap/harpoc_owl" android:roundIcon="@mipmap/harpoc_owl_round">
         <intent-filter>
           <action android:name="android.intent.action.MAIN"/>
           <category android:name="android.intent.category.LAUNCHER"/>
         </intent-filter>
-      </activity>
+      </activity-alias>
     </application>
   </manifest>`);
 // Auto mode reuses a validated prepared pack and safely disables Premium when

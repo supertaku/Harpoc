@@ -11,9 +11,8 @@ const [tag, mode] = process.argv.slice(2);
 const version = JSON.parse(readFileSync('app.json', 'utf8')).expo.version;
 assert(
   /^\d+\.\d+\.\d+$/.test(version) &&
-    tag?.startsWith('v' + version + '-evaluation.') &&
-    /^v\d+\.\d+\.\d+-evaluation\.\d+$/.test(tag),
-  'Supply v<version>-evaluation.<number>',
+    tag === 'v' + version,
+  'Supply v<version>, the same as in app.json',
 );
 assert([undefined, '--check-access', '--publish', '--link-download'].includes(mode), 'Unrecognized action');
 assert.equal(git('remote', 'get-url', 'origin'), 'https://github.com/' + repo + '.git');
@@ -101,8 +100,8 @@ if (mode === '--link-download') {
   );
   assert(!target.homepage || managed, 'Keep existing homepage intact');
   const update = { homepage: url };
-  if (!target.description)
-    update.description = 'Harpoc · A pixel town for your logins. Download the Android evaluation APK below ↓';
+  if (!target.description || target.description === 'Harpoc · A pixel town for your logins. Download the Android evaluation APK below ↓')
+    update.description = 'Harpoc · A pixel town for your logins. Download the Android app below ↓';
   const updated = await request('', 'PATCH', update);
   assert.equal(updated.homepage, url);
   console.log('GitHub About link:', updated.homepage);
@@ -124,18 +123,18 @@ const draft =
     target_commitish: sha,
     name: 'Harpoc for Android · v' + version,
     draft: true,
-    prerelease: true,
+    prerelease: false,
     body: [
       '## [⬇ Download Harpoc for Android](' + files + name + ')',
       ...(video ? ['[▶ Watch the video](' + files + videoName + ')'] : []),
       'Harpoc is a password manager that feels like a little pixel town. Every login gets its own character, and Pip the owl fills it in for you.',
       [
         '**New in this version**',
-        '- After he shouts at a stranger, Pip keeps an eye on them through his magnifying glass.',
+        '- Some phones kept showing an old capybara as the icon. Harpoc now has a new start button, so they should show the owl. If it leaves your home screen, drag it back from your list of apps.',
         '',
-        '**New in 0.11.0**',
+        '**New in 0.11**',
         '- Pip has six new drawings, all moving. He now writes your login in with a quill when he fills it.',
-        '- Wrong finger or master password? He is properly cross about it now.',
+        '- Wrong finger or master password? He is properly cross about it now, and keeps an eye on the stranger through his magnifying glass.',
         '- Copy a password and he juggles it like a hot potato. It still clears itself after a minute.',
         '- He packs his suitcase when your backup is getting old, and wears a nightcap when you are up too late.',
         '- Tap him many times on the lock screen. You will see.',
@@ -143,14 +142,14 @@ const draft =
       ].join('\n'),
       'New master passwords need 12 or more letters. If you already use Harpoc, your old one still opens it. Install this over the version you have to keep your logins. You need Android 12 or newer; Android 7 to 11 only gets a preview with the code `0109`.',
       'A backup made with this version may not open in 0.9.0 or older. Update Harpoc there first. Older backups still open here.',
-      '**Please use made-up logins for now.** This is an early test version, signed with a test key, and nobody outside the project has checked its security. Removing the app removes your logins, so make a backup.',
-      '[How filling works](https://github.com/' + repo + '/blob/' + tag + '/docs/AUTOFILL.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
+      'Your logins are locked on your phone, and Harpoc has no internet access. Removing the app removes your logins, so make a backup.',
+      '[How filling works](https://github.com/' + repo + '/blob/' + tag + '/docs/AUTOFILL.md) · [Known limitations](https://github.com/' + repo + '/blob/' + tag + '/docs/KNOWN_LIMITATIONS.md) · [Third-party license notices](https://github.com/' + repo + '/tree/' + tag + '/docs/licenses)',
       'Pixel art by [LimeZu](https://limezu.itch.io/) · [Modern Interiors](https://limezu.itch.io/moderninteriors) · [Modern Exteriors](https://limezu.itch.io/modernexteriors). Motion adapted from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx).',
       'SHA-256 `' + digest.slice(7) + '`',
     ].join('\n\n'),
   }));
 assert(
-  draft.draft && draft.prerelease && draft.target_commitish === sha && draft.body.includes(digest.slice(7)),
+  draft.draft && !draft.prerelease && draft.target_commitish === sha && draft.body.includes(digest.slice(7)),
 );
 assert(
   draft.assets.every((a) => a.name === name || (video && a.name === videoName)),
@@ -170,7 +169,7 @@ const expected = [[name, digest], ...(video ? [[videoName, sha256(video)]] : [])
 const verified = (release) => release.assets.length === expected.length &&
   expected.every(([file, hash]) => release.assets.some((a) => a.name === file && a.digest === hash));
 assert(ready.draft && verified(ready));
-await request('/releases/' + draft.id, 'PATCH', { draft: false, prerelease: true });
+await request('/releases/' + draft.id, 'PATCH', { draft: false, prerelease: false });
 const published = await request('/releases/tags/' + tag);
-assert(!published.draft && published.prerelease && verified(published));
+assert(!published.draft && !published.prerelease && verified(published));
 console.log(published.html_url, files + name);
