@@ -84,7 +84,7 @@ internal object VaultFormat {
     // Version 3 only added the optional extras of a login, so version 2 needs no other change.
     val latest = version != 1L
     if (latest) {
-      need(data.only("version", "revision", "friends", "rooms", "records", "links", "nextId"))
+      need(data.only("version", "revision", "friends", "rooms", "records", "links", "nextId", "apart"))
       need(whole(data.opt("revision"))?.let { it in 0..MAX_SAFE } == true)
     }
     val rooms = data.list("rooms").objects()
@@ -153,7 +153,26 @@ internal object VaultFormat {
       val hosts = (0 until sites.length()).map { sites.get(it) }
       need(hosts.all { it is String && validSite(it) } && hosts.distinct().size == hosts.size)
     }
+    // Only a hint, so a damaged one is left out instead of locking anyone out.
+    if (!apart(data.opt("apart"), records)) data.remove("apart")
     return data.put("version", 3)
+  }
+
+  // Logins someone said are different, as groups in which everyone differs from everyone else.
+  private fun apart(value: Any?, records: Map<Int, JSONObject>): Boolean {
+    val groups = value as? JSONArray ?: return false
+    return groups.length() > 0 && (0 until groups.length()).all { g ->
+      val group = groups.get(g) as? JSONArray ?: return false
+      val ids = (0 until group.length()).map { group.get(it) }
+      ids.size > 1 && ids.all { index(it) && records[whole(it)!!.toInt()]?.get("note") == false } && ids.distinctBy { whole(it) }.size == ids.size
+    }
+  }
+
+  // The new login only looks like these. Harpoc won't ask about them again.
+  fun tellApart(doc: JSONObject, id: Int, others: List<Int>) {
+    if (others.isEmpty()) return
+    val groups = doc.optJSONArray("apart") ?: JSONArray().also { doc.put("apart", it) }
+    for (other in others) groups.put(JSONArray().put(other).put(id))
   }
 
   // Shape only. The domain list is never consulted here, or updating it could stop a vault opening.

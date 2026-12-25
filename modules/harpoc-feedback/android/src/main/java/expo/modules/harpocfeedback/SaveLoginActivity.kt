@@ -122,7 +122,7 @@ class SaveLoginActivity : LoginPicker() {
               VaultFormat.setPassword(doc, elsewhere.id, entry.password)
               belongs(doc, elsewhere.id)
             } } })
-          gap(button(getString(R.string.harpoc_save_new), Color.WHITE) { ask(held) })
+          gap(button(getString(R.string.harpoc_save_new), Color.WHITE) { ask(held, apart = alikes.map { it.id }) })
           gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
         }
       }
@@ -136,7 +136,7 @@ class SaveLoginActivity : LoginPicker() {
     else -> InstalledApps.target(this, place.packageName)?.let { VaultFormat.addApp(doc, id, it) } ?: Unit
   }
 
-  private fun ask(held: VaultAccess.Selection, guarded: Boolean = false) {
+  private fun ask(held: VaultAccess.Selection, guarded: Boolean = false, apart: List<Int> = emptyList()) {
     act(Pose.LETTER, getString(if (guarded) R.string.harpoc_save_guarded else R.string.harpoc_save_ask))
     show {
       lateinit var save: View
@@ -146,7 +146,9 @@ class SaveLoginActivity : LoginPicker() {
       save = button(getString(R.string.harpoc_save), honey) {
         store(R.string.harpoc_saved) { VaultAccess.write(this@SaveLoginActivity, held) { doc ->
           val who = if (VaultFormat.isText(identity)) identity else SameLogin.NO_USERNAME
-          belongs(doc, VaultFormat.addLogin(doc, name, who, entry.password, 2_000_000 + kotlin.random.Random.nextInt(1_000_000)))
+          val id = VaultFormat.addLogin(doc, name, who, entry.password, 2_000_000 + kotlin.random.Random.nextInt(1_000_000))
+          VaultFormat.tellApart(doc, id, apart)
+          belongs(doc, id)
         } }
       }
       // Kept short: a long page name would push the button off small phones.

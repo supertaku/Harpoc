@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
-import { AppState, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
 import type { DemoSession } from '../demo/session';
+import { keptPasswords } from '../demo/vaultDocument';
+import { Alert } from './Ask';
 import { GamePress } from './Sakuga';
 import { play } from './audio';
 import { Badge, Button, Wide, ink, mint, ui } from './kit';
 import type { Friend } from './model';
+import { usePeek } from './peek';
 import { PipShow } from './PipSays';
 import { refused } from './refused';
 
@@ -27,11 +30,11 @@ export function CheckUp({ session, choose, joined, lock }: {
           : found.twins.length === problems ? 'I’m seeing double! Shall we make them one?'
             : `${problems === 1 ? '1 thing' : `${problems} things`} to look at. No rush, start with the ones you care about most.`} />
       {found.twins.length > 0 && (
-        <Part title="Twins" text="These look like the same login, saved more than once. If they’re really two, leave them.">
+        <Part title="Twins" text="These look like the same login, saved more than once.">
           {found.twins.map((ids) => (
             <Twins key={ids.join()} list={known(ids)} session={session} choose={choose} lock={lock} done={(friend) => {
               check(session.checkup());
-              joined(friend);
+              if (friend) joined(friend);
             }} />
           ))}
         </Part>
@@ -51,16 +54,28 @@ export function CheckUp({ session, choose, joined, lock }: {
 
 // Same login, saved more than once. The one with the right password stays and learns the rest.
 function Twins({ list, session, choose, lock, done }: {
-  list: Friend[]; session: DemoSession; choose: (friend: Friend) => void; lock: () => void; done: (friend: Friend) => void;
+  list: Friend[]; session: DemoSession; choose: (friend: Friend) => void; lock: () => void; done: (friend?: Friend) => void;
 }) {
   const [picking, pick] = useState(false);
-  const [open, show] = useState(false);
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => { if (state !== 'active') show(false); });
-    return () => subscription.remove();
-  }, []);
+  const [open, show] = usePeek<true>();
   const passwords = list.map(({ id }) => { const result = session.reveal(id); return result.status === 'visible' ? result.value : ''; });
   const same = new Set(passwords).size === 1;
+  // One login keeps only its last few passwords. More than that would lose some.
+  const fits = new Set(passwords).size <= keptPasswords + 1;
+  function split() {
+    const many = list.length > 2;
+    Alert.alert(many ? 'All different?' : 'Two different logins?', 'Then I’ll keep them as they are, and never call them twins again.', [
+      { text: many ? 'Yes, all different' : 'Yes, they’re different', onPress: () => {
+        if (!session.tellApart(list.map(({ id }) => id))) {
+          play('oops');
+          return refused(session, lock);
+        }
+        play('success');
+        done();
+      } },
+      { text: 'Go back', style: 'cancel' },
+    ], { pip: 'twins' });
+  }
   function join(friend: Friend) {
     if (!session.join(list.map(({ id }) => id), friend.id)) {
       play('oops');
@@ -75,7 +90,7 @@ function Twins({ list, session, choose, lock, done }: {
         <>
           <View style={[ui.row, { gap: 8 }]}>
             <Text style={[ui.sub, ui.fill]}>Which password is right? I keep the other one under Earlier passwords.</Text>
-            <Button icon={open ? 'hidden' : 'eyes'} label={open ? 'Hide the passwords' : 'Show the passwords'} onPress={() => show(!open)} />
+            <Button icon={open ? 'hidden' : 'eyes'} label={open ? 'Hide the passwords' : 'Show the passwords'} onPress={() => show(open ? undefined : true)} />
           </View>
           {list.map((friend, i) => {
             const { changedAt } = session.about(friend.id);
@@ -92,8 +107,13 @@ function Twins({ list, session, choose, lock, done }: {
           })}
         </>
       )}
-      {picking ? <Wide plain label="Not now" onPress={() => { pick(false); show(false); }} />
-        : <Wide icon="skin" tint={mint} label="Make them one" onPress={() => { if (same) join(list[0]!); else pick(true); }} />}
+      {picking ? <Wide plain label="Not now" onPress={() => { pick(false); show(undefined); }} />
+        : (
+          <>
+            {fits && <Wide icon="skin" tint={mint} label="Make them one" onPress={() => { if (same) join(list[0]!); else pick(true); }} />}
+            <Wide plain={fits} label="They’re different" onPress={split} />
+          </>
+        )}
     </View>
   );
 }

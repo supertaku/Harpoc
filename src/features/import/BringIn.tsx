@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { AppState, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
 import type { DemoSession } from '../demo/session';
 import { words } from '../../copy';
@@ -10,6 +10,7 @@ import { evaluation } from '../pocket/build';
 import { guessBadge } from '../pocket/guess';
 import { Badge, Button, Wide, honey, ink, mint, ui } from '../pocket/kit';
 import type { Space } from '../pocket/model';
+import { usePeek } from '../pocket/peek';
 import { PipSays, PipShow } from '../pocket/PipSays';
 import { refused } from '../pocket/refused';
 import { GamePress } from '../pocket/Sakuga';
@@ -283,6 +284,7 @@ function flip({ ticked, tick }: Ticks, ids: number[], on: boolean) {
 // Folded to one line. Opened, it grows a few rows at a time so long lists stay quick. Without ticks it only tells.
 function Group({ title, text, rows, open, ticked, tick }: { title: string; text?: string; rows: Row[]; open?: boolean } & Partial<Ticks>) {
   const [shown, show] = useState(open ? some : 0);
+  const [seen, peek] = usePeek<number>();
   if (!rows.length) return null;
   const ticks = ticked && tick && { ticked, tick };
   const on = rows.filter(({ i }) => ticked?.has(i)).length;
@@ -290,7 +292,7 @@ function Group({ title, text, rows, open, ticked, tick }: { title: string; text?
     <View style={{ gap: 6 }}>
       <View style={[ui.row, { gap: 8 }]}>
         <GamePress accessibilityRole="button" accessibilityLabel={`${title}, ${rows.length}`} accessibilityState={{ expanded: shown > 0 }}
-          onPress={() => show(shown ? 0 : some)} style={[ui.row, ui.fill, { minHeight: 48 }]}>
+          onPress={() => { show(shown ? 0 : some); peek(undefined); }} style={[ui.row, ui.fill, { minHeight: 48 }]}>
           <TownIcon name={shown ? 'up' : 'down'} size={18} color={ink} />
           <Text style={[ui.name, ui.fill]}>{title} ({rows.length})</Text>
         </GamePress>
@@ -305,13 +307,34 @@ function Group({ title, text, rows, open, ticked, tick }: { title: string; text?
       {!!text && <Text style={ui.sub}>{text}</Text>}
       {rows.slice(0, shown).map(({ found, match, i }) => {
         const look = <><Badge mark={found.note ? '✉' : guessBadge([found.name, ...found.sites].join(' '))} /><Names found={found} more={[remark(match), trimmed(found)].filter(Boolean).join(' ')} /></>;
-        return ticks ? (
-          <GamePress key={i} cue="switch" accessibilityRole="checkbox" accessibilityState={{ checked: ticks.ticked.has(i) }}
-            accessibilityLabel={`${found.name}, ${found.identity}`} onPress={() => flip(ticks, [i], !ticks.ticked.has(i))} style={[ui.entry, { gap: 8 }]}>
-            {look}
-            <Box on={ticks.ticked.has(i)} />
-          </GamePress>
-        ) : <View key={i} accessible style={[ui.entry, { gap: 8 }]}>{look}</View>;
+        if (!ticks) return <View key={i} accessible style={[ui.entry, { gap: 8 }]}>{look}</View>;
+        const press = () => flip(ticks, [i], !ticks.ticked.has(i));
+        const showing = seen === i;
+        return (
+          <View key={i} style={[ui.entry, { flexDirection: 'column', alignItems: 'stretch' }]}>
+            <View style={[ui.row, { gap: 6 }]}>
+              <GamePress cue="switch" accessibilityRole="checkbox" accessibilityState={{ checked: ticks.ticked.has(i) }}
+                accessibilityLabel={`${found.name}, ${found.identity}`} onPress={press} style={[ui.row, ui.fill, { gap: 8 }]}>
+                {look}
+              </GamePress>
+              {!found.note && (
+                <GamePress accessibilityRole="button" accessibilityLabel={`${showing ? 'Hide' : 'Show'} the password for ${found.name}`}
+                  onPress={() => peek(showing ? undefined : i)} style={[ui.center, { width: 44, height: 44 }]}>
+                  <TownIcon name={showing ? 'hidden' : 'eyes'} size={22} color={ink} />
+                </GamePress>
+              )}
+              {/* The same tick again, for fingers. Screen readers have the row. */}
+              <GamePress cue="switch" accessible={false} importantForAccessibility="no-hide-descendants" hitSlop={8} onPress={press}>
+                <Box on={ticks.ticked.has(i)} />
+              </GamePress>
+            </View>
+            {showing && (
+              <Text accessibilityLiveRegion="polite" style={{ fontFamily: 'monospace', fontSize: 16, lineHeight: 22, color: ink, marginTop: 6, padding: 9, borderRadius: 12, backgroundColor: '#FFF3D6' }}>
+                {found.password}
+              </Text>
+            )}
+          </View>
+        );
       })}
       {shown > 0 && shown < rows.length && <Wide plain label={`Show ${Math.min(some, rows.length - shown)} more`} onPress={() => show(shown + some)} />}
     </View>
@@ -336,12 +359,8 @@ function Names({ found, more }: { found: Pick<Found, 'name' | 'identity' | 'site
 function Changed({ session, questions, answers, answer, from }: {
   session: DemoSession; questions: Question[]; answers: Map<number, Answer>; answer: (next: Map<number, Answer>) => void; from: string;
 }) {
-  const [open, show] = useState<number>();
+  const [open, show] = usePeek<number>();
   const [shown, more] = useState(some);
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => { if (state !== 'active') show(undefined); });
-    return () => subscription.remove();
-  }, []);
   if (!questions.length) return null;
   return (
     <View style={{ gap: 8 }}>

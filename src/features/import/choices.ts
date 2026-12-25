@@ -61,7 +61,7 @@ export function firstAnswer({ rows, id, unsure, crowded }: Question): Answer {
 
 export function answerFor({ rows, id, crowded }: Question, answer: Answer): Choice[] {
   if (answer === 'here') return [];
-  if (answer === 'all' || crowded) return rows.map(({ found }) => ({ found }));
+  if (answer === 'all' || crowded) return rows.map(({ found }) => ({ found, different: rows[0]!.i }));
   const chosen = rows.find(({ i }) => i === answer) ?? rows[0]!;
   const others = rows.filter((row) => row !== chosen).map(({ found }) => found);
   const { memo, cut } = details([chosen.found, ...others]);

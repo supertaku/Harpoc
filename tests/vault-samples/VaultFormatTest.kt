@@ -43,8 +43,10 @@ fun main(args: Array<String>) {
   check(record(doc).getLong("changedAt") == 50L && record(doc).getJSONArray("oldPasswords").length() == 1)
   val id = VaultFormat.addLogin(doc, " Fresh ", " me@example.com ", " keeps spaces ", 10_001)
   check(id == 9)
+  VaultFormat.tellApart(doc, id, listOf(4))
   val saved = VaultFormat.encode(doc)
   check(VaultFormat.revision(saved) == 1L)
+  check(VaultFormat.parse(saved)!!.getJSONArray("apart").toString() == "[[4,9]]")
   val back = VaultFormat.logins(VaultFormat.parse(saved)!!).associateBy { it.id }
   check(back.keys == setOf(0, 4, 9) && back[0]!!.password == "Changed" && back[0]!!.portrait == "aGk=")
   check(back[0]!!.apps.map { it.signers } == listOf("new", "cd") && back[4]!!.sites == listOf("shop.example"))

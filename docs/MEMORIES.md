@@ -17,6 +17,7 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 - **Start empty,** with no made-up logins.
 - **Stay quiet on vibrate** unless the person turns on "Sounds on vibrate". (2026-12-25)
 - **Take logins pasted from a notes app,** three lines each, and notice the ones already here. (2026-12-25)
+- **Never ask twice about two logins** someone said are different, and let people see each password in a list before it moves in. (2026-12-25)
 - **Pip shouts "WHO ARE YOU!?"** when a fingerprint, face or master password is wrong. Keep that funny tone for new moments, and never shout at someone who only pressed Cancel. (2026-12-25)
 
 ## For later

@@ -4,6 +4,16 @@ What is built, what was checked, and what is still open. The owner's Master Impl
 
 **Today:** version 0.9.0 is an Android evaluation build with a working encrypted vault. It is not ready for real logins or a public launch.
 
+## After 0.9.0 — on `main`, not in an APK yet
+
+- **"They're different" is remembered.** Keep both, a new button under Twins in the check-up, and the same answer while bringing a list in all stop Harpoc from asking about those logins again.
+- **An eye beside each login** in the list shows its password before it moves in. One at a time, and it hides when you leave Harpoc.
+- The check-up no longer offers to make logins one when they have more passwords than one login can keep.
+
+Old logins and backups open as before. A backup made after someone used "They're different" can't be opened by 0.9.0.
+
+**Checks:** TypeScript passed. 735 app tests passed and 1 was skipped, in 45 suites. Both artwork checks passed. Kotlin rules on Android 14: 95 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login. On the Android 14 emulator, installed over an older test version: the answer was remembered after a restart when given in the check-up, by hand, in a pasted list and on the Android save screen. The eye showed one password at a time and hid when leaving Harpoc. None of the pasted passwords appeared in the phone log. Not tried on a real phone.
+
 ## Version 0.9.0 — 2026-12-25
 
 A polish release from two reviews of 0.8.0. The saved format stays at version 3, so 0.8.0 backups open.

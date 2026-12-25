@@ -297,15 +297,16 @@ function EditLogin({ session, friend, body, cancel, saved, lock, touched }: {
   function check() {
     // Renaming can turn it into a login that is already here.
     const twin = name.trim() !== friend.name || who !== friend.identity ? session.twinOf(friend.id, { name, identity: who }) : undefined;
-    if (!twin || twin.friend.deletedAt) return save();
+    if (!twin || twin.friend.deletedAt) return save(false);
     Alert.alert('Wait… twins?!', `${twin.friend.name} already has this username. Are they two different logins?`, [
-      { text: 'Yes, keep both', onPress: save }, { text: 'Go back', style: 'cancel' },
+      { text: 'Yes, keep both', onPress: () => save(true) }, { text: 'Go back', style: 'cancel' },
     ], { pip: 'twins' });
   }
-  function save() {
+  // `different`: someone said it isn't the login it looks like now.
+  function save(different: boolean) {
     const ok = session.edit(friend.id, friend.note
       ? { name, password: secret }
-      : { name, identity: who, ...(memo.trim() !== body ? { memo } : {}), ...(secret.trim() ? { password: secret } : {}) });
+      : { name, identity: who, different, ...(memo.trim() !== body ? { memo } : {}), ...(secret.trim() ? { password: secret } : {}) });
     if (ok) saved();
     else refused(session, lock);
   }
@@ -480,16 +481,16 @@ export function AddLogin({ session, rooms, initial, id, save, opened, initialFri
         setMemo('');
         secret.reply('');
       };
-      const add = () => {
-        if (!session.add(id, { password, memo, ...(guarded ? { question, answer } : {}) }, friend)) return notSaved(session);
+      const add = (different: boolean) => {
+        if (!session.add(id, { password, memo, different, ...(guarded ? { question, answer } : {}) }, friend)) return notSaved(session);
         settled();
         save(friend);
       };
       const { name, identity } = friend;
       const twin = session.twin({ name, identity, sites: [], packages: [] }, { password });
-      if (!twin) return add();
+      if (!twin) return add(false);
       askAboutTwin(session, twin, { name, identity, password, memo }, {
-        guarded, keepBoth: add, failed: () => notSaved(session), open: (id, learned) => { settled(); opened(id, learned); },
+        guarded, keepBoth: () => add(true), failed: () => notSaved(session), open: (id, learned) => { settled(); opened(id, learned); },
       });
     });
   }

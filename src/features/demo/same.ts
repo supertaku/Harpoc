@@ -45,12 +45,12 @@ export class Lookup<T extends Known> {
 }
 
 /** Groups logins that look like one account. Everyone in a group has to fit with everyone else in it. */
-export function twins<T extends Known>(list: readonly T[]) {
+export function twins<T extends Known>(list: readonly T[], may: (a: T, b: T) => boolean = () => true) {
   const groups: T[][] = [];
   const home = new Map<T, T[]>();
   const seen = new Lookup<T>();
   for (const item of list) {
-    const group = seen.find(item).map((match) => home.get(match.item)!).find((members) => members.every((other) => likeness(item, other)));
+    const group = seen.find(item).map((match) => home.get(match.item)!).find((members) => members.every((other) => likeness(item, other) && may(item, other)));
     if (group) group.push(item);
     else groups.push([item]);
     home.set(item, group ?? groups.at(-1)!);

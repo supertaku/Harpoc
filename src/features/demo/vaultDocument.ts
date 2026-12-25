@@ -19,6 +19,8 @@ export type VaultDocument = {
   records: [number, RecordState][];
   links: [number, LoginLinks][];
   nextId: number;
+  // Logins someone said are different. Only a hint, so a damaged one is left out instead of locking anyone out.
+  apart?: number[][];
 };
 
 function emptyVault(): VaultDocument {
@@ -94,7 +96,7 @@ export function parseVault(payload: string): VaultDocument {
     !Array.isArray(data.friends) || !Array.isArray(data.rooms) || !data.rooms.length ||
     !Array.isArray(data.records) || !Array.isArray(data.version === 1 ? data.bindings : data.links) ||
     (data.version !== 1 && (!isCount(data.revision) ||
-      !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId'])))
+      !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId', 'apart'])))
   ) throw new Error('Invalid vault data');
   // Version 3 only added the optional extras of a login, so version 2 needs no other change.
   const latest = data.version !== 1;
@@ -182,5 +184,8 @@ export function parseVault(payload: string): VaultDocument {
       !link.sites.every(isSite) || new Set(link.sites).size !== link.sites.length
     ) throw new Error('Invalid vault link');
   }
-  return { ...data, version: 3 } as unknown as VaultDocument;
+  const { apart, ...rest } = data;
+  const told = Array.isArray(apart) && apart.length > 0 && apart.every((group) => Array.isArray(group) && group.length > 1 &&
+    new Set(group).size === group.length && group.every((id) => isIndex(id) && records.get(id)?.note === false));
+  return { ...rest, ...(told ? { apart } : {}), version: 3 } as unknown as VaultDocument;
 }

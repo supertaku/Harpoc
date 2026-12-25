@@ -98,7 +98,7 @@ CREATE TABLE vault_state (id INTEGER PRIMARY KEY CHECK (id = 1), payload BLOB NO
 The single row holds the whole document as JSON, format version 3:
 
 ```text
-{ version: 3, revision, friends, rooms, records, links, nextId }
+{ version: 3, revision, friends, rooms, records, links, nextId, apart? }
 ```
 
 | Field | Meaning |
@@ -109,6 +109,8 @@ The single row holds the whole document as JSON, format version 3:
 | `records` | `[id, { value, question?, answer?, note, misses, until, memo?, changedAt?, oldPasswords? }]`. `value` is the password or the note. `memo` holds extra details, up to 10,000 characters. `oldPasswords` keeps the last five, newest first, as `{ value, replacedAt }`. Notes have none of these three. |
 | `links` | `[id, { portrait, apps: [{ packageName, label, signers }], sites: ["example.com"] }]`. Where a login may be filled. |
 | `nextId` | The next character id. Ids are never reused. |
+| `apart` | Optional. `[[4, 9], [2, 5, 7]]`: logins someone said are different, although they look alike. Everyone in a group differs from everyone else in it. A damaged list is left out, never a reason to refuse. |
+
 
 Rules worth knowing:
 
@@ -124,10 +126,11 @@ Rules worth knowing:
   | Neither has one | They share one | Any | Maybe the same. Pip asks |
   | Anything else | | | Two logins |
 
+- **"They're different" is remembered** in `apart`. It comes from Keep both, from the check-up, and from bringing a list in. A login typed again is still a question.
 - **Saving from another app** uses the same rule, and also offers a login whose name only looks alike, such as "Shop" for shop.com. It never changes a password without asking.
 - **A list never drops a password.** Everyone in one question has to fit with everyone else in it, so two websites can't become one login. When there are more passwords than one login can keep, they all move in as separate logins. `leftBehind` in `src/features/import/choices.ts` names whoever stays behind.
 - **No username** is saved as the marker `No username`. It is never shown in a box, filled, copied or taken out.
-- **Versions 1 and 2 still open.** Version 1 allowed one app per login. Version 2 had no extra details or earlier passwords. They are converted in memory and written as version 3 on the next save. A failed conversion changes nothing. An older Harpoc can't open version 3.
+- **Versions 1 and 2 still open.** Version 1 allowed one app per login. Version 2 had no extra details or earlier passwords. They are converted in memory and written as version 3 on the next save. A failed conversion changes nothing. An older Harpoc can't open version 3. Harpoc 0.9.0 can't open a version 3 that has `apart`, so its backup needs a newer Harpoc.
 - **Free characters** come with every new place, enough to use its activities. Deleting a place sends them away, while its logins and notes move to the first place.
 - **Blank characters** have no record. **Notes**, blank characters and logins with a secret question can't have links.
 - **A site** is a lower-case ASCII host with a dot, and never a path, port or full address. The saved-file check looks only at this shape, so a newer domain list can never stop old logins from opening.

@@ -1,4 +1,5 @@
-import { twins, type Known } from './same';
+import { twinsOf, type Apart } from './apart';
+import type { Known } from './same';
 
 export type Checked = { id: number; name: string; identity: string; password: string; changedAt?: number } & Partial<Pick<Known, 'sites' | 'packages'>>;
 export type Checkup = { twins: number[][]; reused: number[][]; weak: number[]; old: number[]; checked: number };
@@ -27,8 +28,8 @@ export function opinionOf(town: { shares: (password: string, except?: number) =>
   return easyToGuess({ password, name, identity }) ? 'weak' : town.shares(password, id) ? 'shared' : 'strong';
 }
 
-export function checkUp(list: Checked[], now = Date.now()): Checkup {
-  const doubles = twins(list.map((login) => ({ sites: [], packages: [], ...login }))).map((group) => group.map(({ id }) => id));
+export function checkUp(list: Checked[], now = Date.now(), apart: Apart = []): Checkup {
+  const doubles = twinsOf(list.map((login) => ({ sites: [], packages: [], ...login })), apart).map((group) => group.map(({ id }) => id));
   // One login saved twice isn't a password used twice, so only the first of each group counts below.
   const home = new Map(doubles.flatMap((ids, group) => ids.map((id) => [id, group] as const)));
   const spare = new Set(doubles.flatMap((ids) => ids.slice(1)));

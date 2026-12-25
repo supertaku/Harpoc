@@ -47,6 +47,7 @@ const good = [
   change(v3, 'longest extra details', (d) => { d.records[0][1].memo = 'é'.repeat(10_000); }),
   change(v3, 'a login with no extras', (d) => { for (const key of ['memo', 'changedAt', 'oldPasswords']) delete d.records[0][1][key]; }),
   change(v3, 'no links at all', (d) => { d.links = []; }),
+  change(v3, 'logins told apart', (d) => { d.apart = [[0, 1, 4], [4, 0]]; }),
   change(v3, 'largest character number', (d) => { d.friends[3].id = 2_147_483_646; d.nextId = 2_147_483_647; }),
 ];
 const bad = [
@@ -119,6 +120,10 @@ const repairable = [
   repair('missing outfit number', (d) => { delete d.friends[0].sprite; }, (d) => { d.friends[0].sprite = 10_000; }),
   repair('outfit number too large', (d) => { d.friends[4].sprite = 4_294_967_295; }, (d) => { d.friends[4].sprite = 10_004; }),
   repair('bad earlier outfit', (d) => { d.friends[1].originSprite = -1; }, (d) => { d.friends[1].originSprite = 10_004; }),
+  // A damaged list of different logins is left out. It must never lock anyone out.
+  ...Object.entries({ 'is empty': [], 'is text': 'x', 'is null': null, 'has one login alone': [[0]], 'has a login twice': [[0, 0]], 'has a note': [[0, 2]],
+    'has a blank character': [[0, 3]], 'has nobody': [[0, 8]], 'has numbers as text': [['0', '4']], 'has a bad group': [[0, 4], 4] })
+    .map(([name, apart]) => repair('told apart ' + name, (d) => { d.apart = apart; }, () => {})),
 ];
 const upgrade = [
   { name: 'version 2', doc: v2, result: { ...clone(v2), version: 3 } },

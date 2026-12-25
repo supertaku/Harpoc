@@ -485,6 +485,68 @@ describe('bringing logins in from a file', () => {
     expect(session.join([a, b], a)).toBe(false);
   });
 
+  it('never asks again about logins someone said are different', () => {
+    const { bridge, doc, state } = phone();
+    let session = open(bridge);
+    const plain = (password: string) => found('Shop', password, { sites: [] });
+    const people = () => session.friends.filter(({ empty }) => !empty).map(({ id }) => id);
+    session.bring([{ found: plain('one'), look }, { found: plain('two'), look }]);
+    const [a, b] = people() as [number, number];
+    expect(doc().apart).toBeUndefined();
+    expect(session.checkup().twins).toEqual([[a, b]]);
+    expect(session.twinOf(a)?.friend.id).toBe(b);
+    bridge.saveVault.mockReturnValueOnce('failed');
+    expect(session.tellApart([a, b])).toBe(false);
+    expect(session.checkup().twins).toHaveLength(1);
+    expect(session.tellApart([a, b])).toBe(true);
+    // It is still known after locking and opening again.
+    session.clear();
+    session = open(bridge, state.stored);
+    expect(session.checkup().twins).toEqual([]);
+    expect(session.twinOf(a)).toBeUndefined();
+    // Typing the same login once more is still a question, and "Keep both" answers it for everyone who looks alike.
+    const c = session.nextResidentId, typed = { name: 'Shop', identity: session.friends.find(({ id }) => id === a)!.identity };
+    expect(session.twin({ ...typed, sites: [], packages: [] })).toBeTruthy();
+    expect(session.add(c, { password: 'three', different: true }, { ...friend, ...typed, id: c })).toBe(true);
+    expect(session.checkup().twins).toEqual([]);
+    // Without that answer the check-up still notices.
+    expect(session.add(c + 1, { password: 'four' }, { ...friend, ...typed, id: c + 1 })).toBe(true);
+    expect(session.checkup().twins).toHaveLength(1);
+    // Made one with a twin, it stays apart from the others. Gone for good, it is forgotten.
+    expect(session.join([c, c + 1], c + 1)).toBe(true);
+    expect(session.checkup().twins).toEqual([]);
+    session.deleteForever([c]);
+    session.deleteResidents([a, b]);
+    session.deleteForever([a, b]);
+    expect(doc().apart).toBeUndefined();
+    expect(session.tellApart([c + 1, 9999])).toBe(false);
+  });
+
+  it('stays quick when a long list is full of different logins', () => {
+    const session = open(phone().bridge);
+    const list = Array.from({ length: 1000 }, (_, i) => [0, 1].map((n) => found(`Shop ${i}`, `pw-${i}-${n}`, { sites: [] }))).flat();
+    const questions = questionsIn(gather(list, session.compare(list)));
+    const start = Date.now();
+    expect(session.bring(questions.flatMap((question) => answerFor(question, 'all')).map((one) => ({ ...one, look })))).toBe(true);
+    expect(Date.now() - start).toBeLessThan(2000);
+    expect(session.friends.filter(({ empty }) => !empty)).toHaveLength(2000);
+    expect(session.checkup().twins).toEqual([]);
+  });
+
+  it('remembers an answer given while renaming, or while bringing a list in', () => {
+    const session = open(phone().bridge);
+    const plain = (password: string, name = 'Shop') => found(name, password, { sites: [] });
+    session.bring([{ found: plain('one'), look }, { found: plain('two', 'Store'), look }]);
+    const store = session.friends.find(({ name }) => name === 'Store')!.id;
+    expect(session.edit(store, { name: 'Shop', different: true })).toBe(true);
+    expect(session.checkup().twins).toEqual([]);
+    const rows = gather([plain('three'), plain('four')], session.compare([plain('three'), plain('four')]));
+    const [question] = questionsIn(rows);
+    expect(session.bring(answerFor(question!, 'all').map((one) => ({ ...one, look })))).toBe(true);
+    expect(session.friends.filter(({ name }) => name === 'Shop')).toHaveLength(4);
+    expect(session.checkup().twins).toEqual([]);
+  });
+
   it('leaves logins behind a secret question out of the check-up', () => {
     const session = open(phone().bridge);
     const id = session.nextResidentId;

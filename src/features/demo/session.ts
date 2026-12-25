@@ -4,6 +4,7 @@ import {
 } from './autofill';
 import { checkUp } from './checkup';
 import type { Found } from '../import/logins';
+import { learnApart, mergeApart, newApart, toldApart, type Apart } from './apart';
 import { likeness, Lookup, type Known, type Likeness } from './same';
 import { company } from '../pocket/activities';
 import { newLook, spaces, templates, type Friend, type Space } from '../pocket/model';
@@ -11,10 +12,13 @@ import {
   isIndex, isSite, isText, keptPasswords, longestMemo, parseVault, type LoginLinks, type RecordState, type VaultDocument,
 } from './vaultDocument';
 
-type Entry = { password: string; question?: string; answer?: string; memo?: string };
+// `different`: someone said it isn't the login it looks like.
+type Entry = { password: string; question?: string; answer?: string; memo?: string; different?: boolean };
 // One login or note on its way in. `replaces` updates the password of someone already here.
 // `earlier` holds other passwords found for the same login. They go under Earlier passwords.
-export type Arrival = { found: Found; look: Pick<Friend, 'space' | 'sprite' | 'badge'>; replaces?: number; earlier?: string[] };
+export type Arrival = { found: Found; look: Pick<Friend, 'space' | 'sprite' | 'badge'>; replaces?: number; earlier?: string[];
+  // Arrivals with the same number look alike, and someone said they are different.
+  different?: number };
 export type Match =
   // `left`: one like this waits in Recently deleted.
   | { kind: 'new'; left?: boolean }
@@ -76,6 +80,7 @@ export class DemoSession {
   private protectedSession = false;
   private cleared = false;
   private nextId = 0;
+  private apart: Apart = [];
   private revision = 0;
 
   static fromVault(token: string, payload: string, bridge = nativeVault()): DemoSession {
@@ -101,6 +106,7 @@ export class DemoSession {
     this.records = new Map(document.records);
     this.links = new Map(document.links);
     this.nextId = document.nextId;
+    this.apart = document.apart ?? [];
     this.revision = document.revision;
   }
 
@@ -152,7 +158,7 @@ export class DemoSession {
   }
 
   // Saves the whole document with these parts changed. Memory changes only after the save succeeds.
-  private commit(change: Partial<Pick<VaultDocument, 'friends' | 'rooms' | 'nextId'>> & {
+  private commit(change: Partial<Pick<VaultDocument, 'friends' | 'rooms' | 'nextId' | 'apart'>> & {
     records?: Map<number, RecordState>;
     links?: Map<number, LoginLinks>;
   }) {
@@ -160,6 +166,8 @@ export class DemoSession {
     const {
       records = this.records, friends = this.residents, rooms = this.districts, links = this.links, nextId = this.nextId,
     } = change;
+    // Whoever is gone for good is forgotten here too.
+    const apart = learnApart([], (change.apart ?? this.apart).map((ids) => ids.filter((id) => records.has(id))));
     if (this.vault) {
       try {
         const document: VaultDocument = {
@@ -170,6 +178,7 @@ export class DemoSession {
           records: [...records],
           links: [...links],
           nextId,
+          ...(apart.length ? { apart } : {}),
         };
         const payload = JSON.stringify(document);
         // Never persist a state that cannot be reopened with the same schema.
@@ -187,6 +196,7 @@ export class DemoSession {
     this.districts = rooms;
     this.links = links;
     this.nextId = nextId;
+    this.apart = apart;
     return true;
   }
 
@@ -222,7 +232,26 @@ export class DemoSession {
     const friends = !friend ? this.residents : current
       ? this.residents.map((item) => item.id === id ? friend : item)
       : [...this.residents, friend];
-    return this.commit({ records, friends, nextId: Math.max(this.nextId, id + 1) });
+    return this.commit({ records, friends, nextId: Math.max(this.nextId, id + 1),
+      ...(entry.different && !note ? { apart: this.different([{ ...friend, sites: [], packages: [], id }]) } : {}) });
+  }
+
+  // Everyone in one list differs from each other, and from whoever is here and looks like them.
+  private different(...lists: (Known & { id: number })[][]) {
+    if (!lists.length) return this.apart;
+    const here = new Lookup(this.residents.filter(({ empty, note }) => !empty && !note).map((friend) => this.known(friend)));
+    return learnApart(this.apart, lists.flatMap((list) => {
+      const mine = new Set(list.map(({ id }) => id));
+      const alike = new Set(list.flatMap((login) => here.find(login).map(({ item }) => item.friend.id)).filter((id) => !mine.has(id)));
+      return newApart([...mine], [...alike]);
+    }));
+  }
+
+  /** These look alike, but they are different logins. Nobody asks about them again. */
+  tellApart(ids: number[]) {
+    this.refresh();
+    if (new Set(ids).size < 2 || !ids.every((id) => this.records.get(id)?.note === false)) return false;
+    return this.commit({ apart: learnApart(this.apart, [ids]) });
   }
 
   replaceFriend(friend: Friend) {
@@ -279,7 +308,7 @@ export class DemoSession {
 
   // Leave a value out to keep it. A login's links stay with it, and so do its last few passwords.
   // Empty extra details remove them.
-  edit(id: number, changes: { name?: string; identity?: string; password?: string; memo?: string }, now = Date.now()) {
+  edit(id: number, changes: { name?: string; identity?: string; password?: string; memo?: string; different?: boolean }, now = Date.now()) {
     this.refresh();
     const record = this.records.get(id);
     const friend = this.friends.find((item) => item.id === id);
@@ -291,9 +320,9 @@ export class DemoSession {
     const next = changes.password === undefined ? { ...record } : withPassword(record, changes.password, now);
     if (changes.memo !== undefined) next.memo = changes.memo.trim() || undefined;
     records.set(id, next);
-    return this.commit({ records, friends: this.residents.map((item) => item.id === id ? {
-      ...item, name: changes.name?.trim() ?? item.name, identity: changes.identity?.trim() ?? item.identity,
-    } : item) });
+    const names = { name: changes.name?.trim() ?? friend.name, identity: changes.identity?.trim() ?? friend.identity };
+    return this.commit({ records, friends: this.residents.map((item) => item.id === id ? { ...item, ...names } : item),
+      ...(changes.different && !record.note ? { apart: this.different([{ ...this.known(friend), ...names, id }]) } : {}) });
   }
 
   // Taking the question away needs its answer. Adding one also stops filling, so saved places to fill go too.
@@ -411,8 +440,9 @@ export class DemoSession {
   /** The login most like this one, for asking "is it the same?" before saving. Deleted ones come last. */
   twin(login: Known, { password, except }: { password?: string; except?: number } = {}): Twin | undefined {
     this.refresh();
+    const apart = toldApart(this.apart);
     const matches = [this.friends, this.deleted].flatMap((friends) => friends.flatMap((friend): Twin[] => {
-      if (friend.empty || friend.note || friend.id === except) return [];
+      if (friend.empty || friend.note || friend.id === except || (except !== undefined && apart(friend.id, except))) return [];
       const known = this.known(friend);
       const like = likeness(login, known);
       const asks = !!known.record.question;
@@ -468,7 +498,7 @@ export class DemoSession {
     const oldPasswords = tidyEarlier(earlier, kept.value);
     records.set(keep, { ...kept, memo: memo || undefined, oldPasswords });
     if (apps.length || sites.length) links.set(keep, { ...known, apps, sites });
-    return this.commit({ records, links, friends: this.residents.map((friend) =>
+    return this.commit({ records, links, apart: mergeApart(this.apart, keep, others), friends: this.residents.map((friend) =>
       others.includes(friend.id) ? { ...friend, deletedAt: now } : friend) });
   }
 
@@ -493,7 +523,8 @@ export class DemoSession {
     const records = new Map(this.records);
     const links = new Map(this.links);
     const installed = this.fillAvailable && list.some(({ found }) => found.packages.length) ? this.apps() : [];
-    for (const { found, look, replaces, earlier = [] } of list) {
+    const told = new Map<number, (Known & { id: number })[]>();
+    for (const { found, look, replaces, earlier = [], different } of list) {
       const older = earlier.map((value) => ({ value, replacedAt: now }));
       if (!isText(found.password) || !isText(found.name) || !isText(found.identity) || !isIndex(look.space, rooms.length)) return false;
       const id = replaces ?? nextId++;
@@ -504,6 +535,7 @@ export class DemoSession {
         const next = withPassword(old, found.password, now);
         records.set(id, { ...next, memo: joined(old.memo, memo), oldPasswords: tidyEarlier([...next.oldPasswords ?? [], ...older], next.value) });
       } else {
+        if (different !== undefined && !found.note) told.set(different, [...told.get(different) ?? [], { ...found, id }]);
         friends.push({ id, name: found.name, identity: found.identity, ...look, ...(found.note ? { note: true } : {}) });
         records.set(id, { value: found.password, note: !!found.note, misses: 0, until: 0,
           ...(found.note ? {} : { memo, changedAt: found.changedAt ?? now, oldPasswords: tidyEarlier(older, found.password) }) });
@@ -518,7 +550,7 @@ export class DemoSession {
       }
     }
     if (!isIndex(nextId, 2_147_483_648)) return false;
-    return this.commit({ friends, rooms, records, links, nextId });
+    return this.commit({ friends, rooms, records, links, nextId, apart: this.different(...told.values()) });
   }
 
   /** Does another login use this password? Those behind a secret question stay out of it, as in the check-up. */
@@ -538,7 +570,7 @@ export class DemoSession {
       const links = this.links.get(id);
       return note || empty || !record || record.question ? [] : [{ id, name, identity, password: record.value, changedAt: record.changedAt,
         sites: links?.sites ?? [], packages: links?.apps.map(({ packageName }) => packageName) ?? [] }];
-    }), now);
+    }), now, this.apart);
   }
 
   deleteResident(id: number) {
@@ -589,6 +621,7 @@ export class DemoSession {
     this.links.clear();
     this.residents = [];
     this.districts = [];
+    this.apart = [];
     const vault = this.vault;
     this.vault = undefined;
     try {
