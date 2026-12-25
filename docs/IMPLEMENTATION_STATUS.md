@@ -193,7 +193,7 @@ Not repeated for this clean-up: filling and saving in other apps, backup and res
 
 ## Promo film — 2026-12-25
 
-- [`docs/media/harpoc-promo.mp4`](media/harpoc-promo.mp4): 50 seconds, 1920×1080, 60 frames a second, 9.7 MB, with sound. The README links to it.
+- [`docs/media/harpoc-promo.mp4`](media/harpoc-promo.mp4): 50 seconds, 1920×1080, 60 frames a second, 9.7 MB, with sound. GitHub downloads videos instead of playing them, so the README shows a silent 13-second preview, [`harpoc-preview.webp`](media/harpoc-preview.webp), that links to the film.
 - Pip hands passwords to the characters, fills one in, guards the door and welcomes everyone home. The town, the characters, Pip and the New login screen are Harpoc's own. The email sign-in page is drawn for the film.
 - Checked: both tracks last 50.0 seconds, there are no black, frozen or silent gaps, loudness is -14 LUFS, and every spoken line was checked in the finished picture. The sound was measured, not listened to.
 
