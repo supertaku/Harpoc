@@ -87,6 +87,8 @@ export type Place = {
   indoor?: boolean;
   ground: string;
   path?: string;
+  // How big a picture pixel is here, for a place that is bigger than the screen.
+  scale?: number;
   floors: Floor[];
   strips?: Strip[];
   walls?: Wall[];
@@ -102,6 +104,8 @@ export type Place = {
   seats: Seat[];
   // Glass walls, drawn in front of the furniture.
   glass?: { x: number; y: number; width: number; height: number }[];
+  // Where the exit door stands. The left end of the bottom when nothing is said.
+  exit?: Point;
   // Where people walk, as lines of points in picture pixels. Lines that share a point are joined.
   ways: Point[][];
   rhythm: Rhythm;
@@ -137,6 +141,8 @@ export const patch = (material: Material, ...points: Point[]) =>
 export const round = (material: Material, cx: number, cy: number, rx: number, ry: number) =>
   patch(material, ...Array.from({ length: 48 }, (_, i): Point =>
     [cx + rx * Math.cos((Math.PI * i) / 24), cy + ry * Math.sin((Math.PI * i) / 24)]));
+/** The little path that leads from a place's own path to the exit door in the corner. Goes next to that path in `strips`. */
+export const gate = (x: number) => [round('path', 28, 446, 17, 6.5), run('path', 9, [28, 446], [x, 446])];
 /** A spot, how someone sits there, the way out to where people walk, and what they do. Everything in picture pixels. */
 export const sit = (x: number, y: number, pose: Pose, out: Point[], ...acts: Act[]): Seat =>
   ({ ...spot(x, y), pose, out: out.map(([p, q]) => spot(p, q)), acts, trips: [] });

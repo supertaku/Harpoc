@@ -223,7 +223,7 @@ function movedLine({ people, updated, richer }: Result) {
   const learned = richer ? `I added new details to ${count(richer, 'login')}` : '';
   const all = [fresh, changed, learned].filter(Boolean);
   return `${all.length > 1 ? `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}` : all[0] ?? 'All done'}! ${
-    people ? `Look for ${people === 1 ? 'the yellow suit' : 'the yellow suits'} in ${arrivals.name}. ${people === 1 ? 'It changes' : 'They change'} the first time you open ${people === 1 ? 'it' : 'them'}.` : 'Ready to use right away.'}`;
+    people ? `${people === 1 ? 'It waits' : 'They wait'} in ${arrivals.name}. Dress ${people === 1 ? 'it' : 'them'} up there, then drag ${people === 1 ? 'it' : 'each one'} to a door.` : 'Ready to use right away.'}`;
 }
 
 function SourceRow({ name, text, mark, press }: { name: string; text?: string; mark: string; press: () => void }) {

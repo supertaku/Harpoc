@@ -96348,6 +96348,946 @@
         "x": 8,
         "y": 16
       }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.bottles",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_57.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-shelf-bottles.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.mixed",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_59.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-shelf-mixed.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.boxes",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_60.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-shelf-boxes.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.cabinet",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_194.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-cabinet.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.cabinet.mint",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_196.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-cabinet-mint.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.lockers",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_340.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-lockers.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.analyser",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_544.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-analyser.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.analyser.busy",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_545.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-analyser-busy.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.counter",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_208.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-counter.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.counter.bottles",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_209.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-counter-bottles.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.sink",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_316.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-sink.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.desk.left",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_223.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-desk-left.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.desk.right",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_221.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-desk-right.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.monitors",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_315.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-monitors.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.robot",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_328.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-robot.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.robot.cart",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_332.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-robot-cart.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_546.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-table.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.lamp",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_547.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-table-lamp.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.dishes",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_528.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-dishes.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.warning",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_244.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-warning.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.list",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_241.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-list.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.window",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_542.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-window.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.clock",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_334.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-clock.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.bin",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_255.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-bin.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.skeleton",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_213.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-skeleton.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.freezer",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_549.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-freezer.png",
+      "dimensions": {
+        "width": 32,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 64
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.scale",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_210.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-scale.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.extinguisher",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_52.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-extinguisher.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.trolley",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_325.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-trolley.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.reception",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_33.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-reception.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.east",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_94.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-chair-east.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.west",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_90.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-chair-west.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.low",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_138.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-table-low.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.plant",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_70.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-plant.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.plant.wide",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_71.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-plant-wide.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.bed",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_178.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-bed.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.curtain",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_245.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-curtain.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.vending",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_113.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-vending.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.water",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_119.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-water.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.board",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_265.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-board.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.crates",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_54.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-crates.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.crates.tall",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_55.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-crates-tall.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.exam",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_199.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-chair-exam.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.film",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_525.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-film.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.screen",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_120.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-screen.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.round",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_421.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-table-round.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.balance",
+      "category": "furniture",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Theme_Sorter_Singles/19_Hospital_SIngles/Hospital_Singles_211.png",
+      "outputAlias": "interior/scene/furniture-indoor-lab-balance.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.exitdoor.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_emergency_exit.png",
+      "outputAlias": "interior/scene/environment-exitdoor-sheet.png",
+      "dimensions": {
+        "width": 80,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 40,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.scanner.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_hospital_resonance_machine.png",
+      "outputAlias": "interior/scene/environment-scanner-sheet.png",
+      "dimensions": {
+        "width": 448,
+        "height": 64
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 224,
+        "y": 64
+      }
+    },
+    {
+      "id": "environment.xray.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_hospital_xraymachine.png",
+      "outputAlias": "interior/scene/environment-xray-sheet.png",
+      "dimensions": {
+        "width": 1008,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 504,
+        "y": 48
+      }
+    },
+    {
+      "id": "environment.labscreen.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_hospital_screen_color.png",
+      "outputAlias": "interior/scene/environment-labscreen-sheet.png",
+      "dimensions": {
+        "width": 160,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 80,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.headscan.sheet",
+      "category": "environment",
+      "sourcePack": "interiors",
+      "sourcePath": "3_Animated_objects/16x16/spritesheets/animated_hospital_xrayscreen_head.png",
+      "outputAlias": "interior/scene/environment-headscan-sheet.png",
+      "dimensions": {
+        "width": 192,
+        "height": 48
+      },
+      "hasAlpha": true,
+      "anchor": {
+        "x": 96,
+        "y": 48
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.lab",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-lab.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 144,
+        "y": 528,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.labmint",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-labmint.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 528,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.slate",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Floors_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-floor-slate.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 208,
+        "y": 336,
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.medical",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-medical.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 160,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.mint",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-mint.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 368,
+        "y": 448,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.lab",
+      "category": "terrain",
+      "sourcePack": "interiors",
+      "sourcePath": "1_Interiors/16x16/Room_Builder_subfiles/Room_Builder_Walls_16x16.png",
+      "outputAlias": "interior/scene/terrain-indoor-wall-lab.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "hasAlpha": true,
+      "sourceRect": {
+        "x": 192,
+        "y": 480,
+        "width": 16,
+        "height": 32
+      }
     }
   ],
   "animations": [

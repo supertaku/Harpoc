@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { Path } from '@shopify/react-native-skia';
@@ -6,6 +6,7 @@ import { Canvas } from '../../ui/Canvas';
 import { Button, Still, honey, ink, mint, ui } from '../pocket/kit';
 import { PipSays } from '../pocket/PipSays';
 import { useQuiet } from '../pocket/QuietHours';
+import { Finger } from './LabStage';
 import { measure, Probe } from './probe';
 import { find, pause, perform, type Cast } from './perform';
 import { Stage, stageHeight, stageWidth, type Stagehand } from './stage';
@@ -44,7 +45,8 @@ export function DemoPlayer({ demo, bare, width }: {
 
   const x = useSharedValue(stageWidth * 0.8), y = useSharedValue(stageHeight * 0.75);
   const seen = useSharedValue(0), press = useSharedValue(0), ring = useSharedValue(1);
-  const finger = useAnimatedStyle(() => ({
+  const finger = useMemo(() => ({ x, y }), [x, y]);
+  const pointing = useAnimatedStyle(() => ({
     opacity: seen.value, transform: [{ translateX: x.value - 19 }, { translateY: y.value - 2 }, { scale: 1 - press.value * 0.16 }],
   }));
   const ripple = useAnimatedStyle(() => ({
@@ -144,10 +146,10 @@ export function DemoPlayer({ demo, bare, width }: {
     >
       <View style={{ width: stageWidth, height: stageHeight, transformOrigin: 'top left', transform: [{ scale }], opacity: ready || !from ? 1 : 0 }}>
         <Still.Provider value={still || !ready}>
-          <Probe key={take} ref={probe}><Stage start={demo.start} hand={stagehand} /></Probe>
+          <Probe key={take} ref={probe}><Finger.Provider value={finger}><Stage start={demo.start} hand={stagehand} /></Finger.Provider></Probe>
         </Still.Provider>
         <Animated.View style={[{ position: 'absolute', width: 54, height: 54, borderRadius: 27, borderWidth: 5, borderColor: '#FF8F6B' }, ripple]} />
-        <Animated.View style={[{ position: 'absolute', width: 48, height: 52 }, finger]}>
+        <Animated.View style={[{ position: 'absolute', width: 48, height: 52 }, pointing]}>
           <Canvas style={{ width: 48, height: 52 }}>
             <Path path={hand} color="#FFE1C4" />
             <Path path={hand} color={ink} style="stroke" strokeWidth={2.6} strokeJoin="round" />

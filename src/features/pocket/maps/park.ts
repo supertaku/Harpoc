@@ -1,4 +1,4 @@
-import { flow, goes, grove, live, meadowFloor, patch, put, round, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, flow, goes, grove, live, meadowFloor, patch, put, round, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { breathe, busy, call, clouds, enjoy, fish, humming, jump, pages, s, scroll, stroll, wave } from './acts';
 import { at, claps, lasts, sees, until, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -70,7 +70,7 @@ export const park: Place = {
   ground: '#BEE48B', path: '#FFE0A6', callers: ['🎈', '🍦', '🧃', '💌'],
   floors: [meadowFloor],
   strips: [
-    round('sand', 48, 146, 54, 30), flow('path', 12, [-10, 214], [40, 212], [92, 226]), flow('path', 13, [232, 140], [170, 142], [118, 146], [84, 184], [94, 226], [104, 262], [104, 300], [56, 330], [58, 390], [66, 480]), flow('path', 9, [104, 300], [140, 316], [232, 306]),
+    round('sand', 48, 146, 54, 30), ...gate(63), flow('path', 12, [-10, 214], [40, 212], [92, 226]), flow('path', 13, [232, 140], [170, 142], [118, 146], [84, 184], [94, 226], [104, 262], [104, 300], [56, 330], [58, 390], [66, 480]), flow('path', 9, [104, 300], [140, 316], [232, 306]),
     patch('water', [118, 220], [134, 198], [168, 190], [200, 194], [226, 188], [226, 280], [196, 284], [164, 280], [142, 268], [122, 250]),
   ],
   pieces: [
@@ -82,7 +82,7 @@ export const park: Place = {
     // The pond
     put('benchlong', 28, 222), put('pads', 206, 206), put('pads', 190, 270), put('lilies', 148, 212), put('reed', 128, 206), put('reed', 206, 284), put('rock', 134, 266), put('citylight', 60, 206), put('petunia', 28, 238),
     // The hill
-    put('oakwide', 22, 336), put('picnic', 170, 344), put('basket', 196, 312), put('towelpurple', 24, 374), put('daisies', 150, 372), put('blossom', 204, 372), put('gardenbird', 126, 376), put('pear', 206, 454), put('elm', 20, 446), put('elm', 150, 470), put('bush', 128, 440),
+    put('oakwide', 22, 336), put('picnic', 170, 344), put('basket', 196, 312), put('towelpurple', 24, 374), put('daisies', 150, 372), put('blossom', 204, 372), put('gardenbird', 126, 376), put('pear', 206, 454), put('elm', 150, 470), put('bush', 128, 440),
   ],
   life: [live('trampoline', 26, 160), live('pony', 78, 150), live('boat', 172, 246), live('butterflyblue', 90, 320), live('butterflyred', 60, 256), live('pigeon', 122, 298), live('frog', 152, 276)],
   seats: [

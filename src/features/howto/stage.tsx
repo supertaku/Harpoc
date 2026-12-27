@@ -12,9 +12,9 @@ import { useTicks } from '../pocket/hooks';
 import { Badge, Button, Choice, Still, Wide, honey, ink, mint, ui, NamePlate, hasLogo } from '../pocket/kit';
 import { LockTown } from '../pocket/LockTown';
 import { AddLogin, Details } from '../pocket/Login';
-import { places } from '../pocket/maps';
+import { placeOf } from '../pocket/maps';
 import { board, type Seat } from '../pocket/maps/board';
-import { arrivals, members, templates, wardrobe, type Friend } from '../pocket/model';
+import { labTheme, lookOf, members, wardrobe, type Friend } from '../pocket/model';
 import { Menu } from '../pocket/Menu';
 import { MyLogins } from '../pocket/MyLogins';
 import { spotOf } from '../pocket/neighbours';
@@ -29,6 +29,7 @@ import { TakeOut } from '../pocket/TakeOut';
 import { copiedNotice, Toast } from '../pocket/Toast';
 import { CardOver, ChromeSettings, GoogleSteps, NewPhone, PhonePasswords, SignIn } from './examples';
 import { Fold } from './Fold';
+import { LabStage } from './LabStage';
 import { PretendSession } from './pretend';
 import { fresh, type Place, type World } from './world';
 
@@ -47,10 +48,14 @@ type Set = Stagehand['change'];
 export function Stage({ start, hand }: { start?: Partial<World>; hand: Ref<Stagehand> }) {
   const still = useContext(Still);
   const waiting = useRef<() => void>(undefined);
-  const [session] = useState(() => new PretendSession((card) => new Promise((done) => {
-    waiting.current = done;
-    set((old) => ({ ...old, card }));
-  })));
+  const [session] = useState(() => {
+    const made = new PretendSession((card) => new Promise((done) => {
+      waiting.current = done;
+      set((old) => ({ ...old, card }));
+    }));
+    if (start?.at === 'lab') made.arrive();
+    return made;
+  });
   const [world, set] = useState<World>(() => ({ ...fresh, ...start }));
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const offset = useRef(0);
@@ -78,9 +83,11 @@ export function Stage({ start, hand }: { start?: Partial<World>; hand: Ref<Stage
   return (
     <SafeAreaInsetsContext.Provider value={flat}>
       <View style={{ width: stageWidth, height: stageHeight, overflow: 'hidden', backgroundColor: '#A8ECDF' }}>
-        {example ? example(world) : at === 'locked' ? <Locked world={world} /> : <Town world={world} session={session} set={change} busy={at !== 'town'} />}
-        {!example && at !== 'town' && at !== 'locked' && (
-          <Panel title={at === 'detail' ? friend.name : titles[at] ?? ''} close={() => change({ at: 'town' })}
+        {example ? example(world) : at === 'locked' ? <Locked world={world} /> : at === 'lab' || start?.at === 'lab'
+          ? <LabStage world={world} session={session} set={change} width={stageWidth} height={stageHeight} busy={at !== 'lab'} />
+          : <Town world={world} session={session} set={change} busy={at !== 'town'} />}
+        {!example && at !== 'town' && at !== 'lab' && at !== 'locked' && (
+          <Panel title={at === 'detail' ? friend.name : titles[at] ?? ''} close={() => change({ at: start?.at === 'lab' ? 'lab' : 'town' })}
             scroller={scroller} moved={(y) => { offset.current = y; }} page={at}>
             <Inside world={world} set={change} session={session} friend={friend} />
           </Panel>
@@ -159,7 +166,7 @@ function Inside({ world, set, session, friend }: Inner) {
       return <FillSteps world={world} />;
     case 'import':
       return <BringIn session={session} rooms={rooms} lock={none} touched={none} moved={none} restored={none} backup={() => set({ at: 'settings', group: 'safety' })}
-        close={() => set({ at: 'town', parade: true, room: Math.max(0, session.rooms.findIndex(({ name }) => name === arrivals.name)) })} />;
+        close={() => set({ at: session.rooms.some(({ theme }) => theme === labTheme) ? 'lab' : 'town' })} />;
   }
 }
 
@@ -241,8 +248,8 @@ function Town({ world, session, set, busy }: { world: World; session: PretendSes
   const { room, parade } = world;
   const rooms = session.rooms;
   const space = rooms[room] ?? rooms[0]!;
-  const theme = templates[space.theme]!;
-  const here = pagesOf(members(session.friends, room))[0]!, { seats } = places[space.theme]!;
+  const theme = lookOf(space.theme);
+  const here = pagesOf(members(session.friends, room))[0]!, { seats } = placeOf(space.theme);
   const caller = world.coming !== undefined && here.find(({ id }) => id === session.person(world.coming!));
   const others = here.filter((friend) => friend !== caller);
   const scene = useMemo(() => <Scene theme={space.theme} width={stageWidth} height={tall} paused />, [space.theme]);

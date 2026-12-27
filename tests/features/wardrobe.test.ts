@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { createHash } from 'node:crypto';
 import { appearance, pack } from '../../src/features/pocket/wardrobe';
-import { isNew, newcomer, newLook, wardrobe } from '../../src/features/pocket/model';
+import { isNew, labTheme, newcomer, newLook, wardrobe } from '../../src/features/pocket/model';
 
 const looks = (from: number, count: number) => Array.from({ length: count }, (_, i) => appearance(from + i)!);
 
@@ -20,8 +20,10 @@ const looks = (from: number, count: number) => Array.from({ length: count }, (_,
   });
   it('dresses newcomers in one bright outfit nobody else gets by chance', () => {
     const uniform = appearance(newcomer)!;
-    expect(isNew({ sprite: newcomer })).toBe(true);
-    expect(isNew({ sprite: newcomer, look: uniform })).toBe(false);
+    // New means still waiting in the lab, in whatever clothes.
+    const rooms = [{ name: 'Home', theme: 14 }, { name: 'New arrivals', theme: labTheme }];
+    expect(isNew({ space: 1 }, rooms)).toBe(true);
+    expect(isNew({ space: 0 }, rooms)).toBe(false);
     expect(newcomer).toBeLessThan(wardrobe);
     const parts = new Set(pack!.assets.map(({ id }) => id));
     expect([uniform.bodyAssetId, uniform.outfitAssetId, ...uniform.accessoryAssetIds ?? []].every((id) => parts.has(id!))).toBe(true);

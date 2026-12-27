@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Field, Labelled, Still, Wide, ink, mint, ui } from './kit';
 import { board } from './maps/board';
-import { freshName, templates, type Friend, type Space } from './model';
+import { freshName, isArrivals, lookOf, templates, type Friend, type Space } from './model';
 import { GamePress as Pressable } from './Sakuga';
 import { Scene } from './Scene';
 import { Footer } from './Sheet';
@@ -54,7 +54,7 @@ export function SpaceGrid({
           <Pressable
             key={i}
             accessibilityRole="button"
-            accessibilityLabel={people.length ? `${name}, ${living(people, i)}` : name}
+            accessibilityLabel={[name, notes?.[i], people.length ? living(people, i) : ''].filter(Boolean).join(', ')}
             accessibilityState={{ selected: i === selected }}
             onPress={() => choose(i)}
             style={{
@@ -74,7 +74,7 @@ export function SpaceGrid({
                 </InTurn>
               </View>
               <Text style={{ position: 'absolute', bottom: 3, left: 3, fontSize: 20 }}>
-                {templates[theme]!.mark}
+                {lookOf(theme).mark}
               </Text>
               <View style={{ position: 'absolute', right: 2, bottom: -7, flexDirection: 'row' }}>
                 {people.filter((friend) => friend.space === i).sort((a, b) => Number(!!a.empty) - Number(!!b.empty)).slice(0, 3).map((friend) => (
@@ -103,7 +103,8 @@ export const placeOrder = [...useful.map(([title]) => templates.findIndex(({ nam
 const purposes = useful.map(([, purpose]) => purpose);
 
 export function MakeSpace({ rooms, save }: { rooms: Space[]; save: (room: Space) => void }) {
-  const taken = (name: string) => rooms.some((r) => r.name.toLowerCase() === name.toLowerCase());
+  // New arrivals is the lab, so no other place can have that name.
+  const taken = (name: string) => isArrivals(name) || rooms.some((r) => r.name.toLowerCase() === name.toLowerCase());
   // Start on a place that isn't in town yet.
   const [theme, set] = useState(() => placeOrder.find((i) => !taken(templates[i]!.name)) ?? placeOrder[0]!);
   const [name, type] = useState('');

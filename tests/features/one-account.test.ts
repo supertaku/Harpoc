@@ -35,7 +35,7 @@ describe('buttons', () => {
   it('are only words for Cancel, Later and their like', () => {
     const quiet = files.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/<Wide look="quiet"[^>]*?label=(?:"([^"]+)"|\{([^}]+)\})/g)].map((match) => match[1] ?? match[2]!));
     expect(quiet.length).toBeGreaterThan(3);
-    for (const label of quiet) expect(label).toMatch(/Cancel|Later|Not now|Keep|type my own/);
+    for (const label of quiet) expect(label).toMatch(/Cancel|Later|Not now|Skip|Keep|type my own/);
   });
   it('that can’t be taken back never look like the main one', () => {
     for (const file of files) expect(readFileSync(file, 'utf8')).not.toMatch(/look="main"[^>]*label="(Delete (login|note|all)|Forget)/);

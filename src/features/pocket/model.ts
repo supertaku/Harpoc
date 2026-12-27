@@ -46,8 +46,20 @@ export type Space = { name: string; theme: number };
 export const spaces: Space[] = [
   { name: 'Home', theme: 14 },
 ];
-/** Where newcomers wait together, away from everyone who already has a home. */
+/** Where newcomers wait together, away from everyone who already has a home. Its name makes it the lab. */
 export const arrivals: Space = { name: 'New arrivals', theme: 16 };
+/** One door in the lab for each place, so everyone who comes in can get everywhere. The lab itself doesn't count. */
+export const mostPlaces = 7;
+export const isArrivals = (name: string) => name.trim().toLowerCase() === arrivals.name.toLowerCase();
+// The lab is drawn for New arrivals only. This number is never saved, so older logins and backups stay as they are.
+export const labTheme = templates.length;
+const labLook = { name: 'Arrivals lab', mark: '🧪', tint: '#CDEBE4' };
+/** Every place somebody can live in. Who has more than fit from before keeps them. */
+export const roomToBuild = (rooms: readonly Pick<Space, 'name'>[]) => rooms.filter(({ name }) => !isArrivals(name)).length < mostPlaces;
+/** What a place looks like in lists and on the bar. */
+export const lookOf = (theme: number) => (theme === labTheme ? labLook : templates[theme]!);
+/** A saved place, the way it is shown. */
+export const shownAs = (room: Space): Space => (isArrivals(room.name) ? { ...room, theme: labTheme } : room);
 
 export const markers = [
   { label: 'Heart', symbol: '♥', tint: '#FFA8AB' },
@@ -60,10 +72,11 @@ export const markers = [
 // bigger wardrobe; earlier characters keep the exact face and clothes they always had.
 export const wardrobe = 2_000_000;
 export const newLook = () => wardrobe + Math.floor(Math.random() * 1_000_000);
-// Everyone who comes in from another app or from notes wears this one outfit until someone opens them.
+// Everyone who comes in from another app or from notes wears this one outfit until someone dresses them up.
 // It is an ordinary number, so saved logins and backups look the same as before.
 export const newcomer = wardrobe - 1;
-export const isNew = ({ sprite, look }: Pick<Friend, 'sprite' | 'look'>) => sprite === newcomer && !look;
+/** Still waiting in the lab, whatever they wear. */
+export const isNew = ({ space, empty }: Pick<Friend, 'space' | 'empty'>, rooms: Space[]) => !empty && rooms[space]?.theme === labTheme;
 
 export type Friend = {
   id: number;

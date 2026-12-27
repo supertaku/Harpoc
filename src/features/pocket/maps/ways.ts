@@ -11,11 +11,40 @@ function closest(p: Point, a: Point, b: Point): Point {
   return [a[0] + dx * part, a[1] + dy * part];
 }
 
+type Line = [Point, Point];
+const linesOf = (way: Point[]) => way.slice(1).map((b, i): Line => [way[i]!, b]);
+const onto = (p: Point, lines: Line[]) => lines.map(([a, b]) => closest(p, a, b)).reduce((best, q) => (far(p, q) < far(p, best) ? q : best));
+// The widest gap somebody steps over from one line to another.
+const step = 45;
+const joined = new WeakMap<Point[][], Line[]>();
+/** All lines of a place. Where a group of them only nearly touches the others, a short line closes the gap. */
+export function linked(ways: Point[][]): Line[] {
+  const ready = joined.get(ways);
+  if (ready) return ready;
+  let groups = ways.map((way) => ({ ends: [way[0]!, way.at(-1)!], lines: linesOf(way) }));
+  const touch = (a: Line[], b: Line[]) => a.some(([p, q]) => b.some(([r, t]) => same(p, r) || same(p, t) || same(q, r) || same(q, t)));
+  // Lines that share a point belong together.
+  for (let i = 0; i < groups.length; i++) for (let j = i + 1; j < groups.length; j++) if (touch(groups[i]!.lines, groups[j]!.lines)) {
+    groups[i] = { ends: [...groups[i]!.ends, ...groups[j]!.ends], lines: [...groups[i]!.lines, ...groups[j]!.lines] };
+    groups.splice(j, 1);
+    j = i;
+  }
+  while (groups.length > 1) {
+    const gaps = groups.flatMap((one) => groups.filter((other) => other !== one).flatMap((other) => one.ends.map((end) => ({ one, other, end, at: onto(end, other.lines) }))));
+    const { one, other, end, at } = gaps.reduce((a, b) => (far(b.end, b.at) < far(a.end, a.at) ? b : a));
+    if (far(end, at) > step) break;
+    // The other line gets a point where the new one meets it.
+    const lines = other.lines.flatMap(([a, b]): Line[] => (same(closest(at, a, b), at) && !same(a, at) && !same(b, at) ? [[a, at], [at, b]] : [[a, b]]));
+    groups = [...groups.filter((group) => group !== one && group !== other), { ends: [...one.ends, ...other.ends], lines: [...one.lines, ...lines, [end, at]] }];
+  }
+  const lines = groups.flatMap((group) => group.lines);
+  joined.set(ways, lines);
+  return lines;
+}
+
 /** The shortest walk between two places, along the lines people walk on. Everything in picture pixels. */
 export function walkBetween(ways: Point[][], from: Point, to: Point): Point[] {
-  const lines = ways.flatMap((way) => way.slice(1).map((b, i): [Point, Point] => [way[i]!, b]));
-  const onto = (p: Point) => lines.map(([a, b]) => closest(p, a, b)).reduce((best, q) => (far(p, q) < far(p, best) ? q : best));
-  const start = onto(from), end = onto(to);
+  const lines = linked(ways), start = onto(from, lines), end = onto(to, lines);
   // Where someone steps onto a line, that line gets one more point.
   const points: Point[] = [];
   const index = (p: Point) => {

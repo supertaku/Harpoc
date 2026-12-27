@@ -1,4 +1,4 @@
-import { flip, flow, goes, line, live, meadowFloor, patch, put, round, run, sit, trip, type Act, type Place, type Pose, type Scene } from './board';
+import { gate, flip, flow, goes, line, live, meadowFloor, patch, put, round, run, sit, trip, type Act, type Place, type Pose, type Scene } from './board';
 import { busy, clouds, enjoy, fish, humming, nap, pages, s, stars, wave } from './acts';
 import { at, drift, until, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -76,7 +76,7 @@ export const camp: Place = {
   ground: '#91C997', path: '#F1D19E', callers: ['🍡', '✉️', '🪵', '🔦'],
   floors: [meadowFloor],
   strips: [
-    flow('path', 9, [104, 480], [116, 400], [126, 300], [122, 190], [100, 146], [40, 160]), flow('path', 9, [110, 160], [150, 134], [190, 142]), flow('path', 8, [124, 306], [60, 322], [40, 330]),
+    ...gate(109), flow('path', 9, [104, 480], [116, 400], [126, 300], [122, 190], [100, 146], [40, 160]), flow('path', 9, [110, 160], [150, 134], [190, 142]), flow('path', 8, [124, 306], [60, 322], [40, 330]),
     round('clay', fire[0], fire[1] - 2, 58, 38), flow('water', 34, [200, 96], [200, 150], [204, 200], [206, 260]), patch('water', [180, 246], [226, 236], [226, 480], [176, 480], [164, 420], [150, 380], [150, 330], [158, 280]), run('wood', 15, [128, 340], [182, 340]),
   ],
   pieces: [
@@ -88,7 +88,7 @@ export const camp: Place = {
     // Soup and firewood
     put('table', 14, 326), put('barrel', 6, 304), put('woodpile', 40, 350), put('chopping', 46, 372), put('spruce', 6, 372), put('bagblue', 104, 360),
     // The lake
-    put('reed', 156, 290), put('reed', 162, 392), put('pads', 200, 300), put('lilies', 208, 316), put('rock', 214, 274), put('catch', 146, 334), put('stump', 146, 278), ...line('pine', 440, [10, 48, 86, 124]), ...line('spruce', 466, [28, 66, 104]),
+    put('reed', 156, 290), put('reed', 162, 392), put('pads', 200, 300), put('lilies', 208, 316), put('rock', 214, 274), put('catch', 146, 334), put('stump', 146, 278), ...line('pine', 438, [58, 88, 126]), ...line('spruce', 466, [72, 106]),
   ],
   life: [live('cascade', 200, 108), live('fire', fire[0], fire[1] + 8), live('stew', 50, 304), live('fishing', 198, 368), live('frog', 170, 298), live('crow', 72, 156), live('butterflyblue', 128, 164)],
   seats: [

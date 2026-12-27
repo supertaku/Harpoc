@@ -1,4 +1,4 @@
-import { divider, floor, glass, goes, home as cosy, inside, lamp, live, put, round, run, sit, tiles, trip, wall, type Act, type Place, type Pose, type Scene } from './board';
+import { gate, divider, floor, glass, goes, home as cosy, inside, lamp, live, put, round, run, sit, tiles, trip, wall, type Act, type Place, type Pose, type Scene } from './board';
 import { busy, call, clouds, dreamUp, enjoy, humming, nap, nodOff, pages, s, scroll, selfie, wave } from './acts';
 import { at, claps, drift, lasts, sees, until, walk } from './direct';
 import { pick, type Step } from '../steps';
@@ -92,7 +92,7 @@ export const home: Place = {
     floor('terrain.grass.default', 0, 312, 216, 156, 0.86), floor('terrain.town.pier', 0, 296, 216, 18),
   ],
   walls: [wall('kitchen', 88, 0, 124), wall('bedroom', 88, 124, 92), wall('home', 202, 0, 98), wall('playroom', 208, 128, 88)],
-  strips: [run('path', 20, [114, 314], [124, 352], [122, 400], [124, 480]), round('water', 30, 372, 25, 13)],
+  strips: [...gate(120), run('path', 20, [114, 314], [124, 352], [122, 400], [124, 480]), round('water', 30, 372, 25, 13)],
   rugs: [inside('rug.red', 50, 272), inside('rug.town', 176, 288), inside('rug.leaf', 172, 160), inside('rug.runner', 113, 312)],
   pieces: [
     put('elm', 28, 55), put('bush', 84, 57), put('oakwide', 158, 56), put('bush', 204, 57),
@@ -106,7 +106,7 @@ export const home: Place = {
     // The playroom
     inside('bed.stripe.green', 203, 246), inside('teddy', 142, 262), inside('shelf.blue', 178, 218),
     // The garden
-    put('grill', 34, 344), put('table', 24, 334), put('bucket', 52, 372), put('sunbedorange', 92, 362), put('ballbeach', 108, 374), put('petunia', 198, 372), put('planter', 160, 316), put('planter', 196, 316), put('hedge', 14, 316), put('hedge', 46, 316), put('hedge', 78, 316), put('roses', 146, 376), put('elm', 4, 448), put('pear', 206, 460), put('gardenbird', 136, 340),
+    put('grill', 34, 344), put('table', 24, 334), put('bucket', 52, 372), put('sunbedorange', 92, 362), put('ballbeach', 108, 374), put('petunia', 198, 372), put('planter', 160, 316), put('planter', 196, 316), put('hedge', 14, 316), put('hedge', 46, 316), put('hedge', 78, 316), put('roses', 146, 376), put('pear', 206, 460), put('gardenbird', 136, 340),
   ],
   glass: [glass(0, 276, 40, 20), glass(60, 276, 38, 20), glass(140, 276, 76, 20)],
   food: [inside('coffee.machine', 48, 90), inside('fruit', 76, 88), inside('meal', 80, 140), inside('coffee', 94, 142)],

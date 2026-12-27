@@ -8,7 +8,7 @@ import { offLimits } from '../../src/features/howto/perform';
 
 // The list the owner approved: only what is hard to find or to do. Everything else has to explain itself on its own screen.
 const approved: Record<string, string[]> = {
-  start: ['add', 'import', 'notes-in', 'find', 'fill-on'],
+  start: ['add', 'import', 'sort', 'notes-in', 'find', 'fill-on'],
   safe: ['forgot', 'backup', 'use-backup', 'new-phone', 'lost-phone', 'trusted', 'take-out', 'is-safe'],
 };
 

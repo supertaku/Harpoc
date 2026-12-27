@@ -1,4 +1,4 @@
-import { building, flow, goes, line, live, meadowFloor, patch, put, run, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, line, live, meadowFloor, patch, put, run, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, call, enjoy, humming, s, scroll, selfie, wave, workout } from './acts';
 import { at, claps, until, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -98,14 +98,14 @@ export const hoops: Place = {
     patch('track', [10, 180], [52, 180], [52, 226], [10, 226]), patch('track', [164, 180], [206, 180], [206, 226], [164, 226]), run('track', 1.6, [10, 130], [206, 130], [206, 264], [10, 264], [10, 130]), run('track', 1.6, [108, 130], [108, 264]),
     run('track', 1.6, ...Array.from({ length: 33 }, (_, i): Point => [108 + 24 * Math.cos((Math.PI * i) / 16), 202 + 24 * Math.sin((Math.PI * i) / 16)])),
     ...([[10, 1], [206, -1]] as const).map(([x, side]) => run('track', 1.6, ...Array.from({ length: 17 }, (_, i): Point => [x + side * 62 * Math.cos((i / 16 - 0.5) * Math.PI), 203 + 50 * Math.sin((i / 16 - 0.5) * Math.PI)]))),
-    flow('path', 22, [-10, 344], [30, 362], [96, 358], [136, 366], [232, 368]), flow('path', 10, [96, 358], [104, 400], [104, 480]), flow('path', 9, [-10, 292], [90, 300], [118, 330], [130, 362]),
+    ...gate(104), flow('path', 22, [-10, 344], [30, 362], [96, 358], [136, 366], [232, 368]), flow('path', 10, [96, 358], [104, 400], [104, 480]), flow('path', 9, [-10, 292], [90, 300], [118, 330], [130, 362]),
   ],
   rugs: [put('stands', 34, 118), put('stands', 98, 118)],
   pieces: [
     building('flats', 60, 74), building('gym', 196, 74), put('posterblue', 176, 100), ...line('stadium', 120, [0, 136]), put('sodas', 206, 114),
     put('hoopwest', 26, 214), put('hoopeast', 190, 214), put('basketball', 128, 258), put('basketball', 186, 252),
     put('seats', 44, 304), put('seats', 22, 304), put('bucket', 74, 302), put('elm', 2, 344), put('bush', 120, 294),
-    put('truck', 174, 342), put('table', 130, 330), put('bin', 206, 346), put('cone', 22, 352), put('cone', 94, 348), put('conelet', 60, 352), put('hedgegreen', 84, 382), put('hedgegreen', 20, 386), ...line('elm', 440, [14, 70, 150, 206]), ...line('oakwide', 470, [38, 128, 184]),
+    put('truck', 174, 342), put('table', 130, 330), put('bin', 206, 346), put('cone', 22, 352), put('cone', 94, 348), put('conelet', 60, 352), put('hedgegreen', 84, 382), put('hedgegreen', 20, 386), ...line('elm', 440, [72, 150, 206]), ...line('oakwide', 470, [128, 184]),
   ],
   life: [live('drinking', 96, 292), live('pigeon', 72, 322), live('butterflyred', 152, 286)],
   seats: [
@@ -123,7 +123,7 @@ export const hoops: Place = {
     goes(sit(56, 366, stand, [[56, 362]], skate, selfie), dogs),
   ],
   ways: [
-    [[-16, 124], [4, 124], [66, 124], [136, 124], [168, 124], [232, 124]], [[70, 200], [80, 262], [100, 276], [130, 262], [152, 206]], [[110, 182], [110, 210], [100, 276], [100, 296]], [[100, 276], [118, 330], [130, 362]], [[-16, 292], [60, 312], [90, 304], [100, 296]], [[-16, 344], [30, 362], [96, 358], [130, 362], [232, 368]], [[96, 358], [104, 400], [104, 480]], [[166, 352], [166, 366]], [[4, 124], [6, 274], [-4, 292]],
+    [[-16, 124], [4, 124], [66, 124], [136, 124], [168, 124], [232, 124]], [[70, 200], [80, 262], [100, 276], [130, 262], [152, 206]], [[110, 182], [110, 210], [100, 276], [100, 296]], [[100, 276], [118, 330], [130, 362]], [[-16, 292], [60, 312], [90, 304], [100, 296]], [[-16, 344], [30, 362], [96, 358], [130, 362], [232, 368]], [[96, 358], [104, 400], [104, 480]], [[166, 352], [166, 366]], [[4, 124], [6, 274], [8, 298]],
   ],
   rhythm: { stay: [18, 46], pace: 52, up: 3, strangers: [5, 11] },
   passers: [

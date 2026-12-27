@@ -1,4 +1,4 @@
-import { building, flow, goes, inside, line, live, meadowFloor, put, round, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, inside, line, live, meadowFloor, put, round, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, clouds, dance, dig, enjoy, humming, nap, pages, peekaboo, s, sniff, wave } from './acts';
 import { at, drift, until, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -63,7 +63,7 @@ export const mushrooms: Place = {
   ground: '#B8DCB6', path: '#FDE2ED', callers: ['🍄', '💌', '🫖', '✨'],
   floors: [meadowFloor],
   strips: [
-    flow('path', 11, [104, 480], [112, 420], [118, 350], [112, 300], [112, 264], [46, 236], [40, 170], [72, 148], [130, 150], [232, 158]), flow('path', 8, [118, 330], [150, 356], [232, 366]), round('grass', 52, 326, 50, 38), round('path', 108, 218, 62, 42), round('water', 188, 286, 36, 24),
+    ...gate(108), flow('path', 11, [104, 480], [112, 420], [118, 350], [112, 300], [112, 264], [46, 236], [40, 170], [72, 148], [130, 150], [232, 158]), flow('path', 8, [118, 330], [150, 356], [232, 366]), round('grass', 52, 326, 50, 38), round('path', 108, 218, 62, 42), round('water', 188, 286, 36, 24),
   ],
   pieces: [
     put('oakwide', 20, 50), put('elm', 72, 48), put('chestnut', 108, 56), put('oakwide', 206, 52), building('mushroom', 26, 128), building('treehouse', 148, 126), put('mushtall', 76, 124), put('mushbrown', 6, 146), put('gardenbird', 90, 128), put('rosepot', 206, 128), put('morels', 62, 160), put('urn', 48, 128),
@@ -72,7 +72,7 @@ export const mushrooms: Place = {
     // The fairy ring
     ...ring.map(([x, y], i) => put(['mushbrown', 'morels', 'mushtall'][i % 3]!, x, y)), put('petals', 52, 330),
     // The pond of princes, and the way out
-    ...line('pads', 284, [178, 208]), put('lilies', 196, 304), put('reed', 212, 270), put('stumplet', 150, 268), put('grassarch', 194, 366), put('mosslog', 140, 338), put('mushtall', 162, 330), put('mushbrown', 172, 334), put('clover', 100, 366), put('orchid', 216, 326), put('elm', 34, 444), put('oakwide', 176, 462), put('chestnut', 84, 466),
+    ...line('pads', 284, [178, 208]), put('lilies', 196, 304), put('reed', 212, 270), put('stumplet', 150, 268), put('grassarch', 194, 366), put('mosslog', 140, 338), put('mushtall', 162, 330), put('mushbrown', 172, 334), put('clover', 100, 366), put('orchid', 216, 326), put('chestnut', 72, 436), put('oakwide', 176, 462), put('mushtall', 66, 462),
   ],
   food: [put('cakestand', 108, 218), inside('coffee', 86, 208), inside('coffee', 130, 220), inside('meal', 126, 206), inside('donuts', 88, 224)],
   life: [live('frog', 178, 282), live('frog', 204, 296), live('butterflyblue', 80, 176), live('butterflyred', 150, 320), live('cat', 150, 250), live('butterflyblue', 206, 222), live('lantern', 160, 148)],

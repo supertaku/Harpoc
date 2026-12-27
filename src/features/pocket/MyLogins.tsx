@@ -5,7 +5,7 @@ import { TownIcon } from '../../ui/TownIcon';
 import { keepDeletedMs, type DemoSession } from '../demo/session';
 import { GamePress } from './Sakuga';
 import { Badge, Button, Choice, Field, Inside, NewTag, Wide, honey, mint, rose, ui } from './kit';
-import { isNew, search, templates, type Friend, type Space } from './model';
+import { isNew, search, type Friend, type Space, lookOf } from './model';
 import { PipSays, PipShow } from './PipSays';
 import { Footer } from './Sheet';
 
@@ -55,7 +55,7 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
           contentContainerStyle={{ gap: 7, paddingBottom: 3 }}>
           {[undefined, ...used].map((room) => (
             <Choice key={room?.i ?? 'all'} role="button" on={place === room?.i} onPress={() => filter(room?.i)}
-              label={room ? `${templates[room.theme]!.mark} ${room.name}` : 'Everywhere'} />
+              label={room ? `${lookOf(room.theme).mark} ${room.name}` : 'Everywhere'} />
           ))}
         </ScrollView>
       )}
@@ -65,13 +65,13 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
       <View>
         {list.map((friend) => (
           <View key={friend.id} style={[ui.entry, { gap: 6 }]}>
-            <GamePress accessibilityRole="button" accessibilityLabel={[friend.name, friend.identity, isNew(friend) && 'new', where(friend)].filter(Boolean).join(', ')}
+            <GamePress accessibilityRole="button" accessibilityLabel={[friend.name, friend.identity, isNew(friend, rooms) && 'new', where(friend)].filter(Boolean).join(', ')}
               disabled={!!blocked[friend.id]} onPress={() => choose(friend)} style={[ui.row, ui.fill, { minHeight: 52 }]}>
               <Badge mark={friend.badge} marker={friend.marker} />
               <View style={ui.fill}>
                 <View style={[ui.row, { gap: 6 }]}>
                   <Text style={[ui.name, { flexShrink: 1 }]} numberOfLines={1}>{friend.name}</Text>
-                  {isNew(friend) && <NewTag />}
+                  {isNew(friend, rooms) && <NewTag />}
                 </View>
                 <Text style={ui.sub} numberOfLines={1}>{friend.identity}</Text>
                 {!!where(friend) && <Text style={[ui.sub, { fontSize: 13 }]} numberOfLines={1}>{where(friend)}</Text>}

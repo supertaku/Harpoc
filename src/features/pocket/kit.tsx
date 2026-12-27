@@ -200,12 +200,12 @@ export function Tucked({ label, open, toggle, children }: { label: string; open:
 }
 
 /** One of a few, where the chosen one turns green. */
-export function Choice({ label, on, name = label, role = 'radio', onPress, fill }: {
-  label: string; on: boolean; name?: string; role?: 'radio' | 'button'; onPress: () => void; fill?: boolean;
+export function Choice({ label, on, name = label, role = 'radio', onPress, fill, off }: {
+  label: string; on: boolean; name?: string; role?: 'radio' | 'button'; onPress: () => void; fill?: boolean; off?: boolean;
 }) {
   return (
-    <Pressable accessibilityRole={role} accessibilityLabel={name} accessibilityState={role === 'radio' ? { checked: on } : { selected: on }} onPress={onPress}
-      style={[ui.center, fill && ui.fill, { minHeight: 46, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: on ? ink : '#D9C3A0',
+    <Pressable accessibilityRole={role} accessibilityLabel={name} accessibilityState={{ ...(role === 'radio' ? { checked: on } : { selected: on }), disabled: !!off }} disabled={off} onPress={onPress}
+      style={[ui.center, fill && ui.fill, off && { opacity: 0.5 }, { minHeight: 46, paddingHorizontal: 13, borderRadius: 16, borderWidth: 2, borderColor: on ? ink : '#D9C3A0',
         backgroundColor: on ? mint : '#FFFDF6' }]}>
       <Text style={[ui.name, { fontSize: 15, textAlign: 'center' }]} numberOfLines={1}>{label}</Text>
     </Pressable>

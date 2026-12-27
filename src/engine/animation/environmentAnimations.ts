@@ -79,6 +79,12 @@ export const ENVIRONMENT_ANIMATIONS: Readonly<Record<string, EnvironmentAnimatio
   'environment.server': strip('server', 16, 48, 3, 260),
   'environment.amplifier': strip('amplifier', 16, 48, 3, 140),
   'environment.screens': strip('screens', 64, 48, 11, 240),
+  'environment.scanner': strip('scanner', 32, 64, 14, 260),
+  'environment.xray': strip('xray', 48, 48, 21, 230),
+  'environment.labscreen': strip('labscreen', 32, 32, 5, 520),
+  'environment.headscan': strip('headscan', 16, 48, 12, 190),
+  // Shut, and then four pictures of it swinging open.
+  'environment.exitdoor': strip('exitdoor', 16, 48, 5, 70),
   'environment.wallpiano': strip('wallpiano', 32, 32, 8, 170),
   'environment.camera': strip('camera', 16, 16, 10, 420),
   'environment.ghost': {

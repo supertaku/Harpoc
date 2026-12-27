@@ -84,6 +84,10 @@ export function swap(friends: Friend[], id: number, seat: number) {
   return friends.map((item) => (item === friend ? at(item, seat) : item === other ? at(item, friend.seat) : item));
 }
 
+/** Free characters who can be seen in a place, the first spot first. A login that moves in takes the spot of one of them. */
+export const freeIn = (friends: Friend[], room: number) =>
+  friends.filter(({ space, empty, seat, deletedAt }) => space === room && empty && seat !== undefined && !deletedAt).sort((a, b) => a.seat! - b.seat!);
+
 /** Who sits on each page of a place. Free characters without a spot are left out. */
 export function pagesOf(list: Friend[]) {
   const pages: Friend[][] = [[]];

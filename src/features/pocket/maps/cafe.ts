@@ -90,7 +90,8 @@ const viral = (): Scene => {
 // The café on the park corner: a long counter with a line in front of it, a stage in the back room, a sofa by the
 // books, and a terrace under umbrellas where the photos happen.
 export const cafe: Place = {
-  indoor: true, ground: '#EFE0C8', callers: ['🌹', '🧁', '🎈', '💌'],
+  // On the pavement, not on the road
+  exit: [22, 408], indoor: true, ground: '#EFE0C8', callers: ['🌹', '🧁', '🎈', '💌'],
   floors: [
     floor('terrain.grass.default', 0, 0, 216, 56), tiles('cafe', 0, 56, 216, 162), tiles('cafe', 0, 218, 118, 158), tiles('kitchen', 0, 88, 130, 34), tiles('oak', 0, 250, 118, 54),
     floor('terrain.path.stone', 118, 218, 98, 250), floor('terrain.path.stone', 0, 376, 216, 92), floor('terrain.road.asphalt', 0, 412, 216, 40),
@@ -115,7 +116,7 @@ export const cafe: Place = {
     put('sun', 170, 262), inside('table.check', 170, 296), put('planter', 200, 222), put('menu', 152, 224), put('topiary', 128, 226), put('topiary', 160, 226),
     inside('arch', 178, 350), put('roses', 206, 356), inside('studio.light', 146, 352), put('planter', 200, 376), put('planter', 168, 376),
     // The street
-    put('citylight', 206, 408), put('mailbox', 14, 408), put('planter', 40, 376), put('benchlong', 170, 468),
+    put('citylight', 206, 408), put('mailbox', 52, 408), put('planter', 40, 376), put('benchlong', 170, 468),
   ],
   glass: [glass(162, 194, 54, 24), glass(118, 194, 16, 24), glass(0, 354, 70, 22), glass(102, 354, 18, 22)],
   food: [inside('coffee', 166, 116), inside('meal', 182, 114), inside('coffee', 62, 194), inside('pasta', 164, 280), inside('coffee', 178, 278), inside('donuts', 24, 328)],

@@ -17,7 +17,10 @@ This glossary has two layers. **On screen** are the only words people see. The o
 | **Fingerprint or face** | Android's own check | biometrics |
 | **Fill in this app** | Harpoc types the login for you | link app, autofill target |
 | **Connect** | Say which app or website a login is for, so Harpoc can fill it in there | link, associate |
-| **New arrivals** | The place where everyone brought in from another app or from notes waits, in yellow, with a **NEW** tag | import queue, inbox |
+| **New arrivals**, or **the lab** | Pip's lab, where everyone brought in from another app or from notes waits in a red cap, next to the others from the same app. Nobody walks about there | import queue, inbox |
+| **Door** (in the lab) | Shows one of your places. Drop somebody there to move them in. The last door builds a new place | portal, gateway |
+| **Exit door** | Stands in every place. Drop somebody there to delete them. Pip asks first, then they walk out | trash, bin |
+| **Free character** | Somebody who looks after nothing yet. A login that moves in takes over from one. **Full** means nobody there is free | empty slot, placeholder |
 | **Master password** | The one password that opens Harpoc without the phone lock | vault key, passphrase |
 | **Backup** | One locked file with everything in it | export, archive |
 | **Menu** | Pip's face in the corner of the map. Opens into Town (all your places), My logins and Add. The word is only for screen readers and these notes | navigation, fan, hub |

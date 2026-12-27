@@ -54,6 +54,9 @@ Leaving the app starts a window of five minutes, one minute or no time at all, a
 | --- | --- |
 | `PocketWorld`, `screen`, `Walker`, `Passing`, `Wanderers`, `EdgeTravel`, `Exits` | One place as big as the screen: zooming, walking, carrying someone and leaving through a door. |
 | `maps/` | One file for each place: its floor plan, twelve spots, walking paths and shared scenes. `board` holds the size and the tools they are drawn with. |
+| `maps/lab`, `labPlan`, `labDoors`, `labCamera`, `labCrowd` | Pip's lab for newcomers: its rooms and 120 spots, who stands where, its doors, looking around, and drawing a crowd at once. None of them draws a page. |
+| `LabWorld`, `LabPicture`, `LabGuide`, `labTips` | The lab on screen: picking somebody up, the picture itself, the guide for a first visit, and what Pip says. |
+| `ExitDoor`, `placeViews`, `pixelArt` | The exit door and whoever walks out of it, the small picture of a place in a lab door, and pictures drawn from numbers. |
 | `seating`, `director`, `neighbours` | Who sits where, whose turn it is in a scene, and who meets whom. |
 | `Scene`, `Sprite`, `pictures`, `Lighting` | Drawing a place, a character, and the light at this time of day. |
 | `routes`, `useRoam`, `locals`, `plaza`, `social`, `conversations`, `seededRandom` | Where people walk, who stands together and what they say. |
@@ -137,7 +140,11 @@ Rules worth knowing:
 - **No username** is saved as the marker `No username`. It is never shown in a box, filled, copied or taken out.
 - **Versions 1 and 2 still open.** Version 1 allowed one app per login. Version 2 had no extra details or earlier passwords. They are converted in memory and written as version 3 on the next save. A failed conversion changes nothing. An older Harpoc can't open version 3. Harpoc 0.9.0 can't open a version 3 that has `apart`, so its backup needs a newer Harpoc. For the same reason, Harpoc 0.11.2 and older can't open anything saved by 0.12.0, which has `owner`.
 - **A new Harpoc starts its days on the day it is set up.** One from before 0.12.0 has no start date, so it takes the day Android says the app was installed. That is written with the next save, never just by opening Harpoc. A backup brings its own date and name, and one without them keeps what is there.
-- **Newcomers** are logins and notes brought in from a file or from notes. They all have the same `sprite`, the number `newcomer` in `model.ts`, and it is replaced the first time someone opens them. No key was added to the saved format, so older versions and backups open as before. An older Harpoc shows them in one ordinary outfit without the tag. They go to a place named New arrivals, which is made once and used again as long as it keeps that name.
+- **Newcomers** are logins and notes brought in from a file or from notes. They all have the same `sprite`, the number `newcomer` in `model.ts`, until their owner dresses them up. No key was added to the saved format, so older versions and backups open as before. They go to a place named New arrivals, which is made once and used again as long as it is there.
+- **New arrivals is a lab** only on screen. It is still saved as an ordinary place with theme 16. `shownAs` turns that into `labTheme`, a number that is never saved, so an older Harpoc and older backups keep working. The 120 spots of a lab page belong to nobody: `planLab` works them out from the names, so logins of one app stand together.
+- **Moving somebody** always goes through `DemoSession.send`. They take the spot of a free character, and the free character takes theirs, so no place gets bigger or smaller. Without a free character the place is full and nothing changes. From the lab the free character simply leaves. Nobody can be moved into the lab.
+- **Seven places** are the most one town can have, next to New arrivals, because the lab has seven doors. A town that had more keeps them all.
+- **Deleting a login** leaves a free character at its spot, so the place still has room for the next one.
 - **Free characters** come with every new place except New arrivals, enough to use its activities. Deleting a place sends them away, while its logins and notes move to the first place.
 - **Blank characters** have no record. **Notes**, blank characters and logins with a secret question can't have links.
 - **A site** is a lower-case ASCII host with a dot, and never a path, port or full address. The saved-file check looks only at this shape, so a newer domain list can never stop old logins from opening.

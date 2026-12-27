@@ -35,7 +35,8 @@ What Harpoc can't do, and what hasn't been checked.
 ## Town
 
 - Characters can overlap for a moment or walk behind trees.
-- A crowded place or many moving pictures may be slow on older phones.
+- Seven places with 12 spots each hold 84 characters. Any others stay in New arrivals, where filling and searching work the same.
+- A crowded place or many moving pictures may be slow on older phones. A full New arrivals lab is the heaviest one, and its speed on a real phone hasn't been measured.
 - Without the private LimeZu pictures, a build shows plain backgrounds.
 
 ## Not checked yet

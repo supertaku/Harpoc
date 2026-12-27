@@ -1,5 +1,6 @@
 import type { AutofillApp, PasswordFile } from '../demo/autofill';
 import { DemoSession } from '../demo/session';
+import { arrange } from '../import/arrange';
 import { example } from '../import/notes';
 import { wardrobe, type Friend } from '../pocket/model';
 import type { Card } from './world';
@@ -21,6 +22,9 @@ const file = ['name,url,username,password',
   ...[['School mail', 'mail.school'], ['Facebook', 'facebook'], ['Coffee corner', 'coffee'], ['Garden club', 'garden'], ['GCash', 'gcash'], ['Spotify', 'spotify']]
     .map(([name, site], i) => `${name},https://${site}.example/,${me},Pretend-${i}-Only`),
   `Photo album,https://photos.example.com/,${me},Picnic-Cloud-53`].join('\n');
+
+// Whoever waits in the lab when a lesson starts there.
+const crowd = ['Gmail', 'Gmail', 'Gmail', 'Facebook', 'Facebook', 'Spotify', 'Instagram', 'Instagram', 'GCash', 'Shopee', 'Shopee', 'Netflix', 'TikTok', 'TikTok', 'Discord', 'LinkedIn'];
 
 /**
  * Made-up logins for the lessons. It lives in memory only, has no link to the phone's safe storage,
@@ -52,8 +56,20 @@ export class PretendSession extends DemoSession {
       friend(ids.diary, 'Spare key', '✉', 0, { note: true, identity: 'Private note' }));
     this.add(first + ids.gone, { password: 'Puzzle-Moon-3' }, friend(ids.gone, 'Old forum', '💬', 0));
     this.deleteResidents([first + ids.gone]);
+    // Nobody takes over from the one who left.
+    this.deleteResidents(this.friends.filter(({ empty }) => empty).map(({ id }) => id));
     this.addSite(first + ids.album, 'photos.example.com');
     this.first = first;
+  }
+
+  /** Fills the lab, and leaves some characters free in the other places. */
+  arrive() {
+    this.addEmptyResidents(0, 4);
+    this.addEmptyResidents(1, 6);
+    const { arrivals, build } = arrange(crowd.map((name, i) => ({
+      found: { name, identity: i ? `ana${i + 1}@example.com` : me, password: `Pretend-${i}-Only`, memo: '', sites: [], packages: [] },
+    })), this.rooms);
+    this.bring(arrivals, build);
   }
 
   person(who: keyof typeof ids | number) {

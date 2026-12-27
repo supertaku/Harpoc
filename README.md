@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.12.0/Harpoc-v0.12.0-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.13.0/Harpoc-v0.13.0-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.12.0/Harpoc-v0.12.0-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.13.0/Harpoc-v0.13.0-arm64.apk)
 
-**v0.12.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.12.0)**
+**v0.13.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.13.0)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -18,13 +18,14 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 - **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and writes it in with his quill, all without another tap. Tell him which app a login is for when you add it, or he asks the first time, then remembers.
 - **Offers to save new logins** after you sign in, and to update a password when it changes.
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
-- **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. They wait together in **New arrivals**, all in yellow, and change into their own clothes the first time you open them.
+- **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. They wait in **New arrivals**, Pip’s lab, next to the others from the same app. Dress them up, then drag each one to a door to give them a home.
 - **Tidies up your notes.** Keep passwords in a notes app? Copy them, paste them in, and Pip makes a character for each. He spots the ones you already have.
 - **Checks your passwords** for ones that are easy to guess, used twice or saved twice. Two logins that only look alike? Say so once, and Pip remembers.
 - **Finds anyone.** Open **My logins** for a plain list, or search it and watch the right character come running. In town, the logo above someone's head says who they look after: 53 popular apps and Philippine banks are in.
 - **Makes one locked backup file** that you can keep wherever you like, and brings it back on a new phone from the very first screen.
 - **Guards the door.** Try the wrong master password and a very cross Pip wants to know: WHO ARE YOU!?
 - **Gives you a Harpoc ID.** A card on a strap with your name, your places, passwords and notes, and how many days Pip has kept them safe. Swing it, throw it, turn it over.
+- **Moves house.** Up to seven places, with a door to each one in Pip’s lab. Send anyone to another place from their own page. Don’t need a login any more? Drop them at the exit door. Pip asks first, then they walk out.
 - **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for the things that are hard to find.
 - **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, each on one screen, where everyone keeps a spot of their own. Also clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 

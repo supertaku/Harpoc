@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 
 // One plain word for each thing. See GLOSSARY.md.
-const banned = /\b(vaults?|residents?|credentials?|biometrics?|biometric|summon(ed)?|enroll|districts?|badges?|identit(y|ies)|autofill|provider|encrypt(ed|ion)?|payload|invalid|session|database|authenticate|unavailable|unlink(ed)?|exit)\b/i;
+const banned = /\b(vaults?|residents?|credentials?|biometrics?|biometric|summon(ed)?|enroll|districts?|badges?|identit(y|ies)|autofill|provider|encrypt(ed|ion)?|payload|invalid|session|database|authenticate|unavailable|unlink(ed)?)\b/i;
 // Exact names that other apps show on screen.
 const allowed = ['Autofill using another service', 'Autofill using Google', 'Settings, then Vault', 'Export vault'];
 

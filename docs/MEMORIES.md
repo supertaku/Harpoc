@@ -8,7 +8,7 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 - **Test on the emulator** and send a few screenshots along the way. No phone is connected by USB. (2026-12-25)
 - **Finish all editing first, build last.** No builds in between while changes are still coming. Type checks and app tests are fine. (2026-12-26)
 - **Few agents.** Use several only when really necessary.
-- **Ask before publishing.** Pushing and publishing were approved for 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.11.1, 0.11.2 and 0.12.0. Ask again for later releases.
+- **Ask before publishing.** Pushing and publishing were approved for 0.8.0, 0.9.0, 0.10.0, 0.11.0, 0.11.1, 0.11.2, 0.12.0 and 0.13.0. Ask again for later releases.
 - **The APK comes from the [releases page](https://github.com/supertaku/Harpoc/releases).** The owner shares it with friends before Google Play.
 - **Commits to this repository use the name `supertaku`.** Check `git log -1 --format='%an %cn'` before pushing. Published history has not been rewritten, and that needs the owner's clear yes.
 - **Keep the `.tmp` folder.** It holds the emulator and build tools.
@@ -22,8 +22,12 @@ What the owner has decided or asked for, so anyone working on Harpoc can pick it
 - **Stay quiet on vibrate** unless the person turns on "Sounds on vibrate". (2026-12-25)
 - **Take logins pasted from a notes app,** three lines each, and notice the ones already here. (2026-12-25)
 - **Never ask twice about two logins** someone said are different, and let people see each password in a list before it moves in. (2026-12-25)
-- **How do I…? is only for things that are hard to find or do.** 13 questions stay. Don't add one for something a labelled button already says. (2026-12-26)
-- **Logins brought in stay together** in New arrivals, in one outfit with a NEW tag, so people can see which ones are new. (2026-12-26)
+- **How do I…? is only for things that are hard to find or do.** 14 questions stay. Don't add one for something a labelled button already says. (2026-12-27)
+- **Logins brought in wait in one lab,** New arrivals, with room for 120. It is a bit bigger than the screen and looks like a real lab with different rooms, never monotonous. Logins of the same app stand together. Nobody walks about there. (2026-12-27)
+- **People dress their own newcomers.** Opening one never changes its outfit. Then they drag it to a door, which shows the map of that place. (2026-12-27)
+- **A login that moves in replaces a free character** and does what that one did. Nobody free means the place is full. A town has at most 7 places for now, one for each door in the lab. Every character has a button to move to another place. (2026-12-27)
+- **Every place has an exit door.** Drop somebody there, a warning comes first, then they walk out. (2026-12-27)
+- **Pip guides a first visit to the lab,** keeps giving tips there, and has a lesson about it in How do I…?. (2026-12-27)
 - **Every place fits one screen** with 12 spots that never move, so a login is seen at first glance by its icon. Office is for work, Downtown for banks, Café for social media and Cozy home for everything else. (2026-12-26)
 - **Every place looks and moves like a real one.** Each has its own floor plan, walking paths and shared scenes, never one grid with other furniture. The cosy, lively feel stays. (2026-12-26)
 - **An app or website is connected only by a tap,** never by its name alone. (2026-12-26)

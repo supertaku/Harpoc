@@ -2,7 +2,7 @@ import type { ids } from './pretend';
 
 // What a lesson's little phone is showing.
 export type Place =
-  | 'town' | 'locked' | 'logins' | 'detail' | 'add' | 'settings' | 'fill' | 'import' | 'google' | 'app' | 'phone' | 'chrome' | 'newPhone';
+  | 'town' | 'lab' | 'locked' | 'logins' | 'detail' | 'add' | 'settings' | 'fill' | 'import' | 'google' | 'app' | 'phone' | 'chrome' | 'newPhone';
 export type Card = 'master' | 'finger' | 'out' | 'folder' | 'pick' | 'backups' | 'restore' | 'suggest' | 'check' | 'nudge';
 
 export type World = {
@@ -23,6 +23,11 @@ export type World = {
   signedIn?: boolean;
   chosen?: boolean;
   group?: 'safety';
+  // In the lab: whoever was looked at last wears something new, or is carried by the finger.
+  dressed?: boolean;
+  held?: boolean;
+  // Rolled down to the exit door.
+  low?: boolean;
 };
 export const fresh: World = { at: 'town', who: 'email', room: 0 };
 

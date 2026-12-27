@@ -41,6 +41,11 @@ export function usePicture(key: string) {
   return image;
 }
 
+/** Every picture at once, for drawing outside of the screen. */
+export async function loadPictures(keys: readonly string[]): Promise<ReadonlyMap<string, SkImage | null>> {
+  return new Map(await Promise.all([...new Set(keys)].map(async (key) => [key, await picture(key)] as const)));
+}
+
 /** Every picture at once, so a place appears whole. Undefined until all have loaded. */
 export function usePictures(keys: readonly string[]): ReadonlyMap<string, SkImage | null> | undefined {
   const [ready, set] = useState<ReadonlyMap<string, SkImage | null> | undefined>(
@@ -48,8 +53,7 @@ export function usePictures(keys: readonly string[]): ReadonlyMap<string, SkImag
   );
   useEffect(() => {
     let active = true;
-    void Promise.all([...new Set(keys)].map(async (key) => [key, await picture(key)] as const))
-      .then((entries) => active && set(new Map(entries)));
+    void loadPictures(keys).then((loaded) => active && set(loaded));
     return () => { active = false; };
   }, [keys]);
   return ready;

@@ -2,7 +2,22 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.12.0 is out. Harpoc is an Android app with a working encrypted vault. What hasn't been checked is in [Known limitations](KNOWN_LIMITATIONS.md).
+**Today:** version 0.13.0 is out. Harpoc is an Android app with a working encrypted vault. What hasn't been checked is in [Known limitations](KNOWN_LIMITATIONS.md).
+
+## Version 0.13.0 — 2026-12-27
+
+- **New arrivals is Pip's lab.** Logins brought in from another app used to fill ten screens when there were 110 of them. Now they wait on one map, half as wide again as the screen and just as much taller, with room for 120. It has a hall with doors, a chemistry room, a scanning room, a control centre, servers, a greenhouse, a robot workshop, a lobby and a street in front. Everyone from the same app stands together on the same colour. They stay where they are and only breathe, read, scroll and look around. More than 120 open a second page.
+- **They keep the red cap until you dress them up.** Opening a login doesn't change its outfit any more. The NEW tag is gone, because everybody in the lab is new.
+- **Every place has a door in the lab,** with a small picture of that place, its name and how many are free there. Hold somebody and drag them to a door. A larger picture shows where they are going. They take over the spot of a free character there, and everything that one was doing. If nobody is free, the shutter is down and Pip says it is full. A new place gets a door by itself, and the last door builds one.
+- **Seven places at most,** one for each door. Towns that had more keep them.
+- **Move to another place** is a button on every character. It shows how many are free in each place, and can be undone.
+- **An exit door in every place.** Drop somebody there and they wait at the door while Pip asks. Say yes, and the door opens and they walk out. A free character takes their spot. This replaces the doors that appeared at the bottom while carrying somebody.
+- **Everyone stays on the paths.** In the market, the library, the meadow and two other places, some path lines nearly touched without meeting, so people cut straight through stalls and desks. Now lines that nearly touch are joined.
+- **Pip shows newcomers around.** The first visit has five short steps, each pointing at what it is about. After that Pip stands on the platform in the hall and says what to do next. How do I…? has one more lesson, "How do I sort my new logins?", so there are 14.
+
+**Checks:** TypeScript passed. All 972 app tests passed, 1 was skipped, with new ones for the lab in `tests/features/lab.test.ts`. The LimeZu check passed with 846 definitions. With 110 made-up logins in the browser preview: the guide, dragging to a door, a full place, undo, building from the lab, the exit door in the lab and at Home, Move to…, the limit, the lesson, the empty lab and the end of an import. On an Android 14 test phone (an emulator) with a separate copy of the app: it was installed over an older copy and kept that one's logins. A file with 110 made-up logins was brought in through Android's file picker and then deleted from there. The guide, dressing somebody up, dragging them to Downtown, Move to… the café, and the exit door in the lab and in the café all worked. Everything was still there after closing and unlocking again. With 112 people the lab drew about a third fewer frames than Home there (79 to 93 in six seconds against 125 to 149), and its slowest frames took longer. That phone has no graphics chip, so it is slow everywhere. The speed on a real phone hasn't been measured. The finished release was also installed over 0.10.0 on that phone and opened its logins. There the import of 110, a door, the exit door and a restart worked. That was a private copy with one instruction changed, because the emulator calculates it wrong.
+
+**The saved format is the same as in 0.12.0.** `vaultDocument.ts` didn't change. Opening a 0.13.0 backup in 0.12.0 hasn't been tried.
 
 ## Version 0.12.0 — 2026-12-27
 
@@ -250,6 +265,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.13.0 | 2026-12-27 | 17 | 48,135,302 | `0f8c90201b9c836d5252767e6490998c282bfd06ed751f8e99feb99a9678e1d0` |
 | 0.12.0 | 2026-12-27 | 16 | 47,953,939 | `c968a5e4235aa64384c134d457b2a5043b96e8c7ce97d35d8cdeb6db0450e127` |
 | 0.11.2 | 2026-12-25 | 15 | 46,585,175 | `1a9a325eebbd313ea443a4ac94b11a10e2df637378efbae5255fee240f865385` |
 | 0.11.1 | 2026-12-25 | 14 | 46,585,359 | `ebf41bc5429e411a696e55cd64f5437c98c64eb0d96737a28b37a4ed637d85e7` |

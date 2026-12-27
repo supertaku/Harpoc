@@ -1,4 +1,4 @@
-import { building, flow, goes, line, live, meadowFloor, patch, put, run, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, line, live, meadowFloor, patch, put, run, sit, spot, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, clouds, dig, enjoy, fish, humming, nap, pages, s, sniff, stroll, wave } from './acts';
 import { at, claps, lasts, sees, until, walk } from './direct';
 import { pick, type Step } from '../steps';
@@ -65,7 +65,7 @@ export const meadow: Place = {
   ground: '#B2E587', path: '#F8DFAD', callers: ['✉️', '🌻', '🥧', '🧺'],
   floors: [meadowFloor],
   strips: [
-    patch('clay', [122, 214], [152, 204], [214, 200], [214, 262], [138, 266]), flow('path', 12, [54, 112], [78, 142], [104, 180], [104, 212], [118, 254], [110, 300], [112, 350], [104, 480]), flow('path', 9, [118, 262], [170, 276], [232, 278]), flow('path', 8, [110, 304], [64, 316], [-10, 312]), flow('path', 8, [78, 142], [130, 140], [190, 142]),
+    patch('clay', [122, 214], [152, 204], [214, 200], [214, 262], [138, 266]), ...gate(106), flow('path', 12, [54, 112], [78, 142], [104, 180], [104, 212], [118, 254], [110, 300], [112, 350], [104, 480]), flow('path', 9, [118, 262], [170, 276], [232, 278]), flow('path', 8, [110, 304], [64, 316], [-10, 312]), flow('path', 8, [78, 142], [130, 140], [190, 142]),
     flow('water', 22, [236, 156], [190, 164], [146, 178], [104, 196], [62, 212], [38, 236], [-14, 246]), run('wood', 17, [104, 182], [104, 212]),
   ],
   pieces: [
@@ -77,7 +77,7 @@ export const meadow: Place = {
     // The field
     ...line('sunflower', 222, [160, 174, 188, 204]), ...line('pumpkin', 240, [170, 184, 206]), ...line('seeds', 258, [150, 172, 200]), put('gardentools', 196, 280),
     // Sheep behind the fence, apples in the orchard
-    ...line('fencewood', 304, [8, 24, 40]), ...line('fencewood', 372, [8, 24, 40, 56]), put('fencewood', 62, 320), put('fencewood', 62, 356), put('wagon', 116, 336), put('apple', 134, 324), put('apple', 172, 326), put('apple', 208, 320), put('applebasket', 164, 348), put('stump', 196, 368), put('daisies', 88, 372), put('pear', 200, 456), put('elm', 30, 452), put('oakwide', 150, 468),
+    ...line('fencewood', 304, [8, 24, 40]), ...line('fencewood', 372, [8, 24, 40, 56]), put('fencewood', 62, 320), put('fencewood', 62, 356), put('wagon', 116, 336), put('apple', 134, 324), put('apple', 172, 326), put('apple', 208, 320), put('applebasket', 164, 348), put('stump', 196, 368), put('daisies', 88, 372), put('pear', 200, 456), put('oakwide', 150, 468),
   ],
   life: [live('mill', 186, 140), live('butterflyblue', 200, 214), live('butterflyred', 130, 292), live('frog', 60, 236), live('pigeon', 50, 132), live('crow', 178, 206)],
   seats: [

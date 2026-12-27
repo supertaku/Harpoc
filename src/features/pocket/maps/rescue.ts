@@ -1,4 +1,4 @@
-import { building, floor, goes, inside, line, live, patch, put, round, run, sit, spot, stoneFloor, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, floor, goes, inside, line, live, patch, put, round, run, sit, spot, stoneFloor, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, call, enjoy, fixing, humming, lookAround, nap, s, selfie, wave, workout } from './acts';
 import { at, lasts, sees, until, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -85,7 +85,7 @@ export const rescue: Place = {
   floors: [stoneFloor, floor('terrain.road.asphalt', 0, 134, 216, 40), floor('terrain.grass.default', 0, 252, 216, 216, 0.72)],
   strips: [
     run('stone', 2, [0, 133], [216, 133]), run('stone', 2, [0, 175], [216, 175]), patch('road', [82, 96], [150, 96], [150, 134], [82, 134]), ...[10, 46, 158, 194].map((x) => run('stone', 1.6, [x, 154], [x + 16, 154])),
-    patch('path', [-6, 176], [222, 176], [222, 252], [-6, 252]), run('path', 20, [114, 240], [120, 300], [112, 480]), patch('sand', [6, 262], [76, 262], [104, 338], [118, 372], [6, 372]), round('road', 172, 324, 46, 46),
+    patch('path', [-6, 176], [222, 176], [222, 252], [-6, 252]), ...gate(108), run('path', 20, [114, 240], [120, 300], [112, 480]), patch('sand', [6, 262], [76, 262], [104, 338], [118, 372], [6, 372]), round('road', 172, 324, 46, 46),
   ],
   rugs: [put('terrain.road.crosswalk', 114, 173), put('helipad', 172, 366)],
   pieces: [
@@ -93,7 +93,7 @@ export const rescue: Place = {
     // Across the road: first aid on the left, breakfast on the right
     put('stretcher', 30, 214), put('helisign', 46, 196), put('air', 8, 200), inside('table.beige', 156, 220), put('citylight', 206, 224), put('rosepot', 88, 198), put('planter', 100, 246), put('planter', 200, 250),
     // The yard, and the tree every cat in town knows
-    put('hydrant', 10, 284), put('barrel', 58, 308), ...line('beam', 362, [56, 88]), put('conelet', 20, 326), put('conelet', 84, 274), put('oakwide', 100, 322), put('cone', 24, 386), ...line('citylight', 378, [126, 212]), ...line('elm', 446, [16, 74, 150, 206]), ...line('oakwide', 472, [44, 182]),
+    put('hydrant', 10, 284), put('barrel', 58, 308), ...line('beam', 362, [56, 88]), put('conelet', 20, 326), put('conelet', 84, 274), put('oakwide', 100, 322), put('cone', 24, 386), ...line('citylight', 378, [126, 212]), ...line('elm', 438, [76]), ...line('elm', 446, [150, 206]), ...line('oakwide', 472, [182]),
   ],
   food: [inside('coffee', 148, 204), inside('donuts', 164, 206)],
   life: [live('flame', 60, 298), live('waterjet', 18, 290), live('pigeon', 188, 190), live('crow', 186, 274)],

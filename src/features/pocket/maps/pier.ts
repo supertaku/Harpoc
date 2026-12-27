@@ -1,4 +1,4 @@
-import { building, flow, goes, line, live, patch, put, run, sandFloor, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, line, live, patch, put, run, sandFloor, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, dig, enjoy, fish, humming, nap, s, scroll, wave } from './acts';
 import { at, claps, sees, walk } from './direct';
 import { pick, times, type Step } from '../steps';
@@ -83,7 +83,7 @@ export const pier: Place = {
   floors: [sandFloor],
   strips: [
     patch('water', [-8, -8], [224, -8], [224, 262], [196, 258], [170, 250], [148, 236], [130, 216], [112, 190], [90, 168], [60, 154], [26, 148], [-8, 150]),
-    run('wood', 20, [8, 108], [152, 108]), run('wood', 18, [58, 108], [58, 172]), flow('path', 9, [58, 172], [58, 236], [96, 252], [120, 286], [122, 340], [112, 400], [108, 480]), flow('path', 9, [60, 240], [30, 246], [-10, 244]), run('track', 1.6, [12, 262], [104, 262], [104, 350], [12, 350], [12, 262]),
+    run('wood', 20, [8, 108], [152, 108]), run('wood', 18, [58, 108], [58, 172]), ...gate(110), flow('path', 9, [58, 172], [58, 236], [96, 252], [120, 286], [122, 340], [112, 400], [108, 480]), flow('path', 9, [60, 240], [30, 246], [-10, 244]), run('track', 1.6, [12, 262], [104, 262], [104, 350], [12, 350], [12, 262]),
   ],
   pieces: [
     // On the water
@@ -92,7 +92,7 @@ export const pier: Place = {
     put('sun', 0, 206), put('sunbedblue', 26, 220), put('beachgate', 58, 196), put('guardchair', 98, 238), put('shell', 78, 240), put('starfish', 136, 250),
     put('netleft', 44, 304), put('netright', 76, 304), put('ballbeach', 98, 340), put('sandpalace', 170, 300), put('bucket', 156, 306), put('spade', 196, 306), put('towelgreen', 24, 372),
     // The bar
-    put('bamboobar', 180, 362), ...line('seaseat', 366, [150, 204]), put('palm', 6, 384), put('boxes', 216, 372), ...line('palm', 444, [18, 66, 150, 200]), ...line('palm', 474, [40, 174, 214]),
+    put('bamboobar', 180, 362), ...line('seaseat', 366, [150, 204]), put('palm', 6, 384), put('boxes', 216, 372), ...line('palm', 438, [70]), ...line('palm', 444, [150, 200]), ...line('palm', 474, [174, 214]),
   ],
   life: [live('buoy', 122, 78), live('gull', 34, 78), live('flamingo', 138, 201), live('boat', 180, 216), live('crab', 120, 306), live('gull', 24, 366)],
   traffic: [{ y: 70, cars: ['skiff'] }],

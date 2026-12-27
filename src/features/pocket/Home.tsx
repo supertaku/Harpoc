@@ -1,11 +1,12 @@
 import { useQuiet } from './QuietHours';
 import { play } from './audio';
-import { useCallback, useContext, useEffect, useState, useRef } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState, useRef } from 'react';
 import { AppState, View, useWindowDimensions, StyleSheet } from 'react-native';
 import { Alert } from './Ask';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { words } from '../../copy';
+import type { CameraState } from '../../contracts/camera';
 import { type Direction } from '../../contracts/world';
 import { type Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
@@ -19,6 +20,9 @@ import { copiedNotice, Toast, type Notice } from './Toast';
 import { AddTabs, isAddKind, Pager, TopBar, type AddKind } from './HomeBars';
 import { LockChoice } from './LockChoice';
 import { PocketWorld } from './PocketWorld';
+import { LabWorld } from './LabWorld';
+import { freeText, labDoors } from './labDoors';
+import { keepPlan, planLab, type LabPlan } from './labPlan';
 import { BadgePicker } from './BadgePicker';
 import { MakeSpace, SpaceGrid } from './Places';
 import { AddLogin, Details, WriteNote } from './Login';
@@ -35,10 +39,10 @@ import { residentPortrait } from './Sprite';
 import { appearance, pack } from './wardrobe';
 import { Still, Field, Labelled, Pair, Tile, Wide, ui } from './kit';
 import { guessBadge, newLogo, placeToBuild, plainKey } from './guess';
-import { type Friend, type Space, isNew, members, neighbor, newLook, templates, wardrobe } from './model';
-import { locate, openSpots, pagesOf, spotsPerPage } from './seating';
+import { type Friend, type Space, isArrivals, labTheme, lookOf, members, mostPlaces, neighbor, roomToBuild, templates, wardrobe } from './model';
+import { freeIn, locate, openSpots, pagesOf, spotsPerPage } from './seating';
 import { clearRemovedImages } from './badgeLibrary';
-import { DepartureLine, ExitPicker, ExitWarning } from './Exits';
+import { ExitPicker, ExitWarning } from './Exits';
 import { backupOverdue, isLate, oneNight } from './moments';
 import { choose as remember, chosen, putOff, putOffFor } from './prefs';
 import { refused } from './refused';
@@ -106,7 +110,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const [quantity, setQuantity] = useState('3');
   const [roomName, setRoomName] = useState('');
   const [exitRequest, requestExit] = useState<{ ids: number[]; all: boolean }>();
+  // Whoever is walking to the exit door. They are deleted already.
   const [departing, depart] = useState<Friend[]>();
+  const walking = useRef<Set<number>>(new Set());
   // The logins that were being looked at when someone chose Select several.
   const [listed, listThem] = useState<number[]>([]);
   const [pasting, pasteFirst] = useState(false);
@@ -173,14 +179,25 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const zoom = useRef(1);
   const enter = useRef<Direction | undefined>(undefined);
   const [focus, refocus] = useState(0);
-  const list = members(all, room);
+  const space = rooms[room]!, inLab = space.theme === labTheme;
+  const list = useMemo(() => members(all, room), [all, room]);
+  // In the lab everybody waits next to the others from the same app, and nobody is free.
+  const kept = useRef<LabPlan>(undefined);
+  const labCamera = useRef<CameraState>(undefined);
+  const plan = useMemo(() => (inLab ? (kept.current = keepPlan(list.filter(({ empty }) => !empty), kept.current)) : planLab([])), [inLab, list]);
+  const labDoorways = useMemo(() => labDoors(rooms, all), [rooms, all]);
+  const [guided, showGuide] = useState(() => !chosen('met-lab'));
   const shown = pagesOf(list);
-  const pages = shown.length;
+  const pages = inLab ? Math.max(1, ...[...plan.values()].map((stand) => stand.page + 1)) : shown.length;
   const visible = shown[page] ?? [];
   const f = all.find((item) => item.id === selected)!;
-  const space = rooms[room]!;
-  const theme = templates[space.theme]!;
+  const theme = lookOf(space.theme);
+  const canBuild = roomToBuild(rooms);
   const free = openSpots(list);
+  // How many could still move into each place, and where a new login goes: here, or to the first place with somebody free.
+  const vacant = useMemo(() => rooms.map((_, i) => freeIn(all, i).length), [rooms, all]);
+  const roomy = rooms.findIndex(({ theme }, i) => theme !== labTheme && vacant[i]! > 0);
+  const homeFor = visitor || (!inLab && (vacant[room] || roomy < 0)) ? room : roomy < 0 ? rooms.findIndex(({ theme }) => theme !== labTheme) : roomy;
   const canAdd = /^\d+$/.test(quantity) && Number(quantity) >= 1 && Number(quantity) <= free;
   const running = Object.keys(blocked).length > 0;
   useEffect(() => {
@@ -205,18 +222,6 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     const timer = setTimeout(() => setToast(undefined), toast.button ? 8000 : toast.act === 'yawn' ? 4600 : 3100);
     return () => clearTimeout(timer);
   }, [toast]);
-  // Newcomers change into their own clothes in front of whoever opens them for the first time.
-  const opened = panel === 'detail' && f && isNew(f) ? f.id : undefined;
-  useEffect(() => {
-    if (opened === undefined) return;
-    const timer = setTimeout(() => {
-      const friend = session.friends.find(({ id }) => id === opened);
-      if (!friend || !isNew(friend) || !session.replaceFriend({ ...friend, sprite: newLook() })) return;
-      update(session.friends);
-      void redraw([opened]);
-    }, still ? 0 : 550);
-    return () => clearTimeout(timer);
-  }, [opened, session, still]);
   // Little portraits, so logins are easy to recognise on sign-in screens.
   const redraw = useCallback(async (ids?: number[]) => {
     if (!session.fillAvailable) return;
@@ -245,7 +250,6 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }, [redraw]);
   useBack(() => {
     if (exitRequest) requestExit(undefined);
-    else if (departing) changedMind();
     else if (goBack) goBack();
     else if (panel) leave();
     else if (Date.now() - pressedBack.current < 3000) lock();
@@ -303,6 +307,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }
   function go(index: number, p = 0) {
     close();
+    if (departing) settleExit();
     if (index !== room) play('travel');
     visit(index);
     flip(p);
@@ -315,13 +320,18 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     update(next);
     const friend = next.find((item) => item.id === id);
     if (!friend) return;
-    go(friend.space, locate(friend).page);
+    go(friend.space, pageFor(friend));
     beam(id);
+  }
+  // In the lab people are sorted by app, so their page is not the one of their number.
+  function pageFor(friend: Friend) {
+    if (session.rooms[friend.space]?.theme !== labTheme) return locate(friend).page;
+    kept.current = keepPlan(members(session.friends, friend.space).filter(({ empty }) => !empty), kept.current);
+    return kept.current.get(friend.id)?.page ?? 0;
   }
   function choose(friend: Friend) {
     if (session.remaining(friend.id)) return;
-    const target = locate(friend);
-    go(target.room, target.page);
+    go(friend.space, pageFor(friend));
     play('arrive');
     beam(friend.id);
     select(friend.id);
@@ -340,7 +350,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     if (!still && !quiet) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     // A bank with no Downtown yet? Pip offers to build it, so the town grows with its people.
     // Not when they picked another place by hand.
-    const theme = friend.note || friend.space !== room ? undefined : placeToBuild(friend.name, rooms);
+    const theme = friend.note || !canBuild || friend.space !== homeFor ? undefined : placeToBuild(friend.name, rooms);
     if (theme !== undefined)
       say(words.offerPlace(friend.name, templates[theme]!.name), 'letter', { label: 'Yes, build it!', go: () => build(friend, { name: templates[theme]!.name, theme }) });
     else say(words.saved(friend.name), 'letter');
@@ -349,13 +359,17 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   // A new place for someone who moves in straight away.
   function build(friend: Friend, place: Space) {
     const { name } = place;
-    const dest = session.rooms.length;
+    const dest = session.rooms.length, stays = inLab && isArrivals(session.rooms[friend.space]?.name ?? '');
+    if (!roomToBuild(session.rooms)) return townFull();
     if (!session.createRoom(place)) return refused(session, lock);
     sync();
     // They may have been changed or deleted while the question was up.
     const mover = session.friends.find(({ id }) => id === friend.id);
-    if (mover && !session.replaceFriend({ ...mover, space: dest })) return refused(session, lock);
-    if (mover) present(mover);
+    if (mover && !Array.isArray(session.send(mover.id, dest))) return refused(session, lock);
+    sync();
+    // From the lab there is usually somebody else to carry next.
+    if (stays) close();
+    else if (mover) present(mover);
     else go(dest);
     play('save');
     say(mover ? words.builtPlace(mover.name, name) : `${name} is ready!`, 'cheer');
@@ -380,6 +394,13 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     play(learned ? 'save' : 'arrive');
     if (learned) say(words.updated, 'letter');
   }
+  const townFull = () => { play('oops'); say(words.townFull(mostPlaces), 'think'); };
+  function newPlace(friend?: Friend) {
+    if (!canBuild) return townFull();
+    if (friend) select(friend.id);
+    buildFor(!!friend);
+    open('create');
+  }
   const waitingIn = (ids: number[]) => (session.persistent ? all.filter((friend) => ids.includes(friend.id) && !friend.empty) : []);
   function remove(ids: number[]) {
     if (!session.deleteResidents(ids)) return refused(session, lock, 'Not deleted');
@@ -389,7 +410,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   function wave(ids: number[], kept: Friend[]) {
     const next = session.friends;
     update(next);
-    go(room, Math.min(page, pagesOf(members(next, room)).length - 1));
+    close();
+    if (!inLab) flip(Math.min(page, pagesOf(members(next, room)).length - 1));
+    beam(undefined);
     if (kept.length) say(words.deleted(kept.length), undefined, { label: 'Undo', go: () => bringBack(kept) });
     else say(words.left(ids.length));
     block((old) => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.includes(Number(id)))));
@@ -414,22 +437,33 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     requestExit(undefined);
     close();
     beam(undefined);
-    if (still) return remove(ids);
+    // Only whoever is on screen walks out.
+    const here = new Set((inLab ? list.filter(({ id }) => plan.get(id)?.page === page) : visible).map(({ id }) => id));
+    if (still || !ids.some((id) => here.has(id))) return remove(ids);
     // Saved first. The walk to the door is only for show, and closing Harpoc during it changes nothing.
     // Characters without a login can't be brought back later, so they go only once the walk is over.
     const saved = waitingIn(ids).map(({ id }) => id);
     if (saved.length && !session.deleteResidents(saved)) return refused(session, lock, 'Not deleted');
+    walking.current = new Set(ids.filter((id) => here.has(id)));
     depart(selected);
+    if (saved.length) say(words.deleted(saved.length), undefined, { label: 'Undo', go: () => { depart(undefined); bringBack(selected.filter(({ id }) => saved.includes(id))); } });
   }
-  function finishExit() {
+  function walkedOut(id: number) {
+    walking.current.delete(id);
+    if (!walking.current.size) settleExit();
+  }
+  // The town shows what was saved before they set off, and whoever is free takes over their spots.
+  function settleExit() {
     if (!departing) return;
-    const ids = departing.map((person) => person.id);
-    const kept = waitingIn(ids);
     const free = departing.filter(({ empty }) => empty).map(({ id }) => id);
     depart(undefined);
-    if (kept.length && free.length && !session.deleteResidents(free)) return refused(session, lock, 'Not deleted');
-    if (kept.length) wave(ids, kept);
-    else remove(ids);
+    if (free.length && !session.deleteResidents(free)) return refused(session, lock, 'Not deleted');
+    const next = session.friends;
+    update(next);
+    if (!inLab) flip((old) => Math.min(old, pagesOf(members(next, room)).length - 1));
+    if (free.length === departing.length) say(words.left(free.length));
+    const gone = departing.map(({ id }) => id);
+    block((old) => Object.fromEntries(Object.entries(old).filter(([id]) => !gone.includes(Number(id)))));
   }
   function populate() {
     if (!canAdd || !session.addEmptyResidents(room, Number(quantity))) return refused(session, lock);
@@ -457,13 +491,34 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
         say(`All tidied up! Your logins and notes are in ${rooms[0]!.name}.`);
       }}]);
   }
+  // They take over from a free character there, with everything that one was doing. True once they moved.
   function transfer(friend: Friend, dest: number) {
-    if (session.remaining(friend.id) || dest === friend.space) return;
-    const { seat: _, ...rest } = friend;
-    // Their new spot is the first one without a login.
-    if (!replace({ ...rest, space: dest })) return;
-    present(friend);
-    say(`${friend.name} moved to ${rooms[dest]!.name}.`);
+    if (session.remaining(friend.id) || dest === friend.space) return false;
+    const { name } = rooms[dest]!, moved = session.send(friend.id, dest);
+    if (moved === 'full') {
+      play('oops');
+      say(words.placeFull(name), 'think');
+      return false;
+    }
+    if (!moved) {
+      refused(session, lock);
+      return false;
+    }
+    // In the lab the next one is waiting already.
+    if (inLab) {
+      close();
+      beam(undefined);
+      update(session.friends);
+    } else present(friend);
+    play('arrive');
+    say(words.movedTo(friend.name, name), undefined, { label: 'Undo', go: () => {
+      if (!session.unsend(moved)) return refused(session, lock);
+      if (inLab) update(session.friends);
+      else present(friend);
+      play('back');
+      setToast(undefined);
+    } });
+    return true;
   }
   // Dropped on another spot of the same page. Whoever is there takes theirs.
   function sit(friend: Friend, spot: number) {
@@ -486,11 +541,6 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     play(ok ? 'copy' : 'oops');
     if (ok) copied(words.passwordCopied);
     else say(words.copyFailed, 'oops');
-  }
-  function changedMind() {
-    const kept = waitingIn((departing ?? []).map(({ id }) => id));
-    depart(undefined);
-    if (kept.length) bringBack(kept);
   }
   function openLogins(find = false) {
     seek(find);
@@ -529,6 +579,17 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       openSettingsAt(target);
       return open('help');
     }
+    if (target === 'lab') {
+      const at = rooms.findIndex(({ theme }) => theme === labTheme);
+      // Nobody waits there yet, so first they need to come in.
+      if (at < 0) {
+        open(session.persistent ? 'bring' : 'add');
+        return say(words.labEmpty);
+      }
+      labCamera.current = undefined;
+      go(at);
+      return showGuide(true);
+    }
     seek(false);
     assign(undefined);
     open(target);
@@ -542,11 +603,11 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const opens = (d: Direction) => turnTo(d) === undefined && neighbor(room, d, rooms.length) !== room;
   const doors = Object.fromEntries((['north', 'south', 'west', 'east'] as const).flatMap((d) => {
     const turn = turnTo(d), dest = rooms[neighbor(room, d, rooms.length)]!;
-    return turn !== undefined ? [[d, { name: `Page ${turn + 1}`, mark: '📄' }]] : dest === space ? [] : [[d, { name: dest.name, mark: templates[dest.theme]!.mark }]];
+    return turn !== undefined ? [[d, { name: `Page ${turn + 1}`, mark: '📄' }]] : dest === space ? [] : [[d, { name: dest.name, mark: lookOf(dest.theme).mark }]];
   }));
   const logins = all.filter((friend) => !friend.empty).length;
   // One gentle next step at a time, never a wall of setup.
-  const step = !session.persistent || panel || summon !== undefined || quiet || toast?.act === 'yawn' ? undefined
+  const step = !session.persistent || inLab || panel || summon !== undefined || quiet || toast?.act === 'yawn' ? undefined
     : !later.includes('hello') && !chosen('met-pip') ? toast ? undefined : { kind: 'hello', act: 'hello' as const, text: words.hello, action: 'Show me', later: 'Got it',
       go: () => { met(); ask(undefined); helpedFrom('help'); open('howto'); } }
     : !logins ? later.includes('add') ? undefined : { kind: 'add', text: 'Let’s move your first login in. It takes a minute!', action: 'Add a login', go: () => openAdd() }
@@ -557,6 +618,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           // Last, because everything before it keeps logins safe.
           : !later.includes('name') && !session.owner?.name && !chosen('asked-name') ? { kind: 'name', text: words.askName, action: 'Tell Pip', later: 'Not now',
             go: () => { askedName(); open('me'); } } : undefined;
+  const homes = rooms.flatMap(({ theme }, i) => (theme === labTheme ? [] : [i]));
   const parent = panel === 'howto' ? helpFrom : panel === 'create' && moving ? 'move' : panel && backTo[panel];
   const previous = parent === 'detail' && f?.empty ? 'visitor' : parent;
   const addTabs = (on: AddKind) => <AddTabs on={on} only={!!visitor || !session.persistent} go={(next) => careful(() => { pasteFirst(false); open(next); })} />;
@@ -572,7 +634,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
         reduceMotion={still}
         onCancel={close}
         onConfirm={() => {
-          if (replace({ ...f, look: draft })) close();
+          if (!replace({ ...f, look: draft })) return;
+          close();
+          if (inLab) say(words.dressed(f.name), 'cheer');
         }}
       />
     );
@@ -583,10 +647,17 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       <View
         collapsable={false}
         style={StyleSheet.absoluteFill}
-        accessibilityElementsHidden={!!panel || !!exitRequest || !!departing}
-        importantForAccessibility={panel || exitRequest || departing ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={!!panel || !!exitRequest}
+        importantForAccessibility={panel || exitRequest ? 'no-hide-descendants' : 'auto'}
       >
-        <PocketWorld
+        {inLab ? (
+          <LabWorld key={'lab' + page} friends={list} plan={plan} page={page} doors={labDoorways} camera={labCamera} showBadges={showBadges} blocked={blocked}
+            paused={!!panel || hidden || !!exitRequest} focus={focus} summon={summon} picked={selected}
+            guide={guided && !panel} endGuide={() => { remember('met-lab', true); showGuide(false); }}
+            leaving={departing ?? nobody} asking={!!exitRequest} left={walkedOut} onTap={choose} onSend={transfer} onBuild={newPlace} onVisit={(to) => go(to)}
+            onExit={(friend) => askExit([friend.id])} onExitTap={() => say(words.exitDoor)} onCarrying={carry} width={width} height={height}
+            bars={{ top: safe.top + 64, bottom: safe.bottom + 15 + hub }} />
+        ) : <PocketWorld
           zoom={zoom}
           showBadges={showBadges}
           enter={enter}
@@ -601,7 +672,11 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           onTap={choose}
           onExit={(friend) => askExit([friend.id])}
           blocked={blocked}
-          paused={!!panel || hidden || !!exitRequest || !!departing}
+          paused={!!panel || hidden || !!exitRequest}
+          leaving={departing ?? nobody}
+          asking={!!exitRequest}
+          left={walkedOut}
+          onExitTap={() => say(words.exitDoor)}
           summon={summon}
           onCarrying={carry}
           onGo={(d) => {
@@ -610,9 +685,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
             else if (dest !== room) go(dest);
           }}
           doors={doors}
-          open={opens}
+          open={(d) => opens(d) && rooms[neighbor(room, d, rooms.length)]!.theme !== labTheme}
           bars={{ top: safe.top + 64, bottom: safe.bottom + 15 + hub }}
-        />
+        />}
         <TopBar place={space.name} tint={theme.tint} shush={shush && quiet && !panel} settings={() => open('help')} places={() => open('spaces')} lock={lock} />
         <View
           pointerEvents={carrying ? 'none' : 'box-none'}
@@ -649,7 +724,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
         </View>
       </View>
       {/* Before the pages, so whatever opens covers it. */}
-      <Menu asking={!!step} away={!!panel || carrying || !!exitRequest || !!departing} go={(to) => {
+      <Menu asking={!!step} away={!!panel || carrying || !!exitRequest || (inLab && guided)} go={(to) => {
         if (to === 'add') openAdd();
         else if (to === 'logins') openLogins();
         // The menu is only there on the map, so Town leads on to every other place.
@@ -743,7 +818,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               id={visitor?.id ?? session.nextResidentId}
               sprite={visitor?.sprite ?? wardrobe + 1200 + session.nextResidentId}
               initialFriend={visitor}
-              room={room}
+              room={homeFor}
               save={saveResident}
             />
           )}
@@ -765,7 +840,8 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
             <AddLogin
               session={session}
               rooms={rooms}
-              initial={room}
+              initial={homeFor}
+              free={vacant}
               sprite={wardrobe + 1200 + session.nextResidentId}
               touched={touched}
               initialFriend={visitor}
@@ -777,12 +853,14 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           {panel === 'spaces' && (
             <>
               <SpaceGrid list={rooms} people={all} selected={room} choose={(i) => go(i)} />
-              <Wide icon="map" label="Build a new place" look="main" onPress={() => { buildFor(false); open('create'); }} />
-              <Wide icon="skin" label="More characters" onPress={() => open('populate')} />
-              <Pair>
-                <Wide icon="edit" label="Rename" onPress={() => { setRoomName(space.name); open('rename'); }} />
-                {room !== 0 && <Wide icon="bin" label="Delete" look="danger" onPress={deleteSpace} />}
-              </Pair>
+              {canBuild ? <Wide icon="map" label="Build a new place" look="main" onPress={() => newPlace()} /> : <PipSays text={words.townFull(mostPlaces)} />}
+              {!inLab && <Wide icon="skin" label="More characters" onPress={() => open('populate')} />}
+              {(!inLab || !plan.size) && (
+                <Pair>
+                  {!inLab && <Wide icon="edit" label="Rename" onPress={() => { setRoomName(space.name); open('rename'); }} />}
+                  {room !== 0 && <Wide icon="bin" label="Delete" look="danger" onPress={deleteSpace} />}
+                </Pair>
+              )}
             </>
           )}
           {panel === 'rename' && (
@@ -805,8 +883,12 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           {panel === 'exit' && <ExitPicker friends={all.filter(({ id }) => listed.includes(id))} confirm={(ids) => askExit(ids, ids.length > 1 && ids.length === listed.length)} />}
           {panel === 'move' && (
             <>
-              <SpaceGrid list={rooms} people={all} selected={f.space} choose={(i) => transfer(f, i)} />
-              <Wide icon="map" label="Build a new place" onPress={() => { buildFor(true); open('create'); }} />
+              <PipSays text={f.empty ? 'Where shall they go?' : `Where shall ${f.name} live? They take over from someone free there.`} />
+              {/* Nobody can be sent back to the lab. */}
+              <SpaceGrid list={homes.map((i) => rooms[i]!)} people={all.map((one) => ({ ...one, space: homes.indexOf(one.space) }))} selected={homes.indexOf(f.space)}
+                notes={homes.map((i) => (i === f.space ? 'Lives here' : freeText(f.empty ? openSpots(members(all, i)) : freeIn(all, i).length)))}
+                choose={(i) => transfer(f, homes[i]!)} />
+              {canBuild && <Wide icon="map" label="Build a new place" onPress={() => newPlace(f)} />}
             </>
           )}
           {panel === 'create' && (
@@ -814,9 +896,12 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               rooms={rooms}
               save={(r) => {
                 if (moving && f) return build(f, r);
+                if (!roomToBuild(session.rooms)) return townFull();
                 if (!session.createRoom(r)) return refused(session, lock);
                 sync();
-                go(rooms.length);
+                // The new door is there at once. Whoever was looking at the lab stays.
+                if (inLab) close();
+                else go(rooms.length);
               }}
             />
           )}
@@ -840,12 +925,13 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       )}
       {exitRequest && <ExitWarning friends={all.filter((friend) => exitRequest.ids.includes(friend.id))}
         all={exitRequest.all} cancel={() => requestExit(undefined)} confirm={startExit} />}
-      {departing && <DepartureLine friends={departing} finish={finishExit} cancel={changedMind} />}
       {toast && <Toast {...toast} key={toast.key} />}
       <CreditsModal visible={credits} onClose={() => credit(false)} reduceMotion={still} />
     </View>
   );
 }
+
+const nobody: Friend[] = [];
 
 // Which question the little "?" on a panel answers.
 const helpOn: Partial<Record<Panel, QuestionId>> = {

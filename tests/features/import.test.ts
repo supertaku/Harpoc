@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { arrange } from '../../src/features/import/arrange';
 import { guessPlace } from '../../src/features/pocket/guess';
-import { arrivals as station, isNew } from '../../src/features/pocket/model';
+import { arrivals as station, isNew, shownAs } from '../../src/features/pocket/model';
 import { matchColumns, readLogins, understood } from '../../src/features/import/logins';
 import { noUsername } from '../../src/features/demo/same';
 import { readTable } from '../../src/features/import/table';
@@ -77,7 +77,7 @@ describe('finding everyone a place', () => {
     expect(build.map(({ name }) => name)).toEqual(['New arrivals']);
     expect(space).toBe(2);
     expect(arrivals.map(({ look }) => look.space)).toEqual([2, 2, 2]);
-    expect(arrivals.every(({ look }) => isNew(look))).toBe(true);
+    expect(arrivals.every(({ look }) => isNew(look, [...home, ...build.map(shownAs)]))).toBe(true);
     expect(arrivals.map(({ look }) => look.badge)).toEqual(['🏦', '☕', '🔑']);
   });
   it('uses the New arrivals that is there already', () => {

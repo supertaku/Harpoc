@@ -1,6 +1,7 @@
 import type { Direction, Vector2 } from '../../contracts/world';
-import { board, clear, type Place } from './maps/board';
-import { pixels } from './maps/ways';
+import { board, clear, type Place, type Seat } from './maps/board';
+import { pixels, wayTo } from './maps/ways';
+import type { Point } from './strips';
 
 /**
  * Where a place goes on the screen. It fills all of it, unless the bars at the top and bottom would cover somebody:
@@ -23,9 +24,28 @@ export function landing({ seats }: Place, p: Vector2): number | undefined {
   return far[nearest]! < 34 ? nearest : undefined;
 }
 
-/** The edge a finger carries somebody to. The bottom has its own two doors while somebody is in the air. */
+/** The edge a finger carries somebody to. The left end of the bottom belongs to the exit door. */
 export function edgeAt({ x, y }: Vector2, width: number, height: number): Direction | undefined {
-  return x <= width * 0.045 ? 'west' : x >= width * 0.955 ? 'east' : y <= height * 0.085 ? 'north' : undefined;
+  return x <= width * 0.045 ? 'west' : x >= width * 0.955 ? 'east' : y <= height * 0.085 ? 'north' : y >= height * 0.93 && x > width * 0.36 ? 'south' : undefined;
+}
+
+/** Where the exit door of a place stands when nothing else is said, in picture pixels. */
+const usual: Point = [28, 440];
+export const exitOf = (place: Place) => place.exit ?? usual;
+/** Whether a finger holds somebody over the exit door. In fractions of the place. */
+export function overExit(place: Place, p: Vector2) {
+  const [x, y] = exitOf(place);
+  return Math.abs(p.x * board.width - x) < 21 && Math.abs(p.y * board.height - y + 20) < 38;
+}
+/** Out from right in front of the door, where somebody waits who was put down there. */
+export function throughExit(place: Place): Point[] {
+  const [x, y] = exitOf(place);
+  return [[x + 13, y + 7], [x, y + 5], [x, y - 2]];
+}
+/** The way from a spot to the exit door, along the paths people walk on. */
+export function wayToExit(place: Place, seat: Seat): Point[] {
+  const [x, y] = exitOf(place), out = wayTo(place.ways, seat, { x: (x / board.width) * 100, y: ((y + 5) / board.height) * 100 });
+  return [...out.slice(0, -1), [x, y + 5], [x, y - 2]];
 }
 
 const sides = new WeakMap<Place, Record<Direction, Vector2>>();

@@ -75,6 +75,8 @@ describe('One place on one screen', () => {
     expect(edgeAt({ x: 396, y: 400 }, 400, 800)).toBe('east');
     expect(edgeAt({ x: 200, y: 20 }, 400, 800)).toBe('north');
     expect(edgeAt({ x: 200, y: 400 }, 400, 800)).toBeUndefined();
-    expect(edgeAt({ x: 200, y: 790 }, 400, 800)).toBeUndefined();
+    expect(edgeAt({ x: 200, y: 790 }, 400, 800)).toBe('south');
+    // That corner belongs to the exit door.
+    expect(edgeAt({ x: 60, y: 790 }, 400, 800)).toBeUndefined();
   });
 });

@@ -84,6 +84,8 @@ export const orbit: Place = {
   strips: [
     ...starsOut.map(([x, y, r]) => round('stone', x, y, r, r)), round('clay', 204, 262, 26, 26), run('sand', 3, [168, 274], [204, 262], [240, 250]), round('water', 4, 262, 15, 15), round('grass', 0, 258, 8, 6), round('sand', 104, 402, 7, 7),
     run('glass', 20, [108, 116], [108, 330]), run('stone', 14, [108, 116], [108, 330]), run('glass', 20, [48, 210], [168, 210]), run('stone', 14, [48, 210], [168, 210]), run('glass', 20, [46, 330], [162, 338]), run('stone', 14, [46, 330], [162, 338]),
+    // A landing of its own for the exit door
+    run('glass', 14, [40, 350], [28, 444]), run('stone', 8, [40, 350], [28, 444]), ...room(28, 446, 20, 9),
     ...room(108, 108, 100, 34), ...room(48, 212, 44, 36, 'grass'), ...room(168, 210, 44, 34), ...room(46, 330, 42, 38, 'wood'), ...room(162, 340, 50, 40), ...room(108, 272, 26, 22),
   ],
   pieces: [

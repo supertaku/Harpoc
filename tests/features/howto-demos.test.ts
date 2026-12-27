@@ -43,6 +43,8 @@ jest.mock('../../src/ui/Canvas', () => ({ Canvas: () => null }));
 jest.mock('../../src/ui/sakuga/Drawn', () => ({ Drawn: () => null }));
 // Pictures only. A lesson never presses these.
 jest.mock('../../src/features/pocket/Scene', () => ({ Scene: () => null }));
+jest.mock('../../src/features/pocket/LabPicture', () => ({ LabPicture: () => null, LabFront: () => null }));
+jest.mock('../../src/features/pocket/ExitDoor', () => ({ ...(jest.requireActual('../../src/features/pocket/ExitDoor') as object), ExitDoor: () => null }));
 jest.mock('../../src/features/pocket/Sprite', () => ({ Sprite: () => null }));
 jest.mock('../../src/features/pocket/LockTown', () => ({ LockTown: () => null }));
 

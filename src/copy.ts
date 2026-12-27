@@ -32,6 +32,13 @@ export const words = {
   updated: 'All updated!',
   offerPlace: (name: string, place: string) => `${name} is home! Shall I build them a new place, ${place}?`,
   builtPlace: (name: string, place: string) => `${name} has moved to ${place}!`,
+  // Moving house. A place is full when nobody there is free any more.
+  movedTo: (name: string, place: string) => `${name} is now in ${place}.`,
+  placeFull: (place: string) => `${place} is full. Nobody there is free to swap places.`,
+  townFull: (most: number) => `Your town has all ${most} places it can have. Delete one to build another.`,
+  exitDoor: 'That’s the exit door. Hold someone, bring them here and let go. I’ll ask before they leave.',
+  dressed: (name: string) => `Looking good, ${name}! Now hold them and drag them to a door.`,
+  labEmpty: 'The lab opens when you bring in logins from another app.',
   deleted: (count: number) => (count === 1 ? 'Moved to Recently deleted.' : `${count} moved to Recently deleted.`),
   left: (count: number) => (count === 1 ? 'One character waved goodbye.' : `${count} characters waved goodbye.`),
   restored: (name: string) => `Welcome back, ${name}!`,

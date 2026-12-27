@@ -23,7 +23,7 @@ import { Frames } from './Frames';
 import { useTicks } from './hooks';
 import { ink } from './kit';
 import { Lighting, RoomLight } from './Lighting';
-import { places } from './maps';
+import { placeOf } from './maps';
 import { board, dot, type Piece, type Place } from './maps/board';
 import { usePicture, usePictures } from './pictures';
 import { Still } from './Sakuga';
@@ -189,7 +189,7 @@ export function pathData(strip: Strip, width: number, height: number) {
     (strip.closed ? 'Z' : '');
 }
 
-function Paths({ strips, path, width, height, textures }: Size & { strips: Strip[]; path?: string; textures: Textures }) {
+function Paths({ strips, path, width, height, textures, scale }: Size & { strips: Strip[]; path?: string; textures: Textures; scale: number }) {
   // The edges of one material are painted together, so they disappear where two paths meet.
   const runs = useMemo(() => {
     const groups: Strip[][] = [];
@@ -201,7 +201,7 @@ function Paths({ strips, path, width, height, textures }: Size & { strips: Strip
     return groups;
   }, [strips]);
   const unit = width / 100;
-  const tile = Skia.XYWHRect(nudge, nudge, unit * 16 * dot.x, unit * 16 * dot.x);
+  const tile = Skia.XYWHRect(nudge, nudge, unit * 16 * dot.x * scale, unit * 16 * dot.x * scale);
   const edge = small(width) ? 0.27 : 1;
   return runs.map((run, n) => {
     const material = run[0]!.material;
@@ -242,18 +242,20 @@ function Paths({ strips, path, width, height, textures }: Size & { strips: Strip
 type Textures = ReadonlyMap<string, SkImage | null>;
 const none: Piece[] = [];
 
-const Ground = memo(function Ground({ place, width, height }: Size & { place: Place }) {
-  const { floors, walls, strips, rugs: flat = none, path } = place;
-  const textures = usePictures(useMemo(() => [
-    ...floors.map(({ tile }) => tile), ...(walls ?? []).map(({ wall }) => 'terrain.indoor.wall.' + wall),
-    ...(strips ?? []).map(({ material }) => surfaces[material][0]), ...flat.map(([key]) => key),
-  ], [floors, walls, strips, flat]));
-  if (!textures) return null;
+/** Everything a place is drawn with. */
+export const picturesOf = ({ floors, walls = [], strips = [], rugs = none, pieces, food = none }: Place) => ({
+  ground: [...floors.map(({ tile }) => tile), ...walls.map(({ wall }) => 'terrain.indoor.wall.' + wall), ...strips.map(({ material }) => surfaces[material][0]), ...rugs.map(([key]) => key)],
+  props: [...pieces, ...food].map(([key]) => key),
+});
+
+/** Floors, paths and walls, without a canvas of their own. */
+export const GroundArt = memo(function GroundArt({ place, width, height, textures }: Size & { place: Place; textures: Textures }) {
+  const { floors, walls, strips, rugs: flat = none, path, scale = 1 } = place;
   const mini = small(width);
   // Floors and walls are 16 picture pixels to a tile, and walls are two tiles high.
-  const tile = width * 16 * dot.x / 100, high = tile * 2 * shrink(width, height);
+  const tile = width * 16 * dot.x * scale / 100, high = tile * 2 * shrink(width, height);
   return (
-    <Canvas style={StyleSheet.absoluteFill}>
+    <>
       {floors.map((floor, i) => {
         const image = textures.get(floor.tile);
         return image && (
@@ -262,7 +264,7 @@ const Ground = memo(function Ground({ place, width, height }: Size & { place: Pl
           </Group>
         );
       })}
-      {strips && <Paths strips={strips} path={path} width={width} height={height} textures={textures} />}
+      {strips && <Paths strips={strips} path={path} width={width} height={height} textures={textures} scale={scale} />}
       {walls?.map((wall, i) => {
         const image = textures.get('terrain.indoor.wall.' + wall.wall);
         const box = { x: (wall.x * width) / 100, width: (wall.width * width) / 100 }, base = (wall.base * height) / 100;
@@ -277,8 +279,12 @@ const Ground = memo(function Ground({ place, width, height }: Size & { place: Pl
         const image = textures.get(piece[0]);
         return image && <PlacedImage key={'flat' + i} flat piece={piece} width={width} height={height} image={image} />;
       })}
-    </Canvas>
+    </>
   );
+});
+const Ground = memo(function Ground({ place, ...size }: Size & { place: Place }) {
+  const textures = usePictures(useMemo(() => picturesOf(place).ground, [place]));
+  return textures ? <Canvas style={StyleSheet.absoluteFill}><GroundArt place={place} {...size} textures={textures} /></Canvas> : null;
 });
 
 type Pane = NonNullable<Place['glass']>[number];
@@ -297,19 +303,22 @@ function Glass({ pane, width, height }: Size & { pane: Pane }) {
   );
 }
 
-const Props = memo(function Props({ place, width, height, paused, rest }: Size & { place: Place; paused: boolean; rest: Rest }) {
+/** Everything that stands on the ground, without a canvas of its own. */
+export const PropsArt = memo(function PropsArt({ place, width, height, paused, rest, textures }: Size & { place: Place; paused?: boolean; rest?: Rest; textures: Textures }) {
   const pieces = useMemo(() => standing(place), [place]);
-  const textures = usePictures(useMemo(() => pieces.flatMap((piece) => ('width' in piece ? [] : [piece[0]])), [pieces]));
-  if (!textures) return null;
   return (
-    <Canvas style={StyleSheet.absoluteFill}>
+    <>
       {pieces.map((piece, i) => {
         if ('width' in piece) return <Glass key={i} pane={piece} width={width} height={height} />;
         const image = textures.get(piece[0]);
         return image && <PlacedImage key={i} piece={piece} width={width} height={height} image={image} paused={paused} rest={rest} />;
       })}
-    </Canvas>
+    </>
   );
+});
+const Props = memo(function Props({ place, paused, rest, ...size }: Size & { place: Place; paused: boolean; rest: Rest }) {
+  const textures = usePictures(useMemo(() => picturesOf(place).props, [place]));
+  return textures ? <Canvas style={StyleSheet.absoluteFill}><PropsArt place={place} {...size} paused={paused} rest={rest} textures={textures} /></Canvas> : null;
 });
 
 /** Everything that stands still in a place, from back to front. */
@@ -323,7 +332,7 @@ export function standing({ pieces, glass = [], food = [] }: Place): (Piece | Pan
  * as in a mirror, so grass stays grass and a floor stays a floor. Only the strips that show are drawn.
  */
 export const Beyond = memo(function Beyond({ theme, width, height, top, bottom, side }: Size & { theme: number; top: number; bottom: number; side: number }) {
-  const place = places[theme]!;
+  const place = placeOf(theme);
   const lit = useMemo(() => [...place.pieces, ...(place.life ?? [])], [place]);
   const rest = useRef(true);
   if (!pack) return null;
@@ -350,7 +359,7 @@ export const Scene = memo(function Scene({ theme, width, height, paused = false 
   const still = useContext(Still);
   const rest = useRef(paused);
   useEffect(() => { rest.current = paused; }, [paused]);
-  const place = places[theme]!;
+  const place = placeOf(theme);
   const lit = useMemo(() => [...place.pieces, ...(place.life ?? [])], [place]);
   const colour = place.indoor ? '#4A3540' : place.ground;
   if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: colour }]} />;

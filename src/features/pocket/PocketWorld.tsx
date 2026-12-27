@@ -6,7 +6,7 @@ import { reaction } from './conversations';
 import { useDirector } from './director';
 import { duets } from './duets';
 import { arrow, EdgePreview, useTravel } from './EdgeTravel';
-import { DropDoors, dropAt } from './Exits';
+import { doorBox, ExitDoor, Leaver, useLeaving } from './ExitDoor';
 import { Still, cream, honey, ink, ui } from './kit';
 import { places } from './maps';
 import { board, spot } from './maps/board';
@@ -18,7 +18,7 @@ import { Crowd } from './player';
 import { useQuiet } from './QuietHours';
 import { GamePress as Pressable, useEffectAt } from './Sakuga';
 import { Beyond, pixelOf, Scene } from './Scene';
-import { doorsOf, edgeAt, fitPlace, landing } from './screen';
+import { doorsOf, edgeAt, exitOf, fitPlace, landing, overExit, throughExit, wayToExit } from './screen';
 import { ShowTime } from './ShowTime';
 import { CloseUp } from './Sprite';
 import { Taken } from './Taken';
@@ -38,6 +38,12 @@ type Props = {
   blocked: Record<number, number>;
   paused: boolean;
   onExit: (friend: Friend) => void;
+  onExitTap: () => void;
+  // Whoever is on the way to the exit door. `left` is called once they are through.
+  leaving: readonly Friend[];
+  /** Pip asks whether they really go. */
+  asking: boolean;
+  left: (id: number) => void;
   onTap: (friend: Friend) => void;
   onSeat: (friend: Friend, spot: number) => void;
   onMove: (friend: Friend, dir: Direction) => void;
@@ -57,7 +63,7 @@ const directions: Direction[] = ['west', 'east', 'north', 'south'];
 
 /** One place, as big as the screen, with everyone at a spot of their own. */
 export function PocketWorld({
-  theme, friends, showBadges, enter, focus, zoom, summon, blocked, paused, onExit, onTap, onSeat, onMove, onGo, onCarrying, doors, open, width: across, height: screen, bars,
+  theme, friends, showBadges, enter, focus, zoom, summon, blocked, paused, onExit, onExitTap, leaving, asking, left: out, onTap, onSeat, onMove, onGo, onCarrying, doors, open, width: across, height: screen, bars,
 }: Props) {
   const still = useContext(Still);
   const { active: quiet } = useQuiet();
@@ -77,6 +83,9 @@ export function PocketWorld({
   const [crowd] = useState(() => new Crowd());
   const [dragging, lift] = useState<number>();
   const [target, aim] = useState<number>();
+  // Somebody is held over the exit door, or walks through it.
+  const [leaves, hover] = useState(false);
+  const [going, swing] = useState(false);
   const [toys, play] = useState<ReadonlySet<string>>(new Set());
   const ride = useCallback((toy: string, on: boolean) => play((old) => {
     const next = new Set(old);
@@ -84,7 +93,12 @@ export function PocketWorld({
     else next.delete(toy);
     return next;
   }), []);
-  const rested = friends.filter(({ id }) => !blocked[id]);
+  const near = useCallback(() => {
+    swing(true);
+    setTimeout(() => swing(false), 760);
+  }, []);
+  const { out: walkers, away: gone, waiting, stand } = useLeaving(friends, leaving, asking);
+  const rested = friends.filter(({ id }) => !blocked[id] && !gone.has(id));
   const live = !paused && !still && dragging === undefined && summon === undefined;
   const { duo, talk, met } = useNeighbours(place, rested, crowd, live, quiet);
   const { gift, given, hand, done } = useGifts(place, rested, crowd, live && !quiet);
@@ -109,6 +123,7 @@ export function PocketWorld({
   const setDragging = useCallback((id: number | undefined) => {
     lift(id);
     aim(undefined);
+    hover(false);
     onCarrying(id !== undefined);
   }, [onCarrying]);
   const onEdge = useCallback((dx: number, dy: number) => {
@@ -116,20 +131,30 @@ export function PocketWorld({
     pan(old.x + dx, old.y + dy);
     return { x: old.x - current.current.x, y: old.y - current.current.y };
   }, [pan]);
-  const onCarry = useCallback((p: Vector2, finger: Vector2) =>
-    aim(dropAt(finger, across, screen) || edgeAt(finger, across, screen) ? undefined : landing(place, p)), [place, across, screen]);
+  // The door is told by the finger, because the bars may have moved the place a little.
+  const atExit = useCallback((finger: Vector2) => {
+    const { x, y } = current.current;
+    return overExit(place, { x: (finger.x - left - x) / zoom.current / width, y: (finger.y - top - y) / zoom.current / height });
+  }, [place, left, top, width, height, zoom]);
+  const onCarry = useCallback((p: Vector2, finger: Vector2) => {
+    const out = atExit(finger);
+    hover(out);
+    aim(out || edgeAt(finger, across, screen) ? undefined : landing(place, p));
+  }, [place, across, screen, atExit]);
   // Kept up to date without giving every character something new to compare.
   const latest = useRef({ onExit, onMove, onSeat, onTap, open });
   latest.current = { onExit, onMove, onSeat, onTap, open };
   const onDrop = useCallback((friend: Friend, p: Vector2, finger: Vector2) => {
     const { onExit, onMove, onSeat, open } = latest.current;
-    const low = dropAt(finger, across, screen);
-    if (low === 'bin') return onExit(friend);
-    const dir = low === 'south' ? 'south' : edgeAt(finger, across, screen);
+    if (atExit(finger)) {
+      stand(friend.id);
+      return onExit(friend);
+    }
+    const dir = edgeAt(finger, across, screen);
     if (dir && open(dir)) return onMove(friend, dir);
     const next = landing(place, p);
     if (next !== undefined && next !== spotOf(friend)) onSeat(friend, next);
-  }, [place, across, screen]);
+  }, [place, across, screen, atExit, stand]);
   const tap = useCallback((friend: Friend) => latest.current.onTap(friend), []);
 
   function beginPinch({ nativeEvent: { touches } }: GestureResponderEvent) {
@@ -138,6 +163,7 @@ export function PocketWorld({
     const [a, b] = touches;
     pinch.current = pinchStart({ zoom: zoom.current, translation: current.current }, { x: a!.pageX - left, y: a!.pageY - top }, { x: b!.pageX - left, y: b!.pageY - top });
   }
+  const pixel = pixelOf(width, height), door = exitOf(place);
   const at = doorsOf(place), unit = { x: width / board.width, y: height / board.height };
   const aimed = target !== undefined && dragging !== undefined ? place.seats[target] : undefined;
   const shared = duo?.on ? duo : undefined;
@@ -198,7 +224,16 @@ export function PocketWorld({
                 <View pointerEvents="none" style={{ position: 'absolute', zIndex: layer.dim, left: (aimed.x / 100) * width - size * 0.5, top: (aimed.y / 100) * height - size * 0.3, width: size, height: size * 0.46,
                   borderRadius: size, borderWidth: 3, borderColor: ink, backgroundColor: honey + 'CC' }} />
               )}
+              <Pressable accessibilityRole="button" accessibilityLabel="Exit door" onPress={onExitTap} spark={false}
+                style={{ ...doorBox([door[0] * unit.x / pixel, door[1] * unit.y / pixel], pixel), zIndex: Math.round((door[1] / board.height) * 1000) - 4 }}>
+                <ExitDoor open={leaves || going} unit={pixel} />
+              </Pressable>
+              {walkers.map((friend, i) => {
+                const seat = friends.some(({ id }) => id === friend.id) ? place.seats[spotOf(friend)] : undefined;
+                return seat ? <Leaver key={friend.id} friend={friend} way={friend.id === waiting ? throughExit(place) : wayToExit(place, seat)} waiting={!leaving.includes(friend)} delay={i * 320} size={size} width={width} height={height} paused={paused} near={near} done={out} /> : null;
+              })}
               {friends.map((friend) => {
+                if (gone.has(friend.id)) return null;
                 const { id } = friend, mine = shared && (id === shared.a || id === shared.b);
                 const other = shared ? (shared.a === id ? shared.b : shared.a) : talk && (talk.a === id ? talk.b : talk.a);
                 const part = show?.parts.get(id), meeting = duo?.spots[id];
@@ -239,14 +274,15 @@ export function PocketWorld({
             </CloseUp.Provider>
             {directions.map((dir) => {
               const door = doors[dir];
-              if (!door || (dragging !== undefined && (dir === 'south' || !open(dir)))) return null;
-              return <Doorway key={dir} dir={dir} door={door} x={at[dir].x * unit.x} y={at[dir].y * unit.y} wide={dragging !== undefined} width={width} go={() => travel.go(dir)} />;
+              if (!door || (dragging !== undefined && !open(dir))) return null;
+              // While somebody is carried, the one at the bottom is where the finger goes: next to the exit door.
+              const { x, y } = dir === 'south' && dragging !== undefined ? { x: 132, y: 448 } : at[dir];
+              return <Doorway key={dir} dir={dir} door={door} x={x * unit.x} y={y * unit.y} wide={dragging !== undefined} width={width} go={() => travel.go(dir)} />;
             })}
           </Animated.View>
         </Animated.View>
       </Taken.Provider>
       {travel.pending && doors[travel.pending] && <EdgePreview dir={travel.pending} name={doors[travel.pending]!.name} />}
-      {dragging !== undefined && !paused && <DropDoors width={across} height={screen} south={open('south') ? doors.south?.name : undefined} />}
     </View>
   );
 }

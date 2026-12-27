@@ -102,7 +102,7 @@ export const office: Place = {
     // The kitchen
     inside('fridge', 138, 336), inside('kitchen.shelf', 166, 314), inside('window.plain', 200, 312), inside('cafe.cups', 168, 336), inside('coffee.machine', 192, 335), inside('sideboard', 207, 338),
     // The front of the building
-    put('hedge', 18, 446), put('hedge', 48, 446), put('hedge', 126, 446), put('hedge', 158, 446), put('hedge', 190, 446), put('topiary', 66, 452), put('topiary', 104, 452),
+    put('hedge', 126, 446), put('hedge', 158, 446), put('hedge', 190, 446), put('topiary', 66, 452), put('topiary', 104, 452),
   ],
   glass: [
     glass(0, 146, 46, 22), glass(120, 222, 3, 86), glass(0, 286, 82, 22), glass(112, 286, 11, 22), glass(0, 408, 62, 22), glass(94, 408, 122, 22),

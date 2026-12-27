@@ -1,4 +1,4 @@
-import { building, flow, goes, line, live, put, sit, spot, stoneFloor, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, line, live, put, sit, spot, stoneFloor, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, call, enjoy, humming, juggle, lookAround, s, scroll, sell, sniff, wave } from './acts';
 import { at, lasts, sees, until, walk } from './direct';
 import { pick, type Step } from '../steps';
@@ -78,7 +78,7 @@ const thief = (): Scene => {
 export const market: Place = {
   ground: '#EBD3A7', path: '#FFF0CD', callers: ['🥖', '🍎', '🌹', '🧀'],
   floors: [stoneFloor],
-  strips: [flow('path', 32, ...lane, [-16, 332]), flow('path', 28, [66, 326], [72, 380], [70, 480])],
+  strips: [...gate(62), flow('path', 32, ...lane, [-16, 332]), flow('path', 28, [66, 326], [72, 380], [70, 480])],
   pieces: [
     building('foodshop', 46, 90), building('bread', 176, 94), put('elm', 116, 68), put('oakwide', 114, 88),
     // Fruit first
@@ -89,7 +89,7 @@ export const market: Place = {
     put('table', 60, 288), put('lemonade', 130, 300), put('blooms', 212, 282), put('citylight', 6, 300), put('pear', 4, 288), put('redflowers', 106, 296),
     // On the way out
     put('flowercart', 20, 372), put('marigolds', 24, 392), put('berrycart', 141, 380), put('vegcart', 196, 380), put('boxes', 102, 382),
-    ...line('elm', 450, [10, 118, 170, 212]), ...line('oakwide', 474, [30, 140, 196]),
+    ...line('elm', 450, [118, 170, 212]), ...line('oakwide', 474, [140, 196]),
   ],
   life: [live('guitar', 20, 222), live('balloonred', 192, 172), live('balloonblue', 198, 168), live('pigeon', 152, 252), live('pigeon', 88, 326), live('cat', 118, 324)],
   seats: [

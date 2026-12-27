@@ -1,7 +1,7 @@
 import type { TownGlyph } from '../../ui/TownIcon';
 
 /** The page in Harpoc that "Show me" opens. `fill` and `safety` are groups in Settings; `search` is My logins with the search box ready. */
-export type Show = 'add' | 'search' | 'import' | 'paste' | 'fill' | 'safety';
+export type Show = 'add' | 'lab' | 'search' | 'import' | 'paste' | 'fill' | 'safety';
 
 // Only what the screens can't explain by themselves. Anything a labelled button already says stays out.
 export const groups = [
@@ -34,6 +34,11 @@ export const questions = [
     steps: ['In your notes, write three lines for each login: what it’s for, the username, then the password. Copy it all.', 'In Harpoc, tap Pip’s face in the corner, then Add, then Many at once, then My notes. Tap Paste what I copied.',
       'Tap Check my logins. The eye shows a password, so you can be sure. Then move them in. I tell you when one is here already.', 'Delete them from your notes, and from its bin too.'],
     words: ['paste my notes', 'from notes', 'notepad', 'keep notes', 'google keep', 'samsung notes', 'written down', 'copy and paste', 'list of passwords', 'notes app'] },
+  { id: 'sort', group: 'start', question: 'How do I sort my new logins?', show: 'lab',
+    steps: ['Everyone you bring in waits in New arrivals, next to the others from the same app. Tap one to see the login and dress them up.',
+      'Hold them and drag them to a door. Each door shows the place behind it.', 'They take over from a free character there. Nobody free? That place is full, so pick another door or build a new place.',
+      'Don’t need one any more? Drop them at the exit door. I always ask first.'],
+    words: ['lab', 'new arrivals', 'move', 'doors', 'portal', 'drag', 'organize', 'tidy up', 'full', 'too many', 'groups', 'dress up', 'another place', 'get rid of'] },
   { id: 'find', group: 'start', question: 'How do I find a login?', show: 'search',
     steps: ['Tap Pip’s face in the corner, then My logins. Quicker: hold it, slide to My logins and let go.', 'Type part of its name or your email.', 'Tap it, and it comes running!'],
     words: ['search', 'look for', 'where is', 'too many logins', 'lost login', 'call over', 'can’t see', 'list'] },

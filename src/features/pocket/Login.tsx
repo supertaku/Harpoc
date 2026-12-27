@@ -18,7 +18,7 @@ import { guessBadge, guessPlace, plainKey } from './guess';
 import { DressUpRow, Keeper, type ResidentLook } from './DressUp';
 import { GamePress } from './Sakuga';
 import { Button, Choice, Field, Inside, Labelled, PasswordField, Soft, Still, Tile, Tucked, Wide, honey, ink, mint, ui, type Box } from './kit';
-import { templates, type Friend, type Space } from './model';
+import { isArrivals, lookOf, type Friend, type Space } from './model';
 import { Opinion } from './Opinion';
 import { PasswordMaker } from './PasswordMaker';
 import { refused } from './refused';
@@ -160,7 +160,6 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
   return (
     <>
       <Keeper friend={friend} badge={badge} body={(character) => <Joy beat={joy}>{character}</Joy>}>
-        <Soft side="flex-end" icon="map" label="Move" onPress={move} />
         <Soft side="flex-end" icon="outfit" label="Dress up" onPress={style} />
       </Keeper>
       {!friend.note && (
@@ -191,6 +190,7 @@ export function Details({ session, friend, move, style, run, badge, remove, lock
         copy={(text, done) => copy(text, true, done)} />}
       {!!message && <Text accessibilityRole="alert" style={ui.sub}>{message}</Text>}
       <FillsIn session={session} friend={friend} />
+      <Wide icon="map" label="Move to another place" onPress={move} />
       <Wide icon="edit" label={friend.note ? 'Edit note' : 'Edit login'} disabled={waiting} onPress={() => {
         const text = friend.note ? read() : session.extras(friend.id, accepted)?.memo;
         if (text === undefined) return;
@@ -428,9 +428,11 @@ function notSaved(session: DemoSession) {
   Alert.alert('Not saved', session.active ? words.notSaved : words.locked);
 }
 
-export function AddLogin({ session, rooms, initial, id, save, opened, initialFriend, touched, sprite }: {
+export function AddLogin({ session, rooms, free, initial, id, save, opened, initialFriend, touched, sprite }: {
   session: DemoSession;
   rooms: Space[];
+  /** How many characters are free in each place. A place without any is full. */
+  free?: readonly number[];
   initial: number;
   id: number;
   save: (friend: Friend) => void;
@@ -464,7 +466,8 @@ export function AddLogin({ session, rooms, initial, id, save, opened, initialFri
     const timer = setTimeout(() => first.current?.focus(), 420);
     return () => clearTimeout(timer);
   }, [real]);
-  const space = placed ?? (initialFriend ? initial : guessPlace(name, rooms) ?? initial);
+  const fitting = initialFriend ? undefined : guessPlace(name, rooms);
+  const space = placed ?? (fitting !== undefined && (!free || free[fitting]) ? fitting : initial);
   const valid = !!(name.trim() && password.trim() && look.badge.trim());
   useEffect(() => touched(!!(name || identity || password || memo)), [touched, name, identity, password, memo]);
   const friend: Friend = {
@@ -509,9 +512,11 @@ export function AddLogin({ session, rooms, initial, id, save, opened, initialFri
       {choosing && (
         <Labelled label="Where should they live?">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 7 }}>
-            {rooms.map((room, i) => (
-              <Choice key={i} label={`${templates[room.theme]!.mark} ${room.name}`} on={i === space} onPress={() => { place(i); pick(false); }} />
-            ))}
+            {rooms.map((room, i) => {
+              if (isArrivals(room.name)) return null;
+              const full = !!free && !free[i] && i !== space;
+              return <Choice key={i} label={`${lookOf(room.theme).mark} ${room.name}${full ? ' (full)' : ''}`} on={i === space} off={full} onPress={() => { place(i); pick(false); }} />;
+            })}
           </ScrollView>
         </Labelled>
       )}

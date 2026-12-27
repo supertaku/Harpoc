@@ -125,7 +125,9 @@ describe('protected logins', () => {
     session.add(0, { password: 'fixture' }, friend);
     session.addApp(0, app);
     expect(session.deleteResidents([0, 1])).toBe(true);
-    expect(session.friends.map(({ id }) => id)).toEqual(Array.from({ length: spotsPerPage - 2 }, (_, i) => i + 2));
+    // A free character takes the spot of the login. Nobody takes the spot of a free character.
+    expect(session.friends.map(({ id }) => id).sort((a, b) => a - b)).toEqual(Array.from({ length: spotsPerPage - 1 }, (_, i) => i + 2));
+    expect(session.friends.find(({ id }) => id === spotsPerPage)).toMatchObject({ empty: true, seat: 0, space: 0 });
     expect(session.deleted.map(({ id }) => id)).toEqual([0]);
     expect(session.edit(0, { name: 'Hidden' })).toBe(false);
     expect(session.addApp(0, app)).toBe(false);
@@ -137,7 +139,7 @@ describe('protected logins', () => {
     const later = open(bridge, state.stored);
     expect(later.deleted).toEqual([]);
     expect(JSON.parse(state.stored).records).toEqual([]);
-    expect(later.nextResidentId).toBe(spotsPerPage);
+    expect(later.nextResidentId).toBe(spotsPerPage + 2);
   });
 
   it('keeps extra details, change dates and the last five passwords of a login', () => {
@@ -274,7 +276,7 @@ describe('protected logins', () => {
     const saves = bridge.saveVault.mock.calls.length;
     expect(session.deleteResidents([0, 1, 2])).toBe(true);
     expect(bridge.saveVault).toHaveBeenCalledTimes(saves + 1);
-    expect(open(bridge, state.stored).friends).toEqual(initial.filter(({ id }) => id > 2));
+    expect(open(bridge, state.stored).friends).toEqual([expect.objectContaining({ empty: true, space: 0, seat: initial.find(({ id }) => id === 0)!.seat }), ...initial.filter(({ id }) => id > 2)]);
   });
 
   it('renames and deletes a place while keeping its logins, and remaps later places', () => {

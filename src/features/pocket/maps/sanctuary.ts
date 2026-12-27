@@ -1,4 +1,4 @@
-import { building, flow, goes, line, live, meadowFloor, put, round, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, flow, goes, line, live, meadowFloor, put, round, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { breathe, busy, humming, nap, pages, peekaboo, s, stars, wave, wish } from './acts';
 import { at, claps, lasts, until, walk } from './direct';
 import { pick, type Step } from '../steps';
@@ -70,7 +70,7 @@ export const sanctuary: Place = {
   ground: '#444560', path: '#9B97BD', callers: ['🕯️', '🌙', '💌', '🦇'],
   floors: [{ ...meadowFloor, soft: 0.16 }],
   strips: [
-    flow('path', 13, [98, 92], [98, 130], [92, 164], [98, 196], [90, 226], [104, 262], [110, 300], [118, 340], [108, 400], [106, 480]), flow('path', 9, [98, 130], [150, 138], [232, 136]), flow('path', 9, [96, 132], [40, 134], [-10, 140]), round('stone', 140, 222, 68, 44), round('water', 190, 356, 38, 17),
+    ...gate(107), flow('path', 13, [98, 92], [98, 130], [92, 164], [98, 196], [90, 226], [104, 262], [110, 300], [118, 340], [108, 400], [106, 480]), flow('path', 9, [98, 130], [150, 138], [232, 136]), flow('path', 9, [96, 132], [40, 134], [-10, 140]), round('stone', 140, 222, 68, 44), round('water', 190, 356, 38, 17),
   ],
   pieces: [
     building('sanctuary', 92, 96), ...line('pine', 92, [204, 220]), put('spruce', 178, 90), ...line('topiary', 116, [78, 118]), put('mushbrown', 14, 132), put('morels', 170, 156), put('lanternpost', 210, 136),
@@ -79,7 +79,7 @@ export const sanctuary: Place = {
     // The maze
     ...hedge(272, [4, 36, 68]), ...hedge(326, [44, 76, 96]), ...hedge(380, [8, 40]), put('topiary', 90, 280), put('topiary', 2, 344), put('mosslog', 24, 342), put('mushtall', 58, 372),
     // The pond
-    put('pads', 180, 360), put('lilies', 198, 358), put('reed', 216, 368), put('reed', 164, 344), put('granite', 150, 340), put('bluebells', 196, 392), ...line('pine', 442, [8, 46, 84, 134, 172, 210]), ...line('spruce', 466, [26, 64, 152, 190]),
+    put('pads', 180, 360), put('lilies', 198, 358), put('reed', 216, 368), put('reed', 164, 344), put('granite', 150, 340), put('bluebells', 196, 392), ...line('pine', 438, [58, 88]), ...line('pine', 442, [134, 172, 210]), ...line('spruce', 466, [72, 152, 190]),
   ],
   life: [live('moonfountain', 140, 246), ...candles.map(([x, y]) => live('candle', x, y)), live('candelabra', 92, 212), live('candelabra', 190, 206), live('ghost', 22, 318), live('cat', 168, 134), live('frog', 178, 366), live('butterflyblue', 60, 236), live('violin', 148, 128)],
   seats: [

@@ -86567,6 +86567,19 @@
       }
     },
     {
+      "id": "environment.exitdoor.sheet",
+      "category": "environment",
+      "texturePath": "interior/scene/environment-exitdoor-sheet.png",
+      "dimensions": {
+        "width": 80,
+        "height": 48
+      },
+      "anchor": {
+        "x": 40,
+        "y": 48
+      }
+    },
+    {
       "id": "environment.fire.sheet",
       "category": "environment",
       "texturePath": "town/fire.png",
@@ -86706,6 +86719,19 @@
       }
     },
     {
+      "id": "environment.headscan.sheet",
+      "category": "environment",
+      "texturePath": "interior/scene/environment-headscan-sheet.png",
+      "dimensions": {
+        "width": 192,
+        "height": 48
+      },
+      "anchor": {
+        "x": 96,
+        "y": 48
+      }
+    },
+    {
       "id": "environment.hearth.sheet",
       "category": "environment",
       "texturePath": "interior/scene/hearth.png",
@@ -86728,6 +86754,19 @@
       },
       "anchor": {
         "x": 64,
+        "y": 32
+      }
+    },
+    {
+      "id": "environment.labscreen.sheet",
+      "category": "environment",
+      "texturePath": "interior/scene/environment-labscreen-sheet.png",
+      "dimensions": {
+        "width": 160,
+        "height": 32
+      },
+      "anchor": {
+        "x": 80,
         "y": 32
       }
     },
@@ -86855,6 +86894,19 @@
       "anchor": {
         "x": 48,
         "y": 32
+      }
+    },
+    {
+      "id": "environment.scanner.sheet",
+      "category": "environment",
+      "texturePath": "interior/scene/environment-scanner-sheet.png",
+      "dimensions": {
+        "width": 448,
+        "height": 64
+      },
+      "anchor": {
+        "x": 224,
+        "y": 64
       }
     },
     {
@@ -87050,6 +87102,19 @@
       "anchor": {
         "x": 96,
         "y": 80
+      }
+    },
+    {
+      "id": "environment.xray.sheet",
+      "category": "environment",
+      "texturePath": "interior/scene/environment-xray-sheet.png",
+      "dimensions": {
+        "width": 1008,
+        "height": 48
+      },
+      "anchor": {
+        "x": 504,
+        "y": 48
       }
     },
     {
@@ -87817,6 +87882,617 @@
       "anchor": {
         "x": 16,
         "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.analyser",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-analyser.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.analyser.busy",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-analyser-busy.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.balance",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-balance.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.bed",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-bed.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.bin",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-bin.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.board",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-board.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.cabinet",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-cabinet.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.cabinet.mint",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-cabinet-mint.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.east",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-chair-east.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.exam",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-chair-exam.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.chair.west",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-chair-west.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.clock",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-clock.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.counter",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-counter.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.counter.bottles",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-counter-bottles.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.crates",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-crates.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      },
+      "anchor": {
+        "x": 8,
+        "y": 16
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.crates.tall",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-crates-tall.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.curtain",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-curtain.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.desk.left",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-desk-left.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.desk.right",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-desk-right.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.dishes",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-dishes.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.extinguisher",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-extinguisher.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.film",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-film.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.freezer",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-freezer.png",
+      "dimensions": {
+        "width": 32,
+        "height": 64
+      },
+      "anchor": {
+        "x": 16,
+        "y": 64
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.list",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-list.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.lockers",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-lockers.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.monitors",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-monitors.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.plant",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-plant.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.plant.wide",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-plant-wide.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.reception",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-reception.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.robot",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-robot.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.robot.cart",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-robot-cart.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.scale",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-scale.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.screen",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-screen.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.bottles",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-shelf-bottles.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.boxes",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-shelf-boxes.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.shelf.mixed",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-shelf-mixed.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.sink",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-sink.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.skeleton",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-skeleton.png",
+      "dimensions": {
+        "width": 16,
+        "height": 48
+      },
+      "anchor": {
+        "x": 8,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-table.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.lamp",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-table-lamp.png",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      },
+      "anchor": {
+        "x": 24,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.low",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-table-low.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.table.round",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-table-round.png",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      },
+      "anchor": {
+        "x": 16,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.trolley",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-trolley.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.vending",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-vending.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.warning",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-warning.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      },
+      "anchor": {
+        "x": 8,
+        "y": 32
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.water",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-water.png",
+      "dimensions": {
+        "width": 32,
+        "height": 48
+      },
+      "anchor": {
+        "x": 16,
+        "y": 48
+      }
+    },
+    {
+      "id": "furniture.indoor.lab.window",
+      "category": "furniture",
+      "texturePath": "interior/scene/furniture-indoor-lab-window.png",
+      "dimensions": {
+        "width": 48,
+        "height": 32
+      },
+      "anchor": {
+        "x": 24,
+        "y": 32
       }
     },
     {
@@ -91736,6 +92412,24 @@
       }
     },
     {
+      "id": "terrain.indoor.floor.lab",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-floor-lab.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.labmint",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-floor-labmint.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
       "id": "terrain.indoor.floor.library",
       "category": "terrain",
       "texturePath": "interior/floors/light-oak.png",
@@ -91775,6 +92469,15 @@
       "id": "terrain.indoor.floor.office",
       "category": "terrain",
       "texturePath": "interior/scene/terrain-indoor-floor-office.png",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "id": "terrain.indoor.floor.slate",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-floor-slate.png",
       "dimensions": {
         "width": 16,
         "height": 16
@@ -91871,9 +92574,36 @@
       }
     },
     {
+      "id": "terrain.indoor.wall.lab",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-wall-lab.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
       "id": "terrain.indoor.wall.library",
       "category": "terrain",
       "texturePath": "interior/scene/terrain-indoor-wall-library.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.medical",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-wall-medical.png",
+      "dimensions": {
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "id": "terrain.indoor.wall.mint",
+      "category": "terrain",
+      "texturePath": "interior/scene/terrain-indoor-wall-mint.png",
       "dimensions": {
         "width": 16,
         "height": 32

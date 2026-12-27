@@ -5,7 +5,7 @@ import { Image as IdentityImage } from 'expo-image';
 import { characterTextureFor } from '../../assets/characterTextures';
 import { resolveAppearance } from '../../assets/customization/resolveAppearance';
 import { textureSourceFor } from '../../assets/textureSources';
-import type { AssetRectangle } from '../../assets/types';
+import type { AssetDefinition, AssetRectangle } from '../../assets/types';
 import type { Direction } from '../../contracts/world';
 import { Canvas } from '../../ui/Canvas';
 import type { Look } from './duets';
@@ -19,7 +19,7 @@ export const CloseUp = createContext(false);
 
 // Share decoded layers between residents wearing the same outfit. Never decode one atlas per passerby.
 const sheets = new Map<number, Promise<SkImage | null>>();
-function loadSheet(source: number) {
+export function loadSheet(source: number) {
   let request = sheets.get(source);
   if (!request) {
     if (sheets.size >= 48) sheets.delete(sheets.keys().next().value!);
@@ -39,7 +39,7 @@ export async function residentPortrait(friend: Pick<Friend, 'sprite' | 'look' | 
     const canvas = surface.getCanvas();
     canvas.clear(Skia.Color('transparent'));
     for (const { definition, layer } of resolveAppearance(look, pack).layers) {
-      if (friend.head && /^(eyes|hair|accessory)/.test(layer)) continue;
+      if (friend.head && underHead(layer)) continue;
       const f = definition.animationFrames?.idle?.south?.[0] ?? definition.frame;
       const source = textureSourceFor('limezu', definition.id);
       if (!source || !f) continue;
@@ -115,6 +115,21 @@ const poses: Partial<Record<Look, { y: number; sides?: boolean; from?: number }>
   sleep: { y: 64 }, sit: { y: 96, sides: true }, seat: { y: 128, sides: true }, phone: { y: 160, from: 4 }, read: { y: 192, from: 1 },
 };
 
+/** Where the steps of a pose are on the sheet of one layer. */
+export function cellsOf(a: AssetDefinition, steps: number, { direction = 'south', walking = false, look: pose, tuck = 0 }: {
+  direction?: Direction; walking?: boolean; look?: Look; tuck?: number;
+}): AssetRectangle[] {
+  const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction], cell = pose && poses[pose];
+  return Array.from({ length: steps }, (_, i) => {
+    const base = cell && a.dimensions.height >= cell.y + 32
+      ? { x: ((cell.sides && direction === 'west' ? 6 : cell.from ?? 0) + i) * 16, y: cell.y, width: 16, height: 32 }
+      : frames?.[i % frames.length] ?? a.frame;
+    return base && tuck ? { ...base, height: base.height - tuck } : base;
+  }).filter((base) => !!base);
+}
+/** A picture on top of a face hides what the character wears there. */
+export const underHead = (layer: string) => /^(eyes|hair|accessory)/.test(layer);
+
 export const Sprite = memo(function Sprite({
   friend,
   direction = 'south',
@@ -149,15 +164,8 @@ export const Sprite = memo(function Sprite({
   const strip = useMemo(() => pack && (
     <Canvas style={StyleSheet.absoluteFill}>
       {layers.map(({ definition: a, layer }) => {
-        if (covered && /^(eyes|hair|accessory)/.test(layer)) return null;
-        const frames = a.animationFrames?.[walking ? 'walk' : 'idle']?.[direction];
-        const cell = pose && poses[pose];
-        const cells = Array.from({ length: steps }, (_, i) => {
-          const base = cell && a.dimensions.height >= cell.y + 32
-            ? { x: ((cell.sides && direction === 'west' ? 6 : cell.from ?? 0) + i) * 16, y: cell.y, width: 16, height: 32 }
-            : frames?.[i % frames.length] ?? a.frame;
-          return base && tuck ? { ...base, height: base.height - tuck } : base;
-        }).filter((base) => !!base);
+        if (covered && underHead(layer)) return null;
+        const cells = cellsOf(a, steps, { direction, walking, look: pose, tuck });
         const { source, resolution } = hd
           ? characterTextureFor('limezu', a)
           : { source: textureSourceFor('limezu', a.id), resolution: 1 };

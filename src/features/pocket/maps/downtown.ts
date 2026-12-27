@@ -1,4 +1,4 @@
-import { building, floor, goes, inside, live, put, round, run, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { gate, building, floor, goes, inside, live, put, round, run, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
 import { busy, call, dreamUp, enjoy, humming, lookAround, numbers, pages, s, scroll, selfie, sell, wave, wish } from './acts';
 import { at, lasts, walk } from './direct';
 import { pick, type Step } from '../steps';
@@ -103,7 +103,7 @@ export const downtown: Place = {
   strips: [
     run('stone', 1.8, [0, 148], [216, 148]), run('stone', 1.8, [0, 192], [216, 192]), ...[14, 50, 86, 156, 192].map((x) => run('stone', 1.6, [x, 170], [x + 16, 170])),
     // Paths from the corners meet around the fountain
-    run('path', 24, [117, 227], [112, 288]), run('path', 22, [-10, 238], [112, 290], [226, 402]), run('path', 22, [226, 226], [112, 288], [-10, 392]), run('path', 36, [112, 288], [112, 480]), round('path', 112, 290, 62, 50),
+    ...gate(98), run('path', 24, [117, 227], [112, 288]), run('path', 22, [-10, 238], [112, 290], [226, 402]), run('path', 22, [226, 226], [112, 288], [-10, 392]), run('path', 36, [112, 288], [112, 480]), round('path', 112, 290, 62, 50),
   ],
   signs: [{ text: 'BANK', x: 73, y: 47 }],
   rugs: [put('terrain.road.crosswalk', 118, 191), put('terrain.road.crosswalk', 118, 176), inside('rug.runner', 73, 109)],
@@ -115,7 +115,7 @@ export const downtown: Place = {
     put('busstop', 38, 240), put('citylight', 88, 214), put('signal', 142, 212), put('hydrant', 98, 214), put('fries', 184, 246), put('bin', 208, 214),
     // The square
     put('elm', 14, 292), put('benchlong', 32, 322), put('daisies', 40, 268), put('daisies', 176, 268), put('pear', 212, 326), put('amp', 166, 310), put('planter', 72, 236), put('planter', 152, 236),
-    put('flowercart', 186, 374), put('redflowers', 206, 374), put('oakwide', 14, 424), put('pear', 196, 466), put('petunia', 150, 386),
+    put('flowercart', 186, 374), put('redflowers', 206, 374), put('bush', 68, 432), put('pear', 196, 466), put('petunia', 150, 386),
   ],
   food: [],
   life: [live('bigfountain', 112, 322), live('pigeon', 38, 360), live('pigeon', 84, 354), live('pigeon', 44, 372)],

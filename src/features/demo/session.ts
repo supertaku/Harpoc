@@ -6,8 +6,8 @@ import { checkUp } from './checkup';
 import type { Found } from '../import/logins';
 import { learnApart, mergeApart, newApart, toldApart, type Apart } from './apart';
 import { likeness, Lookup, type Known, type Likeness } from './same';
-import { newLook, spaces, templates, type Friend, type Space } from '../pocket/model';
-import { at, openSpots, settle, spotsPerPage, swap } from '../pocket/seating';
+import { isArrivals, newLook, roomToBuild, shownAs, spaces, templates, type Friend, type Space } from '../pocket/model';
+import { at, freeIn, openSpots, settle, spotsPerPage, swap } from '../pocket/seating';
 import {
   isIndex, isSite, isText, keptPasswords, longestMemo, longestName, parseVault, type LoginLinks, type Owner, type RecordState, type VaultDocument,
 } from './vaultDocument';
@@ -35,6 +35,8 @@ export type Match =
   | { kind: 'also'; of: number; like: Likeness };
 /** A login that looks like one being saved. `same` is only told when it has no secret question. */
 export type Twin = { friend: Friend; like: Likeness; asks: boolean; same?: boolean };
+/** Whoever was moved, and the free character they traded places with, as they were before. */
+export type Moved = Friend[];
 export const keepDeletedMs = 30 * 24 * 60 * 60 * 1000;
 
 function emptyResidents(start: number, space: number, count: number): Friend[] {
@@ -161,7 +163,7 @@ export class DemoSession {
   }
 
   get rooms() {
-    return this.active ? this.districts : [...spaces];
+    return this.active ? this.districts.map(shownAs) : [...spaces];
   }
 
   /** Whose Harpoc this is, and since when. Only for their Harpoc ID. */
@@ -317,9 +319,44 @@ export class DemoSession {
     return !!friends && this.commit({ friends });
   }
 
+  /**
+   * Moves a login or note to another place, where they take the spot of the first free character. That one goes to the
+   * spot they had, so no place ever gets bigger or smaller by it. From New arrivals the free character simply leaves.
+   * Without a free character the place is full. What comes back can be handed to `unsend`.
+   */
+  send(id: number, room: number): Moved | 'full' | undefined {
+    this.refresh();
+    const friend = this.friends.find((item) => item.id === id);
+    if (!friend || friend.space === room || !isIndex(room, this.districts.length) || isArrivals(this.districts[room]!.name)) return;
+    if (friend.empty) {
+      // A free character needs an open spot, because there is nobody they could take over from.
+      if (!openSpots(this.friends.filter(({ space }) => space === room))) return 'full';
+      return this.commit({ friends: this.residents.map((item) => item === friend ? { ...at(item, undefined), space: room } : item) }) ? [friend] : undefined;
+    }
+    const free = freeIn(this.residents, room)[0];
+    if (!free) return 'full';
+    const fromLab = isArrivals(this.districts[friend.space]!.name);
+    const friends = this.residents.flatMap((item) => item === friend ? [{ ...at(item, free.seat), space: room }]
+      : item !== free ? [item] : fromLab ? [] : [{ ...at(item, friend.seat), space: friend.space }]);
+    return this.commit({ friends }) ? [friend, free] : undefined;
+  }
+
+  /** Puts everyone who was moved back where they were. Whatever changed about them since then stays. */
+  unsend(moved: Moved) {
+    this.refresh();
+    if (!moved.every(({ space }) => isIndex(space, this.districts.length)) || !this.friends.some(({ id }) => id === moved[0]!.id)) return false;
+    const before = new Map(moved.map((friend) => [friend.id, friend]));
+    const back = this.residents.map((item) => {
+      const old = before.get(item.id);
+      before.delete(item.id);
+      return old ? { ...at(item, old.seat), space: old.space } : item;
+    });
+    return this.commit({ friends: [...back, ...[...before.values()].filter(({ empty }) => empty)] });
+  }
+
   createRoom(room: Space) {
     this.refresh();
-    if (!isText(room.name) || !isIndex(room.theme, templates.length) ||
+    if (!isText(room.name) || isArrivals(room.name) || !roomToBuild(this.districts) || !isIndex(room.theme, templates.length) ||
         !isIndex(this.nextId + spotsPerPage, 2_147_483_648)) return false;
     // A free character at every spot, so a new place is lively from the start.
     const friends = emptyResidents(this.nextId, this.districts.length, spotsPerPage);
@@ -331,7 +368,8 @@ export class DemoSession {
   renameRoom(index: number, name: string) {
     this.refresh();
     const title = name.trim();
-    if (!isIndex(index, this.districts.length) || !title || this.districts.some((room, i) =>
+    // The lab is found by its name, so it keeps it and nothing else gets it.
+    if (!isIndex(index, this.districts.length) || !title || isArrivals(title) || isArrivals(this.districts[index]!.name) || this.districts.some((room, i) =>
       index !== i && room.name.toLowerCase() === title.toLowerCase())) return false;
     return this.commit({ rooms: this.districts.map((room, i) => i === index ? { ...room, name: title } : room) });
   }
@@ -556,8 +594,7 @@ export class DemoSession {
     const oldPasswords = tidyEarlier(earlier, kept.value);
     records.set(keep, { ...kept, memo: memo || undefined, oldPasswords });
     if (apps.length || sites.length) links.set(keep, { ...known, apps, sites });
-    return this.commit({ records, links, apart: mergeApart(this.apart, keep, others), friends: this.residents.map((friend) =>
-      others.includes(friend.id) ? { ...friend, deletedAt: now } : friend) });
+    return this.commit({ records, links, apart: mergeApart(this.apart, keep, others), ...this.without(others, (friend) => ({ ...friend, deletedAt: now })) });
   }
 
   /** Is there room for these details, on top of the ones a login has? */
@@ -636,9 +673,28 @@ export class DemoSession {
     if (!ids.length || ids.some((id) => !this.friends.some((friend) => friend.id === id))) return false;
     const removed = new Set(ids);
     if (!this.persistent) return this.erase(removed);
-    return this.commit({ friends: this.residents
-      .filter((friend) => !removed.has(friend.id) || !friend.empty)
-      .map((friend) => removed.has(friend.id) ? { ...friend, deletedAt: now } : friend) });
+    return this.commit(this.without(ids, (friend) => friend.empty ? undefined : { ...friend, deletedAt: now }));
+  }
+
+  // A login that leaves makes way for a free character at the same spot, so a place keeps as many people as it had
+  // and somebody new can move in. In New arrivals nobody takes over, and a free character that leaves is not replaced.
+  private without(ids: number[], leave: (friend: Friend) => Friend | undefined) {
+    const gone = new Set(ids);
+    let nextId = this.nextId;
+    const spare = (room: number) => this.residents.filter(({ id, space, empty, seat }) => space === room && empty && seat === undefined && !gone.has(id)).length;
+    const waiting = new Map<number, number>();
+    const next: Friend[] = [];
+    for (const friend of this.residents) {
+      if (!gone.has(friend.id)) { next.push(friend); continue; }
+      const left = leave(friend);
+      if (left) next.push(left);
+      if (friend.empty || friend.deletedAt || friend.seat === undefined || isArrivals(this.districts[friend.space]!.name)) continue;
+      const here = waiting.get(friend.space) ?? spare(friend.space);
+      waiting.set(friend.space, here - 1);
+      // Somebody who waits out of sight takes the spot by themselves.
+      if (here <= 0) next.push({ ...emptyResidents(nextId++, friend.space, 1)[0]!, seat: friend.seat });
+    }
+    return isIndex(nextId, 2_147_483_648) ? { friends: next, nextId } : { friends: next.filter(({ id }) => id < this.nextId), nextId: this.nextId };
   }
 
   restore(ids: number[]) {
@@ -666,7 +722,7 @@ export class DemoSession {
       records.delete(id);
       links.delete(id);
     }
-    return this.commit({ records, friends: this.residents.filter((friend) => !removed.has(friend.id)), links });
+    return this.commit({ records, links, ...this.without([...removed], () => undefined) });
   }
 
   clear() {

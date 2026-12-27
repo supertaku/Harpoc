@@ -5,9 +5,9 @@ import { useBeats } from './beats';
 import { protest } from './conversations';
 import type { Beat } from './duets';
 import { acting, Figure, Mood, Shadow } from './Figure';
-import { Badge, BadgeMarker, hasLogo, ink, NamePlate, NewTag, Still, ui } from './kit';
+import { Badge, BadgeMarker, hasLogo, ink, NamePlate, Still, ui } from './kit';
 import type { Place, Seat } from './maps/board';
-import { heading, isNew, type Friend } from './model';
+import { heading, type Friend } from './model';
 import { useFloat } from './Motion';
 import { layer } from './Passing';
 import type { Crowd } from './player';
@@ -56,6 +56,9 @@ export type WalkerProps = {
   // Gets on or off the toy at their spot.
   ride: (toy: string, on: boolean) => void;
 };
+
+// How a screen reader taps them.
+const activate = [{ name: 'activate' }];
 
 export const Walker = memo(function Walker({
   friend, place, seat, crowd, width, height, size, zoom, camera, edge, showBadges, seconds, paused, called, chat, duet, peer, cue, meet, met,
@@ -234,8 +237,9 @@ export const Walker = memo(function Walker({
         accessible
         accessibilityRole="button"
         accessibilityState={{ disabled: running }}
-        accessibilityLabel={friend.name + (friend.identity ? ', ' + friend.identity : '') + (isNew(friend) ? ', new' : '') + (running ? ', resting in ' + seconds + ' seconds' : '')}
-        onAccessibilityTap={() => { if (!running) onTap(friend); }}
+        accessibilityLabel={friend.name + (friend.identity ? ', ' + friend.identity : '') + (running ? ', resting in ' + seconds + ' seconds' : '')}
+        accessibilityActions={activate}
+        onAccessibilityAction={() => { if (!running) onTap(friend); }}
         style={{ position: 'absolute', zIndex: depth, left: x - hit / 2, top: y - size - head, width: hit, height: size + head + 6, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 6, transform: moves }}
       >
         {!act.tuck && !riding && <View pointerEvents="none" style={{ position: 'absolute', bottom: 6, left: 0, right: 0 }}><Shadow size={size} /></View>}
@@ -284,10 +288,8 @@ export const Walker = memo(function Walker({
                 <View style={{ alignItems: 'center', transformOrigin: 'bottom', transform: [{ scale: icon }] }}>
                   {separateHead ? <BadgeMarker marker={friend.marker} /> : <Badge mark={friend.badge} marker={friend.marker} />}
                   {!separateHead && <View style={styles.tip} />}
-                  {/* On the corner, or it would cover the name of whoever stands behind. */}
-                  {isNew(friend) && <View style={{ position: 'absolute', top: -5, transform: [{ translateX: 17 }, { rotate: '9deg' }] }}><NewTag /></View>}
                 </View>
-              ) : isNew(friend) ? <NewTag /> : null}
+              ) : null}
         </Animated.View>
       </Animated.View>
     </>

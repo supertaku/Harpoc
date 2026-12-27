@@ -49,6 +49,15 @@ export const demos: Record<QuestionId, Demo> = {
     { say: 'That file shows every password, so delete it.', tap: 'Delete the file', wait: 900 },
     { say: 'Last thing: make a backup.', tap: 'Make a backup now' },
   ] },
+  sort: { start: { at: 'lab' }, steps: [
+    { say: 'Everyone you bring in waits in my lab, next to the others from the same app.', wait: 700 },
+    { say: 'Tap someone to see their login.', tap: 'Spotify', wait: 900 },
+    { say: 'Dress them up, so you know them anywhere.', tap: 'Dress up', then: { at: 'lab', dressed: true }, wait: 1500 },
+    { say: 'Now hold them…', tap: 'Spotify', then: { held: true }, wait: 500 },
+    { say: '…and drag them to a door. It shows the place behind it.', tap: 'Downtown door', wait: 1600 },
+    { say: 'They took over from a free character there. Nobody free? Then that place is full.', wait: 900 },
+    { say: 'Don’t need someone? Drop them at the exit door. I always ask first.', then: { low: true }, wait: 1900 },
+  ] },
   'notes-in': { steps: [
     { say: 'Copied your notes? Then tap my face in the corner, then Add.', tap: 'Menu', wait: 700 },
     { tap: 'Add' },
