@@ -1,100 +1,71 @@
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Animated, PixelRatio, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import type { Direction, Vector2 } from '../../contracts/world';
+import { boundCamera, pinchCamera, pinchStart } from './camera';
+import { reaction } from './conversations';
+import { useDirector } from './director';
+import { duets } from './duets';
+import { arrow, EdgePreview, useTravel } from './EdgeTravel';
+import { DropDoors, dropAt } from './Exits';
+import { Still, cream, honey, ink, ui } from './kit';
+import { places } from './maps';
+import { board, spot } from './maps/board';
+import type { Friend } from './model';
+import { Burst } from './Motion';
+import { spotOf, useGifts, useNeighbours } from './neighbours';
+import { layer, Passersby, Traffic } from './Passing';
+import { Crowd } from './player';
 import { useQuiet } from './QuietHours';
-import { GamePress as Pressable } from './Sakuga';
-import { useCallback, useContext, useRef, useState, useEffect, useMemo } from 'react';
-import { Animated, PixelRatio, View, StyleSheet, Text, type GestureResponderEvent } from 'react-native';
-
-import type { Vector2, Direction } from '../../contracts/world';
-import { Scene } from './Scene';
+import { GamePress as Pressable, useEffectAt } from './Sakuga';
+import { Beyond, pixelOf, Scene } from './Scene';
+import { doorsOf, edgeAt, fitPlace, landing } from './screen';
+import { ShowTime } from './ShowTime';
 import { CloseUp } from './Sprite';
-import type { Seats } from './activities';
-import { reaction, type Meeting } from './conversations';
-import { duetLength, duets, nextDuet } from './duets';
 import { Taken } from './Taken';
-import { useTravel, EdgePreview } from './EdgeTravel';
-import { Treats } from './Treats';
-import { Visitors } from './Visitors';
 import { Walker } from './Walker';
-import { Burst, Portal } from './Motion';
-import { Still, ui, ink } from './kit';
-import { freeCapacity, type Friend } from './model';
-import { boundCamera, pinchStart, pinchCamera, type Frame } from './camera';
-import { isIndoor } from './indoor';
-import { useEffectAt } from './Sakuga';
-import { freeStarts, nearestCell, walkingMap } from './routes';
-import type { Crowd } from './useRoam';
-import { footprints, ground, exitAt } from './geography';
-import { ExitDropZone, isExitDrop } from './Exits';
 
-const spots = [
-  [0.21, 0.41],
-  [0.78, 0.43],
-  [0.22, 0.68],
-  [0.77, 0.7],
-  [0.5, 0.335],
-  [0.49, 0.79],
-];
-const doors = [
-  ['north', 0.5, 0.205, '↑'],
-  ['south', 0.5, 0.89, '↓'],
-  ['west', 0.044, 0.5, '←'],
-  ['east', 0.956, 0.5, '→'],
-] as const;
+export type Door = { name: string; mark: string };
 type Props = {
-  showBadges: boolean;
-  enter: React.RefObject<Direction | undefined>;
-  focus: number;
-  zoom: React.RefObject<number>;
   theme: number;
   friends: Friend[];
+  showBadges: boolean;
+  enter: React.RefObject<Direction | undefined>;
+  // Counts up each time someone is shown or a place is opened.
+  focus: number;
+  zoom: React.RefObject<number>;
+  // Whoever was asked for. They wave from their own spot.
   summon?: number;
-  follow?: number;
   blocked: Record<number, number>;
   paused: boolean;
-  canTravel: boolean;
-  positions: Record<number, Vector2>;
-  onExit: (f: Friend) => void;
-  onTap: (f: Friend) => void;
-  onMove: (friend: Friend, p: Vector2, dir?: Direction) => void;
+  onExit: (friend: Friend) => void;
+  onTap: (friend: Friend) => void;
+  onSeat: (friend: Friend, spot: number) => void;
+  onMove: (friend: Friend, dir: Direction) => void;
   onGo: (dir: Direction) => void;
-  onSearch: () => void;
-  labels: Record<Direction, string>;
+  // Somebody is in the air, so the bars make room.
+  onCarrying: (on: boolean) => void;
+  // What is next to this place, or to this page of it.
+  doors: Partial<Record<Direction, Door>>;
+  // Another page of the same place is no place to carry somebody to.
+  open: (dir: Direction) => boolean;
   width: number;
   height: number;
+  // How far the bars reach into the screen.
+  bars: { top: number; bottom: number };
 };
+const directions: Direction[] = ['west', 'east', 'north', 'south'];
+
+/** One place, as big as the screen, with everyone at a spot of their own. */
 export function PocketWorld({
-  theme,
-  showBadges,
-  enter,
-  focus,
-  zoom,
-  friends,
-  summon,
-  follow,
-  blocked,
-  paused,
-  positions,
-  onTap,
-  onExit,
-  canTravel,
-  onMove,
-  onGo,
-  onSearch,
-  labels,
-  width: w,
-  height: h,
+  theme, friends, showBadges, enter, focus, zoom, summon, blocked, paused, onExit, onTap, onSeat, onMove, onGo, onCarrying, doors, open, width: across, height: screen, bars,
 }: Props) {
   const still = useContext(Still);
-  const { active: quietHours } = useQuiet();
-  const [sx, sy] = footprints[theme]!;
-  const width = w * sx,
-    height = h * sy;
-  // Keep static Skia surfaces within mobile texture limits. Characters retain native resolution.
-  const artScale = 2;
-  const hitSize = Math.min(96, Math.round(Math.min(h * 0.105, w * 0.245)));
+  const { active: quiet } = useQuiet();
+  const place = places[theme]!;
+  const { left, top, width, height } = fitPlace(across, screen, bars.top, bars.bottom);
   const density = PixelRatio.get();
-  // Both populations share the same integer multiple of the 32px source frame.
-  const spriteSize = (32 * Math.max(1, Math.round((hitSize * 0.65 * density) / 32))) / density;
-  const frame: Frame = { scene: { width, height }, viewport: { width: w, height: h }, room: isIndoor(theme) ? [0.14, 0.94] : undefined };
+  // Every picture pixel of a person is a whole number of screen pixels, so faces stay sharp.
+  const size = (32 * Math.max(1, Math.round(pixelOf(width, height) * density))) / density;
   const [closeUp, detail] = useState(zoom.current > 1.04);
   const [cam] = useState(() => new Animated.ValueXY());
   const [scale] = useState(() => new Animated.Value(zoom.current));
@@ -102,94 +73,82 @@ export function PocketWorld({
   const origin = useRef({ x: 0, y: 0 });
   const pinch = useRef<ReturnType<typeof pinchStart> | undefined>(undefined);
   const emit = useEffectAt();
-  const travel = useTravel(w, h, paused || !canTravel, enter, onGo, (d) => !!labels[d]);
-  const map = useMemo(() => walkingMap(theme), [theme]);
-  const starts = useMemo(() => freeStarts(map, freeCapacity), [map]);
-  const [crowd] = useState<Crowd>(() => new Map());
-  const [taken] = useState<Seats>(() => new Map());
-  const [dragging, setDragging] = useState<number>();
-  const nextGreeting = useRef(0);
-  const [talk, setTalk] = useState<Meeting>();
-  const sequence = useRef(theme);
-  const [duo, pair] = useState<{ a: number; b: number; index: number; turn: number }>();
-  const lastDuet = useRef(-1);
-  // Mostly body language, and now and then a line or two.
-  const greet = useCallback(
-    (a: number, b: number, manual = false) => {
-      const now = Date.now();
-      if (!manual && now < nextGreeting.current) return;
-      const turn = sequence.current++;
-      const busy = crowd.get(a)?.busy || crowd.get(b)?.busy;
-      if (busy || (!quietHours && turn % 4 === 3)) {
-        nextGreeting.current = now + 12500;
-        pair(undefined);
-        setTalk((old) => (old && !manual ? old : { a, b, index: turn, reply: false }));
-        return;
-      }
-      const index = nextDuet(lastDuet.current, quietHours);
-      lastDuet.current = index;
-      nextGreeting.current = now + duetLength(duets[index]!) + (quietHours ? 30000 : crowd.size > 8 ? 4500 : 9000);
-      setTalk(undefined);
-      pair({ a, b, index, turn });
-    },
-    [quietHours, crowd],
-  );
-  useEffect(() => {
-    if (quietHours || summon !== undefined) setTalk(undefined);
-    if (summon !== undefined) pair(undefined);
-  }, [quietHours, summon]);
-  useEffect(() => {
-    if (!duo) return;
-    const t = setTimeout(() => pair(undefined), duetLength(duets[duo.index]!));
-    return () => clearTimeout(t);
-  }, [duo]);
-  const keepers = friends.filter((f) => !f.empty).length;
-  const points = friends.map((f, i) => {
-    if (f.id === summon && !blocked[f.id]) return { x: 0.5, y: 0.51 };
-    const own = positions[f.id];
-    if (f.empty) return own ? nearestCell(map, own) : starts[(i - keepers) % starts.length]!;
-    const [x, y] = spots[i]!;
-    return nearestCell(map, own ?? { x: 0.5 + (x! - 0.5) / sx, y: 0.5 + (y! - 0.5) / sy });
-  });
-  const sharing = duo && summon === undefined && dragging === undefined;
-  function pan(x: number, y: number) {
-    const camera = boundCamera(frame, zoom.current, { x, y });
+  const travel = useTravel(width, height, paused, enter, onGo, (dir) => !!doors[dir]);
+  const [crowd] = useState(() => new Crowd());
+  const [dragging, lift] = useState<number>();
+  const [target, aim] = useState<number>();
+  const [toys, play] = useState<ReadonlySet<string>>(new Set());
+  const ride = useCallback((toy: string, on: boolean) => play((old) => {
+    const next = new Set(old);
+    if (on) next.add(toy);
+    else next.delete(toy);
+    return next;
+  }), []);
+  const rested = friends.filter(({ id }) => !blocked[id]);
+  const live = !paused && !still && dragging === undefined && summon === undefined;
+  const { duo, talk, met } = useNeighbours(place, rested, crowd, live, quiet);
+  const { gift, given, hand, done } = useGifts(place, rested, crowd, live && !quiet);
+  const { show, over } = useDirector(place, rested, crowd, live && !quiet);
+  useEffect(() => { if (quiet || still) over(); }, [quiet, still, over]);
+
+  const pan = useCallback((x: number, y: number) => {
+    const camera = boundCamera({ width, height }, zoom.current, { x, y });
     zoom.current = camera.zoom;
     detail(camera.zoom > 1.04);
     scale.setValue(camera.zoom);
     current.current = camera.translation;
-    cam.setValue(current.current);
-  }
+    cam.setValue(camera.translation);
+  }, [width, height, zoom, scale, cam]);
+  const called = summon === undefined ? undefined : friends.find(({ id }) => id === summon);
+  const seat = called && place.seats[spotOf(called)]!;
   useEffect(() => {
-    const i = friends.findIndex((f) => f.id === (summon ?? follow));
-    const p = points[i] ?? { x: 0.5, y: 0.5 };
-    const z = boundCamera(frame, zoom.current, current.current).zoom;
-    pan(w / 2 - p.x * width * z, h / 2 - p.y * height * z);
-  }, [w, h, theme, follow, focus]);
-  useEffect(() => {
-    if (!talk) return;
-    const t = setTimeout(() => setTalk(talk.reply ? undefined : { ...talk, reply: true }), 1750);
-    return () => clearTimeout(t);
-  }, [talk]);
+    const p = seat ?? spot(board.width / 2, board.height / 2), z = zoom.current;
+    pan(width / 2 - (p.x / 100) * width * z, height / 2 - (p.y / 100) * height * z);
+  }, [pan, focus]);
+
+  const setDragging = useCallback((id: number | undefined) => {
+    lift(id);
+    aim(undefined);
+    onCarrying(id !== undefined);
+  }, [onCarrying]);
+  const onEdge = useCallback((dx: number, dy: number) => {
+    const old = current.current;
+    pan(old.x + dx, old.y + dy);
+    return { x: old.x - current.current.x, y: old.y - current.current.y };
+  }, [pan]);
+  const onCarry = useCallback((p: Vector2, finger: Vector2) =>
+    aim(dropAt(finger, across, screen) || edgeAt(finger, across, screen) ? undefined : landing(place, p)), [place, across, screen]);
+  // Kept up to date without giving every character something new to compare.
+  const latest = useRef({ onExit, onMove, onSeat, onTap, open });
+  latest.current = { onExit, onMove, onSeat, onTap, open };
+  const onDrop = useCallback((friend: Friend, p: Vector2, finger: Vector2) => {
+    const { onExit, onMove, onSeat, open } = latest.current;
+    const low = dropAt(finger, across, screen);
+    if (low === 'bin') return onExit(friend);
+    const dir = low === 'south' ? 'south' : edgeAt(finger, across, screen);
+    if (dir && open(dir)) return onMove(friend, dir);
+    const next = landing(place, p);
+    if (next !== undefined && next !== spotOf(friend)) onSeat(friend, next);
+  }, [place, across, screen]);
+  const tap = useCallback((friend: Friend) => latest.current.onTap(friend), []);
 
   function beginPinch({ nativeEvent: { touches } }: GestureResponderEvent) {
     if (touches.length < 2 || pinch.current) return;
     travel.reset();
     const [a, b] = touches;
-    pinch.current = pinchStart(
-      { zoom: zoom.current, translation: current.current },
-      { x: a!.pageX, y: a!.pageY },
-      { x: b!.pageX, y: b!.pageY },
-    );
+    pinch.current = pinchStart({ zoom: zoom.current, translation: current.current }, { x: a!.pageX - left, y: a!.pageY - top }, { x: b!.pageX - left, y: b!.pageY - top });
   }
+  const at = doorsOf(place), unit = { x: width / board.width, y: height / board.height };
+  const aimed = target !== undefined && dragging !== undefined ? place.seats[target] : undefined;
+  const shared = duo?.on ? duo : undefined;
   return (
     <View
-      style={[StyleSheet.absoluteFill, { backgroundColor: isIndoor(theme) ? '#4A3540' : theme === 2 ? '#7066BC' : '#62D7E3' }]}
+      style={[StyleSheet.absoluteFill, { backgroundColor: place.indoor ? '#4A3540' : place.ground }]}
       onStartShouldSetResponderCapture={(e) => e.nativeEvent.touches.length >= 2}
       onStartShouldSetResponder={() => true}
       onResponderGrant={(e) => {
         const { pageX, pageY } = e.nativeEvent;
-        travel.reset();
+        travel.begin();
         origin.current = { x: pageX - current.current.x, y: pageY - current.current.y };
         beginPinch(e);
       }}
@@ -199,18 +158,13 @@ export function PocketWorld({
         if (touches.length >= 2) {
           beginPinch(e);
           const [a, b] = touches;
-          const next = pinchCamera(
-            frame,
-            pinch.current!,
-            { x: a!.pageX, y: a!.pageY },
-            { x: b!.pageX, y: b!.pageY },
-          );
+          const next = pinchCamera({ width, height }, pinch.current!, { x: a!.pageX - left, y: a!.pageY - top }, { x: b!.pageX - left, y: b!.pageY - top });
           zoom.current = next.zoom;
           pan(next.translation.x, next.translation.y);
         } else if (!pinch.current) {
-          const x = pageX - origin.current.x,
-            y = pageY - origin.current.y;
+          const x = pageX - origin.current.x, y = pageY - origin.current.y;
           pan(x, y);
+          // What the place can't follow any more leads out of it.
           travel.track({ x: x - current.current.x, y: y - current.current.y });
         }
       }}
@@ -219,161 +173,103 @@ export function PocketWorld({
         pinch.current = undefined;
       }}
       onResponderRelease={() => {
-        travel.reset();
         const start = pinch.current;
         pinch.current = undefined;
-        if (start) {
-          if (!still && Math.abs(start.zoom - zoom.current) > 0.05)
-            emit(
-              {
-                x: current.current.x + start.anchor.x * zoom.current,
-                y: current.current.y + start.anchor.y * zoom.current,
-              },
-              'ring',
-            );
-          return;
-        }
+        if (!start) return travel.release();
+        travel.reset();
+        if (!still && Math.abs(start.zoom - zoom.current) > 0.05)
+          emit({ x: left + current.current.x + start.anchor.x * zoom.current, y: top + current.current.y + start.anchor.y * zoom.current }, 'ring');
       }}
     >
-      <Taken.Provider value={taken}>
-      <Animated.View style={[StyleSheet.absoluteFill, travel.style]}>
-        <Animated.View
-          style={{
-            width,
-            height,
-            transformOrigin: 'top left',
-            transform: [...cam.getTranslateTransform(), { scale }],
-          }}
-        >
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              width: width / artScale,
-              height: height / artScale,
-              transformOrigin: 'top left',
-              transform: [{ scale: artScale }],
-            }}
-          >
-            <Scene theme={theme} width={width / artScale} height={height / artScale} paused={paused} />
-          </View>
-          <CloseUp.Provider value={closeUp}>
-            <Visitors
-              size={spriteSize}
-              theme={theme}
-              width={width}
-              height={height}
-              map={map}
-              paused={paused}
-            />
-            <Treats map={map} theme={theme} width={width} height={height} size={spriteSize} paused={paused} />
-            {canTravel && doors.filter(([d]) => labels[d]).map(([d, x, y, arrow]) => (
-              <Pressable
-                key={d}
-                accessibilityRole="button"
-                accessibilityLabel={labels[d]}
-                onPress={() => onGo(d)}
-                style={[
-                  ui.center,
-                  // A little signpost with the next place's name. The ones at the sides lean inwards.
-                  { position: 'absolute', left: x * width - (d === 'west' ? 22 : d === 'east' ? 138 : 80), top: y * height - 24, width: 160, minHeight: 48,
-                    alignItems: d === 'west' ? 'flex-start' : d === 'east' ? 'flex-end' : 'center' },
-                ]}
-              >
-                <View style={{ maxWidth: 160, borderRadius: 10, borderWidth: 1.5, borderBottomWidth: 4, borderColor: '#8A5E36', backgroundColor: '#FFEFC9', paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[ui.name, { color: ink, fontSize: 14 }]}>
-                    {d === 'east' ? `${labels[d]} ${arrow}` : `${arrow} ${labels[d]}`}
-                  </Text>
+      <Taken.Provider value={toys}>
+        <Animated.View style={[{ position: 'absolute', left, top, width, height }, travel.style]}>
+          <Animated.View style={{ width, height, transformOrigin: 'top left', transform: [...cam.getTranslateTransform(), { scale }] }}>
+            <Beyond key={'beyond' + theme} theme={theme} width={width} height={height} top={top} bottom={screen - top - height} side={left} />
+            <Scene theme={theme} width={width} height={height} paused={paused} />
+            <CloseUp.Provider value={closeUp}>
+              <Traffic place={place} crowd={crowd} width={width} height={height} paused={paused} />
+              <Passersby place={place} theme={theme} friends={friends} crowd={crowd} width={width} height={height} size={size} paused={paused} gift={gift} hand={hand} done={done} />
+              {seat && !still && !quiet && (
+                <View pointerEvents="none" style={{ position: 'absolute', zIndex: 0, left: (seat.x / 100) * width, top: (seat.y / 100) * height - size / 2 }}>
+                  <Burst key={focus + '-' + summon} />
                 </View>
-              </Pressable>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Call someone over"
-              onPress={onSearch}
-              style={{ position: 'absolute', left: width / 2 - 50, top: height / 2 - 23 }}
-            >
-              <Portal active={summon !== undefined} paused={paused} />
-            </Pressable>
-            {summon !== undefined && !still && !quietHours && (
-              <View
-                pointerEvents="none"
-                style={{ position: 'absolute', left: width / 2, top: height / 2 - 30 }}
-              >
-                <Burst key={focus + '-' + summon} />
-              </View>
-            )}
-            {friends.map((friend, i) => (
-              <Walker
-                key={friend.id === summon ? 'summon-' + focus : friend.id}
-                point={points[i]!}
-                zoom={zoom}
-                camera={current}
-                map={map}
-                crowd={crowd}
-                greet={greet}
-                width={width}
-                height={height}
-                size={spriteSize}
-                hitSize={hitSize}
-                onEdge={(dx, dy) => {
-                  const old = current.current;
-                  pan(old.x + dx, old.y + dy);
-                  return { x: old.x - current.current.x, y: old.y - current.current.y };
-                }}
-                friend={friend}
-                showBadges={showBadges}
-                seconds={blocked[friend.id] ?? 0}
-                paused={paused}
-                centered={friend.id === summon}
-                onTap={() => onTap(friend)}
-                drag={dragging === friend.id}
-                setDragging={setDragging}
-                chat={
-                  summon !== undefined || paused || dragging !== undefined
-                    ? undefined
-                    : reaction(talk, friend.id)?.split(quietHours ? ' ' : '\n')[0]
-                }
-                duet={sharing && (friend.id === duo.a || friend.id === duo.b)
-                  ? { beats: duets[duo.index]![friend.id === duo.a ? 'a' : 'b'], turn: duo.turn } : undefined}
-                theme={theme}
-                peer={(sharing && crowd.get(duo.a === friend.id ? duo.b : duo.a)?.point) ||
-                  (talk && crowd.get(talk.a === friend.id ? talk.b : talk.a)?.point)}
-                onDrop={(p, finger) => {
-                  if (isExitDrop(finger, w, h)) {
-                    onExit(friend);
-                    return;
-                  }
-                  const dir = exitAt(p);
-                  if (dir && canTravel && labels[dir]) {
-                    onMove(friend, p, dir);
-                    return;
-                  }
-                  const next = ground(theme, p);
-                  const locations = friends.map((f, k) => crowd.get(f.id)?.point ?? points[k]!);
-                  const j = locations.findIndex(
-                    (q, k) =>
-                      k !== i &&
-                      !blocked[friends[k]!.id] &&
-                      Math.hypot((q.x - next.x) * width, (q.y - next.y) * height) < 77,
-                  );
-                  if (j >= 0) {
-                    const other = locations[j]!;
-                    greet(friend.id, friends[j]!.id, true);
-                    next.x = other.x + (other.x > 0.5 ? -78 : 78) / width;
-                  }
-                  onMove(friend, nearestCell(map, ground(theme, next)));
-                }}
-              />
-            ))}
-          </CloseUp.Provider>
+              )}
+              {aimed && (
+                <View pointerEvents="none" style={{ position: 'absolute', zIndex: layer.dim, left: (aimed.x / 100) * width - size * 0.5, top: (aimed.y / 100) * height - size * 0.3, width: size, height: size * 0.46,
+                  borderRadius: size, borderWidth: 3, borderColor: ink, backgroundColor: honey + 'CC' }} />
+              )}
+              {friends.map((friend) => {
+                const { id } = friend, mine = shared && (id === shared.a || id === shared.b);
+                const other = shared ? (shared.a === id ? shared.b : shared.a) : talk && (talk.a === id ? talk.b : talk.a);
+                const part = show?.parts.get(id), meeting = duo?.spots[id];
+                return (
+                  <Walker
+                    key={id}
+                    friend={friend}
+                    place={place}
+                    seat={place.seats[spotOf(friend)]!}
+                    crowd={crowd}
+                    width={width}
+                    height={height}
+                    size={size}
+                    zoom={zoom}
+                    camera={current}
+                    edge={left}
+                    showBadges={showBadges}
+                    seconds={blocked[id] ?? 0}
+                    paused={paused}
+                    called={id === summon ? focus + 1 : 0}
+                    chat={live ? reaction(talk, id)?.split(quiet ? ' ' : '\n')[0] : undefined}
+                    duet={mine ? { beats: duets[shared.index]![id === shared.a ? 'a' : 'b'], turn: shared.turn } : given?.id === id ? given : undefined}
+                    peer={mine || talk?.a === id || talk?.b === id ? crowd.get(other!)?.point : undefined}
+                    cue={part && { steps: part, turn: show!.turn }}
+                    meet={meeting && { ...meeting, turn: duo!.turn }}
+                    met={met}
+                    drag={dragging === id}
+                    setDragging={setDragging}
+                    onCarry={onCarry}
+                    onDrop={onDrop}
+                    onEdge={onEdge}
+                    onTap={tap}
+                    ride={ride}
+                  />
+                );
+              })}
+              {show && <ShowTime key={show.turn} show={show} width={width} height={height} paused={paused} over={over} />}
+            </CloseUp.Provider>
+            {directions.map((dir) => {
+              const door = doors[dir];
+              if (!door || (dragging !== undefined && (dir === 'south' || !open(dir)))) return null;
+              return <Doorway key={dir} dir={dir} door={door} x={at[dir].x * unit.x} y={at[dir].y * unit.y} wide={dragging !== undefined} width={width} go={() => travel.go(dir)} />;
+            })}
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
       </Taken.Provider>
-      {travel.pending && (
-        <EdgePreview key={travel.pending.since} request={travel.pending} name={labels[travel.pending.dir]} />
-      )}
-      {dragging !== undefined && !paused && <ExitDropZone />}
+      {travel.pending && doors[travel.pending] && <EdgePreview dir={travel.pending} name={doors[travel.pending]!.name} />}
+      {dragging !== undefined && !paused && <DropDoors width={across} height={screen} south={open('south') ? doors.south?.name : undefined} />}
     </View>
+  );
+}
+
+/** A small arrow at the side of a place. While somebody is in the air it says where it leads. */
+function Doorway({ dir, door, x, y, wide, width, go }: { dir: Direction; door: Door; x: number; y: number; wide: boolean; width: number; go: () => void }) {
+  const level = dir === 'west' || dir === 'east';
+  const label = wide ? <Text numberOfLines={1} style={[ui.sub, { color: ink, maxWidth: 104 }]}>{door.name}</Text> : <Text allowFontScaling={false} style={{ fontSize: 13 }}>{door.mark}</Text>;
+  const sign = <Text allowFontScaling={false} style={{ fontFamily: 'Round', fontSize: 14, lineHeight: 16, color: ink }}>{arrow[dir]}</Text>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Go to ${door.name}`}
+      onPress={go}
+      hitSlop={level ? { top: 6, bottom: 6, left: 0, right: 12 } : { top: 6, bottom: 6, left: 10, right: 10 }}
+      style={[ui.center, {
+        position: 'absolute', zIndex: wide ? layer.called : layer.dim + 1, borderWidth: 1.5, borderColor: ink, backgroundColor: cream, gap: 1,
+        ...(level ? { top: y - 23, minHeight: 46, paddingHorizontal: 4, minWidth: 25, ...(dir === 'west' ? { left: 0, borderLeftWidth: 0, borderTopRightRadius: 12, borderBottomRightRadius: 12 } : { right: 0, borderRightWidth: 0, borderTopLeftRadius: 12, borderBottomLeftRadius: 12 }) }
+          : { top: y - 12, left: Math.max(4, Math.min(width - 60, x - 26)), minHeight: 24, minWidth: 52, paddingHorizontal: 7, flexDirection: 'row' as const, gap: 4, borderRadius: 12 }),
+      }]}
+    >
+      {label}
+      {sign}
+    </Pressable>
   );
 }

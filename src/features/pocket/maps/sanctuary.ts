@@ -1,95 +1,108 @@
-import { oval, trail } from '../strips';
-import { lounge, nap, on, parkPixel, pick, times, type Spot, type Step } from '../steps';
-import { at, row, type Outdoor, type Piece } from './kit';
-import { glow, live, woods } from './woods';
+import { building, flow, goes, line, live, meadowFloor, put, round, sit, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { breathe, busy, humming, nap, pages, peekaboo, s, stars, wave, wish } from './acts';
+import { at, claps, lasts, until, walk } from './direct';
+import { pick, type Step } from '../steps';
+import type { Point } from '../strips';
 
-// Moonlit sanctuary: a calm place. An old house, a lawn to watch the stars from, a fountain between candles, and a pond.
+const stand: Pose = { look: 'stand', face: 'south' };
+const across: Pose = { look: 'stand', face: 'north' };
 
-const ground = [
-  oval('water', 78, 74, 12, 4),
-  trail(4.4, [50, 18], [52, 26], [50, 34], [50, 46]),
-  trail(4.4, [-2, 50], [12, 50.6], [30, 49], [42, 50]),
-  trail(4.4, [102, 50], [88, 49], [70, 51], [58, 50]),
-  trail(4.4, [50, 54], [50, 60], [50, 64]),
-  trail(4.4, [50, 76], [48, 82], [50, 92]),
-  trail(3.8, [22.6, 41], [23, 45], [26, 49]),
-  trail(3.4, [50, 38], [58, 40], [64, 38]),
-  trail(3.4, [42, 70], [32, 71], [24, 70]),
-  trail(3.4, [57, 70], [68, 69], [76, 68.6]),
-  oval('grass', 77, 34, 16, 7),
-  oval('path', 50, 50, 11, 5),
-  oval('stone', 50, 70, 15, 6.6),
-  oval('grass', 20, 70, 13, 5.4),
-];
-
-// Candles stand beside the ways to the house and to the fountain.
-const candles = [[18, 43], [27, 43.4], [34, 51.6], [40, 46.8], [54.6, 57], [45.4, 57], [54.6, 61.4], [45.4, 61.4], [60.4, 46.8], [66, 53.4], [46.4, 40], [54, 35.4], [55.6, 28]] as const;
-const stands = [[37, 68], [63, 68], [40, 74.4], [60, 74.4]] as const;
-
-const pieces: Piece[] = [
-  at('building.town.sanctuary', 26, 40.6), at('lanternpost', 45.6, 36), ...row('topiary', 41.6, [12.4, 36.6]),
-  ...candles.map(([x, y]) => glow(x, y)), ...stands.map(([x, y]) => glow(x, y - 1.6)), glow(14, 67), glow(26, 67),
-  // Stargazing lawn
-  at('bluerug', 71, 33), at('bluerug', 81, 30.4), at('bagblue', 80, 37.4), at('bagpink', 84.6, 37.4), at('basket', 75.4, 33.2),
-  at('bluebells', 64, 30), at('violets', 91, 32), at('violets', 69, 40.6), at('bluebells', 88, 40.6), at('stump', 91, 38),
-  // Fountain
-  at('prop.bench.wood', 40, 66.6), at('prop.bench.wood', 60, 66.6),
-  // Quiet garden
-  at('mosslog', 20, 73.6), at('violets', 12, 74), at('violets', 27, 74.4), at('bluebells', 11, 67), at('bluebells', 29, 66.4), at('stoneangel', 20, 67),
-  // Pond
-  at('lilies', 73, 72.6), at('pads', 80, 74.4), at('lilies', 84, 74), at('reed', 67.4, 76.6), at('reed', 88.6, 76.6), at('granite', 91, 72.4), at('benchlong', 76, 67.4), at('hedgegreen', 69.6, 67.2), at('hedgegreen', 82.4, 67.2),
-  // Trees and flowers
-  at('pine', 7, 46), at('spruce', 13, 46.6), at('pine', 92, 46), at('spruce', 87, 45.4), at('pine', 34, 57), at('spruce', 9, 60), at('pine', 13, 62), at('spruce', 90, 60), at('pine', 84, 61.4),
-  at('pine', 36, 82), at('spruce', 30, 80.6), at('pine', 20, 82), at('spruce', 61, 82), at('pine', 67, 82.6), at('pine', 80, 83),
-  at('violets', 24, 57), at('bluebells', 72, 58), at('orchid', 62, 57.6), at('orchid', 39, 80), at('violets', 65, 78.6), at('mushbrown', 78, 61), at('mushtall', 28, 60.6),
-];
-
-const life: Piece[] = [
-  live('moonfountain', 50, 72.4), ...candles.map(([x, y]) => live('candle', x, y)), ...stands.map(([x, y]) => live('candelabra', x, y)),
-  live('candle', 14, 67.6), live('candle', 26, 67.6), live('ghost', 32, 78), live('violin', 57, 78), live('cat', 41, 41), live('butterflyblue', 66, 32), live('frog', 71, 78.6),
-];
-
-const look = (ms: number, more: Partial<Step> = {}): Step => ({ ms, look: 'stand', face: 'north', ...more });
-
-// Looking up, until a star falls.
-const stars = (face: Step['face'], look: Step['look'] = 'sit') => (random: () => number): Step[] => [
-  { ms: 3800 + random() * 2500, look, face }, { ms: 1700, look, face, feeling: pick(random, ['🌙', '⭐', '🪐']) }, { ms: 3400 + random() * 2500, look, face },
-  { ms: 1500, look, face, feeling: '🌠', spark: true }, { ms: 2600, look, face, feeling: pick(random, ['love', '🙏', '😌']) },
-];
 // One candle after the other, and a wish at the last.
-const light = (random: () => number): Step[] => [
-  ...[[47, 61.6], [47, 57.2]].flatMap(([x, y]): Step[] => [{ ms: 1500, look: 'walk', face: 'north', to: { x: x!, y: y! } }, look(1700, { face: 'west', feeling: '🕯️' }), look(700, { face: 'west', move: 'nod' })]),
-  { ms: 1000, look: 'walk', face: 'east', to: { x: 53, y: 57.2 } }, look(1700, { face: 'east', feeling: '🕯️' }), { ms: 1500, look: 'walk', face: 'south', to: { x: 53, y: 61.6 } },
-  look(1700, { face: 'east', feeling: '🕯️' }), look(2200, { face: 'south', feeling: pick(random, ['😌', '✨', 'love']) }),
-];
-const breathe = (random: () => number): Step[] => [
-  { ms: 3600, look: 'sit', face: 'east' }, ...times(2, (): Step[] => [{ ms: 2400, look: 'sit', face: 'east', move: 'stretch' }, { ms: 2600, look: 'sit', face: 'east', feeling: '😌' }]),
-  { ms: 2400 + random() * 2000, look: 'sit', face: 'east', feeling: '🍃' },
+const light: Act = (random) => [
+  s(1700, { face: 'west', feeling: '🕯️' }), s(700, { face: 'west', move: 'nod' }), s(1700, { face: 'east', feeling: '🕯️' }), s(700, { face: 'east', move: 'nod' }), s(2200 + random() * 1500, { feeling: pick(random, ['😌', '✨', 'love']) }),
 ];
 // The ghost is friendly. It takes a moment to notice.
-const haunt = (random: () => number): Step[] => [
-  look(1800, { face: 'west' }), look(1500, { face: 'east', feeling: 'what' }), look(460, { face: 'east', move: 'startle', feeling: '👻' }), look(1500, { face: 'west', move: 'shrink', feeling: '🙈' }),
-  look(1400, { face: 'east' }), look(1500, { face: 'east', feeling: '👋', move: 'hop' }), look(1700, { face: 'east', move: 'giggle', feeling: pick(random, ['love', '😊', '🤝']) }),
+const haunt: Act = (random) => [
+  s(1800, { face: 'west' }), s(1500, { face: 'east', feeling: 'what' }), s(460, { face: 'east', move: 'startle', feeling: '👻' }), s(1500, { face: 'west', move: 'shrink', feeling: '🙈' }), s(1400, { face: 'east' }), s(1500, { face: 'east', feeling: '👋', move: 'hop' }), s(1700, { face: 'east', move: 'giggle', feeling: pick(random, ['love', '😊', '🤝']) }),
 ];
-const wish = (random: () => number): Step[] => [
-  look(2200), look(900, { move: 'hop', feeling: '🪙' }), look(3400 + random() * 2000, { feeling: '🙏' }), look(1500, { face: 'south', feeling: '✨', spark: true }),
-];
+// Left, right, left, and the same bush again.
+const lost: Act = (random) => [s(1500, { face: 'west', feeling: '🤔' }), s(1300, { face: 'east' }), s(1300, { face: 'north', feeling: '❓' }), s(1900, { move: 'shrink', feeling: '🌿' }), s(1300, { move: 'hops', feeling: pick(random, ['👋', '📣', '🧭']) }), s(2600 + random() * 1500, { move: 'sway', feeling: 'music' })];
+const coin = trip(140, 254, wish);
+const flowers = trip(44, 246, () => [s(1700, { face: 'west', feeling: '🌹' }), s(1900, { face: 'west', move: 'nod', feeling: '🙏' })]);
+const frogs = trip(150, 372, () => [s(2400, { face: 'east', feeling: '🐸' }), s(1500, { face: 'east', move: 'giggle', feeling: '👑' })]);
+const door = trip(98, 118, () => [s(1700, { face: 'north', feeling: '✊' }), s(1300, { face: 'north', move: 'startle', feeling: '🦇' }), s(1300, { move: 'giggle', feeling: '😅' })]);
 
-const seats = (x: number, y: number) => { const bench = on(parkPixel, x, y, 32, 32); return [{ ...bench(9, 28), steps: lounge(6) }, { ...bench(23, 28), steps: lounge(6) }]; };
-const long = on(parkPixel, 76, 67.4, 48, 32);
-const spots: Spot[] = [
-  { id: 'stargazing', shared: true, quiet: true, seats: [
-    { x: 69.6, y: 32.4, steps: stars('east') }, { x: 72.6, y: 32.4, steps: stars('west') }, { x: 81, y: 29.8, steps: stars('north', 'stand') },
-  ] },
-  { id: 'sleeping bags', shared: true, quiet: true, seats: [{ x: 80, y: 37.1, steps: nap }, { x: 84.6, y: 37.1, steps: nap }] },
-  { id: 'fountain bench', shared: true, quiet: true, seats: seats(40, 66.6) },
-  { id: 'pond bench', shared: true, quiet: true, seats: [{ ...long(14, 28), steps: lounge(6) }, { ...long(34, 28), steps: lounge(6) }] },
-  { id: 'candles', quiet: true, seats: [{ x: 47, y: 63.4, steps: light }] },
-  { id: 'quiet garden', quiet: true, seats: [{ x: 20, y: 70, steps: breathe }] },
-  { id: 'fountain', quiet: true, seats: [{ x: 50, y: 73.6, steps: wish }] },
-  { id: 'ghost', seats: [{ x: 27, y: 78, steps: haunt }] },
-];
+const candles: Point[] = [[42, 108], [80, 106], [118, 106], [178, 112], [78, 152], [104, 178], [84, 244], [196, 266], [122, 316], [172, 306]];
+// One flame walks through the whole garden, from hand to hand, until even the pond is lit.
+const vigil = (): Scene => {
+  const order = [1, 0, 2, 3, 5, 4, 7, 6, 10, 8, 11, 9], gap = 850, start = 2200, all = start + order.length * gap;
+  return {
+    name: 'vigil', dim: [600, all + 5200, 0.56], glow: candles.map(([x, y]): [number, number, number] => [x, y - 6, 19]),
+    cast: Object.fromEntries(order.map((seat, i) => { const mine = start + i * gap; return [seat, [s(mine - 500, { feeling: undefined }), s(500, { look: 'stand', feeling: '👀' }), s(900, { look: 'stand', move: 'nod', feeling: '🕯️', spark: true }), s(all - mine - 900 + 300, { look: 'stand', move: 'sway', carry: '🕯️' }), s(2600, { look: 'stand', face: 'north', carry: '🕯️', feeling: '🌙' }), s(1900, { look: 'stand', move: 'sway', feeling: 'love', carry: '🕯️' })] as Step[]]; })),
+    things: [...[0, 1, 2, 3, 4, 5].map((i): Thing => ({ emoji: '✨', at: [[all + i * 260, 30 + i * 32, 320 - (i % 3) * 60], [all + 2400 + i * 260, 36 + i * 30, 200 - (i % 3) * 50], [all + 4600 + i * 160, 40 + i * 28, 90 - (i % 3) * 30]] }))],
+  };
+};
+// At midnight the ghosts look for partners. They lead.
+const waltz = (): Scene => {
+  const centre: Point = [140, 232], round_ = (from: number, count: number): Point[] => Array.from({ length: count + 1 }, (_, i) => { const turn = ((from + (i / 12) * 360) * Math.PI) / 180; return [centre[0] + 62 * Math.cos(turn), centre[1] - 6 + 40 * Math.sin(turn)]; });
+  const start = 3000, steps = 14;
+  const dance = (seat: Point, from: number, late: number): [Step[], Point[], number] => {
+    const ring = round_(from, steps), join = walk([seat, ring[0]!], 48), go = start + late;
+    return [[s(1100 + late, {}), s(700, { look: 'stand', move: 'startle', feeling: '👻' }), s(700, { look: 'stand', move: 'nod', feeling: '🤝' }), ...join, s(Math.max(120, go - late - 2500 - lasts(join) + late)), ...walk(ring, 46).map((step, i): Step => ({ ...step, spin: i % 3 === 2, feeling: i % 4 ? undefined : 'music' })), s(1300, { look: 'stand', move: 'nod', feeling: '🙇' }), ...walk([ring[ring.length - 1]!, seat], 44), s(1700, { feeling: '🥰' })], ring, 2500 + late + lasts(join) + Math.max(120, go - late - 2500 - lasts(join) + late)];
+  };
+  const pairs = [dance([74, 212], 180, 0), dance([204, 226], 0, 200), dance([150, 296], 90, 350)] as const;
+  const ghost = ([, ring, go]: (typeof pairs)[number], x: number, y: number): Thing => { const legs = walk(ring, 46); let ms = go; return { emoji: '👻', at: [[500, x, y - 60], [1500, x + 12, y - 8], [go, ring[0]![0] + 13, ring[0]![1] - 8], ...ring.slice(1).map(([a, b], i): [number, number, number] => { ms += legs[i]!.ms; return [ms, a + 13 * Math.cos(i), b - 8 + 5 * Math.sin(i)]; }), [ms + 2600, x, y - 90]] }; };
+  return {
+    name: 'waltz', dim: [400, 17_000, 0.4], glow: [[140, 226, 74]],
+    cast: { 5: pairs[0][0], 7: pairs[1][0], 6: pairs[2][0], 2: at(900, [s(1300, { feeling: '🎻' }), s(13_400, { move: 'sway', feeling: 'music' }), s(1700, { move: 'nod', feeling: '🙇' })]), 1: at(2400, [s(11_000, { move: 'sway' }), s(3000, { move: 'hops', feeling: '👏' })]), 3: at(1900, [s(1300, { feeling: '😮' }), s(11_000, { move: 'sway', feeling: 'love' }), s(2400, { move: 'hops', feeling: '👏' })]), 0: claps(15_000), 10: at(2200, [s(11_600, { look: 'stand', move: 'sway' }), s(2600, { look: 'stand', move: 'hops', feeling: '👏' })]), 11: at(2600, [s(1700, { feeling: '🐸' }), s(9600, { move: 'sway', feeling: 'music' })]) },
+    things: [ghost(pairs[0], 74, 212), ghost(pairs[1], 196, 226), ghost(pairs[2], 150, 296)],
+  };
+};
+// The hedge maze has two turns. That's enough.
+const maze = (): Scene => {
+  const wander: Point[] = [[52, 306], [92, 306], [98, 286], [92, 306], [30, 306], [12, 316], [30, 306], [92, 306]], find = 9800;
+  const out: Point[] = [[92, 306], [104, 292], [108, 256], [108, 292], [92, 306], [52, 306]];
+  const points = (when: number, face: 'west' | 'east' | 'north' | 'south') => at(when, [s(2300, { look: 'stand', face: 'south', move: 'hops', feeling: face === 'west' ? '👈' : face === 'east' ? '👉' : '👆' }), s(1500, { look: 'stand', face: 'south', feeling: '🤔' })]);
+  return {
+    name: 'maze',
+    cast: {
+      8: [s(1200, { feeling: '🧭' }), ...until(find, [...walk(wander, 34).map((step, i): Step => ({ ...step, feeling: i % 2 ? '❓' : undefined }))], { look: 'stand', move: 'shrink', feeling: '😭' }), s(900, { look: 'stand', face: 'north', move: 'startle', feeling: '👻' }), s(1100, { look: 'stand', face: 'north', feeling: '🥺' }), ...walk(out.slice(0, 3), 34), s(2200, { look: 'stand', move: 'hops', feeling: '🎉', spark: true }), ...walk(out.slice(2), 40), s(1300, { move: 'giggle', feeling: '😌' })],
+      4: points(2400, 'east'), 5: points(3300, 'west'), 6: points(4300, 'east'), 9: points(5200, 'north'), 7: points(6000, 'west'), 10: at(3600, [s(1200, { feeling: '👂' }), s(2600, { move: 'giggle', feeling: '😂' })]), 11: at(6800, [s(2600, { face: 'west', move: 'hops', feeling: '📣' })]), 2: claps(find + 4600),
+    },
+    things: [{ emoji: '👻', at: [[find - 1900, 60, 250], [find, 92, 270], [find + 2000, 96, 268], [find + 3200, 108, 236], [find + 5600, 108, 228], [find + 7600, 100, 170]] }],
+  };
+};
 
-const border = () => woods(['pine', 'spruce', 'pine', 'pine', 'spruce'], (x, y) => y > 14 && y < 42 && x < 47, [4, 6.6, 9.2, 11.8, 14.4, 17, 19.6, 86, 88.6, 91.2, 93.8, 96.4, 99, 101.6]);
-
-export const sanctuary: Outdoor = { pieces, life, border, ground, spots };
+const hedge = (y: number, xs: number[]) => line('hedgegreen', y, xs);
+// An old house that forgot how old it is. In front of it the moon fountain, a stone angel and a small maze, all of it
+// lit by candles that nobody remembers buying.
+export const sanctuary: Place = {
+  ground: '#444560', path: '#9B97BD', callers: ['🕯️', '🌙', '💌', '🦇'],
+  floors: [{ ...meadowFloor, soft: 0.16 }],
+  strips: [
+    flow('path', 13, [98, 92], [98, 130], [92, 164], [98, 196], [90, 226], [104, 262], [110, 300], [118, 340], [108, 400], [106, 480]), flow('path', 9, [98, 130], [150, 138], [232, 136]), flow('path', 9, [96, 132], [40, 134], [-10, 140]), round('stone', 140, 222, 68, 44), round('water', 190, 356, 38, 17),
+  ],
+  pieces: [
+    building('sanctuary', 92, 96), ...line('pine', 92, [204, 220]), put('spruce', 178, 90), ...line('topiary', 116, [78, 118]), put('mushbrown', 14, 132), put('morels', 170, 156), put('lanternpost', 210, 136),
+    // Angel and moon fountain
+    put('stoneangel', 28, 222), put('violets', 12, 246), put('bluebells', 58, 180), put('spruce', 210, 186), put('spruce', 6, 178), put('prop.bench.wood', 200, 296), put('orchid', 160, 280), put('violets', 176, 160),
+    // The maze
+    ...hedge(272, [4, 36, 68]), ...hedge(326, [44, 76, 96]), ...hedge(380, [8, 40]), put('topiary', 90, 280), put('topiary', 2, 344), put('mosslog', 24, 342), put('mushtall', 58, 372),
+    // The pond
+    put('pads', 180, 360), put('lilies', 198, 358), put('reed', 216, 368), put('reed', 164, 344), put('granite', 150, 340), put('bluebells', 196, 392), ...line('pine', 442, [8, 46, 84, 134, 172, 210]), ...line('spruce', 466, [26, 64, 152, 190]),
+  ],
+  life: [live('moonfountain', 140, 246), ...candles.map(([x, y]) => live('candle', x, y)), live('candelabra', 92, 212), live('candelabra', 190, 206), live('ghost', 22, 318), live('cat', 168, 134), live('frog', 178, 366), live('butterflyblue', 60, 236), live('violin', 148, 128)],
+  seats: [
+    goes(sit(60, 122, stand, [[60, 132]], light, wave), flowers),
+    goes(sit(98, 118, stand, [[98, 130]], light, haunt, humming), coin),
+    goes(sit(150, 130, stand, [[150, 138]], humming, haunt), coin),
+    goes(sit(196, 130, { look: 'read', face: 'south' }, [[196, 138]], pages, haunt), door),
+    goes(sit(28, 240, across, [[44, 246], [74, 238]], breathe, busy('🌹', '🙏')), coin),
+    goes(sit(74, 212, { look: 'stand', face: 'east' }, [[90, 224]], wish, light, humming), door),
+    goes(sit(150, 296, across, [[114, 300]], stars, wish, peekaboo), frogs),
+    goes(sit(204, 226, { look: 'stand', face: 'west' }, [[196, 250], [156, 262], [108, 268]], wish, stars), frogs),
+    goes(sit(52, 306, stand, [[92, 304]], lost, peekaboo), coin),
+    goes(sit(82, 362, stand, [[112, 360]], haunt, peekaboo, lost), flowers),
+    goes(sit(200, 290, { look: 'phone', face: 'south', tuck: 6 }, [[186, 306], [116, 316]], stars, pages, nap), coin),
+    goes(sit(148, 362, { look: 'sit', face: 'east' }, [[118, 348]], busy('🐸', '🌙'), wish, breathe), door),
+  ],
+  ways: [
+    [[98, 118], [98, 130], [92, 164], [98, 196], [90, 226], [104, 262], [110, 300], [118, 340], [108, 400], [106, 480]], [[98, 130], [150, 138], [232, 136]], [[98, 130], [60, 132], [-16, 140]], [[44, 246], [74, 238], [90, 226]], [[104, 262], [140, 258], [140, 254]], [[118, 340], [130, 368], [150, 372]], [[92, 304], [110, 296]],
+  ],
+  rhythm: { stay: [30, 72], pace: 26, up: 2, strangers: [22, 44] },
+  passers: [
+    { way: [[232, 136], [150, 138], [98, 130], [92, 164], [98, 196], [90, 226], [104, 262], [110, 300], [118, 340], [108, 400], [106, 480]], stops: { 5: () => [s(2200, { face: 'east', feeling: '🌙' })] }, pace: 26 },
+    { way: [[-16, 140], [60, 132], [98, 130], [150, 138], [232, 136]], stops: { 2: () => [s(1700, { face: 'north', feeling: '🦇' }), s(900, { move: 'shiver' })] }, pace: 30 },
+  ],
+  scenes: [vigil, waltz, maze],
+};

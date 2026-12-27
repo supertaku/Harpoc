@@ -1,8 +1,8 @@
 import { Image, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
+import { TownIcon } from '../../ui/TownIcon';
 import { Arrive } from './Arrive';
-import { Button, Tile, cream, honey, ink, mint, ui } from './kit';
+import { Button, honey, ink, mint, ui } from './kit';
 import { MoonButton, quietPip, useQuiet } from './QuietHours';
 import { GamePress as Pressable } from './Sakuga';
 import { Pip, Speech } from './Speech';
@@ -90,64 +90,24 @@ export function Pager({ page, pages, go }: { page: number; pages: number; go: (p
   );
 }
 
-export function BottomBar({ find, town, logins, add }: { find: () => void; town: () => void; logins: () => void; add: () => void }) {
-  return (
-    <View style={{ width: '100%', maxWidth: 430, gap: 8, padding: 8, borderRadius: 26, borderWidth: 2.5, borderBottomWidth: 6, borderColor: ink, backgroundColor: cream }}>
-      <Pressable accessibilityRole="search" accessibilityLabel="Find a login" onPress={find}
-        style={[ui.field, ui.row, { minHeight: 48, borderRadius: 17 }]}>
-        <TownIcon name="find" size={20} color="#735949" />
-        <Text style={[ui.name, { color: '#735949' }]}>Find a login</Text>
-      </Pressable>
-      <View style={[ui.row, { gap: 6 }]}>
-        <Tab icon="home" label="Town" on onPress={town} />
-        <Tab icon="list" label="My logins" onPress={logins} />
-        <Tab icon="add" label="Add" tint={honey} onPress={add} />
-      </View>
-    </View>
-  );
-}
-
-function Tab({ icon, label, on, tint, onPress }: { icon: TownGlyph; label: string; on?: boolean; tint?: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={[ui.center, ui.fill, { minHeight: 56, gap: 1, borderRadius: 17, borderWidth: tint ? 2 : 0, borderColor: ink,
-        backgroundColor: tint ?? (on ? '#D9F5E8' : 'transparent') }]}>
-      <TownIcon name={icon} size={23} color={ink} />
-      <Text style={[ui.sub, { color: ink }]} maxFontSizeMultiplier={1.3}>{label}</Text>
-    </Pressable>
-  );
-}
-
-// For people who arrive with many logins, above the form for one.
-export function ManyAtOnce({ app, notes }: { app: () => void; notes: () => void }) {
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={ui.sub}>Got a lot of them? Bring them all in at once.</Text>
-      <View style={[ui.row, { gap: 8 }]}>
-        <Tile icon="copy" label="Paste my notes" onPress={notes} />
-        <Tile icon="inside" label="From another app" onPress={app} />
-      </View>
-    </View>
-  );
-}
-
-const kinds = [['add', 'lock', 'Login'], ['memory', 'edit', 'Note'], ['populate', 'skin', 'Characters'], ['create', 'map', 'Place']] as const;
+const kinds = [['add', 'lock', 'Login'], ['memory', 'edit', 'Note'], ['bring', 'inside', 'Many at once']] as const;
 export type AddKind = (typeof kinds)[number][0];
 
 export function isAddKind(panel?: string): panel is AddKind {
-  return kinds.some(([kind]) => kind === panel);
+  return panel !== 'bring' && kinds.some(([kind]) => kind === panel);
 }
 
+// One control in three parts. What is chosen looks lifted out of it.
 export function AddTabs({ on, go, only }: { on: AddKind; go: (kind: AddKind) => void; only: boolean }) {
   return (
-    <Arrive duration={200} style={[ui.row, { gap: 6 }]}>
-      {kinds.slice(0, only ? 2 : 4).map(([kind, icon, label]) => (
+    <Arrive duration={200} style={[ui.row, { gap: 4, padding: 4, borderRadius: 17, backgroundColor: '#F3E3C1' }]}>
+      {kinds.slice(0, only ? 2 : 3).map(([kind, icon, label]) => (
         <Pressable key={kind} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on === kind }}
           onPress={() => { if (on !== kind) go(kind); }}
-          style={[ui.center, ui.fill, { minHeight: 58, borderRadius: 15, borderWidth: on === kind ? 2 : 1,
-            borderColor: on === kind ? ink : '#DCC8A7', backgroundColor: on === kind ? mint : '#FFFDF4' }]}>
-          <TownIcon name={icon} size={20} color={ink} />
-          <Text style={[ui.sub, { fontSize: 12, color: ink, textAlign: 'center' }]} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
+          style={[ui.row, ui.center, { flexGrow: 1, gap: 6, minHeight: 46, paddingHorizontal: 9, borderRadius: 13, borderWidth: 2,
+            borderColor: on === kind ? ink : 'transparent', backgroundColor: on === kind ? mint : 'transparent' }]}>
+          <TownIcon name={icon} size={17} color={ink} />
+          <Text style={[ui.name, { fontSize: 15 }]} numberOfLines={1}>{label}</Text>
         </Pressable>
       ))}
     </Arrive>

@@ -7,18 +7,18 @@ import type { Card } from './world';
 export const me = 'ana@example.com';
 const year = 365 * 86_400_000;
 const cast: [name: string, badge: string, space: number, password: string][] = [
-  ['Email', '📧', 0, 'Sunny-Kite-42'],
+  ['Gmail', 'Gmail', 0, 'Sunny-Kite-42'],
   ['My bank', '🏦', 1, 'Maple-Boat-88!'],
   // The same easy password twice, for the password check-up.
-  ['Movie nights', '🎬', 0, 'movienight1'],
-  ['Corner shop', '🛒', 1, 'movienight1'],
+  ['Netflix', 'Netflix', 0, 'movienight1'],
+  ['Shopee', 'Shopee', 1, 'movienight1'],
   ['Photo album', '📷', 0, 'Picnic-Cloud-53'],
 ];
 export const ids = { email: 0, bank: 1, movies: 2, shop: 3, album: 4, wifi: 5, diary: 6, gone: 7 } as const;
 
 // What another password app hands over, with pretend logins.
 const file = ['name,url,username,password',
-  ...[['School mail', 'mail.school'], ['Puzzle club', 'puzzles'], ['Coffee corner', 'coffee'], ['Garden club', 'garden'], ['Bike share', 'bikes'], ['Music box', 'music']]
+  ...[['School mail', 'mail.school'], ['Facebook', 'facebook'], ['Coffee corner', 'coffee'], ['Garden club', 'garden'], ['GCash', 'gcash'], ['Spotify', 'spotify']]
     .map(([name, site], i) => `${name},https://${site}.example/,${me},Pretend-${i}-Only`),
   `Photo album,https://photos.example.com/,${me},Picnic-Cloud-53`].join('\n');
 
@@ -32,7 +32,7 @@ export class PretendSession extends DemoSession {
   private readonly wait: (card: Card) => Promise<void>;
 
   // `wait` lasts until the lesson has walked through the phone's own screens, starting with `card`.
-  constructor(wait: (card: Card) => Promise<void> = async () => undefined, twins = false) {
+  constructor(wait: (card: Card) => Promise<void> = async () => undefined) {
     super();
     this.wait = wait;
     this.createRoom({ name: 'Downtown', theme: 1 });
@@ -53,10 +53,6 @@ export class PretendSession extends DemoSession {
     this.add(first + ids.gone, { password: 'Puzzle-Moon-3' }, friend(ids.gone, 'Old forum', '💬', 0));
     this.deleteResidents([first + ids.gone]);
     this.addSite(first + ids.album, 'photos.example.com');
-    if (twins) {
-      this.add(first + ids.gone + 1, { password: 'Old-Picnic-1' }, friend(ids.gone + 1, 'Photo album', '📷', 1));
-      this.addSite(first + ids.gone + 1, 'photos.example.com');
-    }
     this.first = first;
   }
 
@@ -69,7 +65,7 @@ export class PretendSession extends DemoSession {
     return true;
   }
   apps(): AutofillApp[] {
-    return [];
+    return [{ packageName: 'com.example.library', label: 'Library card', signers: 'pretend' }];
   }
   siteOf(address: string) {
     return /^(?:https?:\/\/)?([\w.-]+)/.exec(address)?.[1] ?? null;
@@ -83,7 +79,6 @@ export class PretendSession extends DemoSession {
     return 'saved' as const;
   }
   async practise() {
-    await this.wait('practice');
     return 'right' as const;
   }
   async openPasswords(): Promise<PasswordFile> {

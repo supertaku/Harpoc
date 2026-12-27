@@ -46,6 +46,8 @@ export type Space = { name: string; theme: number };
 export const spaces: Space[] = [
   { name: 'Home', theme: 14 },
 ];
+/** Where newcomers wait together, away from everyone who already has a home. */
+export const arrivals: Space = { name: 'New arrivals', theme: 16 };
 
 export const markers = [
   { label: 'Heart', symbol: '♥', tint: '#FFA8AB' },
@@ -58,6 +60,10 @@ export const markers = [
 // bigger wardrobe; earlier characters keep the exact face and clothes they always had.
 export const wardrobe = 2_000_000;
 export const newLook = () => wardrobe + Math.floor(Math.random() * 1_000_000);
+// Everyone who comes in from another app or from notes wears this one outfit until someone opens them.
+// It is an ordinary number, so saved logins and backups look the same as before.
+export const newcomer = wardrobe - 1;
+export const isNew = ({ sprite, look }: Pick<Friend, 'sprite' | 'look'>) => sprite === newcomer && !look;
 
 export type Friend = {
   id: number;
@@ -73,6 +79,8 @@ export type Friend = {
   note?: boolean;
   // An unassigned character carries neither a login nor a note.
   empty?: boolean;
+  // Their own spot in the place they live in, counted over all its pages. See seating.ts.
+  seat?: number;
   originRoom?: number;
   originSprite?: number;
   // Waiting in Recently deleted since this time.
@@ -92,22 +100,6 @@ export function search(all: Friend[], rooms: Space[], query: string, places: (id
 
 export function members(all: Friend[], index: number) {
   return all.filter((item) => item.space === index);
-}
-
-// Logins and notes on one page. Free characters keep them company without taking their room.
-export const capacity = 6;
-export const freeCapacity = 15;
-/** Who stands on each page of a place: logins in order, free characters shared out evenly. */
-export function pagesOf(list: Friend[]) {
-  const kept = list.filter((item) => !item.empty), free = list.filter((item) => item.empty);
-  const count = Math.max(1, Math.ceil(kept.length / capacity), Math.ceil(free.length / freeCapacity));
-  return Array.from({ length: count }, (_, page) => [
-    ...kept.slice(page * capacity, (page + 1) * capacity), ...free.filter((_, i) => i % count === page),
-  ]);
-}
-export function locate(all: Friend[], friend: Friend) {
-  const room = friend.space;
-  return { room, page: pagesOf(members(all, room)).findIndex((page) => page.some(({ id }) => id === friend.id)) };
 }
 
 /** A second Meadow is called Meadow 2. */

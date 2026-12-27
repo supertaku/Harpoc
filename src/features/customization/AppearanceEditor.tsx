@@ -392,7 +392,7 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
       </View>
       <View style={[styles.actions,{paddingBottom:Math.max(12,insets.bottom+6)}]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel" onPress={onCancel} style={styles.cancelButton}>
-          <TownIcon name="close"/>
+          <Text style={styles.cancelText}>Cancel</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -402,7 +402,8 @@ export function AppearanceEditor({ residentLabel, manifest, appearance, resetApp
           onPress={onConfirm}
           style={[styles.confirmButton, !requiredSlotsAvailable && styles.disabledButton]}
         >
-          <TownIcon name="done"/>
+          <TownIcon name="done" size={21} color="#47332B"/>
+          <Text style={styles.confirmText}>Looks good!</Text>
         </Pressable>
       </View>
     </View>
@@ -419,7 +420,6 @@ const styles = StyleSheet.create({
   pin:{height:8,width:8,borderRadius:4,backgroundColor:'#35A688'},
   resident: {color:'#3F5143',fontSize:15,fontFamily:'Round',flexShrink:1},
   reset: { minHeight: 48, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 18, backgroundColor: '#E7F6E9' },
-  resetText: { color: palette.canvas, fontSize: 14, fontWeight: '800' },
   studio: { flex: 1, flexDirection: 'row', paddingHorizontal: 10, gap: 4 },
   sky: { position: 'absolute', top: '6%', left: 19, right: 19, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   grass: { position: 'absolute', left: 0, right: 0, bottom: -30, height: '42%', backgroundColor: '#B2DDA9', borderTopWidth: 6, borderColor: '#A3D09B' },
@@ -451,9 +451,9 @@ const styles = StyleSheet.create({
   choiceTextSelected: { color: palette.canvas },
   emptyText: { color: '#A9B6B2', fontSize: 12, fontStyle: 'italic' },
   actions: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: palette.surface },
-  cancelButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: radii.pill, borderWidth: 1, borderColor: palette.border },
-  cancelText: { color: palette.textSecondary, fontSize: 13, fontWeight: '700' },
-  confirmButton: { flex: 1, alignItems: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: radii.pill, backgroundColor: palette.mint },
+  cancelButton: { minHeight: 52, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 10 },
+  cancelText: { color: '#735949', fontSize: 16, fontFamily: 'Round' },
+  confirmButton: { flex: 1, flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 52, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 18, borderWidth: 2, borderBottomWidth: 5, borderColor: '#47332B', backgroundColor: '#FFD369' },
   disabledButton: { opacity: 0.45 },
-  confirmText: { color: palette.canvas, fontSize: 13, fontWeight: '800' },
+  confirmText: { color: '#47332B', fontSize: 18, fontFamily: 'Round' },
 });

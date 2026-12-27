@@ -13,9 +13,19 @@ The phone's owner must choose Harpoc in Android's settings. Harpoc can open that
 
 1. The phone is unlocked and something is saved.
 2. The screen has a sign-in form. Unrelated boxes are ignored.
-3. The suggestion says only "Fill with Harpoc". It carries no name or count. The list opens after a fresh fingerprint or phone lock check.
+3. The suggestion says only "Fill with Harpoc". It carries no name or count. Nothing is looked up before a fresh fingerprint or phone lock check.
 
-Likely matches come first: the same app with the same signing certificate, or the same website. Any other login can be searched for, but then Harpoc asks "Use in this app?" and names the app or site. Remembering the choice is a separate question.
+**One account is one login.** A login belongs here when it is connected to the same app with the same signing certificate, or to the same website. After the check:
+
+| Logins that belong here | What happens |
+| --- | --- |
+| One | Pip fills it in at once. No question, no list |
+| Several accounts | The person picks one, and it is filled in at once. The password page that follows uses the same one |
+| None yet | The person picks from all logins. Harpoc names the app or site and asks whether to remember it. From then on it is the first case |
+
+The same username and password saved twice counts as one. Tapping the suggestion again in the same boxes within two minutes means the first login wasn't the right one, so then the list opens. A suggestion can be tapped more than once, but it belongs to one app and its boxes, ends after three minutes, and needs a new lock check each time. After those three minutes Pip asks to close the page and open it again, because Android makes a new suggestion only then.
+
+A login can also be connected before the first sign-in. New login offers installed apps that sound like its name, and websites can be typed. Both are optional.
 
 A login chosen this way can be used for 90 seconds. The screen is read again before anything is filled.
 
@@ -46,7 +56,7 @@ Android asks first. Harpoc then shows its own screen, checks the person and save
 
 ## How it should feel
 
-Pip leans in from the side and names the app or site. The person picks a character, Pip writes the login in with a quill while the real boxes light up, and Harpoc gets out of the way. The password is never shown, and Pip's page always has the same three wavy lines, so it says nothing about the length. The writing takes under a second, his goodbye about one more, and both are skipped when animations are off. When something goes wrong, Pip says what happened and what to do next.
+Pip leans in at the top of the screen and names the app or site. Android's fingerprint check opens at the bottom, so both can be read together. Pip writes the login in with a quill while the real boxes light up, and Harpoc gets out of the way. Only when there is something to choose does he come down next to the list. The password is never shown, and Pip's page always has the same three wavy lines, so it says nothing about the length. The writing takes under a second, his goodbye about one more, and both are skipped when animations are off. When something goes wrong, Pip says what happened and what to do next.
 
 ## Code to change together
 

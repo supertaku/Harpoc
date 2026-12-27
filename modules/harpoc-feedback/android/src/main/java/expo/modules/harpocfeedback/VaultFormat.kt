@@ -16,6 +16,8 @@ internal object VaultFormat {
   private const val MARKERS = 5
   private const val OLD_PASSWORDS = 5
   private const val LONGEST_MEMO = 10_000
+  private const val LONGEST_NAME = 40
+  private const val SPOTS = 1_200_000L
   private val site = Regex("(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?")
 
   private fun need(valid: Boolean) = check(valid) { "Invalid saved logins" }
@@ -84,7 +86,7 @@ internal object VaultFormat {
     // Version 3 only added the optional extras of a login, so version 2 needs no other change.
     val latest = version != 1L
     if (latest) {
-      need(data.only("version", "revision", "friends", "rooms", "records", "links", "nextId", "apart"))
+      need(data.only("version", "revision", "friends", "rooms", "records", "links", "nextId", "apart", "owner"))
       need(whole(data.opt("revision"))?.let { it in 0..MAX_SAFE } == true)
     }
     val rooms = data.list("rooms").objects()
@@ -96,7 +98,7 @@ internal object VaultFormat {
       need(index(friend.opt("id")) && friend.id() !in people)
       val id = friend.id()
       need(friend.only("id", "name", "identity", "space", "sprite", "badge", "head", "marker", "look",
-        "note", "empty", "originRoom", "originSprite", *(if (latest) arrayOf("deletedAt") else emptyArray())))
+        "note", "empty", "originRoom", "originSprite", *(if (latest) arrayOf("deletedAt", "seat") else emptyArray())))
       need(isText(friend.opt("name")))
       need(friend.optionalFlag("empty") && friend.optionalFlag("note"))
       if (friend.yes("empty")) need(friend.opt("identity") == "" && friend.opt("badge") == "" && !friend.yes("note") &&
@@ -110,6 +112,8 @@ internal object VaultFormat {
       need(!friend.has("originRoom") || index(friend.opt("originRoom"), rooms.size.toLong()))
       if (friend.has("originSprite") && !index(friend.opt("originSprite"))) friend.put("originSprite", friend.get("sprite"))
       need(!friend.has("look") || look(friend.opt("look")))
+      // Only where they sit in town.
+      if (friend.has("seat") && !index(friend.opt("seat"), SPOTS)) friend.remove("seat")
       need(!friend.has("deletedAt") || whole(friend.opt("deletedAt"))?.let { it in 1..MAX_SAFE } == true)
       people[id] = friend
     }
@@ -155,8 +159,13 @@ internal object VaultFormat {
     }
     // Only a hint, so a damaged one is left out instead of locking anyone out.
     if (!apart(data.opt("apart"), records)) data.remove("apart")
+    if (!owner(data.opt("owner"))) data.remove("owner")
     return data.put("version", 3)
   }
+
+  // Whose Harpoc this is and since when, for their Harpoc ID.
+  private fun owner(value: Any?) = value is JSONObject && value.only("since", "name") && date(value.opt("since")) &&
+    (!value.has("name") || (isText(value.opt("name")) && value.getString("name").length <= LONGEST_NAME))
 
   // Logins someone said are different, as groups in which everyone differs from everyone else.
   private fun apart(value: Any?, records: Map<Int, JSONObject>): Boolean {

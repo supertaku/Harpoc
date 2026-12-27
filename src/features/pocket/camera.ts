@@ -1,20 +1,11 @@
 import type { Vector2, Direction } from '../../contracts/world';
 import type { CameraState, CameraViewport } from '../../contracts/camera';
 import { clampCamera, screenToWorld } from '../../engine/camera/geometry';
-import { clamp } from './geography';
 
-// A room only shows what is inside its walls: `room` is its top and bottom as fractions of the scene.
-export type Frame = { scene: CameraViewport; viewport: CameraViewport; room?: readonly [number, number] };
-export function boundCamera({ scene, viewport, room }: Frame, zoom: number, translation: Vector2) {
-  const [top, bottom] = room ?? [0, 1];
-  const height = scene.height * (bottom - top);
-  const fit = room ? Math.max(0.72, viewport.width / scene.width, viewport.height / height)
-    : Math.min(viewport.width / scene.width, viewport.height / scene.height, 0.72);
-  return clampCamera(
-    { zoom: clamp(zoom, fit, 2.35), translation },
-    { x: 0, y: scene.height * top, width: scene.width, height },
-    viewport,
-  );
+export const closest = 2.35;
+/** A place fills the screen, so there is nothing to see further away. Closer up it can be moved around, never past its edges. */
+export function boundCamera(viewport: CameraViewport, zoom: number, translation: Vector2) {
+  return clampCamera({ zoom: Math.max(1, Math.min(closest, zoom)), translation }, { x: 0, y: 0, ...viewport }, viewport);
 }
 
 export function pinchStart(camera: CameraState, a: Vector2, b: Vector2) {
@@ -25,22 +16,17 @@ export function pinchStart(camera: CameraState, a: Vector2, b: Vector2) {
   };
 }
 
-export function pinchCamera(frame: Frame, start: ReturnType<typeof pinchStart>, a: Vector2, b: Vector2) {
+export function pinchCamera(viewport: CameraViewport, start: ReturnType<typeof pinchStart>, a: Vector2, b: Vector2) {
   const requested = (start.zoom * Math.hypot(a.x - b.x, a.y - b.y)) / start.span;
-  const { zoom } = boundCamera(frame, requested, { x: 0, y: 0 });
-  return boundCamera(frame, zoom, {
+  const { zoom } = boundCamera(viewport, requested, { x: 0, y: 0 });
+  return boundCamera(viewport, zoom, {
     x: (a.x + b.x) / 2 - start.anchor.x * zoom,
     y: (a.y + b.y) / 2 - start.anchor.y * zoom,
   });
 }
 
-export const holdMs = 1050;
-type Edge = { dir: Direction; peak: number };
-export function edgeIntent({ x, y }: Vector2, previous?: Edge): Edge | undefined {
-  const horizontal = Math.abs(x) > Math.abs(y);
-  const dir = horizontal ? (x > 0 ? 'west' : 'east') : y > 0 ? 'north' : 'south';
-  const distance = Math.max(Math.abs(x), Math.abs(y));
-  if (distance < 32) return;
-  if (previous?.dir === dir && previous.peak - distance > 14) return;
-  return { dir, peak: Math.max(distance, previous?.dir === dir ? previous.peak : 0) };
+/** Which way a swipe leads. A quick flick may be short. */
+export function swipeTo({ x, y }: Vector2, ms: number): Direction | undefined {
+  if (Math.max(Math.abs(x), Math.abs(y)) < (ms < 260 ? 34 : 64)) return;
+  return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'west' : 'east') : y > 0 ? 'north' : 'south';
 }

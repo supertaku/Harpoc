@@ -1,116 +1,129 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from '@jest/globals';
-import {
-  busiest, choose, company, habit, seatKey, seesawFrame, seesawLift, spots, type Seats,
-} from '../../src/features/pocket/activities';
 import { duetLength, duets, feelings, nextDuet } from '../../src/features/pocket/duets';
 import { gestureOf, gestures } from '../../src/features/pocket/gestures';
-import { findPath } from '../../src/engine/pathfinding/navigationGrid';
-import { freeCapacity, locate, pagesOf, templates, type Friend } from '../../src/features/pocket/model';
-import { freeStarts, nearestCell, routeTo, walkingMap } from '../../src/features/pocket/routes';
+import { places } from '../../src/features/pocket/maps';
+import { board, clear, dot, type Place } from '../../src/features/pocket/maps/board';
+import { lasts } from '../../src/features/pocket/maps/direct';
+import { long, pixels, wayHome, wayTo } from '../../src/features/pocket/maps/ways';
+import { heading, templates } from '../../src/features/pocket/model';
+import { spotsPerPage } from '../../src/features/pocket/seating';
+import { facing, type Step } from '../../src/features/pocket/steps';
 
 const dice = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const places = Object.entries(spots).map(([theme, list]) => [Number(theme), list!] as const);
+const all = templates.map(({ name }, theme): [string, Place] => [name, places[theme]!]);
+const far = ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) => Math.hypot(a - c, b - d);
+/** Everything anybody can do at their spot, on a trip and in a scene. */
+const everyStep = (place: Place, random = dice(5)): Step[] => [
+  ...place.seats.flatMap(({ acts, trips }) => [...acts.flatMap((act) => act(random)), ...trips.flatMap(({ steps, then }) => [...steps(random), ...(then?.(random) ?? [])])]),
+  ...place.scenes.flatMap((scene) => Object.values(scene(random).cast).flat()),
+  ...place.passers.flatMap(({ stops = {} }) => Object.values(stops).flatMap((act) => act(random))),
+];
 
-describe('Things to do', () => {
-  it.each(places)('lets everyone reach every seat in place %i, and get back', (theme, list) => {
-    const map = walkingMap(theme);
-    const middle = nearestCell(map, { x: 0.5, y: 0.53 });
-    expect(new Set(list.map((spot) => spot.id)).size).toBe(list.length);
-    for (const spot of list) {
-      for (const seat of spot.seats) {
-        const point = { x: seat.x / 100, y: seat.y / 100 };
-        const cell = nearestCell(map, point);
-        expect([spot.id, findPath(map.grid, middle, cell)?.length ?? 0]).not.toEqual([spot.id, 0]);
-        const end = routeTo(map, cell, middle)?.at(-1);
-        expect(end?.x).toBeCloseTo(middle.x);
-        expect(end?.y).toBeCloseTo(middle.y);
-        // Close enough for one hop into the seat.
-        expect([spot.id, Math.hypot(cell.x - point.x, (cell.y - point.y) * 1.8) < 0.075]).toEqual([spot.id, true]);
-      }
-    }
-  });
-  it.each(places)('ends every activity in place %i in good time and near its seat', (theme, list) => {
-    const map = walkingMap(theme);
-    for (const spot of list) for (const seat of spot.seats) for (let seed = 1; seed < 9; seed++) {
-      const steps = seat.steps(dice(seed * 991));
-      const length = steps.reduce((sum, { ms }) => sum + ms, 0);
-      expect(length).toBeGreaterThan(3000);
-      expect(length).toBeLessThan(32000);
-      const last = steps.filter((step) => step.to).at(-1)?.to ?? seat;
-      const cell = nearestCell(map, { x: last.x / 100, y: last.y / 100 });
-      expect(Math.hypot(cell.x - last.x / 100, (cell.y - last.y / 100) * 1.8)).toBeLessThan(0.075);
-    }
-  });
-  it('never gives one seat to two characters, and keeps the place from getting too busy', () => {
-    for (const [theme, list] of places) {
-      const taken: Seats = new Map();
-      const random = dice(77);
-      for (let id = 0; id < 400; id++) {
-        const found = choose(theme, taken, { x: 0.5, y: 0.5 }, false, company(theme), random);
-        if (!found) continue;
-        expect(taken.has(found.key)).toBe(false);
-        taken.set(found.key, { id, aboard: true });
-      }
-      expect(taken.size).toBe(busiest(company(theme)));
-      expect([...taken.keys()].every((key) => list.some((spot) => spot.seats.some((_, i) => seatKey(spot, i) === key)))).toBe(true);
-    }
-  });
-  it('chooses only calm things in Quiet Hours', () => {
-    const random = dice(5);
-    for (const [theme] of places) for (let i = 0; i < 200; i++) {
-      const found = choose(theme, new Map(), { x: 0.5, y: 0.5 }, true, company(theme), random);
-      if (found) expect(found.spot.quiet).toBe(true);
-    }
-    for (let i = 0; i < 200; i++) expect(habit(true, random)?.move).toBeUndefined();
-  });
-  it('brings a new place enough free characters to fill every seat, spread out where they can walk', () => {
-    templates.forEach((_, theme) => {
-      const seats = (spots[theme] ?? []).flatMap((spot) => spot.seats).length;
-      expect(company(theme)).toBeGreaterThanOrEqual(Math.max(8, seats));
-      expect(company(theme)).toBeLessThanOrEqual(freeCapacity);
-      const map = walkingMap(theme);
-      const middle = nearestCell(map, { x: 0.5, y: 0.53 });
-      const starts = freeStarts(map, freeCapacity);
-      expect([theme, new Set(starts.map(({ x, y }) => x + '/' + y)).size]).toEqual([theme, freeCapacity]);
-      for (const start of starts) expect([theme, !!routeTo(map, start, middle)]).toEqual([theme, true]);
+describe('Twelve spots in every place', () => {
+  it.each(all)('keeps every icon in %s in sight', (_name, place) => {
+    expect(place.seats).toHaveLength(spotsPerPage);
+    const feet = place.seats.map(pixels);
+    feet.forEach(([x, y], i) => {
+      expect([i, x >= 19 && x <= board.width - 11 && y - 52 >= clear.top - 1 && y <= clear.bottom]).toEqual([i, true]);
+      feet.forEach(([a, b], j) => {
+        if (i === j) return;
+        const aside = Math.abs(a - x);
+        // Never over somebody else, over another icon, or over the name of whoever sits further back.
+        expect([i, j, aside < 18 && y - 52 < b && y - 34 > b - 30]).toEqual([i, j, false]);
+        expect([i, j, aside < 19 && Math.abs(b - y) < 19]).toEqual([i, j, false]);
+        expect([i, j, aside < 24 && y - 52 < b + 8 && y - 34 > b]).toEqual([i, j, false]);
+      });
     });
   });
-  it('shows every activity in use over time with the free characters of a new place', () => {
-    for (const [theme, list] of places) {
-      const map = walkingMap(theme);
-      const starts = freeStarts(map, company(theme));
-      const seen = new Set<string>();
-      const random = dice(12);
-      for (let round = 0; round < 40; round++) {
-        const taken: Seats = new Map();
-        for (let id = 0; id < company(theme); id++) {
-          const found = choose(theme, taken, starts[id]!, false, company(theme), random);
-          if (found) { taken.set(found.key, { id, aboard: true }); seen.add(found.spot.id); }
-        }
+  it.each(all)('lets everyone in %s reach what they get up for, and find the way back', (_name, place) => {
+    for (const seat of place.seats) for (const trip of seat.trips) {
+      const way = wayTo(place.ways, seat, trip);
+      expect(far(way[0]!, pixels(seat))).toBeLessThan(1);
+      expect(far(way.at(-1)!, pixels(trip))).toBeLessThan(1);
+      expect(way.every(([x, y]) => x > 0 && x < board.width && y > 40 && y < 420)).toBe(true);
+      // Along the paths, not all around the place.
+      expect(long(way)).toBeLessThan(620);
+      const back = wayHome(place.ways, seat, trip)!;
+      expect(far(back.at(-1)!, pixels(seat))).toBeLessThan(1);
+    }
+    expect(wayHome(place.ways, place.seats[0]!, place.seats[0]!)).toBeUndefined();
+  });
+  it.each(all)('gives everyone in %s something to do that ends in good time', (_name, place) => {
+    for (const seat of place.seats) {
+      // Whoever sleeps, sleeps.
+      expect(seat.acts.length).toBeGreaterThan(seat.pose.look === 'sleep' ? 0 : 1);
+      for (const act of seat.acts) for (let seed = 1; seed < 6; seed++) {
+        const length = lasts(act(dice(seed * 991)));
+        expect(length).toBeGreaterThan(2500);
+        expect(length).toBeLessThan(40_000);
       }
-      expect([...seen].sort()).toEqual(list.map(({ id }) => id).sort());
+    }
+    const { stay, pace, up, strangers } = place.rhythm;
+    expect(stay[0] < stay[1] && strangers[0] < strangers[1] && pace > 15 && pace < 60).toBe(true);
+    // Most spots are never empty.
+    expect(up).toBeLessThanOrEqual(4);
+  });
+  it.each(all)('sends everyone in %s back to their own spot after a scene', (_name, place) => {
+    expect(place.scenes.length).toBeGreaterThanOrEqual(3);
+    for (const scene of place.scenes) for (let seed = 1; seed < 6; seed++) {
+      const { name, cast, things = [], dim, glow } = scene(dice(seed * 733));
+      expect(Object.keys(cast).length).toBeGreaterThan(1);
+      for (const [index, steps] of Object.entries(cast)) {
+        const seat = place.seats[Number(index)]!, last = steps.filter(({ to }) => to).at(-1)?.to ?? seat;
+        expect([name, index, far(pixels(last), pixels(seat)) < 2]).toEqual([name, index, true]);
+        expect(lasts(steps)).toBeLessThan(50_000);
+      }
+      for (const { at, emoji, picture } of things) {
+        expect(at.length).toBeGreaterThan(1);
+        expect(!!emoji !== !!picture).toBe(true);
+        at.slice(1).forEach(([ms], i) => expect(ms).toBeGreaterThanOrEqual(at[i]![0]));
+      }
+      if (dim) expect(dim[0] < dim[1] && dim[2] > 0 && dim[2] < 0.8).toBe(true);
+      if (glow) expect(dim).toBeDefined();
     }
   });
-  it('never lets free characters push a login to another page', () => {
-    const person = (id: number, empty: boolean) => ({ id, name: 'n', identity: '', badge: '', space: 0, sprite: 1, empty }) as Friend;
-    const all = [...Array.from({ length: 15 }, (_, i) => person(i, true)), ...Array.from({ length: 7 }, (_, i) => person(20 + i, false))];
-    const pages = pagesOf(all);
-    expect(pages.map((page) => page.filter(({ empty }) => !empty).map(({ id }) => id))).toEqual([[20, 21, 22, 23, 24, 25], [26]]);
-    expect(pages.map((page) => page.filter(({ empty }) => empty).length)).toEqual([8, 7]);
-    for (const friend of all) expect(pages[locate(all, friend).page]).toContain(friend);
-    expect(pagesOf([])).toEqual([[]]);
+  it.each(all)('lets everyone in %s look where they are going, on every screen', (_name, place) => {
+    for (const [width, height] of [[320, 568], [411, 891], [360, 800]] as const) for (const scene of place.scenes) {
+      for (const [index, steps] of Object.entries(scene(dice(9)).cast)) {
+        let at = { x: place.seats[Number(index)]!.x, y: place.seats[Number(index)]!.y };
+        for (const step of steps) {
+          if (step.look === 'walk') expect(step.to).toBeDefined();
+          if (step.look === 'walk' && step.to) {
+            const x = ((step.to.x - at.x) * width) / 100, y = ((step.to.y - at.y) * height) / 100;
+            if (Math.hypot(x, y) >= 2) expect(facing(step, at, width, height)).toBe(heading(x, y));
+          }
+          if (step.to) at = step.to;
+        }
+      }
+    }
   });
-  it('rocks the seesaw only for two, and never leaves it in the air', () => {
-    const taken: Seats = new Map();
-    expect(seesawFrame(taken)).toBe(0);
-    taken.set('seesaw/0', { id: 1, aboard: true });
-    // The side with somebody on it goes down.
-    expect(seesawLift[seesawFrame(taken)]).toBeLessThan(0);
-    taken.set('seesaw/1', { id: 2, aboard: false });
-    expect(seesawLift[seesawFrame(taken)]).toBeLessThan(0);
-    taken.set('seesaw/1', { id: 2, aboard: true });
-    expect(new Set(Array.from({ length: 8 }, (_, i) => seesawFrame(taken, i * 125))).size).toBe(8);
+  it.each(all)('says nothing in words in %s', (_name, place) => {
+    for (const { ms, feeling, carry, move } of everyStep(place)) {
+      expect(ms).toBeGreaterThan(0);
+      // Counting down from 3️⃣ is a picture too.
+      if (feeling && !(feeling in feelings)) expect(feeling.replace(/\d\uFE0F\u20E3/g, '')).not.toMatch(/[a-z0-9]/i);
+      if (carry) expect(carry).not.toMatch(/[a-z0-9]/i);
+      if (move) expect(gestures[move]).toBeDefined();
+    }
+  });
+  it('gives every place a plan of its own', () => {
+    const plans = places.map(({ seats }) => seats.map(pixels));
+    plans.forEach((plan, i) => plans.forEach((other, j) => {
+      if (j <= i) return;
+      expect([i, j, plan.filter((p) => other.some((q) => far(p, q) < 6)).length < 5]).toEqual([i, j, true]);
+    }));
+    // Never a grid: people aren't lined up in three columns or four rows anywhere.
+    for (const plan of plans) {
+      expect(new Set(plan.map(([x]) => Math.round(x / 6))).size).toBeGreaterThan(5);
+      expect(new Set(plan.map(([, y]) => Math.round(y / 6))).size).toBeGreaterThan(5);
+    }
+  });
+  it('leaves floating, swinging and hopping sideways alone', () => {
+    const to = { x: 50, y: 40 };
+    expect(facing({ ms: 1, look: 'stand', face: 'south', to }, { x: 50, y: 50 }, 400, 800)).toBe('south');
+    expect(facing({ ms: 1, look: 'walk', face: 'east', to }, to, 400, 800)).toBe('east');
+    expect(dot.x).toBeCloseTo(100 / 216);
   });
 });
 
@@ -147,10 +160,10 @@ describe('Wordless moments', () => {
     }
   });
   it('knows nothing about logins', () => {
-    for (const file of ['activities', 'duets', 'gestures', 'beats', 'useRoam', 'Taken', 'steps', 'maps/park', 'maps/home', 'maps/partitions', 'maps/cafe', 'maps/library', 'maps/office', 'maps/studio', 'maps/museum'])
-      for (const extension of ['ts']) {
-        const code = readFileSync(`src/features/pocket/${file}.${extension}`, 'utf8');
-        expect(code).not.toMatch(/\b(identity|secret|password|username|badge|DemoSession|friend\.)/i);
-      }
+    const maps = 'acts board cafe camp direct downtown home hoops index library market meadow museum mushrooms office orbit park pier rescue sanctuary studio ways';
+    for (const file of ['duets', 'gestures', 'beats', 'player', 'useSpot', 'extras', 'Taken', 'steps', ...maps.split(' ').map((name) => 'maps/' + name)]) {
+      const code = readFileSync(`src/features/pocket/${file}.ts`, 'utf8').replace(/\/\*\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+      expect([file, /\b(identity|secret|password|username|badge|DemoSession|friend\.)/i.test(code)]).toEqual([file, false]);
+    }
   });
 });

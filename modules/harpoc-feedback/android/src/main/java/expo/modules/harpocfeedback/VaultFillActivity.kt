@@ -31,8 +31,8 @@ import androidx.autofill.inline.UiVersions
 import androidx.autofill.inline.v1.InlineSuggestionUi
 import java.util.UUID
 
-// The suggestion carries no login, name or count. Only the system can use this one-time request,
-// and the screen is read again before anything is filled.
+// The suggestion carries no login, name or count. It belongs to one app and its boxes, ends after three minutes,
+// and each tap on it needs a new lock check and reads the screen again before anything is filled.
 @RequiresApi(31)
 internal object VaultFill {
   private fun card(c: Context) = RemoteViews(c.packageName, R.layout.harpoc_suggestion)
@@ -59,7 +59,8 @@ internal object VaultFill {
       putExtra("deadline", SystemClock.elapsedRealtime() + 180_000L)
       putParcelableArrayListExtra("fields", ArrayList(fields.map { it.id }))
     }
-    val sender = PendingIntent.getActivity(c, 0, approval, PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_MUTABLE)
+    // Android keeps one suggestion for as long as the screen is open, so it has to work for a second tap as well.
+    val sender = PendingIntent.getActivity(c, 0, approval, PendingIntent.FLAG_MUTABLE)
     val dataset = Dataset.Builder(card(c)).setAuthentication(sender.intentSender)
     inline(c, request)?.let(dataset::setInlinePresentation)
     for (field in fields) dataset.setValue(field.id, null)
@@ -99,6 +100,22 @@ internal object VaultFill {
   }
 }
 
+// What Pip wrote in last, and where. It holds no login, and is forgotten after two minutes.
+internal object LastFill {
+  private var place: FillPlace? = null
+  private var boxes = emptyList<AutofillId>()
+  private var id = -1
+  private var until = 0L
+
+  @Synchronized fun note(where: FillPlace, fields: List<AutofillId>, login: Int) {
+    place = where; boxes = fields; id = login; until = SystemClock.elapsedRealtime() + 120_000L
+  }
+  // The password page after the username page: still the same person.
+  @Synchronized fun here(where: FillPlace) = id.takeIf { place == where && SystemClock.elapsedRealtime() < until }
+  // The very same boxes once more: what he wrote wasn't what they wanted.
+  @Synchronized fun again(where: FillPlace, fields: List<AutofillId>) = here(where) != null && boxes == fields
+}
+
 // Choosing a login, shared by filling and by one-tap sign-in.
 @RequiresApi(31)
 abstract class LoginPicker : PipScene() {
@@ -116,20 +133,32 @@ abstract class LoginPicker : PipScene() {
     root.postDelayed({ finish() }, 900)
   }
 
-  // Pip says hello first, then Android's own lock check opens underneath.
-  internal fun begin() {
-    act(Pose.PEEK, if (place.kind == PlaceKind.PAGE) getString(R.string.harpoc_hello_page) else getString(R.string.harpoc_hello, label))
+  // Pip says hello at the top, and Android's own lock check opens underneath, so both can be read.
+  internal fun check(pose: Pose, line: String, title: String, result: (VaultAccess.Selection?) -> Unit) {
+    move(up = true)
+    act(pose, line)
     checking = true
     root.postDelayed({
       if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label), ::stranger) { found ->
+      VaultAccess.select(this, title, ::stranger) { found ->
         checking = false
-        if (isFinishing || isDestroyed) { found?.close(); return@select }
-        selection = found
-        if (found == null) cancelled() else choose()
+        if (isFinishing || isDestroyed) found?.close() else result(found)
       }
-    }, if (motion) 900 else 0)
+    }, if (motion) 420 else 0)
   }
+
+  internal fun hello(result: (VaultAccess.Selection?) -> Unit) =
+    check(Pose.PEEK, if (place.kind == PlaceKind.PAGE) getString(R.string.harpoc_hello_page) else getString(R.string.harpoc_hello, label),
+      getString(R.string.harpoc_fill_title, label), result)
+
+  internal fun begin(): Unit = hello { found ->
+    selection = found
+    if (found == null) cancelled() else choose()
+  }
+
+  // The boxes on this screen, when Android says which ones they are.
+  internal open val boxes: List<AutofillId> = emptyList()
+  internal open val passwordOnly = false
 
   // After a phone lock reset, only the master password helps, and that is typed in Harpoc itself.
   internal fun lockChanged(leaving: () -> Unit = {}): Boolean {
@@ -141,7 +170,7 @@ abstract class LoginPicker : PipScene() {
         packageManager.getLaunchIntentForPackage(packageName)?.let(::startActivity)
         finish()
       })
-      gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+      gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
     }
     return true
   }
@@ -151,7 +180,7 @@ abstract class LoginPicker : PipScene() {
     act(Pose.OOPS, getString(R.string.harpoc_cancelled))
     show {
       gap(button(getString(R.string.harpoc_try_again), honey) { hideCard(); begin() })
-      gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+      gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
     }
   }
 
@@ -159,6 +188,10 @@ abstract class LoginPicker : PipScene() {
     val logins = selection!!.logins
     val known = logins.filter { VaultFill.likely(this, it, place) }
     root.postDelayed({ if (alive) { selection?.close(); leave() } }, 85_000)
+    // One account here is one login, so there is nothing to ask. The same login saved twice counts as one.
+    val one = known.distinctBy { SameLogin.plain(it.identity) to it.password }.singleOrNull()
+      ?: LastFill.here(place)?.takeIf { passwordOnly }?.let { last -> known.firstOrNull { it.id == last } }
+    val again = LastFill.again(place, boxes)
     when {
       logins.isEmpty() -> {
         act(Pose.SEARCH, getString(R.string.harpoc_none))
@@ -167,27 +200,17 @@ abstract class LoginPicker : PipScene() {
             packageManager.getLaunchIntentForPackage(packageName)?.let(::startActivity)
             finish()
           })
-          gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+          gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
         }
       }
-      known.size == 1 -> {
-        act(Pose.KEY, getString(R.string.harpoc_match))
-        show {
-          gap(loginRow(known[0], mint) { use(known[0]) })
-          gap(button(getString(R.string.harpoc_fill), honey) { use(known[0]) })
-          if (logins.size > 1) gap(quiet(getString(R.string.harpoc_another)) { everyone(logins, known) }, 4)
-          gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 0)
-        }
-      }
-      else -> everyone(logins, known)
+      one != null && !again -> use(one)
+      else -> everyone(logins, known, again && known.isNotEmpty())
     }
   }
 
-  private fun quiet(label: String, action: () -> Unit) = pressable(text(label, 15f, soft).apply {
-    gravity = android.view.Gravity.CENTER; minHeight = px(48) }, action)
-
-  private fun everyone(logins: List<SavedLogin>, known: List<SavedLogin>) {
-    if (known.size > 1) act(Pose.KEY, getString(R.string.harpoc_matches))
+  private fun everyone(logins: List<SavedLogin>, known: List<SavedLogin>, again: Boolean) {
+    if (again) act(Pose.THINK, getString(R.string.harpoc_again))
+    else if (known.size > 1) act(Pose.KEY, getString(R.string.harpoc_matches))
     else if (place.kind == PlaceKind.PAGE) act(Pose.SEARCH, getString(R.string.harpoc_page_warning))
     else act(Pose.SEARCH, getString(R.string.harpoc_pick, label))
     // A similar name only moves a login up the list. It is never called a match.
@@ -283,6 +306,8 @@ class VaultFillActivity : LoginPicker() {
   private lateinit var signIn: SignIn
   private var deadline = 0L
   private var used = false
+  override val boxes get() = signIn.fields.map { it.id }
+  override val passwordOnly get() = signIn.fields.all { it.password }
 
   @Suppress("DEPRECATION")
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -293,9 +318,14 @@ class VaultFillActivity : LoginPicker() {
     val found = readSignIn(this, structure).signIn
     deadline = intent.getLongExtra("deadline", 0L)
     if (found == null || found.place.packageName != intent.getStringExtra("target") ||
-      found.fields.map { it.id } != ids || SystemClock.elapsedRealtime() >= deadline) return finish()
+      found.fields.map { it.id } != ids) return finish()
     signIn = found
     place = found.place
+    // Android makes a fresh suggestion only when the page is opened again.
+    if (SystemClock.elapsedRealtime() >= deadline) {
+      act(Pose.OOPS, getString(R.string.harpoc_too_old))
+      return leave(4200)
+    }
     begin()
   }
 
@@ -310,6 +340,7 @@ class VaultFillActivity : LoginPicker() {
     val boxes = signIn.fields.filter { it.password || SameLogin.hasUsername(login.identity) }
     if (boxes.isEmpty()) return act(Pose.THINK, getString(R.string.harpoc_no_username))
     used = true
+    LastFill.note(place, this.boxes, login.id)
     val blank = RemoteViews(packageName, R.layout.harpoc_suggestion)
     @Suppress("DEPRECATION") val dataset = Dataset.Builder(blank)
     for (field in boxes) dataset.setValue(field.id, AutofillValue.forText(if (field.password) login.password else login.identity))

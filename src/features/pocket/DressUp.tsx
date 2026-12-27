@@ -1,29 +1,38 @@
 import { useContext, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import type { Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
 import { BadgePicker } from './BadgePicker';
-import { Badge, Button, Still, honey, ink, mint, ui } from './kit';
-import { TownIcon } from '../../ui/TownIcon';
+import { Badge, Soft, Still, Wide, ui } from './kit';
+import { GamePress } from './Sakuga';
 import { newLook, type Friend } from './model';
-import { Sheet } from './Sheet';
+import { Footer, Sheet } from './Sheet';
 import { Sprite } from './Sprite';
 import { appearance, pack } from './wardrobe';
 
 export type ResidentLook = Pick<Friend, 'sprite' | 'look' | 'badge' | 'marker' | 'head'>;
 
-function ResidentPreview({ friend, size = 90 }: { friend: Friend; size?: number }) {
+/** Whoever looks after a login, standing on a bit of grass with its icon above, just like in town. Small buttons go next to them. */
+export function Keeper({ friend, badge, children, body }: {
+  friend: Friend; children?: React.ReactNode;
+  // Makes the icon a button.
+  badge?: () => void;
+  body?: (character: React.ReactNode) => React.ReactNode;
+}) {
+  const still = useContext(Still);
+  const character = <Sprite friend={friend} size={88} />;
+  const icon = <Badge mark={friend.badge || '?'} marker={friend.marker} />;
   return (
-    <View style={[ui.row, { flex: 1, gap: 8 }]}
-      accessibilityLabel={`Character preview${friend.name ? ` for ${friend.name}` : ''}`}>
-      <View style={{ width: size, height: size, borderRadius: 18, backgroundColor: '#F9E9BE', overflow: 'hidden' }}>
-        <Sprite friend={friend} size={size} />
+    <View style={[ui.row, { gap: 4, height: 112, paddingLeft: 12, paddingRight: 12, borderRadius: 20, overflow: 'hidden', backgroundColor: '#D3EFF6' }]}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 34, backgroundColor: '#BDE39C', borderTopWidth: 3, borderColor: '#A6D283' }} />
+      <View accessibilityLabel={`Character preview${friend.name ? ` for ${friend.name}` : ''}`} style={{ width: 92, height: 112, justifyContent: 'flex-end', paddingBottom: 8 }}>
+        {body ? body(character) : character}
       </View>
-      <View style={[ui.fill, { alignItems: 'flex-start', gap: 7 }]}>
-        <Text style={ui.sub}>Your character</Text>
-        <Badge mark={friend.badge || '?'} marker={friend.marker} />
-        {!!friend.name && <Text style={ui.name} numberOfLines={1}>{friend.name}</Text>}
-      </View>
+      <Animated.View key={friend.badge} entering={still ? undefined : ZoomIn.springify().damping(11).stiffness(190)} style={{ alignSelf: 'flex-start', marginTop: 14 }}>
+        {badge ? <GamePress accessibilityRole="button" accessibilityLabel="Change icon" hitSlop={8} onPress={badge}>{icon}</GamePress> : icon}
+      </Animated.View>
+      <View style={[ui.fill, { alignItems: 'flex-end', gap: 6 }]}>{children}</View>
     </View>
   );
 }
@@ -49,27 +58,10 @@ function ResidentCustomization({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={done}>
       <Sheet title="Dress up" close={done} preview={
-        <View style={[ui.row, { justifyContent: 'center' }]}>
-          <ResidentPreview friend={friend} size={96} />
-          <Button
-            label="Surprise me"
-            icon="shuffle"
-            onPress={() =>
-              change({
-                ...current,
-                sprite: newLook(),
-                look: undefined,
-              })
-            }
-          />
-          {pack && (
-            <Button
-              label="Clothes and hair"
-              icon="outfit"
-              onPress={() => dress(friend.look ?? appearance(friend.sprite))}
-            />
-          )}
-        </View>
+        <Keeper friend={friend}>
+          <Soft side="flex-end" label="Surprise me" icon="shuffle" onPress={() => change({ ...current, sprite: newLook(), look: undefined })} />
+          {pack && <Soft side="flex-end" label="Clothes and hair" icon="outfit" onPress={() => dress(friend.look ?? appearance(friend.sprite))} />}
+        </Keeper>
       }>
         <BadgePicker
           badge={friend.badge}
@@ -79,15 +71,7 @@ function ResidentCustomization({
           set={(badge) => change({ ...current, badge })}
           setHead={(head) => change({ ...current, head })}
         />
-        <Button
-          label="Done dressing up"
-          icon="done"
-          tint={mint}
-          disabled={!friend.badge.trim()}
-          onPress={done}
-        >
-          <Text style={[ui.name, { paddingBottom: 4 }]}>Looks good!</Text>
-        </Button>
+        <Footer><Wide look="main" icon="done" label="Looks good!" disabled={!friend.badge.trim()} onPress={done} /></Footer>
         {pack && outfit && (
           <Modal visible animationType="slide" onRequestClose={() => dress(undefined)}>
             <AppearanceEditor
@@ -111,20 +95,15 @@ function ResidentCustomization({
 }
 
 // Who will look after this, and a way to change how they look.
-export function DressUpRow({ friend, change, size }: { friend: Friend; change: (look: ResidentLook) => void; size?: number }) {
+export function DressUpRow({ friend, change, children }: { friend: Friend; change: (look: ResidentLook) => void; children?: React.ReactNode }) {
   const [open, show] = useState(false);
   return (
     <>
       {open && <ResidentCustomization friend={friend} change={change} done={() => show(false)} />}
-      <View style={ui.row}>
-        <ResidentPreview friend={friend} size={size} />
-        <Button label="Dress up" tint={honey} onPress={() => show(true)}>
-          <View style={{ alignItems: 'center', gap: 2, paddingHorizontal: 14, paddingTop: 7, paddingBottom: 6 }}>
-            <TownIcon name="outfit" size={24} color={ink} />
-            <Text style={[ui.sub, { color: ink }]}>Dress up</Text>
-          </View>
-        </Button>
-      </View>
+      <Keeper friend={friend}>
+        {children}
+        <Soft side="flex-end" label="Dress up" icon="outfit" onPress={() => show(true)} />
+      </Keeper>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { createHash } from 'node:crypto';
 import { appearance, pack } from '../../src/features/pocket/wardrobe';
-import { newLook, wardrobe } from '../../src/features/pocket/model';
+import { isNew, newcomer, newLook, wardrobe } from '../../src/features/pocket/model';
 
 const looks = (from: number, count: number) => Array.from({ length: count }, (_, i) => appearance(from + i)!);
 
@@ -17,5 +17,15 @@ const looks = (from: number, count: number) => Array.from({ length: count }, (_,
     expect(new Set(fresh.map((look) => look.hairAssetIds?.[0])).size).toBeGreaterThan(80);
     expect(new Set(fresh.map((look) => look.outfitAssetId)).size).toBeGreaterThan(60);
     expect(newLook()).toBeGreaterThanOrEqual(wardrobe);
+  });
+  it('dresses newcomers in one bright outfit nobody else gets by chance', () => {
+    const uniform = appearance(newcomer)!;
+    expect(isNew({ sprite: newcomer })).toBe(true);
+    expect(isNew({ sprite: newcomer, look: uniform })).toBe(false);
+    expect(newcomer).toBeLessThan(wardrobe);
+    const parts = new Set(pack!.assets.map(({ id }) => id));
+    expect([uniform.bodyAssetId, uniform.outfitAssetId, ...uniform.accessoryAssetIds ?? []].every((id) => parts.has(id!))).toBe(true);
+    const same = looks(wardrobe, 400).filter((look) => look.outfitAssetId === uniform.outfitAssetId && look.accessoryAssetIds?.[0] === uniform.accessoryAssetIds![0]);
+    expect(same.length).toBeLessThan(5);
   });
 });

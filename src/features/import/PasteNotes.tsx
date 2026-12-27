@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
 import { play } from '../pocket/audio';
-import { Field, Wide, honey, ink, mint, ui } from '../pocket/kit';
+import { Field, Soft, Wide, ink, ui } from '../pocket/kit';
+import { Footer } from '../pocket/Sheet';
 import { PipSays } from '../pocket/PipSays';
 import { example, longestPaste } from './notes';
 
@@ -60,16 +61,16 @@ export function PasteNotes({ text, change, paste, check, problem, back }: {
     <>
       <PipSays text={problem || (empty ? 'I can’t find anything copied. Open your notes, copy your logins, then come back.'
         : text ? 'Good! Three lines each? Then let me have a look.' : 'Passwords in your notes? Copy them, then paste them here. Three lines for each login, like this:')} />
-      {help || !!problem ? <Example /> : <Wide plain icon="question" label="Show the example" onPress={() => show(true)} />}
+      {help || !!problem ? <Example /> : <Soft icon="question" label="Show the example" onPress={() => show(true)} />}
       {!text && <Text style={ui.sub}>Leave an empty line between logins. No username? Put a dash (-) on that line.</Text>}
-      {!text && <Wide icon="copy" tint={honey} label="Paste what I copied" onPress={pasteIn} />}
+      {!text && <Wide icon="copy" look="main" label="Paste what I copied" onPress={pasteIn} />}
       <Field placeholder="…or type them here" accessibilityLabel="Your logins, three lines each" value={text} onChangeText={(next) => { warn(false); change(next); }}
         multiline maxLength={longestPaste} spellCheck={false} autoCorrect={false}
         style={{ minHeight: text ? 190 : 84, maxHeight: 300, textAlignVertical: 'top', paddingTop: 12, lineHeight: 22 }} />
-      {!!text && <Wide icon="find" tint={mint} label="Check my logins" disabled={!text.trim()} onPress={check} />}
-      {!!text && <Wide plain icon="copy" label="Paste more" onPress={pasteIn} />}
+      {!!text && <Soft icon="copy" label="Paste more" onPress={pasteIn} />}
+      {!!text && <Footer><Wide icon="find" look="main" label="Check my logins" disabled={!text.trim()} onPress={check} /></Footer>}
       <Text style={ui.sub}>Your passwords stay on this phone. Harpoc has no internet access.</Text>
-      {back && <Wide plain icon="previous" label="They’re somewhere else" onPress={back} />}
+      {back && <Wide icon="previous" label="They’re somewhere else" onPress={back} />}
     </>
   );
 }

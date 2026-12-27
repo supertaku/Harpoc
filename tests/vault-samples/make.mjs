@@ -48,6 +48,10 @@ const good = [
   change(v3, 'a login with no extras', (d) => { for (const key of ['memo', 'changedAt', 'oldPasswords']) delete d.records[0][1][key]; }),
   change(v3, 'no links at all', (d) => { d.links = []; }),
   change(v3, 'logins told apart', (d) => { d.apart = [[0, 1, 4], [4, 0]]; }),
+  change(v3, 'whose Harpoc it is', (d) => { d.owner = { since: 1_766_000_000_000, name: '測試 Reyes 🦉' }; }),
+  change(v3, 'somebody without a name', (d) => { d.owner = { since: 1 }; }),
+  change(v3, 'longest name', (d) => { d.owner = { since: 1, name: 'é'.repeat(40) }; }),
+  change(v3, 'everyone at their own spot', (d) => { d.friends.forEach((friend, i) => { friend.seat = i * 13; }); }),
   change(v3, 'largest character number', (d) => { d.friends[3].id = 2_147_483_646; d.nextId = 2_147_483_647; }),
 ];
 const bad = [
@@ -112,6 +116,7 @@ const bad = [
   change(v3, 'same site twice', (d) => { d.links[0][1].sites = ['a.com', 'a.com']; }),
   change(v3, 'site as number', (d) => { d.links[0][1].sites = [5]; }),
   change(v1, 'version 1 with a deleted date', (d) => { d.friends[0].deletedAt = 1; }),
+  change(v1, 'version 1 with a spot', (d) => { d.friends[0].seat = 1; }),
   change(v1, 'version 1 link on a question', (d) => { d.bindings = [[1, d.bindings[0][1]]]; }),
   change(v1, 'version 1 without bindings', (d) => { delete d.bindings; }),
 ];
@@ -120,10 +125,17 @@ const repairable = [
   repair('missing outfit number', (d) => { delete d.friends[0].sprite; }, (d) => { d.friends[0].sprite = 10_000; }),
   repair('outfit number too large', (d) => { d.friends[4].sprite = 4_294_967_295; }, (d) => { d.friends[4].sprite = 10_004; }),
   repair('bad earlier outfit', (d) => { d.friends[1].originSprite = -1; }, (d) => { d.friends[1].originSprite = 10_004; }),
+  ...Object.entries({ 'is negative': -1, 'is text': '3', 'is null': null, 'has a fraction': 1.5, 'is too far away': 1_200_000 })
+    .map(([name, seat]) => repair('spot ' + name, (d) => { d.friends[0].seat = seat; }, () => {})),
   // A damaged list of different logins is left out. It must never lock anyone out.
   ...Object.entries({ 'is empty': [], 'is text': 'x', 'is null': null, 'has one login alone': [[0]], 'has a login twice': [[0, 0]], 'has a note': [[0, 2]],
     'has a blank character': [[0, 3]], 'has nobody': [[0, 8]], 'has numbers as text': [['0', '4']], 'has a bad group': [[0, 4], 4] })
     .map(([name, apart]) => repair('told apart ' + name, (d) => { d.apart = apart; }, () => {})),
+  // Neither must a damaged card.
+  ...Object.entries({ 'is text': 'x', 'is null': null, 'has no date': { name: 'Sam' }, 'has a date of zero': { since: 0 }, 'has a date as text': { since: '1' },
+    'has an empty name': { since: 1, name: ' ' }, 'has a name of null': { since: 1, name: null }, 'has a name as number': { since: 1, name: 5 },
+    'has a name too long': { since: 1, name: 'x'.repeat(41) }, 'has something unknown': { since: 1, email: 'x' } })
+    .map(([name, owner]) => repair('owner ' + name, (d) => { d.owner = owner; }, () => {})),
 ];
 const upgrade = [
   { name: 'version 2', doc: v2, result: { ...clone(v2), version: 3 } },

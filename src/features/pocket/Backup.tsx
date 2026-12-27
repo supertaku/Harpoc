@@ -4,7 +4,7 @@ import { Alert } from './Ask';
 import type { DemoSession } from '../demo/session';
 import { play } from './audio';
 import { words } from '../../copy';
-import { Wide, honey, ui } from './kit';
+import { Wide, ui } from './kit';
 import { backupOverdue } from './moments';
 import { PipSays } from './PipSays';
 
@@ -96,7 +96,7 @@ export function Backup({ session, restored }: { session: DemoSession; restored: 
         ? last.older ? `Last backup ${ago(last.time)}. It still opens with your earlier master password, until you make a new one.`
           : last.changes ? `Last backup ${ago(last.time)}. A few things changed since.` : `All backed up ${ago(last.time)}!`
         : 'If this phone gets lost, a backup brings everyone home.')} />
-      <Wide icon="layers" label={busy ? 'One moment…' : 'Back up now'} tint={honey} disabled={busy} onPress={save} />
+      <Wide icon="layers" label={busy ? 'One moment…' : 'Back up now'} look="main" disabled={busy} onPress={save} />
       <Wide icon="reset" label="Bring in a backup" disabled={busy} onPress={open} />
       <Wide icon="lock" label="Change master password" disabled={busy} onPress={change} />
       <Text style={ui.sub}>The backup is locked with your master password. Without it, nobody can read it.</Text>

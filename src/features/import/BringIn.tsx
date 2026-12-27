@@ -7,13 +7,13 @@ import { Alert } from '../pocket/Ask';
 import { play } from '../pocket/audio';
 import { bringBackup } from '../pocket/Backup';
 import { guessBadge } from '../pocket/guess';
-import { Badge, Button, Wide, honey, ink, mint, ui } from '../pocket/kit';
-import type { Space } from '../pocket/model';
+import { Badge, Button, Soft, Wide, calm, honey, ink, mint, ui } from '../pocket/kit';
+import { arrivals, type Space } from '../pocket/model';
 import { usePeek } from '../pocket/peek';
 import { PipSays, PipShow } from '../pocket/PipSays';
 import { refused } from '../pocket/refused';
 import { GamePress } from '../pocket/Sakuga';
-import { Reveal } from '../pocket/Sheet';
+import { Footer, Reveal } from '../pocket/Sheet';
 import { sources, type Source } from './apps';
 import { arrange, type Choice } from './arrange';
 import { answerFor, firstAnswer, gather, leftBehind, questionsIn, type Answer, type Question, type Row } from './choices';
@@ -24,7 +24,7 @@ import { PasteNotes } from './PasteNotes';
 import { mostRows, readTable, type Table } from './table';
 
 const count = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
-type Result = { sprites: number[]; people: number; updated: number; richer: number; places: number; codes: number; notes: boolean;
+type Result = { sprites: number[]; people: number; updated: number; richer: number; codes: number; notes: boolean;
   // Names of the ones that didn't come along.
   behind: string[];
   // The copied text is off the clipboard.
@@ -32,18 +32,21 @@ type Result = { sprites: number[]; people: number; updated: number; richer: numb
 type List = ReturnType<typeof readLogins> & { rows: Row[] };
 
 /** Moves logins in from another password app, or from someone's notes. Everything read from the file lives only while this is open. */
-export function BringIn({ session, rooms, lock, touched, moved, backup, close, restored, notes }: {
+export function BringIn({ session, rooms, lock, touched, moved, backup, close, restored, notes, tabs }: {
   session: DemoSession;
   rooms: Space[];
   lock: () => void;
   touched: (typed: boolean | 'file') => void;
-  moved: () => void;
+  // Which place the newcomers are in, if there are any.
+  moved: (space?: number) => void;
   backup: () => void;
   close: () => void;
   // A Harpoc backup was chosen, and everyone in it is home.
   restored: () => void;
   // Starts on the page for pasting.
   notes?: boolean;
+  // The three ways to add, above the first step.
+  tabs?: React.ReactNode;
 }) {
   const [source, pick] = useState<Source | 'notes' | undefined>(notes ? 'notes' : undefined);
   // Kept while the list is checked, so a line can still be fixed.
@@ -54,7 +57,6 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
   const [list, check] = useState<List>();
   const [ticked, tick] = useState<Set<number>>(new Set());
   const [answers, answer] = useState<Map<number, Answer>>(new Map());
-  const [build, setBuild] = useState(true);
   const [done, finish] = useState<Result>();
   const fromNotes = source === 'notes';
   const reveal = useContext(Reveal);
@@ -129,17 +131,12 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
       ({ found, ...(match.kind === 'here' ? { replaces: match.id, details: true } : {}) })) ?? []),
     ...questions.flatMap((question) => answerFor(question, answers.get(question.rows[0]!.i) ?? firstAnswer(question))),
   ], [list, ticked, questions, answers]);
-  const plan = useMemo(() => {
-    const crowd = rooms.map((_, i) => session.friends.filter((friend) => friend.space === i && !friend.empty).length);
-    return arrange(chosen, rooms, crowd, build);
-  }, [chosen, rooms, build, session]);
-  const offered = useMemo(() => build ? plan.build.length
-    : arrange(chosen, rooms, rooms.map(() => 0), true).build.length, [build, plan, chosen, rooms]);
 
   function move() {
     if (!list) return;
     const cramped = chosen.filter(({ found, replaces, cut }) => cut || (replaces !== undefined && !session.hasRoom(replaces, found.memo)));
     const behind = [...leftBehind({ ...list, ticked, questions, answers }), ...cramped.map(({ found }) => `${found.name} (its details were too long)`)];
+    const plan = arrange(chosen, rooms);
     if (!session.bring(plan.arrivals, plan.build)) {
       play('oops');
       return refused(session, lock);
@@ -149,11 +146,11 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
     const updated = new Set(joined.filter(({ details }) => !details).map(({ replaces }) => replaces));
     const richer = new Set(joined.map(({ replaces }) => replaces).filter((id) => !updated.has(id)));
     finish({ sprites: plan.arrivals.slice(0, 7).map(({ look, replaces }) => session.friends.find(({ id }) => id === replaces)?.sprite ?? look.sprite),
-      people: chosen.length - joined.length, updated: updated.size, richer: richer.size, places: plan.build.length, codes: list.codes, notes: fromNotes,
+      people: chosen.length - joined.length, updated: updated.size, richer: richer.size, codes: list.codes, notes: fromNotes,
       behind, cleared: fromNotes && session.forgetPasted() });
     paste('');
     check(undefined);
-    moved();
+    moved(plan.space);
   }
 
   if (done) return <Finished {...done} session={session} backup={backup} close={close} touched={touched} />;
@@ -170,12 +167,9 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
         <Group title="Already here" text="I left these out, so nobody moves in twice." rows={here} />
         {list.skipped.length > 0 && <Skipped list={list.skipped} />}
         {list.codes > 0 && <Notice text={`${count(list.codes, 'login')} also ${list.codes === 1 ? 'has' : 'have'} two-step codes. Those can’t come along yet, so keep your old app for them.`} />}
-        {offered > 0 && (
-          <TickRow on={build} toggle={() => setBuild(!build)} label={`Build ${count(offered, 'new place')} for them`} />
-        )}
-        <Wide icon="home" tint={honey} disabled={!chosen.length} onPress={move}
-          label={chosen.length ? moveLabel(chosen) : ready.length ? 'Tick someone first' : 'Nobody new to move in'} />
-        {fromNotes && <Wide plain icon="edit" label="Change what I pasted" onPress={() => check(undefined)} />}
+        {fromNotes && <Wide icon="edit" label="Change what I pasted" onPress={() => check(undefined)} />}
+        <Footer><Wide icon="home" look="main" disabled={!chosen.length} onPress={move}
+          label={chosen.length ? moveLabel(chosen) : ready.length ? 'Tick someone first' : 'Nobody new to move in'} /></Footer>
       </>
     );
   }
@@ -186,6 +180,7 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
   );
   if (!source) return (
     <>
+      {tabs}
       <PipSays text="I’ll bring everyone over. Where are your passwords now?" />
       <SourceRow name="My notes" text="Copy and paste them" mark="📝" press={() => pick('notes')} />
       {sources.map((item) => (
@@ -207,8 +202,8 @@ export function BringIn({ session, rooms, lock, touched, moved, backup, close, r
           </View>
         ))}
       </View>
-      <Wide icon="find" tint={honey} disabled={busy} label={busy ? 'One moment…' : 'Choose the file'} onPress={() => void choose()} />
-      <Wide plain icon="previous" label="Pick another app" disabled={busy} onPress={() => { pick(undefined); say(''); }} />
+      <Wide icon="find" look="main" disabled={busy} label={busy ? 'One moment…' : 'Choose the file'} onPress={() => void choose()} />
+      <Wide icon="previous" label="Pick another app" disabled={busy} onPress={() => { pick(undefined); say(''); }} />
     </>
   );
 }
@@ -222,18 +217,19 @@ function moveLabel(chosen: Choice[]) {
   return fresh ? `Move ${fresh} in and update ${updates}` : `Update ${count(updates, 'login')}`;
 }
 
-function movedLine({ people, updated, richer, places }: Result) {
-  const fresh = people ? `${count(people, 'login')} moved in${places ? `, with ${count(places, 'new place')}` : ''}` : '';
+function movedLine({ people, updated, richer }: Result) {
+  const fresh = people ? `${count(people, 'login')} moved in` : '';
   const changed = updated ? `${count(updated, 'login')} got ${updated === 1 ? 'a new password' : 'new passwords'}` : '';
   const learned = richer ? `I added new details to ${count(richer, 'login')}` : '';
   const all = [fresh, changed, learned].filter(Boolean);
-  return `${all.length > 1 ? `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}` : all[0] ?? 'All done'}! Ready to use right away.`;
+  return `${all.length > 1 ? `${all.slice(0, -1).join(', ')}, and ${all.at(-1)}` : all[0] ?? 'All done'}! ${
+    people ? `Look for ${people === 1 ? 'the yellow suit' : 'the yellow suits'} in ${arrivals.name}. ${people === 1 ? 'It changes' : 'They change'} the first time you open ${people === 1 ? 'it' : 'them'}.` : 'Ready to use right away.'}`;
 }
 
 function SourceRow({ name, text, mark, press }: { name: string; text?: string; mark: string; press: () => void }) {
   return (
     <GamePress accessibilityRole="button" accessibilityLabel={name} onPress={press}
-      style={[ui.button, ui.row, { paddingHorizontal: 12, minHeight: 58, backgroundColor: '#FFFDF4' }]}>
+      style={[ui.button, calm, ui.row, { paddingHorizontal: 12, minHeight: 58 }]}>
       <Badge mark={mark} />
       <View style={ui.fill}>
         <Text style={ui.name}>{name}</Text>
@@ -258,16 +254,6 @@ function Box({ on }: { on: boolean }) {
     <View style={[ui.center, { width: 30, height: 30, borderRadius: 10, borderColor: ink, borderWidth: 2, backgroundColor: on ? mint : 'white' }]}>
       {on && <TownIcon name="done" color={ink} size={19} />}
     </View>
-  );
-}
-function TickRow({ on, toggle, label }: { on: boolean; toggle: () => void; label: string }) {
-  return (
-    <GamePress cue="switch" accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}
-      onPress={toggle} style={[ui.row, { minHeight: 48 }]}>
-      <TownIcon name="map" size={22} color={ink} />
-      <Text style={[ui.name, ui.fill]}>{label}</Text>
-      <Box on={on} />
-    </GamePress>
   );
 }
 
@@ -334,7 +320,7 @@ function Group({ title, text, rows, open, ticked, tick }: { title: string; text?
           </View>
         );
       })}
-      {shown > 0 && shown < rows.length && <Wide plain label={`Show ${Math.min(some, rows.length - shown)} more`} onPress={() => show(shown + some)} />}
+      {shown > 0 && shown < rows.length && <Soft icon="down" label={`Show ${Math.min(some, rows.length - shown)} more`} onPress={() => show(shown + some)} />}
     </View>
   );
 }
@@ -398,7 +384,7 @@ function Changed({ session, questions, answers, answer, from }: {
           </View>
         );
       })}
-      {shown < questions.length && <Wide plain label={`Show ${Math.min(some, questions.length - shown)} more`} onPress={() => more(shown + some)} />}
+      {shown < questions.length && <Soft icon="down" label={`Show ${Math.min(some, questions.length - shown)} more`} onPress={() => more(shown + some)} />}
     </View>
   );
 }
@@ -451,8 +437,8 @@ function PickColumns({ table, use }: { table: Table; use: (columns: Columns) => 
           </GamePress>
         );
       })}
-      {key !== 'password' && <Wide plain label="None of these" onPress={() => answer(undefined)} />}
-      {at > 0 && <Wide plain icon="reset" label="Start again" onPress={() => choose({})} />}
+      {key !== 'password' && <Wide label="None of these" onPress={() => answer(undefined)} />}
+      {at > 0 && <Soft icon="reset" label="Start again" onPress={() => choose({})} />}
     </>
   );
 }
@@ -489,7 +475,7 @@ function Finished({ session, backup, close, touched, ...result }: Result & {
       ) : file === 'here' ? (
         <>
           <Notice text={`One important thing. The file you chose shows every password to anyone who opens it. ${behind.length ? 'Delete it when you’re done with it.' : 'Let’s delete it.'}`} />
-          <Wide icon="bin" tint={behind.length ? undefined : honey} label="Delete the file" onPress={remove} />
+          <Wide icon="bin" look={behind.length ? undefined : 'main'} label="Delete the file" onPress={remove} />
         </>
       ) : (
         <Notice text={file === 'gone'
@@ -497,8 +483,8 @@ function Finished({ session, backup, close, touched, ...result }: Result & {
           : 'Your phone won’t let me delete it. Open your Files app, look in Downloads and delete it there. Then empty the bin.'} />
       )}
       {codes > 0 && <Notice text="Keep your old app for now. Two-step codes, passkeys and cards are still only in there." />}
-      <Wide icon="layers" tint={file === 'here' && !behind.length ? undefined : honey} label="Make a backup now" onPress={leaving(backup)} />
-      <Wide plain label="Meet everyone" onPress={leaving(close)} />
+      <Wide icon="layers" look={file === 'here' && !behind.length ? undefined : 'main'} label="Make a backup now" onPress={leaving(backup)} />
+      <Wide icon="home" label="Meet everyone" onPress={leaving(close)} />
     </>
   );
 }

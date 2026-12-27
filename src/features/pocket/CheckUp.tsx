@@ -6,7 +6,7 @@ import { keptPasswords } from '../demo/vaultDocument';
 import { Alert } from './Ask';
 import { GamePress } from './Sakuga';
 import { play } from './audio';
-import { Badge, Button, Wide, ink, mint, ui } from './kit';
+import { Badge, Button, Soft, Wide, ink, ui } from './kit';
 import type { Friend } from './model';
 import { usePeek } from './peek';
 import { PipShow } from './PipSays';
@@ -107,11 +107,11 @@ function Twins({ list, session, choose, lock, done }: {
           })}
         </>
       )}
-      {picking ? <Wide plain label="Not now" onPress={() => { pick(false); show(undefined); }} />
+      {picking ? <Wide look="quiet" label="Not now" onPress={() => { pick(false); show(undefined); }} />
         : (
           <>
-            {fits && <Wide icon="skin" tint={mint} label="Make them one" onPress={() => { if (same) join(list[0]!); else pick(true); }} />}
-            <Wide plain={fits} label="They’re different" onPress={split} />
+            {fits && <Wide icon="skin" look="main" label="Make them one" onPress={() => { if (same) join(list[0]!); else pick(true); }} />}
+            <Wide label="They’re different" onPress={split} />
           </>
         )}
     </View>
@@ -145,7 +145,7 @@ function People({ list, choose, where }: { list: Friend[]; choose: (friend: Frie
           <TownIcon name="next" size={16} color={ink} />
         </GamePress>
       ))}
-      {shown < list.length && <Wide plain label={`Show ${Math.min(some, list.length - shown)} more`} onPress={() => show(shown + some)} />}
+      {shown < list.length && <Soft icon="down" label={`Show ${Math.min(some, list.length - shown)} more`} onPress={() => show(shown + some)} />}
     </View>
   );
 }

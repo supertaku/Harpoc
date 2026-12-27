@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { phoneTools } from '../demo/autofill';
+import { appLogos, bankLogos } from './logos';
 
 export const badgeCategories = [
   { id: 'banking', label: 'Banks & wallets' },
@@ -11,8 +12,8 @@ export const badgeCategories = [
 
 export type BadgeCategory = (typeof badgeCategories)[number]['id'];
 
-export const bankMarks = ['BDO', 'BPI', 'GCash', 'MariBank', 'Maya', 'GoTyme', 'UnionBank', 'Tonik', 'CIMB'];
-export const appMarks = ['Gmail', 'Spotify', '📧', '💬', '🎮', '🎵', '📷', '🛒'];
+export const bankMarks = bankLogos.map(({ mark }) => mark);
+export const appMarks = [...appLogos.map(({ mark }) => mark), '📧', '💬', '🎮', '🎵', '📷', '🛒'];
 export const funMarks = ['🍓', '🐱', '💜', '🌸', '🐻', '🌻', '🌈', '🍄', '✉', '⭐', '✈️', '📚'];
 export const marks = [...bankMarks, ...appMarks, ...funMarks];
 

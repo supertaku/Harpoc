@@ -11,20 +11,21 @@ import { useDaylight, usePreview } from './Lighting';
 import { QuietSettings, useQuiet } from './QuietHours';
 import { choose, chosen } from './prefs';
 import { GamePress } from './Sakuga';
-import { Wide, ink, mint, ui } from './kit';
+import { Knob } from './Knob';
+import { Spot, Wide, ink, mint, ui } from './kit';
 
 export function Switch({ label, text, icon, on, toggle }: {
   label: string; text?: string; icon: TownGlyph; on: boolean; toggle: () => void;
 }) {
   return (
-    <GamePress cue="switch" accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }}
-      onPress={toggle} style={[ui.row, ui.button, { paddingHorizontal: 13, paddingVertical: 7, backgroundColor: on ? mint : '#FFFDF4' }]}>
-      <TownIcon name={icon} size={22} color={ink} />
+    <GamePress cue="switch" spark={false} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }}
+      onPress={toggle} style={[ui.row, { minHeight: 52, gap: 11, paddingHorizontal: 4 }]}>
+      <Spot icon={icon} size={36} />
       <View style={ui.fill}>
         <Text style={ui.name}>{label}</Text>
         {!!text && <Text style={ui.sub}>{text}</Text>}
       </View>
-      <Text style={ui.name}>{on ? 'On' : 'Off'}</Text>
+      <Knob on={on} />
     </GamePress>
   );
 }
@@ -68,7 +69,7 @@ function Report() {
   );
 }
 
-export function Settings({ start, calm, setCalm, badges, toggleBadges, close, credits, tour, howto, safety }: {
+export function Settings({ start, calm, setCalm, badges, toggleBadges, close, credits, tour, howto, safety, card, rename, named }: {
   start?: 'fill' | 'safety' | 'look';
   calm: boolean;
   setCalm: (calm: boolean) => void;
@@ -79,6 +80,10 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
   tour: () => void;
   howto: () => void;
   safety: React.ReactNode;
+  /** Opens the Harpoc ID, and the page for the name on it. */
+  card: () => void;
+  rename: () => void;
+  named: boolean;
 }) {
   const [open, show] = useState<string | undefined>(start);
   const [audible, changeAudio] = useState(soundsEnabled);
@@ -99,11 +104,12 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
   const group = (name: string) => ({ open: open === name, toggle: () => show(open === name ? undefined : name) });
   return (
     <>
-      <Wide icon="question" tint="#FFD9C9" label="How do I…?" onPress={howto} />
+      <Wide icon="card" label="Harpoc ID" onPress={card} />
+      <Wide icon="question" label="How do I…?" onPress={howto} />
       <Group {...group('fill')} title="Filling in passwords" icon="wand" tint={ready ? mint : '#FFE59B'}
         text={!ready ? 'A few switches to go' : setup?.chrome === 'unknown' ? 'Ready for your apps' : 'Ready to help'}><FillSetup /></Group>
       <Group {...group('safety')} title="Lock and backup" icon="lock" tint="#CFE6FF" text="Keep your logins safe">{safety}</Group>
-      <Group {...group('look')} title="Sound and look" icon="music" tint="#E4D8FF" text="Make it cosy">
+      <Group {...group('look')} title="Sound and look" icon="music" tint="#E4D8FF" text="Make it cozy">
         <Switch icon="music" label="Sounds" text={!audible ? undefined : quiet ? 'Resting while the moon is on' : whySilent(heard, onVibrate) || undefined} on={audible}
           toggle={() => { setSounds(!audible); changeAudio(!audible); listen(phoneTools()?.hearing?.()); }} />
         {audible && (
@@ -129,10 +135,11 @@ export function Settings({ start, calm, setCalm, badges, toggleBadges, close, cr
           ))}
         </View>
       </Group>
-      <Group {...group('help')} title="More from Pip" icon="guide" tint="#D3F0C4" text="The welcome, reports and credits">
+      <Group {...group('help')} title="More from Pip" icon="guide" tint="#D3F0C4" text="Your name, the welcome, reports and credits">
+        <Wide icon="edit" label={named ? 'Change my name' : 'Add my name'} onPress={rename} />
         <Wide icon="play" label="Watch Pip’s hello again" onPress={tour} />
         <Report />
-        <Wide plain icon="info" label="Credits" onPress={credits} />
+        <Wide icon="info" label="Credits" onPress={credits} />
       </Group>
     </>
   );

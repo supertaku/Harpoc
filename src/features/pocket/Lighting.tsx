@@ -3,7 +3,7 @@ import { AppState, View, StyleSheet } from 'react-native';
 import { Rect, Circle, LinearGradient, RadialGradient, vec } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
 import { periodAt, daylight, type Period } from './daylight';
-import type { Piece } from './scenery';
+import type { Piece } from './maps/board';
 
 const localPeriod = () => periodAt(new Date().getHours());
 const Sky = createContext<Period>('afternoon');
@@ -51,7 +51,7 @@ export function DayClock({ children }: { children: ReactNode }) {
 export const useDaylight = () => useContext(Sky);
 
 type Props = { width: number; height: number; pieces?: Piece[]; plaza?: boolean; theme?: number };
-const posts = new Set(['lanternpost', 'stadium', 'citylight', 'signal', 'yellow', 'phone', 'lamp', 'pole']);
+const posts = new Set(['lanternpost', 'stadium', 'citylight', 'signal', 'yellow', 'phone', 'lamp', 'pole', 'fire', 'flame', 'candle', 'candelabra', 'stew']);
 const vendors = new Set([
   'tacos',
   'ice',
@@ -85,7 +85,7 @@ export const Lighting = memo(function Lighting({ width: w, height: h, pieces, pl
     [pieces],
   );
   if (!w || !h) return null;
-  const unit = w * (plaza ? 0.022 : 0.01);
+  const unit = w * (plaza ? 0.022 : 0.03);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Canvas style={StyleSheet.absoluteFill}>
@@ -105,7 +105,7 @@ export const Lighting = memo(function Lighting({ width: w, height: h, pieces, pl
               shop = id.startsWith('building.');
             const x = (cx * w) / 100,
               y = (h * base) / 100;
-            const radius = (lamp ? 6.6 : shop ? Math.max(7.5, Math.min(16, size * 0.65)) : 5.8) * unit;
+            const radius = (lamp ? 6.6 : shop ? Math.max(7.5, Math.min(16, size * (plaza ? 0.65 : 0.22))) : 5.8) * unit;
             const blue = theme === 2 || (theme === 11 && lamp);
             const sourceY = y - Math.min(((size * w) / 100) * (lamp ? 1.65 : shop ? 0.28 : 0.35), unit * 8);
             return (
@@ -124,9 +124,6 @@ export const Lighting = memo(function Lighting({ width: w, height: h, pieces, pl
               />
             );
           })}
-        {night && !plaza && (
-          <Glow x={w * 0.5} y={h * 0.5} r={w * 0.155} colors={['#70FFFA88', '#9DEEFF2F', '#74E4FF00']} />
-        )}
         {night && plaza && (
           <Glow x={w * 0.45} y={h * 0.54} r={w * 0.47} colors={['#FFF09D99', '#FFCF7F44', '#FFBE7A00']} />
         )}
@@ -137,9 +134,9 @@ export const Lighting = memo(function Lighting({ width: w, height: h, pieces, pl
 
 // Indoors the lamps are on. Rooms only get cosier in the evening, never hard to see.
 const roomGlow: [RegExp, number, string[]][] = [
-  [/lamp/, 9, ['#FFE9A08C', '#FFC9643A', '#FFB34700']],
-  [/stove|fire|oven/, 8, ['#FFC27A78', '#FF9A4E2E', '#FF8A3D00']],
-  [/window/, 7, ['#BFE0FF55', '#8FBEFF22', '#8FBEFF00']],
+  [/lamp|candle|candelabra/, 18, ['#FFE9A08C', '#FFC9643A', '#FFB34700']],
+  [/stove|fire|oven|hearth/, 16, ['#FFC27A78', '#FF9A4E2E', '#FF8A3D00']],
+  [/window|curtain\.open/, 14, ['#BFE0FF55', '#8FBEFF22', '#8FBEFF00']],
 ];
 export const RoomLight = memo(function RoomLight({ width: w, height: h, pieces }: { width: number; height: number; pieces: Piece[] }) {
   const period = useDaylight();
@@ -156,7 +153,6 @@ export const RoomLight = memo(function RoomLight({ width: w, height: h, pieces }
           if (!reach || !colors) return null;
           return <Glow key={i} x={(x * w) / 100} y={(base * h) / 100 - (size * w) / 100} r={(reach * w) / 100} colors={colors} />;
         })}
-        {night && <Glow x={w * 0.5} y={h * 0.5} r={w * 0.14} colors={['#8AFFF255', '#9DEEFF1E', '#74E4FF00']} />}
       </Canvas>
     </View>
   );

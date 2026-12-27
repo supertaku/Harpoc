@@ -10,26 +10,27 @@ import type { Vector2 } from '../../contracts/world';
 
 const danger = rose;
 
-function exitBounds(width: number, height: number) {
-  // Low in the middle, clear of the edges that carry a character to the next place.
-  return { left: width / 2 - 74, top: height - 300, width: 148, height: 96 };
+const doorHeight = 132;
+/** What is under a finger that carries somebody down: the bin on the left, the next place on the right. */
+export function dropAt({ x, y }: Vector2, width: number, height: number): 'bin' | 'south' | undefined {
+  return y < height - doorHeight ? undefined : x < width / 2 ? 'bin' : 'south';
 }
 
-export function isExitDrop(point: Vector2, width: number, height: number) {
-  const bounds = exitBounds(width, height);
-  return point.x >= bounds.left && point.x <= bounds.left + bounds.width &&
-    point.y >= bounds.top && point.y <= bounds.top + bounds.height;
-}
-
-export function ExitDropZone() {
-  const { width, height } = useWindowDimensions();
+/** At the bottom while somebody is in the air. */
+export function DropDoors({ width, height, south }: { width: number; height: number; south?: string }) {
+  const door = { flex: 1, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed' as const, gap: 4 };
   return (
-    <View pointerEvents="none" style={[ui.center, {
-      position: 'absolute', ...exitBounds(width, height), borderRadius: 18,
-      backgroundColor: danger, borderColor: '#A3423C', borderWidth: 2, borderStyle: 'dashed',
-    }]}>
-      <TownIcon name="bin" size={30} color={ink} />
-      <Text style={[ui.name, { fontSize: 15 }]}>Drop to delete</Text>
+    <View pointerEvents="none" style={{ position: 'absolute', left: 8, top: height - doorHeight, width: width - 16, height: doorHeight - 24, flexDirection: 'row', gap: 8 }}>
+      <View style={[ui.center, door, { backgroundColor: danger, borderColor: '#A3423C' }]}>
+        <TownIcon name="bin" size={30} color={ink} />
+        <Text style={ui.name}>Drop to delete</Text>
+      </View>
+      {south ? (
+        <View style={[ui.center, door, { backgroundColor: mint, borderColor: '#2D7A63' }]}>
+          <TownIcon name="down" size={30} color={ink} />
+          <Text numberOfLines={1} style={ui.name}>{south}</Text>
+        </View>
+      ) : <View style={ui.fill} />}
     </View>
   );
 }
@@ -65,9 +66,9 @@ export function ExitPicker({ friends, confirm }: {
           </Pressable>
         );
       })}
-      <Wide icon="bin" tint={danger} disabled={!selected.length} onPress={() => confirm(selected)}
+      <Wide icon="bin" look="danger" disabled={!selected.length} onPress={() => confirm(selected)}
         label={selected.length ? `Delete ${selected.length}` : 'Delete'} />
-      <Wide plain disabled={!friends.length} label={`Delete everyone on this list (${friends.length})`}
+      <Wide disabled={!friends.length} label={`Delete everyone on this list (${friends.length})`}
         onPress={() => confirm(friends.map((f) => f.id))} />
     </>
   );
@@ -96,8 +97,8 @@ export function ExitWarning({ friends, all, cancel, confirm }: {
               ? `${kept === 1 ? 'The login or note waits' : `${kept} logins and notes wait`} in Recently deleted for 30 days, so you can change your mind.`
               : 'Nothing is saved with them, so they simply wave goodbye.'}
           </Text>
-          <Wide label="Keep" tint={mint} onPress={cancel} />
-          <Wide label="Delete" icon="bin" tint={danger} onPress={() => { play('delete'); confirm(); }} />
+          <Wide label="Keep" look="main" onPress={cancel} />
+          <Wide label="Delete" icon="bin" look="danger" onPress={() => { play('delete'); confirm(); }} />
         </View>
       </View>
     </Modal>

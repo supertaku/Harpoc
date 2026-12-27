@@ -1,5 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { arrange } from '../../src/features/import/arrange';
+import { guessPlace } from '../../src/features/pocket/guess';
+import { arrivals as station, isNew } from '../../src/features/pocket/model';
 import { matchColumns, readLogins, understood } from '../../src/features/import/logins';
 import { noUsername } from '../../src/features/demo/same';
 import { readTable } from '../../src/features/import/table';
@@ -69,21 +71,24 @@ describe('password files from other apps', () => {
 
 describe('finding everyone a place', () => {
   const login = (name: string) => ({ found: { name, identity: 'me', password: 'pw', memo: '', sites: [], packages: [] } });
-  const home = [{ name: 'Home', theme: 14 }];
-  it('builds a fitting place once two logins want it', () => {
-    const { arrivals, build } = arrange([login('Beachside Bank'), login('Mountain Bank'), login('Thing')], home, [0], true);
-    expect(build).toEqual([{ name: 'Downtown', theme: 1 }]);
-    expect(arrivals.map(({ look }) => look.space)).toEqual([1, 1, 0]);
+  const home = [{ name: 'Home', theme: 14 }, { name: 'Downtown', theme: 1 }];
+  it('keeps everyone together in New arrivals, whatever they are for, in one outfit', () => {
+    const { arrivals, build, space } = arrange([login('Beachside Bank'), login('Sunny Café'), login('Thing')], home);
+    expect(build.map(({ name }) => name)).toEqual(['New arrivals']);
+    expect(space).toBe(2);
+    expect(arrivals.map(({ look }) => look.space)).toEqual([2, 2, 2]);
+    expect(arrivals.every(({ look }) => isNew(look))).toBe(true);
+    expect(arrivals.map(({ look }) => look.badge)).toEqual(['🏦', '☕', '🔑']);
   });
-  it('builds nothing when asked not to', () => {
-    const { arrivals, build } = arrange([login('Beachside Bank'), login('Mountain Bank')], home, [0], false);
-    expect(build).toEqual([]);
-    expect(arrivals.every(({ look }) => look.space === 0)).toBe(true);
+  it('uses the New arrivals that is there already', () => {
+    const { arrivals, build, space } = arrange([login('Thing')], [home[0]!, station, home[1]!]);
+    expect([build, space, arrivals[0]!.look.space]).toEqual([[], 1, 1]);
   });
-  it('spreads a big crowd out', () => {
-    const { arrivals, build } = arrange(Array.from({ length: 150 }, (_, i) => login('Thing ' + i)), home, [0], true);
-    const crowd = arrivals.reduce<number[]>((sum, { look }) => { sum[look.space] = (sum[look.space] ?? 0) + 1; return sum; }, []);
-    expect(crowd).toHaveLength(build.length + 1);
-    expect(Math.max(...crowd) - Math.min(...crowd)).toBeLessThanOrEqual(1);
+  it('builds nothing when nobody new moves in', () => {
+    expect(arrange([{ ...login('Thing'), replaces: 4 }], home)).toMatchObject({ build: [], space: undefined, arrivals: [{ replaces: 4 }] });
+  });
+  it('never picks New arrivals as the home of a login someone adds', () => {
+    expect(guessPlace('City museum psa', [{ ...station, name: 'Museum' }])).toBe(0);
+    expect(guessPlace('City museum psa', [station])).toBeUndefined();
   });
 });

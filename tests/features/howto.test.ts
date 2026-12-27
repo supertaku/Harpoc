@@ -6,16 +6,10 @@ import { groups, mostAsked, questions } from '../../src/features/howto/questions
 import { findQuestions } from '../../src/features/howto/search';
 import { offLimits } from '../../src/features/howto/perform';
 
-// The list the owner approved, group by group, and the features added since.
+// The list the owner approved: only what is hard to find or to do. Everything else has to explain itself on its own screen.
 const approved: Record<string, string[]> = {
-  start: ['add', 'import', 'notes-in', 'find', 'copy', 'see'],
-  filling: ['fill-on', 'fill-app', 'fill-site', 'fill-save', 'fill-why', 'fill-bank'],
-  changing: ['change', 'strong', 'rename', 'delete', 'restore', 'earlier', 'details', 'twins'],
-  notes: ['note', 'secret', 'unsecret', 'wifi'],
-  characters: ['dress', 'icon', 'picture', 'move', 'extra'],
-  places: ['visit', 'build', 'place-name'],
-  safe: ['lock', 'fingerprint', 'forgot', 'backup', 'use-backup', 'new-phone', 'lost-phone', 'trusted', 'timing', 'checkup', 'take-out', 'practise', 'is-safe'],
-  look: ['sounds', 'hear', 'big-text', 'movement', 'quiet', 'sky', 'hide-icons', 'list-first'],
+  start: ['add', 'import', 'notes-in', 'find', 'fill-on'],
+  safe: ['forgot', 'backup', 'use-backup', 'new-phone', 'lost-phone', 'trusted', 'take-out', 'is-safe'],
 };
 
 describe('How-to questions', () => {
@@ -46,11 +40,10 @@ describe('How-to questions', () => {
 describe('Redrawn buttons', () => {
   const read = (file: string) => readFileSync(path.join(__dirname, '../../src/features', file), 'utf8');
   it.each([
-    ['pocket/Settings.tsx', ['Filling in passwords', 'Lock and backup', 'Sound and look', 'Sounds', 'Movement', 'Icons in town', 'Start with My logins', 'Night']],
+    ['pocket/Settings.tsx', ['Filling in passwords', 'Lock and backup', 'Sound and look']],
     ['pocket/AwayTime.tsx', ['Lock after leaving Harpoc', 'Lock after leaving: ', 'Right away', '1 minute', '5 minutes']],
-    ['pocket/Home.tsx', ['Move them in', 'Rename', 'Save name', 'Use this icon']],
     ['pocket/FillSetup.tsx', ['Choose Harpoc']], ['pocket/TakeOut.tsx', ['Make the file']], ['pocket/Backup.tsx', ['Bring it in']],
-    ['pocket/LockScreen.tsx', ['Open Harpoc', 'Use master password', 'Set up Harpoc', 'I have a backup']], ['customization/AppearanceEditor.tsx', ['Surprise me', 'Looks good!']],
+    ['pocket/LockScreen.tsx', ['Open Harpoc', 'Use master password', 'Set up Harpoc', 'I have a backup']],
   ])('%s still says the same', (file, names) => {
     for (const name of names) {
       expect(read(file)).toContain(name);
@@ -61,35 +54,27 @@ describe('Redrawn buttons', () => {
 
 describe('How-to search', () => {
   it.each([
-    ['copy', 'copy'], ['how do i copy my password', 'copy'], ['paste', 'copy'],
     ['forgot', 'forgot'], ['i forgot my password', 'forgot'], ['cant remember master password', 'forgot'],
     ['new phone', 'new-phone'], ['bought a new cellphone', 'new-phone'], ['transfer to another phone', 'new-phone'],
-    ['facebook won’t fill', 'fill-why'], ["facebook won't fill", 'fill-why'], ['not working', 'fill-why'],
+    ['facebook won’t fill', 'fill-on'], ["facebook won't fill", 'fill-on'], ['not working', 'fill-on'], ['turn on autofill', 'fill-on'],
     ['too many logins', 'find'], ['where is my netflix', 'find'], ['search', 'find'],
     ['stolen', 'lost-phone'], ['lost my phone', 'lost-phone'], ['phone broke', 'lost-phone'], ['family emergency', 'trusted'],
     ['google passwords', 'import'], ['bitwarden', 'import'], ['move from lastpass', 'import'],
-    ['mute', 'sounds'], ['no sound', 'sounds'], ['dizzy', 'movement'], ['moon', 'quiet'],
-    ['backup', 'backup'], ['back up', 'backup'], ['bakcup', 'backup'], ['undo delete', 'restore'], ['deleted by mistake', 'restore'],
-    ['delete account', 'delete'], ['wifi password', 'note'], ['gcash', 'fill-bank'], ['bank blocks', 'fill-bank'],
-    ['fingerprint', 'fingerprint'], ['finger print', 'fingerprint'], ['change password', 'change'], ['weak passwords', 'checkup'],
-    ['photo', 'picture'], ['clothes', 'dress'], ['atm pin', 'details'], ['old password', 'earlier'], ['keeps locking', 'timing'],
-    ['turn on autofill', 'fill-on'], ['log in to website', 'fill-site'], ['export', 'take-out'], ['strong pasword', 'strong'], ['add', 'add'],
+    ['backup', 'backup'], ['back up', 'backup'], ['bakcup', 'backup'], ['restore', 'use-backup'], ['export', 'take-out'], ['add', 'add'],
   ])('“%s” finds %s', (query, id) => {
     expect(findQuestions(query).slice(0, 2).map((item) => item.id)).toContain(id);
   });
-  // Asked in other people's words, by someone who hadn't read the help. Twenty of these must land in the first three.
+  // Asked in other people's words, by someone who hadn't read the help. All but one must land in the first three.
   it('answers what people really type', () => {
     const asked: [string, string[]][] = [
-      ['why can’t I hear anything', ['hear']], ['no sound even if it’s on', ['hear']], ['app is silent', ['hear']],
-      ['i have two of the same login', ['twins']], ['remove duplicates', ['twins']], ['i bought a new phone', ['new-phone']],
-      ['my phone was stolen', ['lost-phone']], ['transfer everything to my other phone', ['new-phone']], ['i forgot my master password', ['forgot']],
-      ['face unlock not working', ['fingerprint']], ['how to change my netflix password', ['change']], ['is it safe', ['is-safe']],
-      ['can hackers see my passwords', ['is-safe']], ['it doesn’t pop up when i log in', ['fill-why', 'fill-app']], ['chrome doesn’t suggest harpoc', ['fill-on', 'fill-why', 'fill-site']],
-      ['i deleted something by mistake', ['restore']], ['share wifi password with family', ['wifi']], ['make the letters bigger', ['big-text']],
-      ['stop the characters from moving', ['movement']], ['export to another password manager', ['take-out']], ['my passwords are in my notes', ['notes-in']], ['is there dark mode', ['sky']],
+      ['i bought a new phone', ['new-phone']], ['my phone was stolen', ['lost-phone']], ['transfer everything to my other phone', ['new-phone']],
+      ['i forgot my master password', ['forgot']], ['is it safe', ['is-safe']], ['can hackers see my passwords', ['is-safe']],
+      ['it doesn’t pop up when i log in', ['fill-on']], ['chrome doesn’t suggest harpoc', ['fill-on']], ['export to another password manager', ['take-out']],
+      ['my passwords are in my notes', ['notes-in']], ['how do i save my gmail password', ['add']], ['give my wife access', ['trusted']],
+      ['my phone is broken', ['lost-phone']], ['i reinstalled the app', ['use-backup']], ['put a copy on my computer', ['backup']],
     ];
     const missed = asked.filter(([query, ids]) => !findQuestions(query).slice(0, 3).some(({ id }) => ids.includes(id))).map(([query]) => query);
-    expect(asked.length - missed.length >= 20 ? [] : missed).toEqual([]);
+    expect(asked.length - missed.length >= asked.length - 1 ? [] : missed).toEqual([]);
   });
   it('finds every question by its own words', () => {
     for (const item of questions) expect(findQuestions(item.question)[0]!.id).toBe(item.id);

@@ -6,14 +6,16 @@ import { checkUp } from './checkup';
 import type { Found } from '../import/logins';
 import { learnApart, mergeApart, newApart, toldApart, type Apart } from './apart';
 import { likeness, Lookup, type Known, type Likeness } from './same';
-import { company } from '../pocket/activities';
 import { newLook, spaces, templates, type Friend, type Space } from '../pocket/model';
+import { at, openSpots, settle, spotsPerPage, swap } from '../pocket/seating';
 import {
-  isIndex, isSite, isText, keptPasswords, longestMemo, parseVault, type LoginLinks, type RecordState, type VaultDocument,
+  isIndex, isSite, isText, keptPasswords, longestMemo, longestName, parseVault, type LoginLinks, type Owner, type RecordState, type VaultDocument,
 } from './vaultDocument';
 
 // `different`: someone said it isn't the login it looks like.
-type Entry = { password: string; question?: string; answer?: string; memo?: string; different?: boolean };
+// `places`: the apps and websites it is used in. A secret question stops filling, so they are left out then.
+export type Places = { apps: AutofillApp[]; sites: string[] };
+type Entry = { password: string; question?: string; answer?: string; memo?: string; different?: boolean; places?: Places };
 // One login or note on its way in. `replaces` updates the password of someone already here.
 // `earlier` holds other passwords found for the same login. They go under Earlier passwords.
 export type Arrival = { found: Found; look: Pick<Friend, 'space' | 'sprite' | 'badge'>; replaces?: number; earlier?: string[];
@@ -34,8 +36,6 @@ export type Match =
 /** A login that looks like one being saved. `same` is only told when it has no secret question. */
 export type Twin = { friend: Friend; like: Likeness; asks: boolean; same?: boolean };
 export const keepDeletedMs = 30 * 24 * 60 * 60 * 1000;
-
-export const maxNewResidents = 100;
 
 function emptyResidents(start: number, space: number, count: number): Friend[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -71,6 +71,12 @@ function joined(old: string | undefined, more: string | undefined) {
   return both.length <= longestMemo ? both : old;
 }
 
+// Harpoc didn't always write down when it started. The day it was installed is the earliest it can have been.
+function began(now = Date.now()) {
+  const installed = Math.floor(phoneTools()?.installedAt?.() ?? 0);
+  return installed > 0 && installed < now ? installed : now;
+}
+
 export class DemoSession {
   private records = new Map<number, RecordState>();
   private links = new Map<number, LoginLinks>();
@@ -82,16 +88,19 @@ export class DemoSession {
   private nextId = 0;
   private apart: Apart = [];
   private revision = 0;
+  private holder: Owner = { since: Date.now() };
 
   static fromVault(token: string, payload: string, bridge = nativeVault()): DemoSession {
     if (!token || !bridge) throw new Error('Protected vault unavailable');
     if (!bridge.vaultActive(token)) throw new Error('Protected vault locked');
     const document = parseVault(payload);
     const session = new DemoSession();
+    // Saved along with whatever is saved next, so opening Harpoc writes nothing by itself.
+    if (Object.keys(JSON.parse(payload)).length) session.holder = { since: began() };
     session.vault = { token, bridge };
     session.protectedSession = true;
     session.load(document);
-    if (Object.keys(JSON.parse(payload)).length === 0 && !session.addEmptyResidents(0, company(document.rooms[0]!.theme))) {
+    if (Object.keys(JSON.parse(payload)).length === 0 && !session.addEmptyResidents(0, spotsPerPage)) {
       session.clear();
       throw new Error('Could not initialize protected Home');
     }
@@ -101,12 +110,14 @@ export class DemoSession {
   }
 
   private load(document: VaultDocument) {
-    this.residents = document.friends;
+    this.residents = settle(document.friends);
     this.districts = document.rooms;
     this.records = new Map(document.records);
     this.links = new Map(document.links);
     this.nextId = document.nextId;
     this.apart = document.apart ?? [];
+    // An older backup knows nobody's name. Keep the one that is here.
+    this.holder = document.owner ?? this.holder;
     this.revision = document.revision;
   }
 
@@ -153,19 +164,34 @@ export class DemoSession {
     return this.active ? this.districts : [...spaces];
   }
 
+  /** Whose Harpoc this is, and since when. Only for their Harpoc ID. */
+  get owner(): Owner | undefined {
+    return this.active ? this.holder : undefined;
+  }
+
+  /** Nothing typed takes the name away again. */
+  setName(text: string) {
+    this.refresh();
+    const name = text.replace(/\s+/g, ' ').trim();
+    if (name.length > longestName) return false;
+    if (name === (this.holder.name ?? '')) return this.active;
+    return this.commit({ owner: { since: this.holder.since, ...(name ? { name } : {}) } });
+  }
+
   get nextResidentId() {
     return this.nextId;
   }
 
   // Saves the whole document with these parts changed. Memory changes only after the save succeeds.
-  private commit(change: Partial<Pick<VaultDocument, 'friends' | 'rooms' | 'nextId' | 'apart'>> & {
+  private commit(change: Partial<Pick<VaultDocument, 'friends' | 'rooms' | 'nextId' | 'apart' | 'owner'>> & {
     records?: Map<number, RecordState>;
     links?: Map<number, LoginLinks>;
   }) {
     if (!this.active) return false;
     const {
-      records = this.records, friends = this.residents, rooms = this.districts, links = this.links, nextId = this.nextId,
+      records = this.records, rooms = this.districts, links = this.links, nextId = this.nextId, owner = this.holder,
     } = change;
+    const friends = settle(change.friends ?? this.residents);
     // Whoever is gone for good is forgotten here too.
     const apart = learnApart([], (change.apart ?? this.apart).map((ids) => ids.filter((id) => records.has(id))));
     if (this.vault) {
@@ -179,6 +205,7 @@ export class DemoSession {
           links: [...links],
           nextId,
           ...(apart.length ? { apart } : {}),
+          owner,
         };
         const payload = JSON.stringify(document);
         // Never persist a state that cannot be reopened with the same schema.
@@ -197,6 +224,7 @@ export class DemoSession {
     this.links = links;
     this.nextId = nextId;
     this.apart = apart;
+    this.holder = owner;
     return true;
   }
 
@@ -230,10 +258,31 @@ export class DemoSession {
       ...(note ? {} : { memo: entry.memo?.trim() || undefined, changedAt: Date.now() }),
     });
     const friends = !friend ? this.residents : current
-      ? this.residents.map((item) => item.id === id ? friend : item)
-      : [...this.residents, friend];
+      ? this.residents.map((item) => item.id === id ? this.seated(friend, current) : item)
+      : [...this.residents, at(friend, undefined)];
+    const link = !note && !entry.question?.trim() ? this.withPlaces(undefined, entry.places) : undefined;
     return this.commit({ records, friends, nextId: Math.max(this.nextId, id + 1),
-      ...(entry.different && !note ? { apart: this.different([{ ...friend, sites: [], packages: [], id }]) } : {}) });
+      ...(link ? { links: new Map(this.links).set(id, link) } : {}),
+      ...(entry.different && !note ? { apart: this.different([{ ...friend, sites: link?.sites ?? [],
+        packages: link?.apps.map(({ packageName }) => packageName) ?? [], id }]) } : {}) });
+  }
+
+  // Everyone keeps their spot, unless they move to another place.
+  private seated(friend: Friend, before: Friend) {
+    return at(friend, friend.space === before.space ? before.seat : undefined);
+  }
+
+  // Only real websites, and apps that are on this phone from the same maker as when they were chosen.
+  private withPlaces(old: LoginLinks | undefined, places?: Places): LoginLinks | undefined {
+    if (!this.fillAvailable || !places) return;
+    const installed = places.apps.length ? this.apps() : [];
+    const apps = places.apps.flatMap(({ packageName, signers }) => installed.filter((app) => app.signers && app.packageName === packageName && app.signers === signers))
+      .map(({ packageName, label, signers }) => ({ packageName, label, signers }));
+    const sites = places.sites.filter(isSite);
+    if (!apps.length && !sites.length) return;
+    const known = old ?? { portrait: '', apps: [], sites: [] };
+    return { ...known, apps: [...known.apps.filter((app) => !apps.some(({ packageName }) => packageName === app.packageName)), ...apps],
+      sites: [...new Set([...known.sites, ...sites])] };
   }
 
   // Everyone in one list differs from each other, and from whoever is here and looks like them.
@@ -258,15 +307,22 @@ export class DemoSession {
     this.refresh();
     if (!isIndex(friend.space, this.districts.length) ||
         !this.residents.some((item) => item.id === friend.id && !!item.empty === !!friend.empty)) return false;
-    return this.commit({ friends: this.residents.map((item) => item.id === friend.id ? friend : item) });
+    return this.commit({ friends: this.residents.map((item) => item.id === friend.id ? this.seated(friend, item) : item) });
+  }
+
+  /** Another spot in the same place. Whoever sits there swaps. */
+  moveTo(id: number, seat: number) {
+    this.refresh();
+    const friends = swap(this.residents, id, seat);
+    return !!friends && this.commit({ friends });
   }
 
   createRoom(room: Space) {
     this.refresh();
     if (!isText(room.name) || !isIndex(room.theme, templates.length) ||
-        !isIndex(this.nextId + company(room.theme), 2_147_483_648)) return false;
-    // Enough free characters for everything there is to do, so a new place is lively from the start.
-    const friends = emptyResidents(this.nextId, this.districts.length, company(room.theme));
+        !isIndex(this.nextId + spotsPerPage, 2_147_483_648)) return false;
+    // A free character at every spot, so a new place is lively from the start.
+    const friends = emptyResidents(this.nextId, this.districts.length, spotsPerPage);
     return this.commit({
       friends: [...this.residents, ...friends], rooms: [...this.districts, room], nextId: this.nextId + friends.length,
     });
@@ -285,7 +341,7 @@ export class DemoSession {
     if (index === 0 || !isIndex(index, this.districts.length)) return false;
     // Logins and notes move to the first place. Free characters leave with theirs.
     const friends = this.residents.filter((friend) => !friend.empty || friend.space !== index).map((friend) => ({
-      ...friend,
+      ...(friend.space === index ? at(friend, undefined) : friend),
       space: friend.space === index ? 0 : friend.space > index ? friend.space - 1 : friend.space,
       originRoom: friend.originRoom === index ? undefined : friend.originRoom !== undefined && friend.originRoom > index
         ? friend.originRoom - 1 : friend.originRoom,
@@ -297,7 +353,7 @@ export class DemoSession {
   addEmptyResidents(room: number, count: number) {
     this.refresh();
     if (!isIndex(room, this.districts.length) || !Number.isInteger(count) || count < 1 ||
-        count > maxNewResidents || !isIndex(this.nextId + count, 2_147_483_648)) return false;
+        count > openSpots(this.friends.filter(({ space }) => space === room)) || !isIndex(this.nextId + count, 2_147_483_648)) return false;
     const friends = emptyResidents(this.nextId, room, count);
     return this.commit({ friends: [...this.residents, ...friends], nextId: this.nextId + count });
   }
@@ -308,7 +364,7 @@ export class DemoSession {
 
   // Leave a value out to keep it. A login's links stay with it, and so do its last few passwords.
   // Empty extra details remove them.
-  edit(id: number, changes: { name?: string; identity?: string; password?: string; memo?: string; different?: boolean }, now = Date.now()) {
+  edit(id: number, changes: { name?: string; identity?: string; password?: string; memo?: string; different?: boolean; places?: Places }, now = Date.now()) {
     this.refresh();
     const record = this.records.get(id);
     const friend = this.friends.find((item) => item.id === id);
@@ -321,7 +377,9 @@ export class DemoSession {
     if (changes.memo !== undefined) next.memo = changes.memo.trim() || undefined;
     records.set(id, next);
     const names = { name: changes.name?.trim() ?? friend.name, identity: changes.identity?.trim() ?? friend.identity };
+    const link = record.note || record.question ? undefined : this.withPlaces(this.links.get(id), changes.places);
     return this.commit({ records, friends: this.residents.map((item) => item.id === id ? { ...item, ...names } : item),
+      ...(link ? { links: new Map(this.links).set(id, link) } : {}),
       ...(changes.different && !record.note ? { apart: this.different([{ ...this.known(friend), ...names, id }]) } : {}) });
   }
 
@@ -461,12 +519,12 @@ export class DemoSession {
   }
 
   /** Gives a login that is here the password and details typed for its twin. Nothing typed is dropped. */
-  updateFrom(id: number, password: string, memo = '') {
+  updateFrom(id: number, password: string, memo = '', places?: Places) {
     this.refresh();
     const record = this.records.get(id);
     if (!record || record.question) return false;
     const more = memo.trim();
-    return this.edit(id, { password, ...(more && !record.memo?.includes(more) ? { memo: [record.memo, more].filter(Boolean).join('\n\n') } : {}) });
+    return this.edit(id, { password, places, ...(more && !record.memo?.includes(more) ? { memo: [record.memo, more].filter(Boolean).join('\n\n') } : {}) });
   }
 
   /** Makes several logins one. The one whose password is right stays and learns everything the others knew. They wait in Recently deleted. */
@@ -508,18 +566,13 @@ export class DemoSession {
     return !text || !!joined(this.records.get(id)?.memo, text)?.includes(text);
   }
 
-  /** Moves everyone in with one single save: all of them or none. New places come first in `build`. */
+  /** Moves everyone in with one single save: all of them or none. New places in `build` start without free characters, so newcomers are easy to spot. */
   bring(list: Arrival[], build: Space[] = [], now = Date.now()) {
     this.refresh();
     const rooms = [...this.districts, ...build];
     if (!this.active || !list.length || !build.every((room) => isText(room.name) && isIndex(room.theme, templates.length))) return false;
     let nextId = this.nextId;
     const friends = [...this.residents];
-    build.forEach((room, i) => {
-      const free = emptyResidents(nextId, this.districts.length + i, company(room.theme));
-      nextId += free.length;
-      friends.push(...free);
-    });
     const records = new Map(this.records);
     const links = new Map(this.links);
     const installed = this.fillAvailable && list.some(({ found }) => found.packages.length) ? this.apps() : [];
@@ -591,10 +644,12 @@ export class DemoSession {
   restore(ids: number[]) {
     this.refresh();
     if (!ids.length || ids.some((id) => !this.deleted.some((friend) => friend.id === id))) return false;
+    const logins = new Set(this.friends.filter(({ empty }) => !empty).map(({ space, seat }) => space + '/' + seat));
     return this.commit({ friends: this.residents.map((friend) => {
       if (!ids.includes(friend.id)) return friend;
       const { deletedAt: _, ...kept } = friend;
-      return kept;
+      // Back at their old spot, unless another login lives there by now.
+      return logins.has(friend.space + '/' + friend.seat) ? at(kept, undefined) : kept;
     }) });
   }
 
@@ -622,6 +677,7 @@ export class DemoSession {
     this.residents = [];
     this.districts = [];
     this.apart = [];
+    this.holder = { since: 0 };
     const vault = this.vault;
     this.vault = undefined;
     try {
@@ -696,10 +752,16 @@ export class DemoSession {
     return this.relink(id, (links) => ({ ...links, apps: links.apps.filter((item) => item.packageName !== packageName) }));
   }
 
+  /** The website in what someone typed or pasted, if it can be used. */
+  cleanSite(address: string) {
+    const site = this.siteOf(address);
+    return site && isSite(site) ? site : undefined;
+  }
+
   // Accepts what people type or paste. Returns the site that was saved.
   addSite(id: number, address: string, portrait?: string) {
-    const site = this.siteOf(address);
-    if (!site || !isSite(site)) return;
+    const site = this.cleanSite(address);
+    if (!site) return;
     const saved = this.relink(id, (links) => ({
       ...links, portrait: portrait ?? links.portrait, sites: [...links.sites.filter((item) => item !== site), site],
     }));

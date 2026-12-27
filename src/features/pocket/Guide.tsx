@@ -1,23 +1,28 @@
 import { useContext, useEffect, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';
-import { TownIcon } from '../../ui/TownIcon';
+import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { DemoPlayer } from '../howto/DemoPlayer';
 import { welcome } from '../howto/demos';
 import { Button, Wide, cream, honey, ink, mint, ui } from './kit';
 import { GamePress, Still, Subtle } from './Sakuga';
-import { PipActor } from './PipActor';
+import { PipActor, type Act } from './PipActor';
 import { LockTown } from './LockTown';
 import { useBack } from './hooks';
+import { words } from '../../copy';
+import { NameField } from './YourName';
 
-const pages = [
+type Page = { title: string; copy: string; act: Act; then: Act; icon: TownGlyph; tint: string };
+const pages: Page[] = [
   { title: 'Hi, I’m Pip!', copy: 'Every character in this town keeps one login safe for you.', act: 'hello', then: 'talk', icon: 'lock', tint: honey },
   { title: 'Move them in', copy: 'Type a login once, or bring them all in from another app or your notes.', act: 'letter', then: 'guard', icon: 'add', tint: '#FFB9A3' },
   { title: 'Call them over', copy: 'Search for a login, and its character comes running.', act: 'find', then: 'find', icon: 'find', tint: '#CDBEFF' },
   { title: 'I’ll do the typing', copy: 'Signing in somewhere? I fill in your username and password.', act: 'cheer', then: 'mobile', icon: 'wand', tint: mint },
   { title: 'Only you can open it', copy: 'Nobody can reset your master password, not even me. Write it down, and make a backup.', act: 'key', then: 'guard', icon: 'fingerprint', tint: '#CFE6FF' },
-] as const;
+];
+// Right after Pip's own name, so it feels like meeting somebody.
+const yours: Page = { title: 'What’s your name?', copy: words.nameFor, act: 'letter', then: 'talk', icon: 'card', tint: '#D3F0C4' };
 
 const visited = () => new File(Paths.document, 'pip-tour-owl-v2');
 export function firstVisit() {
@@ -36,19 +41,30 @@ export function finishGuide() {
 }
 
 /** What someone wants to do right after the welcome. */
-export type FirstStep = 'add' | 'import' | 'paste' | 'look';
+export type FirstStep = 'add' | 'import' | 'look';
 const firstSteps = [
-  ['add', 'Add my first login', 'add', honey], ['import', 'Bring passwords in', 'inside', undefined], ['paste', 'Paste from my notes', 'copy', undefined], ['look', 'Look around', 'home', undefined],
+  ['add', 'Add my first login', 'add', 'main'], ['import', 'Bring many at once', 'inside', undefined], ['look', 'Look around', undefined, 'quiet'],
 ] as const;
 
-export function Guide({ close, choose }: {
+export function Guide({ close, choose, named }: {
   close: () => void;
   /** Ends the last page with a choice. Without it, the last page just closes. */
   choose?: (step: FirstStep) => void;
+  /** Pip asks for a name too, and passes on what is typed. Nothing means they would rather not say. */
+  named?: (name: string) => void;
 }) {
   const [index, turn] = useState(0);
-  const page = pages[index]!;
-  const last = index === pages.length - 1;
+  const [asks] = useState(!!named);
+  const list = asks ? [pages[0]!, yours, ...pages.slice(1)] : pages;
+  const page = list[index]!;
+  const last = index === list.length - 1;
+  const asking = page === yours;
+  const [name, type] = useState('');
+  const [typing, focus] = useState(false);
+  const next = () => {
+    if (asking) named?.(name);
+    turn(index + 1);
+  };
   const { width, height } = useWindowDimensions();
   const safe = useSafeAreaInsets();
   const still = useContext(Still);
@@ -69,16 +85,17 @@ export function Guide({ close, choose }: {
     return () => motion.stop();
   }, [index, still, quiet, entry]);
   return (
-    <View style={[ui.fill, { backgroundColor: '#FFEDAC' }]}>
+    <KeyboardAvoidingView behavior="padding" style={[ui.fill, { backgroundColor: '#FFEDAC' }]}>
       <LockTown width={width} height={height} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: '#2F203980' }]} />
       <ScrollView
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 18, paddingTop: safe.top + 12, paddingBottom: safe.bottom + 16, alignItems: 'center' }}
       >
         <View style={[ui.row, { width: '100%', maxWidth: 410, justifyContent: 'space-between' }]}>
-          <View style={[ui.row, styles.counter]} accessible accessibilityLabel={`Step ${index + 1} of ${pages.length}`}>
+          <View style={[ui.row, styles.counter]} accessible accessibilityLabel={`Step ${index + 1} of ${list.length}`}>
             <TownIcon name="guide" color={ink} size={21} />
-            {pages.map((p, i) => (
+            {list.map((p, i) => (
               <View key={p.icon} style={{ height: 9, width: i === index ? 21 : 9, borderRadius: 5, backgroundColor: i <= index ? ink : '#DAC9AB' }} />
             ))}
           </View>
@@ -91,8 +108,12 @@ export function Guide({ close, choose }: {
             { translateY: entry.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
             { scale: entry.interpolate({ inputRange: [0, 1], outputRange: [0.93, 1] }) },
           ] }}>
-            <DemoPlayer key={index} bare demo={welcome[index]!} width={small} />
-            <View style={{ position: 'absolute', left: -40, bottom: -4 }}><PipActor act={page.act} then={page.then} size={Math.min(112, small * 0.52)} /></View>
+            {asking ? <PipActor act={page.act} then={page.then} size={typing ? 96 : small * 0.86} /> : (
+              <>
+                <DemoPlayer key={index} bare demo={welcome[pages.indexOf(page)]!} width={small} />
+                <View style={{ position: 'absolute', left: -40, bottom: -4 }}><PipActor act={page.act} then={page.then} size={Math.min(112, small * 0.52)} /></View>
+              </>
+            )}
           </Animated.View>
           <View style={[ui.panel, { width: '100%', paddingTop: 24, gap: 10 }]}>
             <View style={[ui.row, { justifyContent: 'center' }]}>
@@ -101,27 +122,24 @@ export function Guide({ close, choose }: {
                 {page.title}
               </Text>
             </View>
-            <Text style={[ui.name, { textAlign: 'center', lineHeight: 24, minHeight: 72 }]}>{page.copy}</Text>
-            {last && choose && firstSteps.map(([step, label, icon, tint]) => (
-              <Wide key={step} label={label} icon={icon} tint={tint} onPress={() => choose(step)} />
+            <Text style={[ui.name, { textAlign: 'center', lineHeight: 24, minHeight: asking ? 0 : 72 }]}>{page.copy}</Text>
+            {asking && <NameField value={name} type={type} done={next} focus={focus} />}
+            {last && choose && firstSteps.map(([step, label, icon, look]) => (
+              <Wide key={step} label={label} icon={icon} look={look} onPress={() => choose(step)} />
             ))}
             {!(last && choose) && (
               <View style={ui.row}>
                 {index > 0 && <Button icon="previous" label="Previous page" onPress={() => turn(index - 1)} />}
                 <View style={ui.fill}>
-                  <Button label={last ? 'Let’s go' : 'Next page'} tint={last ? mint : honey} onPress={last ? close : () => turn(index + 1)}>
-                    <View style={ui.row}>
-                      <Text style={ui.name}>{last ? 'Let’s go' : 'Next'}</Text>
-                      <TownIcon name={last ? 'done' : 'next'} color={ink} size={19} />
-                    </View>
-                  </Button>
+                  {asking ? <Wide look={name.trim() ? 'main' : undefined} label={name.trim() ? 'That’s me' : 'Not now'} onPress={next} />
+                    : <Wide look="main" icon={last ? 'done' : undefined} label={last ? 'Let’s go' : 'Next'} onPress={last ? close : next} />}
                 </View>
               </View>
             )}
           </View>
         </View>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

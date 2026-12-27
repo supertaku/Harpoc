@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, Text, View } from 'react-native';
 import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
-import { Badge, Wide, cream, honey, ink, mint, ui } from '../pocket/kit';
+import { Wide, ui } from '../pocket/kit';
 import { PipSays } from '../pocket/PipSays';
 import { GamePress } from '../pocket/Sakuga';
 import { me } from './pretend';
@@ -55,10 +55,10 @@ function Box({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function SignIn({ world, site }: { world: World; site?: boolean }) {
+export function SignIn({ world }: { world: World }) {
   if (world.signedIn)
     return (
-      <Screen title="Photo album" icon={site ? 'globe' : 'phone'} note="Just an example">
+      <Screen title="Photo album" icon="phone" note="Just an example">
         <Text style={[ui.title, { color: slate, textAlign: 'center' }]}>Welcome, Ana!</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
           {['🏞️', '🌻', '🐶', '🏖️', '🎂', '🚲'].map((picture) => (
@@ -68,7 +68,7 @@ export function SignIn({ world, site }: { world: World; site?: boolean }) {
       </Screen>
     );
   return (
-    <Screen title={site ? 'photos.example.com' : 'Photo album'} icon={site ? 'globe' : 'phone'} note="Just an example">
+    <Screen title="Photo album" icon="phone" note="Just an example">
       <Text style={[ui.title, { color: slate, textAlign: 'center' }]}>Sign in</Text>
       <Box label="Username" value={world.typed ? me : ''} />
       <Box label="Password" value={world.typed ? '••••••••••' : ''} />
@@ -123,20 +123,15 @@ function Ask({ title, text, children }: { title: string; text?: string; children
 }
 const Secret = () => <View style={[ui.field, { justifyContent: 'center' }]}><Text style={ui.name}>••••••••••••••</Text></View>;
 
-function Pip({ text, children }: { text: string; children: ReactNode }) {
-  return (
-    <View style={{ gap: 9, padding: 11, borderRadius: 22, backgroundColor: '#FFEDAC', borderWidth: 2, borderColor: ink }}>
-      <PipSays text={text} size={58} />
-      {children}
-    </View>
-  );
-}
-const Album = () => (
-  <GamePress accessibilityRole="button" accessibilityLabel="Photo album" onPress={none}
-    style={[ui.row, { padding: 9, borderRadius: 15, backgroundColor: cream, borderWidth: 1.5, borderColor: '#CBBA9F' }]}>
-    <Badge mark="📷" />
-    <View style={ui.fill}><Text style={ui.name}>Photo album</Text><Text style={ui.sub}>{me}</Text></View>
-  </GamePress>
+const Finger = ({ title }: { title: string }) => (
+  <View style={[sheet, { alignItems: 'center' }]}>
+    <Text style={[ui.name, { color: slate }]}>{title}</Text>
+    <GamePress accessibilityRole="button" accessibilityLabel="Fingerprint" onPress={none}
+      style={[ui.center, { width: 82, height: 82, borderRadius: 41, backgroundColor: '#DDF3EA' }]}>
+      <TownIcon name="fingerprint" size={50} color="#2D7F61" />
+    </GamePress>
+    <Text style={[ui.sub, { color: slate }]}>Touch the fingerprint spot</Text>
+  </View>
 );
 
 // Questions that come up over a screen.
@@ -144,37 +139,22 @@ const cards: Record<Card, () => ReactNode> = {
   master: () => (
     <Ask title="Is it really you?" text="Type your master password.">
       <Secret />
-      <Wide label="Continue" tint={honey} onPress={none} />
-    </Ask>
-  ),
-  practice: () => (
-    <Ask title="Still remember it?" text="Type your master password. Nothing changes.">
-      <Secret />
-      <Wide label="Check" tint={honey} onPress={none} />
+      <Wide label="Continue" look="main" onPress={none} />
     </Ask>
   ),
   restore: () => (
     <Ask title="Open this backup" text="Type the master password you used when you made it.">
       <Secret />
-      <Wide label="Open" tint={honey} onPress={none} />
+      <Wide label="Open" look="main" onPress={none} />
     </Ask>
   ),
-  finger: () => (
-    <View style={[sheet, { alignItems: 'center' }]}>
-      <Text style={[ui.name, { color: slate }]}>Open Harpoc</Text>
-      <GamePress accessibilityRole="button" accessibilityLabel="Fingerprint" onPress={none}
-        style={[ui.center, { width: 82, height: 82, borderRadius: 41, backgroundColor: '#DDF3EA' }]}>
-        <TownIcon name="fingerprint" size={50} color="#2D7F61" />
-      </GamePress>
-      <Text style={[ui.sub, { color: slate }]}>Touch the fingerprint spot</Text>
-    </View>
-  ),
+  finger: () => <Finger title="Open Harpoc" />,
   folder: () => (
     <View style={sheet}>
       <Text style={[ui.name, { color: slate }]}>Where should it go?</Text>
       <Row label="Memory card" icon="layers" on />
       <Row label="Downloads" icon="layers" on={false} />
-      <Wide label="Save here" tint={mint} onPress={none} />
+      <Wide label="Save here" look="main" onPress={none} />
     </View>
   ),
   pick: () => (
@@ -193,39 +173,14 @@ const cards: Record<Card, () => ReactNode> = {
   ),
   nudge: () => (
     <Ask title="Bring this backup in?" text="It’s from today, with 5 logins and 2 notes. It replaces everything in Harpoc now.">
-      <Wide label="Bring it in" tint={honey} onPress={none} />
-      <Wide plain label="Keep what I have" onPress={none} />
+      <Wide label="Bring it in" look="main" onPress={none} />
+      <Wide look="quiet" label="Keep what I have" onPress={none} />
     </Ask>
   ),
   out: () => (
     <Ask title="Take your logins out?" text="This makes a file other password apps can read. Anyone who opens it sees every password, so delete it once you’re done.">
-      <Wide label="Make the file" tint="#FFD5CC" onPress={none} />
-      <Wide plain label="Not now" onPress={none} />
-    </Ask>
-  ),
-  delete: () => (
-    <Ask title="Delete Corner shop?" text="It waits in Recently deleted for 30 days, so you can change your mind.">
-      <Wide label="Keep" tint={mint} onPress={none} />
-      <Wide label="Delete" icon="bin" tint="#FFB7AD" onPress={none} />
-    </Ask>
-  ),
-  photos: () => (
-    <View style={sheet}>
-      <Text style={[ui.name, { color: slate }]}>Your photos</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {[['Beach', '🏖️'], ['Dog', '🐶'], ['Cake', '🎂'], ['Bike', '🚲'], ['Garden', '🌻'], ['Hills', '🏞️']].map(([name, picture]) => (
-          <GamePress key={name} accessibilityRole="button" accessibilityLabel={`${name} photo`} onPress={none}
-            style={[ui.center, { width: 84, height: 72, borderRadius: 12, backgroundColor: '#DCE8F5' }]}><Text style={{ fontSize: 33 }}>{picture}</Text></GamePress>
-        ))}
-      </View>
-    </View>
-  ),
-  crop: () => (
-    <Ask title="Fit your picture">
-      <View style={[ui.center, { alignSelf: 'center', width: 132, height: 132, borderRadius: 40, borderWidth: 3, borderColor: ink, backgroundColor: '#DCE8F5' }]}>
-        <Text style={{ fontSize: 74 }}>🐶</Text>
-      </View>
-      <Wide label="Use this picture" icon="done" tint={mint} onPress={none} />
+      <Wide label="Make the file" look="danger" onPress={none} />
+      <Wide look="quiet" label="Not now" onPress={none} />
     </Ask>
   ),
   suggest: () => (
@@ -234,39 +189,19 @@ const cards: Record<Card, () => ReactNode> = {
       <Text style={[ui.name, { color: slate }]}>Fill with Harpoc</Text>
     </GamePress>
   ),
-  match: () => (
-    <Pip text="Found it! Shall I fill this in?">
-      <Album />
-      <Wide label="Fill it in" icon="done" tint={mint} onPress={none} />
-    </Pip>
-  ),
-  choose: () => (
-    <Pip text="First time here. Which login is for this website?">
-      <Album />
-      <Wide label="Yes, remember" icon="done" tint={mint} onPress={none} />
-      <Wide plain label="Just this once" onPress={none} />
-    </Pip>
-  ),
-  keep: () => (
-    <View style={sheet}>
-      <Text style={[ui.name, { color: slate }]}>Save to Harpoc?</Text>
-      <Text style={[ui.sub, { color: slate }]}>{me}</Text>
-      <Wide label="Save" tint={mint} onPress={none} />
-      <Wide plain label="No thanks" onPress={none} />
+  // Pip talks from the top, clear of the phone's own check.
+  check: () => (
+    <View style={[ui.fill, { justifyContent: 'space-between' }]}>
+      <PipSays text="Hi! Quick check, then I’ll fill in Photo album." size={74} />
+      <Finger title="Sign in to Photo album" />
     </View>
-  ),
-  right: () => (
-    <Pip text="Almost done. Is this right?">
-      <Album />
-      <Wide label="Save login" icon="done" tint={mint} onPress={none} />
-    </Pip>
   ),
 };
 
 export function CardOver({ card }: { card: Card }) {
-  const low = card === 'suggest';
+  const low = card === 'suggest', over = card === 'check';
   return (
-    <View style={{ position: 'absolute', inset: 0, padding: 16, justifyContent: low ? 'flex-end' : 'center', backgroundColor: low ? undefined : '#38273599' }}>
+    <View style={{ position: 'absolute', inset: 0, padding: 16, justifyContent: low ? 'flex-end' : over ? undefined : 'center', backgroundColor: low ? undefined : '#38273599' }}>
       {cards[card]()}
     </View>
   );

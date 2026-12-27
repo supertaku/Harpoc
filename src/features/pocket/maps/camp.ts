@@ -1,109 +1,117 @@
-import { bend, dock, oval, trail } from '../strips';
-import { lounge, nap, pick, times, type Spot, type Step } from '../steps';
-import { at, row, type Outdoor, type Piece } from './kit';
-import { glow, live, woods } from './woods';
+import { flip, flow, goes, line, live, meadowFloor, patch, put, round, run, sit, trip, type Act, type Place, type Pose, type Scene } from './board';
+import { busy, clouds, enjoy, fish, humming, nap, pages, s, stars, wave } from './acts';
+import { at, drift, until, walk } from './direct';
+import { pick, times, type Step } from '../steps';
+import type { Point } from '../strips';
 
-// Pine camp: everybody meets at the campfire. Tents stand around it, and a river has to be crossed on the way from the north.
+const stand: Pose = { look: 'stand', face: 'south' };
 
-const stones: [number, number][] = [[69, 45.6], [70.6, 43.8], [68.6, 42], [70.4, 40.2], [69, 38.4], [70.4, 36.6]];
-const ground = [
-  bend('water', 8.5, [-4, 37], [14, 37], [30, 42], [44, 40], [58, 39], [72, 41.6], [86, 39], [104, 42]),
-  trail(4.6, [50, 18], [48, 25], [52, 31], [50, 36]),
-  trail(4.6, [50, 44], [50, 50], [50, 56]),
-  trail(4.2, [-2, 50], [12, 51.6], [26, 55], [38, 57]),
-  trail(4.2, [102, 50], [88, 52], [74, 56], [62, 57]),
-  trail(4.6, [50, 62], [46, 70], [53, 78], [50, 92]),
-  trail(3.6, [30, 56], [24, 62], [26, 70], [36, 74], [47, 72]),
-  trail(3.6, [70, 57], [78, 63], [75, 72], [62, 76], [52, 76]),
-  trail(3.4, [50, 30], [62, 31.4], [70, 35]),
-  trail(3.4, [69, 46], [66, 50], [60, 54]),
-  oval('clay', 50, 58.6, 17.5, 8.4),
-  dock(6.4, [50, 35], [50, 45]),
-  dock(5, [32, 36], [32, 41]),
-  ...stones.map(([x, y]) => oval('stone', x, y, 2, 0.7)),
+// Everyone holds a marshmallow. Some toast it for too long.
+const toast: Act = (random) => [
+  s(3000 + random() * 2500), s(2600, { feeling: '🍡' }),
+  ...(random() < 0.45 ? [s(900, { move: 'startle', feeling: '🔥' }), s(1300, { move: 'shiver', feeling: '😱' }), s(1300, { move: 'giggle', feeling: '😅' })] : [s(3000, { move: 'munch', feeling: '😋' })]),
+  s(3400 + random() * 2500, { move: 'sway', feeling: 'music' }), s(1300, { feeling: pick(random, ['love', '🥰', '✨']) }),
 ];
-
-const pieces: Piece[] = [
-  // Across the river
-  at('building.town.cabin', 26, 30.6), at('building.town.camper', 82, 30.6), at('board', 63, 28.6), at('signpost', 45.4, 28), at('campboard', 57, 33.4),
-  at('barrel', 36.4, 35), at('catch', 27.4, 35.6), at('pine', 8, 31), at('spruce', 13, 33), at('pine', 95, 35), at('elm', 41, 27),
-  // Campfire circle
-  at('longlog', 50, 54.8), at('log', 39.4, 59.6), at('log', 60.6, 59.6), ...row('stumplet', 64, [45.4, 54.6]),
-  at('marshmallow', 54, 60.2), at('marshmallows', 46, 60.2), glow(50, 59), ...row('granite', 60.5, [48.2, 51.8]), ...row('shorestone', 58.9, [48.4, 51.6]),
-  // Tents
-  at('canvas', 17, 60), at('tent', 15, 71), at('tentbeige', 84, 63), at('canvas', 86, 73), at('backpack', 23, 61), at('backpack', 78.6, 73.6),
-  at('bagblue', 28.4, 67), at('bagpink', 32.6, 67), at('lanternpost', 36.4, 66.6),
-  // Wood and supper
-  at('chopping', 27, 51.6), at('woodpile', 21.6, 51), at('woodpile', 17, 51.4), at('table', 71, 66), at('grill', 66.6, 66),
-  // Trees and clearings
-  at('pine', 36, 50), at('spruce', 8, 46), at('elm', 14, 47), at('pine', 80, 47), at('spruce', 85, 48), at('pine', 91, 46.4), at('chestnut', 93, 57),
-  at('pine', 40, 80), at('spruce', 35, 82), at('pine', 27, 80), at('chestnut', 22, 82), at('pine', 62, 82), at('spruce', 67, 80), at('pine', 74, 81), at('elm', 81, 82),
-  ...row('mushbrown', 52, [38.6, 8]), at('morels', 60, 50), at('mushtall', 31, 76), at('morels', 64, 78), at('stump', 58, 71), at('granite', 41, 47), at('granite', 58, 46.6), at('shorestone', 24, 45.6),
-  at('reed', 21, 43.6), at('reed', 41, 44.6), at('reed', 79, 44.6), at('reed', 60, 36.6), at('rock', 12, 38.6), at('lanternpost', 45.6, 46), at('lanternpost', 54.6, 35),
+const strum: Act = (random) => [s(3600 + random() * 1500, { move: 'sway', feeling: '🎸' }), s(2600, { move: 'sway', feeling: 'music' }), s(1300, { move: 'hop', feeling: pick(random, ['😌', '👏', '🌟']) }), s(2400)];
+const chop: Act = (random) => [
+  ...times(3, (): Step[] => [s(1500, { move: 'dig', feeling: '🪓' }), s(420, { move: 'hop', puff: true, spark: true, feeling: '🪵' })]), s(1400, { face: 'south', move: 'stretch', feeling: random() < 0.5 ? '😮‍💨' : '💪' }),
 ];
-
-const life: Piece[] = [
-  live('fire', 50, 60), live('guitar', 57.6, 55.6), live('stew', 72, 70.8), live('trunk', 20, 39.6), live('crow', 63, 47.6), live('butterflyblue', 40, 69), live('frog', 43, 46.4),
-];
-
-// Around the fire, everyone holds a marshmallow. Some toast it for too long.
-const toast = (face: Step['face'], look: Step['look'] = 'seat', tuck?: number) => (random: () => number): Step[] => {
-  const by = (ms: number, more: Partial<Step> = {}): Step => ({ ms, look, face, tuck, ...more });
-  return [
-    by(3000 + random() * 2500), by(2600, { feeling: '🍡' }),
-    ...(random() < 0.45
-      ? [by(900, { move: 'startle', feeling: '🔥' }), by(1300, { move: 'shiver', feeling: '😱' }), by(1300, { move: 'giggle', feeling: '😅' })]
-      : [by(3000, { move: 'munch', feeling: '😋' })]),
-    by(3400 + random() * 2500, { move: 'sway', feeling: 'music' }), by(1300, { feeling: pick(random, ['love', '🥰', '✨']) }),
-  ];
-};
-const chop = (random: () => number): Step[] => [
-  ...times(3, (): Step[] => [{ ms: 1500, look: 'stand', face: 'east', move: 'dig', feeling: '🪓' }, { ms: 420, look: 'stand', face: 'east', move: 'hop', puff: true, spark: true, feeling: '🪵' }]),
-  { ms: 1400, look: 'stand', face: 'south', move: 'stretch', feeling: random() < 0.5 ? '😮‍💨' : '💪' },
-];
-const stir = (random: () => number): Step[] => [
-  { ms: 3200 + random() * 1500, look: 'stand', face: 'west', move: 'sway' }, { ms: 1300, look: 'stand', face: 'west', move: 'munch', feeling: '🥄' },
-  { ms: 1200, look: 'stand', face: 'west', feeling: pick(random, ['🧂', '🥕', '🧅']) }, { ms: 3000, look: 'stand', face: 'west', move: 'sway', feeling: 'music' },
-  { ms: 1200, look: 'stand', face: 'south', move: 'hops', feeling: '😋' },
-];
-// A tug on the line. Not every catch is a fish.
-const fish = (random: () => number): Step[] => {
-  const wait = (ms: number, more: Partial<Step> = {}): Step => ({ ms, look: 'stand', face: 'south', ...more });
-  return [
-    wait(2200, { feeling: '🎣' }), wait(4500 + random() * 3000), wait(2600, { move: 'nod', feeling: 'sleepy' }), wait(460, { move: 'startle', feeling: 'oh' }),
-    wait(1500, { move: 'shiver', feeling: '🎣' }), wait(1700, { move: 'hops', feeling: pick(random, ['🐟', '🥾', '🐠', '🦀']), spark: true }), wait(1200, { move: 'giggle', feeling: '😆' }),
-  ];
-};
-// From stone to stone, with a wobble in the middle.
-const crossing = (random: () => number): Step[] => [
-  ...stones.flatMap(([x, y], i): Step[] => [
-    { ms: 420, look: 'stand', face: 'north', to: { x, y: y + 0.3 }, move: 'hop' },
-    ...(i === 2 ? [{ ms: 1500, look: 'stand', face: 'north', move: 'wobble', feeling: '😰' } as Step] : [{ ms: 340, look: 'stand', face: 'north' } as Step]),
-  ]),
-  { ms: 500, look: 'walk', face: 'north', to: { x: 70.4, y: 34.6 } },
-  { ms: 1300, look: 'stand', face: 'south', move: 'hops', feeling: pick(random, ['🥳', '💪', '😎']), spark: true },
+const stir: Act = (random) => [
+  s(3200 + random() * 1500, { move: 'sway' }), s(1300, { move: 'munch', feeling: '🥄' }), s(1200, { feeling: pick(random, ['🧂', '🥕', '🧅']) }), s(3000, { move: 'sway', feeling: 'music' }), s(1200, { face: 'south', move: 'hops', feeling: '😋' }),
 ];
 // The backpack weighs more than its owner.
-const pack = (random: () => number): Step[] => [
-  { ms: 1300, look: 'stand', face: 'west', feeling: '🎒' }, { ms: 1500, look: 'stand', face: 'west', move: 'dig' }, { ms: 900, look: 'stand', face: 'south', move: 'wobble', feeling: '😬' },
-  { ms: 1900, look: 'stand', face: 'south', move: 'flop', feeling: '🎒', puff: true }, { ms: 1300, look: 'sit', face: 'east', feeling: pick(random, ['😵', '😅', '🙃']) },
+const pack: Act = (random) => [
+  s(1300, { feeling: '🎒' }), s(1500, { move: 'dig' }), s(900, { move: 'wobble', feeling: '😬' }), s(1900, { move: 'flop', feeling: '🎒', puff: true }), s(1300, { look: 'sit', face: 'east', feeling: pick(random, ['😵', '😅', '🙃']) }),
 ];
+const wood = trip(56, 352, () => [s(1700, { face: 'west', move: 'dig' }), s(900, { carry: '🪵', feeling: '😣' })]);
+const soup = trip(78, 306, () => [s(1700, { face: 'west', feeling: '👃' }), s(1500, { face: 'west', move: 'hops', feeling: '🍲' })], enjoy('🥗'));
+const lake = trip(132, 336, () => [s(2600, { face: 'east', feeling: '🌊' }), s(1300, { face: 'east', move: 'sneeze', feeling: '🪨' }), s(1500, { feeling: '😆' })]);
+const map = trip(142, 124, () => [s(2600, { face: 'north', feeling: '🗺️' }), s(1300, { move: 'shrink', feeling: '🤷' })]);
 
-const spots: Spot[] = [
-  { id: 'campfire', shared: true, quiet: true, seats: [
-    { x: 39.4, y: 59.2, steps: toast('east') }, { x: 60.6, y: 59.2, steps: toast('west') },
-    { x: 48.5, y: 54.6, steps: toast('south', 'stand', 6) }, { x: 51.5, y: 54.6, steps: toast('south', 'stand', 6) },
-    { x: 45.4, y: 63.7, steps: toast('north', 'stand', 6) }, { x: 54.6, y: 63.7, steps: toast('north', 'stand', 6) },
-  ] },
-  { id: 'fishing', shared: true, quiet: true, seats: [{ x: 30.8, y: 41.8, steps: fish }, { x: 33.3, y: 41.8, steps: fish }] },
-  { id: 'sleeping bags', shared: true, quiet: true, seats: [{ x: 28.4, y: 66.7, steps: nap }, { x: 32.6, y: 66.7, steps: nap }] },
-  { id: 'stump', quiet: true, seats: [{ x: 58, y: 70.6, steps: lounge(4) }] },
-  { id: 'stepping stones', seats: [{ x: 68.6, y: 47.4, steps: crossing }] },
-  { id: 'firewood', seats: [{ x: 24.8, y: 52, steps: chop }] },
-  { id: 'stew', seats: [{ x: 76, y: 71, steps: stir }] },
-  { id: 'backpack', seats: [{ x: 25.4, y: 61.4, steps: pack }] },
-];
+const fire: Point = [92, 232];
+// The story everybody has heard before. It works every time.
+const ghost = (): Scene => {
+  const boo = 9800;
+  const join = (way: Point[], late: number, face: 'west' | 'south'): Step[] => [...until(boo, [s(700 + late, { feeling: '👂' }), ...walk(way, 42), s(2000, { face, feeling: '😨' })], { face, move: 'shiver' }), s(520, { face, move: 'startle', feeling: '😱' }), s(2600, { face, move: 'giggle', feeling: '😂' }), ...walk([...way].reverse(), 42)];
+  const hears = (late: number): Step[] => [...until(boo, at(1700 + late, [s(2200, { feeling: '😮' }), s(1700, { move: 'shiver', feeling: '😨' })]), { move: 'shiver', feeling: '😰' }), s(520, { move: 'startle', feeling: '😱' }), s(2600, { move: 'giggle', feeling: pick(Math.random, ['😂', '😅', '🙈']) })];
+  return {
+    name: 'ghost', dim: [900, boo + 3400, 0.64], glow: [[fire[0], fire[1] - 8, 66]],
+    cast: {
+      3: [s(1500, { look: 'stand', feeling: '🔦' }), s(2600, { feeling: '🌲' }), s(2400, { move: 'wobble', feeling: '🦉' }), s(boo - 6500, { move: 'shrink', feeling: '🤫' }), s(700, { look: 'stand', move: 'startle', feeling: '👻', spark: true }), s(2800, { look: 'stand', move: 'hops', feeling: '😆' })],
+      4: hears(0), 5: hears(200), 6: hears(420), 1: join([[98, 124], [98, 142], [118, 172], [122, 190]], 0, 'south'), 11: join([[104, 350], [122, 340], [126, 296], [126, 270]], 300, 'west'), 0: join([[28, 144], [32, 158], [50, 184]], 200, 'south'),
+      9: [s(3000), s(2600, { face: 'east', feeling: '👂' }), s(boo - 5600, { face: 'east', move: 'shiver' }), s(520, { face: 'east', move: 'startle', feeling: '🥄' }), s(2400, { feeling: '😤' })], 7: at(boo + 200, [s(500, { move: 'startle', feeling: '🐟' }), s(2200, { face: 'west', feeling: '😠' })]),
+    },
+    things: [{ emoji: '👻', at: [[boo - 200, 28, 208], [boo + 900, 60, 192], [boo + 2200, 40, 160], [boo + 3000, 20, 130]] }, { emoji: '🦇', at: [[4600, 226, 120], [6400, 120, 90], [8200, -14, 118]] }],
+  };
+};
+// Don't move. It only wants the honey.
+const bear = (): Scene => {
+  const come: [number, number, number][] = [[2200, -16, 296], [4800, 14, 292], [6200, 34, 290], [9400, 34, 290], [10_200, 18, 288], [12_600, -18, 270]];
+  const still = (late: number, after: string): Step[] => at(2800 + late, [s(500, { move: 'startle', feeling: '🐻' }), s(9300 - late, { look: 'stand', feeling: '🤐' }), s(1300, { move: 'shrink', feeling: '😮‍💨' }), s(1700, { move: 'giggle', feeling: after })]);
+  const back: Point[] = [[24, 306], [34, 318], [70, 318], [80, 304]];
+  return {
+    name: 'bear',
+    cast: {
+      9: [s(2400, { move: 'sway', feeling: 'music' }), s(700, { face: 'west', feeling: '👋' }), s(900, { face: 'west', feeling: '😃' }), s(600, { face: 'west', move: 'startle', feeling: '🐻' }), ...walk(back, 56, { rush: true }), s(5200, { face: 'west', move: 'shiver', feeling: '😰' }), s(1500, { face: 'west', move: 'hops', feeling: '👋' }), ...walk([...back].reverse(), 44), s(1900, { move: 'shrink', feeling: '🍯' }), s(1500, { feeling: '🤷' })],
+      3: still(200, '😅'), 4: still(120, '😂'), 5: still(260, '😅'), 6: still(300, '😂'), 0: still(420, '🙈'), 1: still(500, '😅'), 2: still(700, '😮‍💨'), 7: still(600, '🐟'), 8: still(900, '😶'),
+      10: [s(3200, { move: 'dig', feeling: '🪓' }), s(500, { move: 'startle', feeling: '🐻' }), s(9000, { look: 'stand', face: 'east', feeling: '🌳' }), s(1700, { move: 'hops', feeling: '😮‍💨' })], 11: [s(12_800, { feeling: 'sleepy' }), s(1700, { move: 'stretch', feeling: '😃' }), s(1300, { feeling: '❓' })],
+    },
+    things: [{ emoji: '🐻', at: come }, { emoji: '🍯', at: [[9000, 38, 292], [10_200, 26, 286], [12_600, -10, 268]] }],
+  };
+};
+// One guitar, one song everybody half knows, and then somebody points up.
+const songs = (): Scene => {
+  const look = 7600;
+  const sings = (late: number, face?: 'north' | 'south' | 'east' | 'west'): Step[] => [s(900 + late, { feeling: '👂' }), s(look - 900 - late, { ...(face ? { face } : {}), move: 'sway', feeling: 'music' }), s(900, { look: 'stand', face: 'north', feeling: '👆' }), s(3600, { look: 'stand', face: 'north', feeling: pick(Math.random, ['🌠', '🙏', '😮']) }), s(1900, { move: 'nod', feeling: 'love' })];
+  return {
+    name: 'songs', dim: [1200, look + 5600, 0.56], glow: [[fire[0], fire[1] - 6, 58], [50, 296, 26]],
+    cast: { 6: [s(1200, { feeling: '🎸' }), s(look - 1200, { move: 'sway', feeling: 'music' }), s(900, { feeling: '👀' }), s(3600, { look: 'stand', face: 'north', feeling: '🌠' }), s(1900, { move: 'hops', feeling: '👏' })], 3: sings(300), 4: sings(500), 5: sings(700), 0: sings(900), 1: sings(1100), 2: sings(1300), 7: sings(1500), 8: sings(1700), 9: sings(800), 10: sings(1200), 11: at(look, [s(4400, { feeling: '🌠' }), s(1900, { feeling: '🥰' })]) },
+    things: [...drift(['🎵', '🎶'], [[92, 250], [104, 246], [84, 250], [100, 246], [90, 250]], 1800, 1100, 80), ...[[20, 40, 0], [90, 24, 700], [150, 44, 1300], [60, 60, 2100], [180, 30, 2700]].map(([x, y, ms]) => ({ emoji: '🌠', at: [[look + ms!, x! + 40, y! + 20], [look + ms! + 900, x!, y! + 74]] as [number, number, number][] }))],
+  };
+};
 
-const border = () => woods(['pine', 'spruce', 'pine', 'elm', 'pine', 'spruce', 'pine', 'spruce', 'elm', 'pine', 'chestnut'], undefined, [4, 6.6, 9.2, 11.8, 14.4, 17, 19.6, 86, 88.6, 91.2, 93.8, 96.4, 99, 101.6]);
-
-export const camp: Outdoor = { pieces, life, border, ground, spots };
+// A clearing between the waterfall and the lake: tents in a half circle, one fire in the middle, soup on the left and a
+// jetty on the right.
+export const camp: Place = {
+  ground: '#91C997', path: '#F1D19E', callers: ['🍡', '✉️', '🪵', '🔦'],
+  floors: [meadowFloor],
+  strips: [
+    flow('path', 9, [104, 480], [116, 400], [126, 300], [122, 190], [100, 146], [40, 160]), flow('path', 9, [110, 160], [150, 134], [190, 142]), flow('path', 8, [124, 306], [60, 322], [40, 330]),
+    round('clay', fire[0], fire[1] - 2, 58, 38), flow('water', 34, [200, 96], [200, 150], [204, 200], [206, 260]), patch('water', [180, 246], [226, 236], [226, 480], [176, 480], [164, 420], [150, 380], [150, 330], [158, 280]), run('wood', 15, [128, 340], [182, 340]),
+  ],
+  pieces: [
+    put('copse', 26, 74), put('canopy', 116, 72), put('copse', 196, 62), ...line('pine', 92, [150, 172]), put('spruce', 176, 118), put('rock', 188, 118), put('granite', 216, 116),
+    // Tents
+    put('canvas', 34, 130), put('tent', 98, 114), put('tentbeige', 158, 170), put('backpack', 66, 134), put('campboard', 140, 118), put('lanternpost', 68, 118), put('bagpink', 6, 146),
+    // The fire
+    put('longlog', 92, 194), flip(put('log', 48, 244)), put('log', 138, 244), put('longlog', 92, 284), ...line('granite', 246, [76, 108]), put('pine', 10, 224), put('stumplet', 26, 208), put('marshmallows', 66, 216), put('marshmallow', 118, 218),
+    // Soup and firewood
+    put('table', 14, 326), put('barrel', 6, 304), put('woodpile', 40, 350), put('chopping', 46, 372), put('spruce', 6, 372), put('bagblue', 104, 360),
+    // The lake
+    put('reed', 156, 290), put('reed', 162, 392), put('pads', 200, 300), put('lilies', 208, 316), put('rock', 214, 274), put('catch', 146, 334), put('stump', 146, 278), ...line('pine', 440, [10, 48, 86, 124]), ...line('spruce', 466, [28, 66, 104]),
+  ],
+  life: [live('cascade', 200, 108), live('fire', fire[0], fire[1] + 8), live('stew', 50, 304), live('fishing', 198, 368), live('frog', 170, 298), live('crow', 72, 156), live('butterflyblue', 128, 164)],
+  seats: [
+    goes(sit(28, 144, stand, [[34, 158]], pack, wave, humming), map, soup),
+    goes(sit(98, 124, { look: 'read', face: 'south' }, [[98, 144]], pages, enjoy('🥪'), busy('🗺️', '🧭')), lake, wood),
+    goes(sit(168, 180, { look: 'sit', face: 'west' }, [[142, 180]], busy('🧦', '🪡'), clouds), map, lake),
+    goes(sit(48, 236, { look: 'seat', face: 'east' }, [[52, 258], [76, 270]], toast, busy('👻', '🦉')), wood, soup),
+    goes(sit(92, 188, { look: 'stand', face: 'south', tuck: 6 }, [[116, 190]], toast, humming), soup),
+    goes(sit(138, 236, { look: 'seat', face: 'west' }, [[128, 252]], toast, stars), lake, soup),
+    sit(92, 284, { look: 'stand', face: 'north' }, [[108, 288]], strum, toast),
+    sit(176, 282, { look: 'sit', face: 'east' }, [[150, 296]], fish, humming),
+    sit(170, 343, { look: 'sit', face: 'east' }, [[150, 340]], fish, nap),
+    sit(24, 306, { look: 'stand', face: 'east' }, [[34, 318]], stir, enjoy('🥗')),
+    sit(24, 366, { look: 'stand', face: 'east' }, [[52, 362]], chop, humming),
+    sit(104, 350, { look: 'sleep', face: 'south' }, [[122, 348]], nap),
+  ],
+  ways: [
+    [[34, 158], [66, 156], [98, 144], [110, 160], [122, 190], [128, 252], [126, 306], [116, 400], [104, 480]], [[110, 160], [142, 134], [190, 142]], [[142, 124], [142, 134]], [[122, 172], [142, 180]], [[76, 270], [108, 288], [126, 296]], [[126, 306], [60, 320], [34, 318]], [[78, 306], [78, 318]], [[60, 320], [56, 352], [52, 362]], [[126, 318], [132, 336], [150, 340]], [[126, 300], [150, 296]],
+  ],
+  rhythm: { stay: [26, 64], pace: 32, up: 2, strangers: [18, 34] },
+  passers: [
+    { way: [[104, 480], [116, 400], [126, 306], [128, 252], [122, 190], [110, 160], [142, 134], [232, 146]], stops: { 5: () => [s(1700, { feeling: '🗺️' }), s(1300, { move: 'hops', feeling: '👋' })] }, pace: 36 },
+    { way: [[104, 480], [116, 400], [126, 306], [60, 320], [56, 330]], stops: { 4: () => [s(1700, { face: 'west', carry: '🪵' }), s(1500, { face: 'west', move: 'nod', feeling: '😮‍💨' })] }, pace: 32 },
+  ],
+  scenes: [ghost, bear, songs],
+};

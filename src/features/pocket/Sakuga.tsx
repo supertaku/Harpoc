@@ -1,98 +1,41 @@
 import { createContext, useContext, useState, useRef, useEffect, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, View, StyleSheet, type PressableProps } from 'react-native';
-import { Circle, Path } from '@shopify/react-native-skia';
-import { Canvas } from '../../ui/Canvas';
+import { Animated, Pressable, View, type PressableProps } from 'react-native';
+import { Drawn, type Reel } from '../../ui/sakuga/Drawn';
+import { during, hues, kira, puff, ring, ticks } from '../../ui/sakuga/effects';
 import type { Vector2 } from '../../contracts/world';
 import { play, type Cue } from './audio';
 
-// Native renditions of puff, ring, starNova and back from Sakuga VFX core.js.
-// Justin Finkelman, MIT. See assets/pocket/Sakuga-LICENSE.
 export const Subtle = createContext(false);
 export const Still = createContext(false);
 type Kind = 'spark' | 'dust' | 'ring';
 const Emit = createContext<(point: Vector2, kind: Kind) => void>(() => {});
 export const useEffectAt = () => useContext(Emit);
-const back = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 
-export function Flourish({ kind }: { kind: Kind }) {
-  const [t] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const animation = Animated.timing(t, {
-      toValue: 1,
-      duration: kind === 'spark' ? 470 : 490,
-      easing: Easing.linear,
-      useNativeDriver: true,
-      isInteraction: false,
+const paper = 120, mid = paper / 2;
+const reels: Record<Kind, Reel> = {
+  // Under a finger.
+  spark: { width: paper, height: paper, frames: 12, fps: 30, draw: (g, frame) => {
+    const t = frame / 30, wave = during(t, 0, 0.3), kick = during(t, 0.02, 0.34);
+    if (wave !== undefined) ring(g, mid, mid, wave, { rx: 24, thick: 3.4 });
+    if (kick !== undefined) ticks(g, mid, mid, kick, { n: 6, fan: Math.PI / 3, angle: -0.5, r: 23, long: 9, color: hues.gold });
+    [[33, -28], [-35, 21]].forEach(([x, y], i) => {
+      const gleam = during(t, 0.05 + i * 0.06, 0.28);
+      if (gleam !== undefined) kira(g, mid + x!, mid + y!, gleam, { r: 10 - i * 2 });
     });
-    animation.start();
-    return () => animation.stop();
-  }, [t, kind]);
-  const dust = kind === 'dust',
-    ring = kind === 'ring';
-  const scale = t.interpolate(
-    ring
-      ? { inputRange: [0, 1], outputRange: [0.28, 1.28], easing: Easing.out(Easing.cubic) }
-      : { inputRange: [0, dust ? 0.38 : 0.18, 0.56, 1], outputRange: [0, 1, 1, 0], easing: back },
-  );
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: -50,
-        top: -50,
-        width: 100,
-        height: 100,
-        opacity: t.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 1, 0] }),
-        transform: [
-          { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, dust ? -15 : 0] }) },
-          { scale },
-        ],
-      }}
-    >
-      <Canvas style={StyleSheet.absoluteFill}>
-        {ring ? (
-          <>
-            <Circle cx={50} cy={50} r={34} color="#558175" style="stroke" strokeWidth={4} />
-            <Circle cx={50} cy={50} r={34} color="#FFF8BC" style="stroke" strokeWidth={2.5} />
-          </>
-        ) : dust ? (
-          [0, 1, 2, 3, 4].map((i) => (
-            <Circle
-              key={i}
-              cx={50 + Math.cos(i * 1.26) * 6}
-              cy={50 + Math.sin(i * 1.26) * 4}
-              r={4 + i * 0.6}
-              color="#FFF6DBCC"
-            />
-          ))
-        ) : (
-          <>
-            <Circle cx={50} cy={50} r={35} color="#FFFBBD" style="stroke" strokeWidth={2} />
-            <Path
-              path="M76 4L79 16L90 19L79 22L76 36L73 22L61 19L73 16Z M22 58L25 69L36 72L25 75L22 87L19 75L8 72L19 69Z"
-              color="#B56E25"
-              style="stroke"
-              strokeWidth={3}
-              strokeJoin="round"
-            />
-            <Path
-              path="M76 4L79 16L90 19L79 22L76 36L73 22L61 19L73 16Z M22 58L25 69L36 72L25 75L22 87L19 75L8 72L19 69Z"
-              color="#FFED80"
-            />
-            <Path
-              path="M22 18L32 31 M70 68L81 80 M82 49L93 50"
-              color="#FFF9CC"
-              style="stroke"
-              strokeWidth={4}
-              strokeCap="round"
-            />
-          </>
-        )}
-      </Canvas>
-    </Animated.View>
-  );
-}
+  } },
+  // Under feet that land.
+  dust: { width: paper, height: paper, frames: 17, fps: 30, draw: (g, frame) => {
+    const t = frame / 30, kick = during(t, 0, 0.3);
+    [-1, 1].forEach((side, i) => {
+      const cloud = during(t, i * 0.03, 0.5);
+      if (cloud !== undefined) puff(g, mid + side * 9, mid + 3, cloud, { size: 8, seed: i * 6 + 4, dx: side * 17, dy: -7 });
+    });
+    if (kick !== undefined) ticks(g, mid, mid + 4, kick, { n: 4, fan: 0.7, angle: -Math.PI / 2, r: 22, long: 9, color: hues.fill });
+  } },
+  ring: { width: paper, height: paper, frames: 15, fps: 30, draw: (g, frame) => ring(g, mid, mid, frame / 15, { rx: 38 }) },
+};
+/** Plays once, with its middle on the spot it is put. */
+export const Flourish = ({ kind }: { kind: Kind }) => <Drawn reel={reels[kind]} style={{ position: 'absolute', left: -mid, top: -mid }} />;
 
 export function SakugaLayer({ children }: { children: ReactNode }) {
   const still = useContext(Still);
@@ -129,7 +72,11 @@ export function SakugaLayer({ children }: { children: ReactNode }) {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-export function GamePress({ onPress, style, onPressIn, onPressOut, cue = 'tap', ...props }: PressableProps & { cue?: Cue }) {
+export function GamePress({ onPress, style, onPressIn, onPressOut, cue = 'tap', spark = true, ...props }: PressableProps & {
+  cue?: Cue;
+  /** Off for what has an effect of its own. */
+  spark?: boolean;
+}) {
   const still = useContext(Still);
   const emit = useEffectAt();
   const [scale] = useState(() => new Animated.Value(1));
@@ -169,7 +116,7 @@ export function GamePress({ onPress, style, onPressIn, onPressOut, cue = 'tap', 
       }}
       onPress={(event) => {
         const { pageX: x, pageY: y } = event.nativeEvent;
-        if (!still && Number.isFinite(x + y)) emit({ x, y }, 'spark');
+        if (spark && !still && Number.isFinite(x + y)) emit({ x, y }, 'spark');
         play(cue);
         onPress?.(event);
       }}

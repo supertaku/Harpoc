@@ -16,14 +16,18 @@ This glossary has two layers. **On screen** are the only words people see. The o
 | **Call over** | Bring a character to you | summon |
 | **Fingerprint or face** | Android's own check | biometrics |
 | **Fill in this app** | Harpoc types the login for you | link app, autofill target |
+| **Connect** | Say which app or website a login is for, so Harpoc can fill it in there | link, associate |
+| **New arrivals** | The place where everyone brought in from another app or from notes waits, in yellow, with a **NEW** tag | import queue, inbox |
 | **Master password** | The one password that opens Harpoc without the phone lock | vault key, passphrase |
 | **Backup** | One locked file with everything in it | export, archive |
-| **Bring passwords in** | Read the file another app made, or logins pasted from notes, and move them in | import, CSV |
-| **Paste my notes** | Copy logins from a notes app and let Harpoc make a character for each | import, parse |
-| **Twins** | The same login saved twice | duplicate |
+| **Menu** | Pip's face in the corner of the map. Opens into Town (all your places), My logins and Add. The word is only for screen readers and these notes | navigation, fan, hub |
+| **Many at once** | The third part of Add. Reads the file another app made, or logins pasted from notes, and moves them in | import, CSV |
+| **My notes** | Copy logins from a notes app and let Harpoc make a character for each | import, parse |
+| **Twins** | The same login saved twice. One username in one app or website is always one login | duplicate |
 | **Take your logins out** | Save an ordinary, unlocked file for another app | export |
 | **Password check-up** | Finds passwords that are easy to guess or used twice | audit, health score |
-| **How do I…?** | Questions with short steps and a little demo | tutorial, FAQ, documentation |
+| **How do I…?** | Short steps and a little demo, only for things that are hard to find or do | tutorial, FAQ, documentation |
+| **Harpoc ID** | A card on a strap with your name, how many places, passwords and notes you have, and how many days Pip has kept them safe | profile, account, badge |
 | **Pip** | The owl who speaks for Harpoc | assistant, bot |
 
 ## Language

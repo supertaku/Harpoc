@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View, type GestureResponderEvent } from 'react-native';
 import { phoneTools } from '../demo/autofill';
 import { play } from './audio';
-import { Button, Wide, honey, ink, mint, ui } from './kit';
+import { Soft, Wide, honey, ink, mint, ui } from './kit';
 import { GamePress } from './Sakuga';
 import { TownIcon } from '../../ui/TownIcon';
 
@@ -29,7 +29,7 @@ export function PasswordMaker({ use, cancel }: { use: (password: string) => void
     <View style={{ gap: 11, padding: 13, borderRadius: 19, borderWidth: 2, borderColor: ink, backgroundColor: '#E9F8F0' }}>
       <View style={ui.row}>
         <Text style={[ui.name, ui.fill]}>A strong new password</Text>
-        <Button icon="shuffle" label="Make another one" tint={honey} onPress={make} />
+        <Soft icon="shuffle" label="Another" onPress={make} />
       </View>
       <Text selectable={false} accessibilityLabel="New password, hidden from the screen reader until you use it"
         style={{ fontFamily: 'monospace', fontSize: 19, lineHeight: 27, color: ink, backgroundColor: 'white', borderRadius: 12, padding: 11 }}>
@@ -68,8 +68,8 @@ export function PasswordMaker({ use, cancel }: { use: (password: string) => void
           {signs && <TownIcon name="done" size={21} color={ink} />}
         </View>
       </GamePress>
-      <Wide label="Use this password" icon="done" tint={mint} disabled={!made} onPress={() => use(made)} />
-      <Wide plain label="I’ll type my own" onPress={cancel} />
+      <Wide label="Use this password" icon="done" look="main" disabled={!made} onPress={() => use(made)} />
+      <Wide look="quiet" label="I’ll type my own" onPress={cancel} />
     </View>
   );
 }

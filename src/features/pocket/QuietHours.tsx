@@ -5,6 +5,7 @@ import { TownIcon } from '../../ui/TownIcon';
 import { activeAt, clockText, defaultPlan, readPlan, shiftTime, toggleNow, type QuietPlan } from './quiet';
 import { setQuietAudio } from './audio';
 import { GamePress, Subtle } from './Sakuga';
+import { Knob } from './Knob';
 import { Button, ink, ui } from './kit';
 
 const file = () => new File(Paths.document, 'quiet-hours-v1.json');
@@ -63,7 +64,6 @@ export function QuietHours({ children }: { children: ReactNode }) {
 }
 
 const night = '#363360';
-const muted = '#E5E2FF';
 export function MoonButton() {
   const { active, toggle } = useQuiet();
   return (
@@ -101,24 +101,18 @@ export function QuietSettings() {
               : 'No sounds or chatter. Slower walks.'}
           </Text>
         </View>
-        <Text style={[ui.name, { color: night }]}>{active ? 'On' : 'Off'}</Text>
+        <Knob on={active} look="night" />
       </GamePress>
       <GamePress
         cue="switch"
         accessibilityRole="switch"
         accessibilityLabel="Daily schedule"
         accessibilityState={{ checked: plan.scheduled }}
-        style={[
-          ui.button,
-          ui.row,
-          { backgroundColor: plan.scheduled ? night : muted, paddingHorizontal: 12 },
-        ]}
+        style={[ui.row, { minHeight: 48, borderTopWidth: 1, borderTopColor: '#D6D2F5', paddingTop: 8 }]}
         onPress={() => change({ ...plan, scheduled: !plan.scheduled, manual: false, until: undefined })}
       >
-        <Text style={[ui.name, ui.fill, { color: plan.scheduled ? 'white' : night }]}>Daily schedule</Text>
-        <Text style={[ui.sub, { color: plan.scheduled ? 'white' : night }]}>
-          {plan.scheduled ? 'On' : 'Off'}
-        </Text>
+        <Text style={[ui.name, ui.fill, { color: night }]}>Daily schedule</Text>
+        <Knob on={plan.scheduled} look="night" />
       </GamePress>
       {plan.scheduled &&
         (['start', 'end'] as const).map((field) => (

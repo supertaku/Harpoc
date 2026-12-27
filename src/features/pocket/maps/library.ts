@@ -1,97 +1,139 @@
-import { lounge, pick, type Spot, type Step } from '../steps';
-import { bush, lamp, door, window, type IndoorScene } from './indoorKit';
-import type { Piece } from './kit';
-import { inside, partition, partitionEnd } from './partitions';
+import { divider, floor, goes, home as cosy, inside, lamp, live, put, round, run, sit, spot, tiles, trip, wall, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { busy, dreamUp, enjoy, inbox, nodOff, pages, paperPlane, s, scroll, wave } from './acts';
+import { at, lasts, until, walk } from './direct';
+import { pick, type Step } from '../steps';
+import type { Point } from '../strips';
 
-const ladder = { x: 21.2, y: 36.4 };
+const behind: Pose = { look: 'stand', face: 'south', tuck: 5 };
+const across: Pose = { look: 'stand', face: 'north' };
+const eastward: Pose = { look: 'seat', face: 'east' }, westward: Pose = { look: 'seat', face: 'west' };
+
+const hush: Act = (random) => [
+  s(3400 + random() * 2000, { move: 'munch' }), s(700, { face: 'west' }), s(1700, { face: 'west', move: 'hop', feeling: '🤫' }), s(2600 + random() * 1500, { move: 'munch' }), s(700, { face: 'east' }), s(1700, { face: 'east', feeling: '👀' }), s(1300, { feeling: '😌' }),
+];
 // Up for one book, a wobble at the top, and down again.
-const climb = (random: () => number): Step[] => [
-  { ms: 1400, look: 'stand', face: 'north', feeling: '🤔' },
-  { ms: 1300, look: 'walk', face: 'north', to: { x: ladder.x, y: ladder.y - 2.2 } },
-  { ms: 1500 + random() * 800, look: 'stand', face: 'north', move: 'stretch' },
-  { ms: 1300, look: 'stand', face: 'north', move: 'wobble', feeling: '😱' },
-  { ms: 420, look: 'stand', face: 'south', to: ladder, rush: true, puff: true, move: 'hop' },
-  { ms: 900, look: 'stand', face: 'south', move: 'hop', feeling: pick(random, ['📕', '📗', '📘']), spark: true },
-  { ms: 5000 + random() * 3000, look: 'read', face: 'south' },
+const climb: Act = (random) => [
+  s(1300, { feeling: '🤔' }), s(1300, { look: 'walk', to: spot(30, 104) }), s(1500 + random() * 800, { move: 'stretch' }), s(1300, { move: 'wobble', feeling: '😱' }),
+  s(420, { to: spot(30, 118), rush: true, puff: true, move: 'hop' }), s(900, { face: 'south', move: 'hop', feeling: pick(random, ['📕', '📗', '📘']), spark: true }), s(4600 + random() * 2600, { look: 'read', face: 'south' }),
 ];
-const study = (face: 'east' | 'west') => (random: () => number): Step[] => [
-  { ms: 4200 + random() * 2500, look: 'seat', face, move: 'munch' },
-  { ms: 1300, look: 'seat', face, feeling: pick(random, ['💡', 'what', '🤓']) },
-  { ms: 3600 + random() * 2500, look: 'seat', face, move: 'munch' },
-  ...(random() < 0.6 ? [
-    { ms: 4600, look: 'seat', face, move: 'nod', feeling: 'sleepy' }, { ms: 500, look: 'seat', face, move: 'startle', feeling: 'oh' },
-  ] as Step[] : []),
-  { ms: 1200, look: 'seat', face, move: 'stretch' },
+const browse: Act = (random) => [s(2600 + random() * 1500), s(1200, { feeling: '🤔' }), s(900, { move: 'stretch' }), s(4600 + random() * 2000, { look: 'read', face: 'south' }), s(1200, { feeling: pick(random, ['😮', '🙄', 'love']) }), s(1500)];
+const tell: Act = (random) => [
+  s(4400 + random() * 2000, { look: 'read' }), s(1400, { look: 'read', move: 'wobble', feeling: pick(random, ['🐉', '🐺', '👻']) }), s(4000 + random() * 2000, { look: 'read' }), s(1500, { look: 'read', move: 'giggle', feeling: pick(random, ['🏰', '🌟', '🦄']) }),
 ];
-const librarian = (random: () => number): Step[] => [
-  { ms: 4200 + random() * 2000, look: 'stand', face: 'south', tuck: 8, move: 'munch' },
-  { ms: 700, look: 'stand', face: 'west', tuck: 8 },
-  { ms: 1700, look: 'stand', face: 'west', tuck: 8, move: 'hop', feeling: '🤫' },
-  { ms: 3600 + random() * 2000, look: 'stand', face: 'south', tuck: 8, move: 'munch' },
-  { ms: 3400, look: 'stand', face: 'south', tuck: 8, move: 'nod', feeling: 'sleepy' },
-  { ms: 500, look: 'stand', face: 'south', tuck: 8, move: 'startle', feeling: 'oh' },
-];
-const tell = (random: () => number): Step[] => [
-  { ms: 5000 + random() * 2000, look: 'read', face: 'south', tuck: 6 },
-  { ms: 1400, look: 'read', face: 'south', tuck: 6, move: 'wobble', feeling: pick(random, ['🐉', '🐺', '👻']) },
-  { ms: 4500 + random() * 2000, look: 'read', face: 'south', tuck: 6 },
-  { ms: 1500, look: 'read', face: 'south', tuck: 6, move: 'giggle', feeling: pick(random, ['🏰', '🌟', '🦄']) },
-];
-const listen = (face: 'east' | 'west') => (random: () => number): Step[] => [
-  { ms: 4500 + random() * 2500, look: 'sit', face },
-  { ms: 1500, look: 'sit', face, move: 'hop', feeling: pick(random, ['😮', '😱', 'oh']) },
-  { ms: 4000 + random() * 2500, look: 'sit', face },
-  { ms: 1500, look: 'sit', face, move: 'giggle', feeling: pick(random, ['love', '😂', '🤩']) },
+const listen: Act = (random) => [
+  s(4000 + random() * 2500), s(1500, { move: 'hop', feeling: pick(random, ['😮', '😱', 'oh']) }), s(3600 + random() * 2500), s(1500, { move: 'giggle', feeling: pick(random, ['love', '😂', '🤩']) }),
 ];
 // A very old book that turns its own pages.
-const wonder = (random: () => number): Step[] => [
-  { ms: 3000 + random() * 1500, look: 'stand', face: 'north' },
-  { ms: 520, look: 'stand', face: 'north', move: 'startle', feeling: 'oh' },
-  { ms: 2600 + random() * 1500, look: 'stand', face: 'north', move: 'shiver' },
-  { ms: 1500, look: 'stand', face: 'south', move: 'hops', feeling: '✨', spark: true },
+const wonder: Act = (random) => [
+  s(3000 + random() * 1500), s(520, { move: 'startle', feeling: 'oh' }), s(2400 + random() * 1500, { move: 'shiver' }), s(1500, { move: 'hops', feeling: '✨', spark: true }),
 ];
+const leaf = trip(76, 112, () => [s(2600, { face: 'north', feeling: '🤔' }), s(900, { face: 'north', move: 'stretch' }), s(900, { move: 'hop', carry: '📘' })], pages);
+const map = trip(146, 112, () => [s(2200, { face: 'north', feeling: '🗺️' }), s(1300, { face: 'north', move: 'giggle', feeling: '🤓' })], dreamUp('🧭'));
+const shelf = trip(190, 262, () => [s(2600, { face: 'east', feeling: '📚' }), s(900, { face: 'east', move: 'dig' }), s(800, { carry: '📕' })], pages);
+const returns = trip(24, 262, () => [s(1500, { face: 'west', carry: '📚' }), s(2200, { face: 'west', move: 'dig' }), s(1200, { feeling: '😌' })]);
+const ask = trip(128, 254, () => [s(1500, { face: 'north', feeling: '💬' }), s(1500, { face: 'north', move: 'giggle', feeling: '🤫' })], pages);
 
-const spots: Spot[] = [
-  { id: 'ladder', seats: [{ ...ladder, steps: climb }] },
-  { id: 'fireside', shared: true, quiet: true, seats: [{ x: 74, y: 31.2, steps: lounge(7) }, { x: 91.6, y: 31.2, steps: lounge(7) }] },
-  { id: 'reading sofa', shared: true, quiet: true, seats: [{ x: 80.6, y: 37.9, steps: lounge(7) }, { x: 86.6, y: 37.9, steps: lounge(7) }] },
-  { id: 'study table', shared: true, quiet: true, seats: [{ x: 71.8, y: 50.4, steps: study('east') }, { x: 82.4, y: 50.4, steps: study('west') }] },
-  { id: 'long table', shared: true, quiet: true, seats: [{ x: 71.8, y: 58.4, steps: study('east') }, { x: 82.4, y: 58.4, steps: study('west') }] },
-  { id: 'front desk', seats: [{ x: 68, y: 70.5, steps: librarian }] },
-  { id: 'story time', shared: true, seats: [{ x: 17, y: 74.6, steps: tell }, { x: 11, y: 78.6, steps: listen('east') }, { x: 17.6, y: 80.6, steps: listen('west') }, { x: 23.6, y: 78.8, steps: listen('west') }] },
-  { id: 'old book', seats: [{ x: 88, y: 76.4, steps: wonder }] },
-];
+// The loudest sound this room has ever heard, and then the second loudest.
+const sneeze = (): Scene => {
+  const boom = 4100, shush = boom + 3200, again = shush + 4300;
+  const all = (late: number, face: 'north' | 'west' | 'east' | 'south', first: string): Step[] => [
+    ...at(boom + late, [s(460, { move: 'startle', feeling: first }), s(1700, { face, feeling: '😠' })], { look: 'read' }), s(Math.max(100, shush - boom - late - 2160)), s(1500, { move: 'hop', feeling: '🤫' }), s(again - shush - 1500 + late / 2, { look: 'read' }), s(460, { move: 'startle', feeling: '😮' }), s(2600, { move: 'giggle', feeling: '😂' }),
+  ];
+  return {
+    name: 'sneeze',
+    cast: {
+      0: [s(1100, { feeling: '📕' }), s(900, { move: 'dig', feeling: '💨' }), s(1100, { move: 'stretch', feeling: '😣' }), s(1000, { move: 'stretch', feeling: '🤧' }), s(620, { move: 'sneeze', feeling: '💥', puff: true }), s(1500, { face: 'south', move: 'shrink', feeling: '😳' }), s(3000, { face: 'south', move: 'shrink', feeling: '🙏' }), s(again - boom - 5120, { look: 'read', face: 'south' }), s(460, { face: 'south', move: 'startle', feeling: '😮' }), s(2600, { face: 'south', move: 'hops', feeling: '🤣' })],
+      5: [s(boom + 200, { move: 'munch' }), s(460, { move: 'startle', feeling: '😱' }), s(1900, { face: 'west', feeling: '😤' }), s(shush - boom - 2560), s(1600, { move: 'hops', feeling: '🤫' }), s(1100, { feeling: '😌' }), s(900, { move: 'stretch', feeling: '😣' }), s(again - shush - 3600, { move: 'stretch', feeling: '🤧' }), s(620, { move: 'sneeze', feeling: '💥', puff: true }), s(1300, { move: 'shrink', feeling: '😳' }), s(1700, { move: 'giggle', feeling: '😅' })],
+      1: all(200, 'west', '🙉'), 2: all(120, 'north', '🙉'), 3: all(160, 'north', '😱'), 4: all(240, 'west', '🙉'), 6: all(260, 'north', '😵'), 7: all(300, 'west', '🙉'), 8: all(320, 'north', '😱'), 9: all(380, 'east', '😮'), 10: all(400, 'north', '😆'), 11: all(420, 'west', 'oh'),
+    },
+    things: [
+      ...[[46, 96, 62, 122], [78, 94, 84, 126], [20, 92, 44, 128]].map(([x, y, a, b], i): Thing => ({ emoji: ['📕', '📗', '📘'][i], at: [[boom + 300 + i * 240, x!, y!], [boom + 700 + i * 240, a!, b!], [boom + 860 + i * 240, a! + 3, b! - 6], [boom + 1000 + i * 240, a! + 5, b!], [boom + 5200, a! + 5, b!]] })),
+      ...[[52, 196], [108, 180], [164, 196], [52, 258], [108, 276], [164, 258]].map(([x, y], i): Thing => ({ emoji: '📄', at: [[boom + 400 + i * 90, x!, y!], [boom + 1100 + i * 90, x! + 16, y! - 34], [boom + 2000 + i * 90, x! + 4, y! - 20], [boom + 2900 + i * 90, x! + 20, y! + 6]] })),
+    ],
+  };
+};
+// The old book opens by itself. Books fly in a ring under the ceiling until the librarian shuts it.
+const spell = (): Scene => {
+  const way: Point[] = [[108, 233], [134, 234], [138, 246], [146, 276], [126, 304], [130, 340], [166, 374]], shut = 5400 + lasts(walk(way, 40)) + 1300;
+  const ring = (start: number, emoji: string, turns: number, from: number): Thing => ({ emoji, at: [[start, 188, 346], ...Array.from({ length: turns }, (_, i): [number, number, number] => { const a = from + (i * Math.PI) / 4; return [start + 900 + i * 560, 108 + 78 * Math.cos(a), 214 + 62 * Math.sin(a)]; }), [shut, 188, 346]] });
+  const turns = Math.floor((shut - 4200) / 560) - 2;
+  const amazed = (late: number, face: 'north' | 'south' | 'east' | 'west', sign: string): Step[] => [...until(shut + 200, at(3000 + late, [s(900, { look: 'stand', face, feeling: '👀' }), s(460, { look: 'stand', move: 'startle', feeling: '😮' }), s(2400, { look: 'stand', spin: true, feeling: sign }), s(1500, { look: 'stand', move: 'hops', feeling: '✨' })], { look: 'read' }), { look: 'stand', face: 'north', move: 'sway' }), s(700, { move: 'startle', feeling: 'oh' }), s(1700, { feeling: '😶' })];
+  return {
+    name: 'spell', dim: [2200, shut, 0.5], glow: [[188, 344, 44], [108, 214, 74]],
+    cast: {
+      11: [s(1300, { feeling: '📖' }), s(900, { move: 'startle', feeling: '✨', spark: true }), s(1500, { move: 'shiver', feeling: '😨' }), s(shut - 5200, { face: 'west', move: 'shrink', feeling: '😱' }), s(1500, { face: 'west', feeling: '🙏' }), s(1800, { face: 'west', move: 'shrink', feeling: '😅' })],
+      5: [s(3400, { move: 'munch' }), s(900, { feeling: '👀' }), s(1100, { feeling: '😤' }), ...walk(way, 40), s(1300, { face: 'east', feeling: '🙄' }), s(700, { face: 'east', move: 'hop', feeling: '📕', puff: true }), s(1500, { face: 'east', move: 'hop', feeling: '🤫' }), ...walk([...way].reverse(), 36)],
+      0: amazed(500, 'south', '📚'), 1: amazed(420, 'south', '🤩'), 2: amazed(360, 'south', '🤩'), 3: amazed(260, 'east', '😵‍💫'), 4: amazed(200, 'east', '🤩'), 6: amazed(160, 'east', '📚'), 7: amazed(60, 'south', '😵‍💫'), 8: amazed(100, 'east', '🤩'), 9: amazed(300, 'east', '🧙'), 10: amazed(200, 'east', '🤩'),
+    },
+    things: [ring(2600, '📕', turns, 0.9), ring(3100, '📘', turns, 1.9), ring(3600, '📗', turns, 2.9), ring(3400, '🐉', turns, 4.6)],
+  };
+};
+// Come closer, it's story time. The whole room listens, and one after the other they fall asleep.
+const story = (): Scene => {
+  const near: Point[] = [[108, 294], [108, 302], [126, 304], [130, 340], [112, 370], [98, 356]], far: Point[] = [[48, 262], [48, 276], [72, 276], [92, 304], [92, 316], [56, 316]];
+  const wake = 15_800;
+  const sleepy = (first: Step[], nod: number, wait: Omit<Step, 'ms'> = {}): Step[] => [...until(nod, first, wait), s(1300, { ...wait, feeling: '🥱' }), s(wake - nod - 1300, { ...wait, move: 'nod', feeling: 'sleepy' }), s(520, { ...wait, move: 'startle', feeling: '🔔' })];
+  const south = { face: 'west' } as const;
+  return {
+    name: 'story', dim: [1700, wake, 0.52], glow: [[44, 336, 52]],
+    cast: {
+      9: [s(1300, { look: 'stand', feeling: '📖' }), s(2200, { look: 'read' }), s(2200, { look: 'read', feeling: '🏰' }), s(2200, { look: 'read', move: 'wobble', feeling: '🐉' }), s(2200, { look: 'read', feeling: '🤴' }), s(2200, { look: 'read', feeling: '🌙' }), s(wake - 12_300, { look: 'read', feeling: '🤫' }), s(1500, { move: 'giggle', feeling: '😊' })],
+      10: [...sleepy([s(3400, { move: 'hop', feeling: '🤩' }), s(2200, { feeling: '😮' }), s(2200, { move: 'shiver', feeling: '😱' }), s(1700, { move: 'hops', feeling: '👏' })], 10_400), s(1700, { feeling: '😊' })],
+      8: [...sleepy([s(600, { feeling: '👂' }), ...walk(near, 40), s(2000, { ...south, feeling: '😮' })], 11_200, south), ...walk([...near].reverse(), 40)],
+      6: [...sleepy([s(900, { feeling: '👂' }), ...walk(far, 40), s(2200, { face: 'south', feeling: '😱' })], 11_800, { face: 'south' }), ...walk([...far].reverse(), 40)],
+      5: [...sleepy([s(3000, { feeling: '👂' }), s(3000, { face: 'west', move: 'sway' })], 9600), s(1700, { feeling: '😳' })],
+      2: [...sleepy([s(3400)], 8600), s(1500, { feeling: '😅' })], 3: [...sleepy([s(3400, { face: 'south', feeling: '👂' })], 9000), s(1500, { feeling: '😅' })], 7: [...sleepy([s(3400, { face: 'south', feeling: '👂' })], 10_000), s(1500, { feeling: '😅' })], 4: [...sleepy([], 7600), s(1500, { feeling: '😅' })],
+    },
+    things: [{ emoji: '🏰', at: [[3600, 44, 308], [4200, 44, 296], [5700, 44, 294]] }, { emoji: '🐉', at: [[5700, 84, 300], [6900, 40, 288], [7900, 6, 300]] }, { emoji: '🤴', at: [[7900, 20, 300], [8900, 44, 294], [10_000, 64, 300]] }, { emoji: '🌙', at: [[10_100, 60, 304], [11_400, 46, 288], [13_600, 44, 284]] }],
+  };
+};
 
-// One long row of shelves, starting at x.
-const shelves = (x: number, y: number, count: number, first = 0): Piece[] =>
-  Array.from({ length: count }, (_, i) => inside((i + first) % 2 ? 'shelf.blue' : 'bookshelf', x + i * 6.7, y));
-const desk = (x: number, y: number) => [inside('study.left', x - 3.4, y), inside('study.right', x + 3.4, y)];
-
-// Aisles of tall shelves on one side, a fireside room and study tables on the other, and a corner for stories.
-export const library: IndoorScene = {
-  spots, floor: 'oak', wall: 'library', ground: '#5E3F1E',
-  rooms: [{ x: 62, y: 23.5, width: 38, height: 18.4, floor: 'bedroom' }, { x: 0, y: 67.6, width: 34, height: 18.2, floor: 'cafe' }, { x: 39.6, y: 43.8, width: 20.8, height: 12.6, floor: 'library' }],
-  walls: [
-    { x: 62, width: 38, base: 23.5, wall: 'cafe' }, partitionEnd(62, 35, 'library'), { x: 72, width: 28, base: 45, wall: 'library' },
-    { x: 0, width: 34, base: 67.6, wall: 'playroom' }, partitionEnd(34, 77, 'library'),
-  ],
-  edge: [door, window(70, 'curtain.tan'), window(95, 'curtain.tan'), bush(3.6, 84.6), bush(96.4, 84.6)],
-  rugs: [inside('rug.tall', 50, 36), inside('rug.tall', 50, 42.2), inside('rug.tall', 50, 63.4), inside('rug.tall', 50, 69.6), inside('rug.leaf', 88, 77.6), inside('rug.green', 83.6, 35.4), inside('rug.round', 17, 79), inside('rug.town', 24, 85)],
+// An old round reading room. The desks stand in a ring around the librarian, who sees everything, and the books
+// climb the walls all the way up to the gallery.
+export const library: Place = {
+  indoor: true, ground: '#5E3F1E', callers: ['📚', '✉️', '🍪', '📦'],
+  floors: [tiles('library', 0, 0, 216, 56), tiles('oak', 0, 88, 216, 380), tiles('bedroom', 0, 314, 100, 154), floor('terrain.town.pale', 0, 440, 216, 28)],
+  walls: [wall('library', 88)],
+  strips: [run('wood', 2.4, [0, 54], [216, 54]), round('clay', 108, 232, 90, 74), round('stone', 108, 232, 83, 67), round('clay', 108, 232, 37, 27)],
+  rugs: [inside('rug.long', 108, 144), inside('rug.town', 48, 376), inside('rug.runner', 134, 414), inside('rug.leaf', 188, 366)],
   pieces: [
-    ...partition(62, 20.4, 31.9), ...partition(34, 64.5, 73.9),
-    // Aisles
-    ...shelves(4.4, 27.6, 5), ...shelves(7.8, 35.6, 4, 1), ...shelves(4.4, 43.4, 4), ...shelves(7.8, 51.2, 4, 1), ...shelves(4.4, 59, 4),
-    inside('ladder', ladder.x, 36.2), inside('globe', 30.6, 43), lamp(35, 51), inside('plant.tall', 30.6, 59),
-    // Fireside
-    inside('armchair.tan', 74, 32), inside('armchair.tan', 91.6, 32), inside('sofa.red', 80.6, 38.6), inside('sofa.red', 86.6, 38.6), lamp(96.6, 31.4), lamp(66.4, 31.4),
-    inside('plant.big', 95.6, 38.8), inside('bookshelf', 69, 27.6),
-    // Study
-    ...desk(77.1, 51.4), ...desk(77.1, 59.4), inside('map', 80, 44.4), inside('noticeboard', 89, 43.8), ...shelves(95.6, 51.4, 1), lamp(90, 58.6), inside('museum.bench', 42, 71), inside('museum.bench', 42, 81), inside('plant.big', 96, 63),
-    // Front desk
-    inside('desk.checkout', 62, 71.2), inside('sideboard', 68, 71.2), inside('desk.register', 74, 71.2), inside('plant.tall', 80, 70.6),
-    // Stories
-    inside('armchair.tan', 17, 75.4), ...shelves(4.6, 72, 1, 1), inside('teddy', 28.6, 73), inside('stool', 6, 80),
-    inside('case', 66, 84.6), inside('case.walnut', 72.6, 84.6), inside('case', 79.2, 84.6), inside('sideboard', 88, 74.8),
+    // The gallery upstairs
+    ...[8, 40, 72, 104, 136, 168, 200].map((x, i) => inside(['bookshelf', 'case.walnut', 'shelf.blue'][i % 3]!, x, 46)),
+    // The long wall of books
+    ...[14, 46, 78].map((x, i) => inside(['bookshelf', 'shelf.blue', 'case.walnut'][i]!, x, 98)), ...[170, 202].map((x, i) => inside(['case.walnut', 'bookshelf'][i]!, x, 98)), inside('ladder', 34, 106), inside('map', 124, 82), inside('globe', 106, 104), inside('plant.tall', 146, 92),
+    // Desks in a ring
+    inside('reading.desk', 108, 186), inside('reading.desk', 108, 284), inside('study.left', 54, 204), inside('study.left', 54, 266), inside('study.right', 162, 204), inside('study.right', 162, 266), inside('workstation', 108, 248),
+    // Shelves that stick out between the desks
+    inside('bookshelf', 4, 196), inside('shelf.blue', 4, 246), inside('case.walnut', 212, 196), inside('bookshelf', 212, 246), inside('plant.big', 12, 296), inside('plant.big', 204, 296),
+    // Stories on the carpet, and a very old book
+    inside('armchair.tan', 28, 352), inside('teddy', 60, 338), inside('shelf.blue', 84, 340), ...divider(100, 322, 346), lamp(8, 344), cosy('books', 150, 340), inside('desk.checkout', 206, 420), inside('stool', 58, 360),
+    put('citylight', 60, 468), put('citylight', 180, 468),
   ],
-  moving: [['hearth', 83, 28.2, 6.8], ['cuckoo', 42, 23.6, 3.4], ['toybox', 11, 72.4, 3.4], ['spellbook', 88, 73.4, 6.8], ['aquarium', 96, 74.8, 6.8]],
+  food: [inside('telephone', 94, 233), inside('coffee', 58, 350)],
+  life: [live('cuckoo', 150, 74), live('spellbook', 188, 358), live('cat', 134, 372), live('candle', 118, 236), live('wall-candle', 100, 82)],
+  seats: [
+    sit(30, 118, across, [[30, 128]], climb, browse),
+    goes(sit(186, 116, across, [[186, 128]], browse, busy('🔍', '🤓')), leaf),
+    goes(sit(108, 172, behind, [[132, 170], [134, 182]], pages, nodOff, dreamUp('📝')), map, leaf),
+    goes(sit(48, 200, eastward, [[48, 214]], busy('🌍', '🤓'), pages, nodOff), leaf, ask),
+    goes(sit(168, 200, westward, [[168, 214]], paperPlane, dreamUp('🧪'), pages), map, shelf),
+    goes(sit(108, 233, behind, [[134, 234], [138, 246]], hush, inbox, wave), returns, shelf),
+    goes(sit(48, 262, eastward, [[48, 276]], pages, enjoy('🍵'), nodOff), returns, ask),
+    goes(sit(168, 262, westward, [[168, 276]], scroll, pages, busy('✏️', '😮')), shelf, map),
+    goes(sit(108, 294, across, [[108, 302]], pages, dreamUp('💡'), paperPlane), ask, shelf),
+    sit(28, 346, { look: 'read', face: 'south', tuck: 7 }, [[28, 362]], tell, pages),
+    sit(74, 368, { look: 'sit', face: 'west' }, [[92, 372]], listen, busy('🧸', '😮')),
+    goes(sit(188, 370, across, [[176, 374]], wonder, busy('🪄', '😮')), shelf),
+  ],
+  ways: [
+    [[30, 128], [76, 130], [146, 130], [186, 128]], [[76, 112], [76, 130]], [[146, 112], [146, 130]],
+    [[76, 130], [66, 172], [72, 214], [74, 246], [72, 276], [92, 304], [108, 302], [126, 304], [146, 276], [138, 246], [146, 214], [134, 182], [140, 150], [146, 130]], [[48, 214], [72, 214]], [[48, 276], [72, 276]], [[168, 214], [146, 214]], [[168, 276], [146, 276]], [[128, 254], [138, 246]],
+    [[24, 262], [30, 280], [48, 276]], [[190, 262], [186, 280], [168, 276]], [[126, 304], [130, 340], [134, 400], [134, 480]], [[130, 340], [176, 374]], [[28, 362], [92, 372], [131, 360]],
+  ],
+  rhythm: { stay: [44, 100], pace: 28, up: 2, strangers: [18, 34] },
+  passers: [
+    { way: [[134, 480], [134, 400], [130, 340], [126, 304], [146, 276], [138, 252]], stops: { 5: () => [s(1700, { face: 'west', carry: '📚' }), s(1500, { face: 'west', move: 'nod', feeling: '🙏' })] }, pace: 30 },
+    { way: [[134, 480], [134, 400], [130, 340], [126, 304], [146, 276], [138, 246], [146, 214], [134, 182], [146, 130], [146, 114]], stops: { 9: (random) => [s(4200 + random() * 3000, { face: 'north' }), s(1200, { feeling: '📖' })] }, pace: 26 },
+  ],
+  scenes: [sneeze, spell, story],
 };

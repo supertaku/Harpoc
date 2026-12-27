@@ -4,7 +4,7 @@ import { Arrive } from './Arrive';
 import { play } from './audio';
 import { PipActor, type Act } from './PipActor';
 import { PipHead } from './PipSays';
-import { Wide, honey, ui } from './kit';
+import { Wide, ui } from './kit';
 
 type Choice = { text: string; style?: 'default' | 'cancel' | 'destructive'; onPress?: () => void };
 type Question = { id: number; title: string; text?: string; choices: Choice[]; onDismiss?: () => void; pip?: Pip };
@@ -86,8 +86,7 @@ export function Questions() {
           <View style={{ gap: 6, marginTop: 4 }}>
             {/* One button stands out: the first. */}
             {choices.map((choice, i) => (
-              <Wide key={choice.text} label={choice.text} plain={choice.style === 'cancel' && choices.length > 1}
-                tint={choice.style === 'destructive' ? '#FFD5CC' : i ? undefined : honey} onPress={() => answer(choice)} />
+              <Wide key={choice.text} label={choice.text} look={choice.style === 'destructive' ? 'danger' : choice.style === 'cancel' && choices.length > 1 ? 'quiet' : i ? undefined : 'main'} onPress={() => answer(choice)} />
             ))}
           </View>
           </View>

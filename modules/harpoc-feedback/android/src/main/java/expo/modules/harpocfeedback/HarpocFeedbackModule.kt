@@ -121,6 +121,7 @@ class HarpocFeedbackModule : Module() {
       val version = context?.let { it.packageManager.getPackageInfo(it.packageName, 0).versionName }
       "Harpoc $version, Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}"
     }
+    Function("installedAt") { (context?.let { it.packageManager.getPackageInfo(it.packageName, 0).firstInstallTime } ?: 0L).toDouble() }
     Function("awayLimit") { (context?.let { VaultAccess.awayLimit(it) } ?: 300_000L).toDouble() }
     Function("errand") { on: Boolean -> VaultAccess.errand(on) }
     OnActivityResult { activity, payload ->

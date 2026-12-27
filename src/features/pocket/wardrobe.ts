@@ -3,7 +3,7 @@ import { randomizeCharacterAppearance } from '../../assets/customization/charact
 import { limezuAssetProvider } from '../../assets/providers/builtInAssetProviders';
 import type { AssetManifest } from '../../assets/types';
 import type { Appearance } from '../../contracts/appearance';
-import { wardrobe } from './model';
+import { newcomer, wardrobe } from './model';
 import { seededRandom } from './seededRandom';
 import { socialCostume } from './social';
 
@@ -34,6 +34,10 @@ export function appearance(sprite: number) {
   }
   return look;
 }
+// Bright and always the same, so newcomers stand out from everyone else.
+const uniform = {
+  bodyAssetId: 'character.body.adult-tone-03', outfitAssetId: 'character.outfit.full.style-16', accessoryAssetIds: ['character.accessory.snapback'],
+};
 function drawLook(sprite: number) {
   const fresh = sprite >= wardrobe;
   const list = fresh ? fullWardrobe : firstWardrobe;
@@ -49,6 +53,7 @@ function drawLook(sprite: number) {
     },
     seededRandom('pocket-look-' + sprite),
   );
+  if (sprite === newcomer) return { ...look, ...uniform };
   // Keep faces visible by default. All accessories remain available in the studio.
   const accessory = ['glasses', '', 'beanie', '', '', 'snapback'][sprite]
     ?? (fresh ? ['glasses', 'beanie', 'snapback', 'detective-hat'][sprite % 23] : undefined);

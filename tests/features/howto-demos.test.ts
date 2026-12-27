@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, createElement, createRef } from 'react';
+import { TextInput } from 'react-native';
 import { createRoot, type Root } from 'test-renderer';
 
 // Nothing in a lesson may reach any of these.
@@ -39,6 +40,7 @@ jest.mock('@shopify/react-native-skia', () => {
     { get: (known, name: string) => known[name] ?? (/^(FilterMode|MipmapMode)$/.test(name) ? {} : name === 'vec' ? () => ({}) : name === '__esModule' ? true : none) });
 });
 jest.mock('../../src/ui/Canvas', () => ({ Canvas: () => null }));
+jest.mock('../../src/ui/sakuga/Drawn', () => ({ Drawn: () => null }));
 // Pictures only. A lesson never presses these.
 jest.mock('../../src/features/pocket/Scene', () => ({ Scene: () => null }));
 jest.mock('../../src/features/pocket/Sprite', () => ({ Sprite: () => null }));
@@ -51,10 +53,14 @@ import { PretendSession } from '../../src/features/howto/pretend';
 import { Probe } from '../../src/features/howto/probe';
 import { Stage, type Stagehand } from '../../src/features/howto/stage';
 import type { Demo } from '../../src/features/howto/world';
+import { AddLogin } from '../../src/features/pocket/Login';
 import { Still } from '../../src/features/pocket/Sakuga';
+import { Foot } from '../../src/features/pocket/Sheet';
 
 let root: Root;
-beforeEach(() => { jest.useFakeTimers(); });
+// Going into a box opens the phone's own keyboard.
+const keyboard = (TextInput as unknown as { prototype: { focus: jest.Mock } }).prototype.focus;
+beforeEach(() => { jest.useFakeTimers(); keyboard.mockClear(); });
 afterEach(async () => {
   await act(async () => root?.unmount());
   jest.useRealTimers();
@@ -81,6 +87,8 @@ async function runs({ start, steps }: Demo) {
     if (!done) throw new Error(`Step ${i + 1} couldn’t find “${step.tap ?? step.type?.[0]}”`);
     await pass(500);
   }
+  // It would cover the lesson.
+  expect(keyboard).not.toHaveBeenCalled();
 }
 
 describe('Lessons', () => {
@@ -98,8 +106,8 @@ describe('Lessons', () => {
 
   it('plays by itself, says it is finished, and hides its picture from screen readers', async () => {
     root = createRoot({ textComponentTypes: ['Text', 'RCTText', 'RCTVirtualText'] });
-    await act(async () => root.render(createElement(DemoPlayer, { demo: demos.lock, width: 280 })));
-    await pass(20_000);
+    await act(async () => root.render(createElement(DemoPlayer, { demo: demos.find, width: 280 })));
+    await pass(32_000);
     const words = JSON.stringify(root.container.queryAll(({ props }) => typeof props.accessibilityLabel === 'string').map(({ props }) => props.accessibilityLabel));
     expect(words).toContain('That’s all! Your turn.');
     expect(words).toContain('Play');
@@ -109,18 +117,87 @@ describe('Lessons', () => {
 
   it('waits for a tap on Next when movement is off', async () => {
     root = createRoot({ textComponentTypes: ['Text', 'RCTText', 'RCTVirtualText'] });
-    await act(async () => root.render(createElement(Still.Provider, { value: true }, createElement(DemoPlayer, { demo: demos.lock, width: 280 }))));
+    await act(async () => root.render(createElement(Still.Provider, { value: true }, createElement(DemoPlayer, { demo: demos.find, width: 280 }))));
     const has = (label: string) => root.container.queryAll(({ props }) => props.accessibilityLabel === label).length > 0;
     await pass(20_000);
-    expect(has('Tap the lock.')).toBe(true);
-    for (let i = 0; i < 2; i++) {
+    expect(has('Tap my face in the corner, then My logins.')).toBe(true);
+    for (let i = 0; i < demos.find.steps.length; i++) {
       const next = root.container.queryAll(({ props }) => props.accessibilityLabel === 'Next step' && typeof props.onClick === 'function')[0]!;
       await act(async () => next.props.onClick({ nativeEvent: {} }));
       await pass(3000);
     }
     expect(has('That’s all! Your turn.')).toBe(true);
-    // Next is a real button, so only its own two taps are heard.
-    expect(mockOutside.sound).toHaveBeenCalledTimes(2);
+    // Next is a real button, so only its own taps are heard.
+    expect(mockOutside.sound).toHaveBeenCalledTimes(demos.find.steps.length);
     mockOutside.sound.mockClear();
+  });
+});
+
+describe('New login', () => {
+  const label = (name: string) => root.container.queryAll(({ props }) => props.accessibilityLabel === name)[0];
+  let probe: ReturnType<typeof createRef<Probe>>;
+  const work = async (step: Parameters<typeof perform>[0]) => {
+    let done: boolean | undefined;
+    void perform(step, { probe: probe.current, hand: null }, { quiet: false }).then((ok) => { done = ok; });
+    for (let t = 0; t < 40 && done === undefined; t++) await pass(100);
+    expect([step.tap ?? step.type, done]).toEqual([step.tap ?? step.type, true]);
+  };
+  const press = (tap: string) => work({ tap });
+  const write = (box: string, text: string) => work({ type: [box, text] });
+  const form = async (session: PretendSession, foot?: () => void) => {
+    const save = jest.fn(), id = session.nextResidentId;
+    probe = createRef<Probe>();
+    root = createRoot({ textComponentTypes: ['Text', 'RCTText', 'RCTVirtualText'] });
+    await act(async () => root.render(createElement(Still.Provider, { value: true }, createElement(Foot.Provider, { value: foot }, createElement(Probe, { ref: probe, children:
+      createElement(AddLogin, { session, rooms: session.rooms, initial: 0, id, save, opened: jest.fn(), touched: jest.fn(), sprite: 5 }) })))));
+    return { id, save };
+  };
+  it('offers the app that sounds like the name, and connects it only after a tap', async () => {
+    for (const tapped of [false, true]) {
+      const session = new PretendSession();
+      const { id, save } = await form(session);
+      expect(label('Connect Library card')).toBeUndefined();
+      await write('Name', 'Library card');
+      await pass(400);
+      expect(label('Connect Library card')).toBeDefined();
+      if (tapped) {
+        await press('Connect Library card');
+        expect(label('Connected to Library card')).toBeDefined();
+      }
+      await write('Password', 'Made-Up-1');
+      await press('Save login');
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(session.fillsIn(id)?.apps.map((app) => app.label)).toEqual(tapped ? ['Library card'] : undefined);
+    }
+    mockOutside.sound.mockClear();
+    mockOutside.haptics.mockClear();
+  });
+  it('goes to the first box by itself, and to the username once an app is connected', async () => {
+    await form(new PretendSession(), () => undefined);
+    await pass(500);
+    expect(keyboard).toHaveBeenCalledTimes(1);
+    await write('Name', 'Library card');
+    await pass(400);
+    await press('Connect Library card');
+    await pass(400);
+    expect(keyboard).toHaveBeenCalledTimes(2);
+    mockOutside.sound.mockClear();
+    mockOutside.haptics.mockClear();
+  });
+  it('takes a website still in its box, and stops when it can’t be one', async () => {
+    const session = new PretendSession();
+    const { id, save } = await form(session);
+    await write('Name', 'Garden club');
+    await write('Password', 'Made-Up-1');
+    await press('Type a website');
+    await write('Website', 'nowhere');
+    await press('Save login');
+    expect(save).not.toHaveBeenCalled();
+    await write('Website', 'garden.example.com');
+    await press('Save login');
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(session.fillsIn(id)?.sites).toEqual(['garden.example.com']);
+    mockOutside.sound.mockClear();
+    mockOutside.haptics.mockClear();
   });
 });

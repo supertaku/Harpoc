@@ -23,6 +23,11 @@ export const words = {
   noteCopied: 'Note copied. It clears itself in 1 minute.',
   copyFailed: 'I couldn’t copy that. Please try again.',
 
+  // Said once, on the first visit to town.
+  hello: 'Hi, I’m Pip! If you get stuck, tap me at the top and open How do I…?',
+  // Asked once. The name is only for the Harpoc ID.
+  askName: 'I made you a Harpoc ID! What name shall I put on it?',
+  nameFor: 'It’s only for your Harpoc ID, locked in here with your logins.',
   saved: (name: string) => `${name} is all settled in!`,
   updated: 'All updated!',
   offerPlace: (name: string, place: string) => `${name} is home! Shall I build them a new place, ${place}?`,
@@ -62,7 +67,8 @@ export const words = {
   backAgain: 'Press back again to lock.',
   joined: (name: string) => `One ${name} now, with everything both of them knew.`,
 
-  askFirst: 'First time you sign in somewhere, I’ll ask which login to use. Then I’ll remember.',
+  trustApps: 'Only connect apps you trust with this login.',
+  askFirst: 'The first time you sign in, I’ll ask and then remember.',
   badSite: 'That doesn’t look like a website. Try something like example.com.',
   forgetOldTitle: 'Forget the earlier passwords?',
   forgetOldBody: 'Only do this once the new password works in the app or website. I can’t bring them back.',

@@ -64,26 +64,20 @@ class SaveLoginActivity : LoginPicker() {
     check()
   }
 
-  private fun check() {
-    act(Pose.GUARD, getString(R.string.harpoc_save_hello))
-    checking = true
-    root.postDelayed({
-      if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_save_title), ::stranger) { found ->
-        checking = false
-        if (isFinishing || isDestroyed) { found?.close(); return@select }
-        selection = found
-        // The login waits two more minutes, so Harpoc can offer to save it once it's open.
-        if (found == null && lockChanged { PendingLogin.hold(place, identity, entry.password) }) return@select
-        if (found == null) {
-          act(Pose.OOPS, getString(R.string.harpoc_save_cancelled))
-          show {
-            gap(button(getString(R.string.harpoc_try_again), honey) { hideCard(); check() })
-            gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
-          }
-        } else decide(found)
+  private fun check(): Unit = check(Pose.GUARD, getString(R.string.harpoc_save_hello), getString(R.string.harpoc_save_title)) { found ->
+    selection = found
+    when {
+      found != null -> decide(found)
+      // The login waits two more minutes, so Harpoc can offer to save it once it's open.
+      lockChanged { PendingLogin.hold(place, identity, entry.password) } -> Unit
+      else -> {
+        act(Pose.OOPS, getString(R.string.harpoc_save_cancelled))
+        show {
+          gap(button(getString(R.string.harpoc_try_again), honey) { hideCard(); check() })
+          gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
+        }
       }
-    }, if (motion) 800 else 0)
+    }
   }
 
   private fun decide(held: VaultAccess.Selection) {
@@ -106,7 +100,7 @@ class SaveLoginActivity : LoginPicker() {
           gap(loginRow(same) { }.apply { isClickable = false })
           gap(button(getString(R.string.harpoc_update), honey) {
             store { VaultAccess.write(this@SaveLoginActivity, held) { VaultFormat.setPassword(it, same.id, entry.password) } } })
-          gap(button(getString(R.string.harpoc_keep_old), Color.WHITE) { leave() })
+          gap(quiet(getString(R.string.harpoc_keep_old)) { leave() }, 4)
         }
       }
       elsewhere != null && elsewhere.password == entry.password -> {
@@ -123,7 +117,7 @@ class SaveLoginActivity : LoginPicker() {
               belongs(doc, elsewhere.id)
             } } })
           gap(button(getString(R.string.harpoc_save_new), Color.WHITE) { ask(held, apart = alikes.map { it.id }) })
-          gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+          gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
         }
       }
       else -> ask(held, held.guarded.any { SameLogin.likeness(it, typed) != null || (SameLogin.sameUser(it.identity, identity) && alike(it.name)) })
@@ -158,7 +152,7 @@ class SaveLoginActivity : LoginPicker() {
       gap(text(getString(R.string.harpoc_identity_label), 13f, soft)); gap(second, 4)
       gap(text(getString(R.string.harpoc_password_hidden), 15f, soft), 12)
       gap(save, 14)
-      gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+      gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
     }
   }
 
@@ -173,7 +167,7 @@ class SaveLoginActivity : LoginPicker() {
       selection?.close()
       show {
         gap(button(getString(R.string.harpoc_try_again), honey) { hideCard(); check() })
-        gap(button(getString(R.string.harpoc_not_now), Color.WHITE) { leave() })
+        gap(quiet(getString(R.string.harpoc_not_now)) { leave() }, 4)
       }
     }
   }

@@ -1,5 +1,5 @@
 import { memo, useContext, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   Atlas,
   DashPathEffect,
@@ -7,6 +7,7 @@ import {
   Group,
   Image as PixelImage,
   ImageShader,
+  MipmapMode,
   Oval,
   Path,
   Rect,
@@ -14,48 +15,42 @@ import {
   useImage,
   type SkImage,
 } from '@shopify/react-native-skia';
-import { limezuAssetProvider } from '../../assets/providers/builtInAssetProviders';
 import { textureSourceFor } from '../../assets/textureSources';
 import { ENVIRONMENT_ANIMATIONS } from '../../engine/animation/environmentAnimations';
-import { Canvas } from '../../ui/Canvas';
+import { Canvas, Turned } from '../../ui/Canvas';
 import { buildingDoors, doorFrame } from './doors';
-import { seesawFrame } from './activities';
 import { Frames } from './Frames';
 import { useTicks } from './hooks';
-import { Taken } from './Taken';
-import { indoorScenes } from './indoor';
+import { ink } from './kit';
 import { Lighting, RoomLight } from './Lighting';
-import { assetId, usePicture, usePictures } from './pictures';
-import { materialAt, pathData, plans, type Material } from './plans';
+import { places } from './maps';
+import { board, dot, type Piece, type Place } from './maps/board';
+import { usePicture, usePictures } from './pictures';
 import { Still } from './Sakuga';
-import { colours, lifeFor, outskirts, propsFor, type Piece } from './scenery';
+import type { Material, Strip } from './strips';
+import { seesawFrame, Taken } from './Taken';
 import { pack } from './wardrobe';
 
-export function Ambient({
-  piece,
-  width,
-  height,
-  paused,
-  facingLeft = false,
-}: {
-  piece: Piece;
-  width: number;
-  height: number;
-  paused: boolean;
-  facingLeft?: boolean;
+/** Points per picture pixel. Wide screens get wider gaps, never bigger people than fit. */
+export const pixelOf = (width: number, height: number) => Math.min(width / board.width, (height / board.height) * 1.06);
+const shrink = (width: number, height: number) => Math.min(1, (pixelOf(width, height) * board.width) / width);
+
+const toys = ['swing', 'pony', 'trampoline'];
+export function Ambient({ piece, width, height, paused, facingLeft = false }: {
+  piece: Piece; width: number; height: number; paused: boolean; facingLeft?: boolean;
 }) {
-  const [name, x, y, w] = piece;
+  const [name, x, y, w, turned] = piece;
   const animation = ENVIRONMENT_ANIMATIONS['environment.' + name]!;
   const still = useContext(Still);
-  const i = useTicks(animation.frameDurationMs, !still && !paused);
   // Playground toys only move while somebody is on them.
-  const seats = useContext(Taken);
-  const cell = name === 'swing' ? seesawFrame(seats)
-    : (name === 'pony' || name === 'trampoline') && !seats.get(name + '/0')?.aboard ? 0 : i % animation.frames.length;
+  const riders = useContext(Taken);
+  const moving = !still && (!toys.includes(name) || riders.has(name));
+  const i = useTicks(animation.frameDurationMs, moving && !paused);
+  const cell = !moving ? 0 : name === 'swing' ? seesawFrame() : i % animation.frames.length;
   const frame = animation.frames[cell]!;
   const source = textureSourceFor('limezu', animation.assetId);
   const image = useImage(source ?? null);
-  const scale = Math.min(width > 500 ? 1.22 : 2.5, (width * w) / 100 / frame.width);
+  const scale = ((width * w) / 100 / frame.width) * shrink(width, height);
   const cells = useMemo(() => [...new Map(animation.frames.map((f) => [f.x + ',' + f.y, f])).values()], [animation]);
   if (!image) return null;
   return (
@@ -67,7 +62,7 @@ export function Ambient({
         overflow: 'hidden',
         width: frame.width * scale,
         height: frame.height * scale,
-        transform: [{ scaleX: facingLeft ? -1 : 1 }],
+        transform: [{ scaleX: facingLeft || turned ? -1 : 1 }],
       }}
     >
       <Frames image={image} cells={cells} at={cells.findIndex((f) => f.x === frame.x && f.y === frame.y)} scale={scale} />
@@ -77,85 +72,32 @@ export function Ambient({
 
 // Doors stop moving while something covers the town, without drawing the town again.
 type Rest = RefObject<boolean>;
-type Placement = { piece: Piece; width: number; height: number };
+type Size = { width: number; height: number };
+type Placement = Size & { piece: Piece };
+// Pixels stay sharp in town. On a small card they are smoothed, or half of them would go missing.
+const small = (width: number) => width <= 240;
+const sampling = (width: number) => ({ filter: small(width) ? FilterMode.Linear : FilterMode.Nearest, mipmap: MipmapMode.None });
 
 export function Landmark(props: Placement & { paused?: boolean }) {
   const image = usePicture(props.piece[0]);
   return image ? <PlacedImage {...props} image={image} /> : null;
 }
 
-// Resolve each distinct texture once, then mount a complete static layer in one frame.
-function scenery(theme: number) {
-  const indoor = indoorScenes[theme];
-  if (indoor) return [...indoor.rugs, ...propsFor(theme), ...(indoor.food ?? [])];
-  const border = outskirts(theme),
-    props = propsFor(theme);
-  return [...border.filter((p) => p[2] < 20), ...props, ...border.filter((p) => p[2] >= 20)];
-}
-
-const Streets = memo(function Streets({
-  theme,
-  width,
-  height,
-  paused,
-  rest,
-}: {
-  theme: number;
-  width: number;
-  height: number;
-  paused: boolean;
-  rest: Rest;
-}) {
-  const pieces = useMemo(() => scenery(theme), [theme]);
-  const textures = usePictures(useMemo(() => pieces.map(([key]) => key), [pieces]));
-  if (!textures) return null;
-  return (
-    <Canvas style={StyleSheet.absoluteFill}>
-      {pieces.map((piece, i) => {
-        const image = textures.get(piece[0]);
-        return image ? (
-          <PlacedImage key={i} piece={piece} width={width} height={height} image={image} paused={paused} rest={rest} />
-        ) : null;
-      })}
-    </Canvas>
-  );
-});
-
-function PlacedImage({
-  piece,
-  width,
-  height,
-  image,
-  paused,
-  rest,
-}: Placement & { image: SkImage; paused?: boolean; rest?: Rest }) {
-  const [key, x, y, w] = piece;
-  const sw = (width * w) / 100;
-  const sh = key === 'hoops' ? height * 0.28 : (sw * image.height()) / image.width();
+function PlacedImage({ piece, width, height, image, paused, rest, flat }: Placement & { image: SkImage; paused?: boolean; rest?: Rest; flat?: boolean }) {
+  const [key, x, y, w, turned] = piece;
+  const sw = ((width * w) / 100) * (flat ? 1 : shrink(width, height));
+  const sh = (sw * image.height()) / image.width();
   const left = (width * x) / 100 - sw / 2;
   const base = (height * y) / 100;
   return (
     <Group>
-      {!/^(building|furniture|interior)\./.test(key) &&
-        key !== 'hoops' && key !== 'soccer' && (
-        <Oval
-          x={left + sw * 0.16}
-          y={base - Math.min(4, sh * 0.08)}
-          width={sw * 0.68}
-          height={Math.min(6, sh * 0.16)}
-          color="#40302932"
-        />
+      {!flat && !/^(building|furniture|interior)\./.test(key) && (
+        <Oval x={left + sw * 0.16} y={base - Math.min(4, sh * 0.08)} width={sw * 0.68} height={Math.min(6, sh * 0.16)} color="#40302932" />
       )}
-      <PixelImage
-        image={image}
-        fit="fill"
-        x={Math.round(left)}
-        y={Math.round(base - sh)}
-        width={Math.round(sw)}
-        height={Math.round(sh)}
-        sampling={{ filter: FilterMode.Nearest }}
-      />
-      {buildingDoors[key]?.map((entry) => (
+      <Group transform={turned ? [{ scaleX: -1 }] : undefined} origin={{ x: Math.round(left) + Math.round(sw) / 2, y: base }}>
+        <PixelImage image={image} fit="fill" x={Math.round(left)} y={Math.round(base - sh)} width={Math.round(sw)} height={Math.round(sh)} sampling={sampling(width)} />
+      </Group>
+      {!small(width) && buildingDoors[key]?.map((entry) => (
         <DoorOverlay
           key={entry.x}
           door={entry}
@@ -210,97 +152,25 @@ function DoorOverlay({
   );
 }
 
-export function Tiles({ id, width, height, tile }: { id: string; width: number; height: number; tile?: number }) {
+export function Tiles({ id, width, height }: Size & { id: string }) {
   const image = usePicture(id);
-  return <Surface image={image} width={width} height={height} size={tile} />;
+  return image ? <Pattern image={image} x={0} y={0} width={width} height={height} tile={width > 500 ? 20 : 32} /> : null;
 }
 
 // Keeps screen pixels off the exact edge between two texture pixels. Landing on it made the
 // pattern flip along a diagonal line across the floor.
 const nudge = 0.06;
-function Surface({ image, width, height, size }: { image: SkImage | null; width: number; height: number; size?: number }) {
-  // Repeat the 16px swatch on the GPU instead of allocating one transform per tile.
-  const tile = size ?? (width > 500 ? 20 : 32);
-  return image ? (
-    <Rect x={0} y={0} width={width} height={height}>
-      <ImageShader
-        image={image}
-        tx="repeat"
-        ty="repeat"
-        fit="fill"
-        rect={Skia.XYWHRect(nudge, nudge, tile, tile)}
-        sampling={{ filter: FilterMode.Nearest }}
-      />
+// Repeats a small picture on the GPU instead of placing every tile.
+function Pattern({ image, x, y, width, height, tile, tall = tile, mini = false }: Size & { image: SkImage; x: number; y: number; tile: number; tall?: number; mini?: boolean }) {
+  return (
+    <Rect x={x} y={y} width={width} height={height}>
+      <ImageShader image={image} tx="repeat" ty="repeat" fit="fill" rect={Skia.XYWHRect(x + nudge, y + nudge, tile, tall)}
+        sampling={{ filter: mini ? FilterMode.Linear : FilterMode.Nearest }} />
     </Rect>
-  ) : null;
+  );
 }
 
-const none: never[] = [];
-const InteriorFloor = memo(function InteriorFloor({ theme, width, height }: { theme: number; width: number; height: number }) {
-  const scene = indoorScenes[theme]!;
-  const wall = usePicture('terrain.indoor.wall.' + scene.wall);
-  const floor = usePicture('terrain.indoor.floor.' + scene.floor);
-  const tile = width / 30;
-  const wallHeight = tile * 2;
-  const { rooms = none, walls = none } = scene;
-  const textures = usePictures(useMemo(() => [
-    ...rooms.map((room) => 'terrain.indoor.floor.' + room.floor), ...walls.map((inner) => 'terrain.indoor.wall.' + inner.wall),
-  ], [rooms, walls]));
-  const bands = [
-    { x: 0, y: height * 0.235 - wallHeight, width, height: wallHeight },
-    { x: 0, y: height * 0.858, width: width * 0.43, height: wallHeight },
-    { x: width * 0.57, y: height * 0.858, width: width * 0.43, height: wallHeight },
-  ];
-  return (
-    <Canvas style={StyleSheet.absoluteFill}>
-      <Rect x={0} y={0} width={width} height={height} color="#4A3540" />
-      <Group clip={{ x: 0, y: height * 0.22, width, height: height * 0.66 }}>
-        <Rect x={0} y={height * 0.22} width={width} height={height * 0.66} color={scene.ground} />
-        <Surface image={floor} width={width} height={height} size={tile} />
-      </Group>
-      {bands.map((band, i) => (
-        <Rect key={i} {...band} color="#806B5D">
-          {wall && <ImageShader image={wall} tx="repeat" ty="repeat" fit="fill"
-            rect={Skia.XYWHRect(nudge, band.y + nudge, tile, wallHeight)} sampling={{ filter: FilterMode.Nearest }} />}
-        </Rect>
-      ))}
-      <Rect x={0} y={height * 0.235} width={width} height={Math.max(1, tile * 0.3)} color="#3A28301F" />
-      {rooms.map((room, i) => {
-        const box = { x: (width * room.x) / 100, y: (height * room.y) / 100, width: (width * room.width) / 100, height: (height * room.height) / 100 };
-        const image = textures?.get('terrain.indoor.floor.' + room.floor);
-        return (
-          <Group key={i}>
-            <Rect {...box} color="#4A354066" />
-            {image && <Group clip={{ x: box.x + (room.x ? 1 : 0), y: box.y, width: box.width - 1, height: box.height - 1 }}>
-              <Group transform={[{ translateX: box.x }, { translateY: box.y }]}>
-                <Surface image={image} width={box.width} height={box.height} size={tile} />
-              </Group>
-            </Group>}
-          </Group>
-        );
-      })}
-      {walls.map((inner, i) => {
-        const x = (width * inner.x) / 100, base = (height * inner.base) / 100, w = (width * inner.width) / 100;
-        const image = textures?.get('terrain.indoor.wall.' + inner.wall);
-        const top = base - wallHeight;
-        return (
-          <Group key={i}>
-            <Rect x={x} y={base} width={w} height={Math.max(1, tile * 0.3)} color="#3A283026" />
-            <Rect x={x} y={top} width={w} height={wallHeight} color="#806B5D">
-              {image && <ImageShader image={image} tx="repeat" ty="repeat" fit="fill"
-                rect={Skia.XYWHRect(x + nudge, top + nudge, tile, wallHeight)} sampling={{ filter: FilterMode.Nearest }} />}
-            </Rect>
-            <Rect x={inner.x ? x : x + w - tile * 0.2} y={top} width={tile * 0.2} height={wallHeight} color="#4A3540" />
-          </Group>
-        );
-      })}
-      {[0, width - tile * 0.25].map((x) => (
-        <Rect key={x} x={x} y={height * 0.235 - wallHeight} width={tile * 0.25} height={height * 0.623 + wallHeight * 2} color="#4A3540" />
-      ))}
-    </Canvas>
-  );
-});
-
+// Texture, colour and edge.
 const surfaces: Record<Material, [string, string, string]> = {
   path: ['terrain.town.pale', '#EFC998', '#AF8A5A'],
   road: ['terrain.road.asphalt', '#767788', '#EBE3CA'],
@@ -314,198 +184,188 @@ const surfaces: Record<Material, [string, string, string]> = {
   clay: ['terrain.town.clay', '#D9A577', '#B88865'],
 };
 
-const Paving = memo(function Paving({ theme, width, height }: { theme: number; width: number; height: number }) {
-  const city = [1, 2, 11, 12].includes(theme);
-  const floor: Material = theme === 12 ? 'glass' : city ? 'stone' : theme === 5 ? 'sand' : 'grass';
-  const strips = plans[theme]!;
-  // Paint the borders of a material together so they disappear inside junctions.
+export function pathData(strip: Strip, width: number, height: number) {
+  return strip.points.map(([x, y], i) => (i ? 'L' : 'M') + ((x * width) / 100).toFixed(2) + ' ' + ((y * height) / 100).toFixed(2)).join('') +
+    (strip.closed ? 'Z' : '');
+}
+
+function Paths({ strips, path, width, height, textures }: Size & { strips: Strip[]; path?: string; textures: Textures }) {
+  // The edges of one material are painted together, so they disappear where two paths meet.
   const runs = useMemo(() => {
-    const groups: (typeof strips)[] = [];
+    const groups: Strip[][] = [];
     for (const strip of strips) {
-      const run = groups[groups.length - 1];
+      const run = groups.at(-1);
       if (run?.[0]?.material === strip.material) run.push(strip);
       else groups.push([strip]);
     }
     return groups;
   }, [strips]);
-  const mini = width <= 240;
-  const loaded = usePictures(useMemo(
-    () => (mini ? [] : [floor, ...strips.map((s) => s.material)].map((name) => surfaces[name][0])),
-    [strips, floor, mini],
-  ));
-  if (!loaded && !mini) return null;
-  const texture = (name: Material) => (mini ? undefined : loaded?.get(surfaces[name][0])) ?? null;
   const unit = width / 100;
-  const tile = Skia.XYWHRect(0, 0, 20, 20);
+  const tile = Skia.XYWHRect(nudge, nudge, unit * 16 * dot.x, unit * 16 * dot.x);
+  const edge = small(width) ? 0.27 : 1;
+  return runs.map((run, n) => {
+    const material = run[0]!.material;
+    const [texture, fill, rim] = surfaces[material];
+    const deep = material === 'water' || material === 'wood';
+    const image = textures.get(texture);
+    return (
+      <Group key={n}>
+        {run.map((strip, i) => (
+          <Path key={'rim' + i} path={pathData(strip, width, height)} style="stroke" strokeCap="round" strokeJoin="round"
+            strokeWidth={unit * strip.wide + (material === 'water' ? 6 : deep ? 3.5 : 2.4) * edge} color={rim} opacity={deep ? 1 : 0.72} />
+        ))}
+        {run.map((strip, i) => {
+          const props = {
+            path: pathData(strip, width, height), strokeWidth: strip.wide * unit, style: strip.filled ? 'fill' as const : 'stroke' as const,
+            strokeJoin: 'round' as const, strokeCap: 'round' as const,
+          };
+          return (
+            <Group key={i}>
+              <Path {...props} color={material === 'path' ? path ?? fill : fill} />
+              {image && (
+                <Path {...props} opacity={deep ? 0.84 : material === 'glass' || material === 'track' ? 0.17 : 0.45}>
+                  <ImageShader image={image} tx="repeat" ty="repeat" fit="fill" rect={tile} sampling={{ filter: FilterMode.Nearest }} />
+                </Path>
+              )}
+              {material === 'road' && !strip.filled && (
+                <Path {...props} strokeWidth={unit * 0.8} color="#FFE9A2"><DashPathEffect intervals={[unit * 4.4, unit * 3]} /></Path>
+              )}
+              {material === 'glass' && <Path {...props} style="stroke" strokeWidth={unit * 0.7} color="#84FCFF" />}
+            </Group>
+          );
+        })}
+      </Group>
+    );
+  });
+}
+
+type Textures = ReadonlyMap<string, SkImage | null>;
+const none: Piece[] = [];
+
+const Ground = memo(function Ground({ place, width, height }: Size & { place: Place }) {
+  const { floors, walls, strips, rugs: flat = none, path } = place;
+  const textures = usePictures(useMemo(() => [
+    ...floors.map(({ tile }) => tile), ...(walls ?? []).map(({ wall }) => 'terrain.indoor.wall.' + wall),
+    ...(strips ?? []).map(({ material }) => surfaces[material][0]), ...flat.map(([key]) => key),
+  ], [floors, walls, strips, flat]));
+  if (!textures) return null;
+  const mini = small(width);
+  // Floors and walls are 16 picture pixels to a tile, and walls are two tiles high.
+  const tile = width * 16 * dot.x / 100, high = tile * 2 * shrink(width, height);
   return (
     <Canvas style={StyleSheet.absoluteFill}>
-      <Group opacity={theme === 12 ? 0.12 : city ? 0.33 : 0.47}>
-        <Surface image={texture(floor)} width={width} height={height} />
-      </Group>
-      {runs.map((run, n) => (
-        <Group key={n}>
-          {run.map((s, i) => {
-            const water = s.material === 'water',
-              timber = s.material === 'wood';
-            return (
-              <Path
-                key={i}
-                path={pathData(s, width, height)}
-                style="stroke"
-                strokeCap="round"
-                strokeJoin="round"
-                strokeWidth={unit * (s.wide + (water ? 1.45 : timber ? 0.85 : 0.55))}
-                color={surfaces[s.material][2]}
-                opacity={water || timber ? 1 : 0.72}
-              />
-            );
-          })}
-          {run.map((s, i) => {
-            const [, fill] = surfaces[s.material];
-            const pattern = texture(s.material);
-            const path = pathData(s, width, height);
-            const line = s.wide * unit;
-            const props = {
-              path,
-              strokeWidth: line,
-              style: s.filled ? ('fill' as const) : ('stroke' as const),
-              strokeJoin: 'round' as const,
-              strokeCap: 'round' as const,
-            };
-            const water = s.material === 'water',
-              timber = s.material === 'wood';
-            return (
-              <Group key={i}>
-                <Path {...props} color={s.material === 'path' ? colours[theme]!.path : fill} />
-                {pattern && (
-                  <Path
-                    {...props}
-                    opacity={
-                      water || timber ? 0.84 : s.material === 'glass' || s.material === 'track' ? 0.17 : 0.45
-                    }
-                  >
-                    <ImageShader
-                      image={pattern}
-                      tx="repeat"
-                      ty="repeat"
-                      fit="fill"
-                      rect={tile}
-                      sampling={{ filter: FilterMode.Nearest }}
-                    />
-                  </Path>
-                )}
-                {s.material === 'road' && !s.filled && (
-                  <Path {...props} strokeWidth={unit * 0.42} color="#FFE9A2">
-                    <DashPathEffect intervals={[unit * 2.3, unit * 1.55]} />
-                  </Path>
-                )}
-                {s.material === 'glass' && (
-                  <Path {...props} style="stroke" strokeWidth={unit * 0.66} color="#84FCFF" />
-                )}
-                {s.material === 'track' && <Path {...props} strokeWidth={unit * 0.33} color="#FFF8DB" />}
-              </Group>
-            );
-          })}
-        </Group>
-      ))}
+      {floors.map((floor, i) => {
+        const image = textures.get(floor.tile);
+        return image && (
+          <Group key={'floor' + i} opacity={floor.soft ?? 1}>
+            <Pattern image={image} mini={mini} tile={tile} x={(floor.x * width) / 100} y={(floor.y * height) / 100} width={(floor.width * width) / 100} height={(floor.height * height) / 100} />
+          </Group>
+        );
+      })}
+      {strips && <Paths strips={strips} path={path} width={width} height={height} textures={textures} />}
+      {walls?.map((wall, i) => {
+        const image = textures.get('terrain.indoor.wall.' + wall.wall);
+        const box = { x: (wall.x * width) / 100, width: (wall.width * width) / 100 }, base = (wall.base * height) / 100;
+        return (
+          <Group key={'wall' + i}>
+            <Rect {...box} y={base} height={tile * 0.17} color="#3A283026" />
+            {image && <Pattern image={image} mini={mini} tile={tile} tall={high} {...box} y={base - high} height={high} />}
+          </Group>
+        );
+      })}
+      {flat.map((piece, i) => {
+        const image = textures.get(piece[0]);
+        return image && <PlacedImage key={'flat' + i} flat piece={piece} width={width} height={height} image={image} />;
+      })}
     </Canvas>
   );
 });
 
-export const Scene = memo(function Scene({
-  theme,
-  width,
-  height,
-  paused = false,
-}: {
-  theme: number;
-  width: number;
-  height: number;
-  paused?: boolean;
-}) {
+type Pane = NonNullable<Place['glass']>[number];
+/** A glass wall: a clear pane with light on it from the front, a thin line from above. */
+function Glass({ pane, width, height }: Size & { pane: Pane }) {
+  const x = (pane.x * width) / 100, y = (pane.y * height) / 100, w = (pane.width * width) / 100, h = (pane.height * height) / 100;
+  const thin = pane.width < 3, side = small(width) ? 0.6 : 1;
+  return (
+    <Group clip={{ x, y, width: w, height: h }}>
+      <Rect x={x} y={y} width={w} height={h} color={thin ? '#DDF1FA' : '#CDEBF888'} />
+      {!thin && [[0.3, 0.08], [0.6, 0.04]].map(([at, wide]) => (
+        <Path key={at} color="#FFFFFF99" path={`M${x + w * at! + h * 0.4} ${y}L${x + w * (at! + wide!) + h * 0.4} ${y}L${x + w * (at! + wide!)} ${y + h}L${x + w * at!} ${y + h}Z`} />
+      ))}
+      <Rect x={x + side} y={y + side} width={w - side * 2} height={h - side * 2} style="stroke" strokeWidth={side * 2} color="#4B5B73" />
+    </Group>
+  );
+}
+
+const Props = memo(function Props({ place, width, height, paused, rest }: Size & { place: Place; paused: boolean; rest: Rest }) {
+  const pieces = useMemo(() => standing(place), [place]);
+  const textures = usePictures(useMemo(() => pieces.flatMap((piece) => ('width' in piece ? [] : [piece[0]])), [pieces]));
+  if (!textures) return null;
+  return (
+    <Canvas style={StyleSheet.absoluteFill}>
+      {pieces.map((piece, i) => {
+        if ('width' in piece) return <Glass key={i} pane={piece} width={width} height={height} />;
+        const image = textures.get(piece[0]);
+        return image && <PlacedImage key={i} piece={piece} width={width} height={height} image={image} paused={paused} rest={rest} />;
+      })}
+    </Canvas>
+  );
+});
+
+/** Everything that stands still in a place, from back to front. */
+export function standing({ pieces, glass = [], food = [] }: Place): (Piece | Pane)[] {
+  const base = (piece: Piece | Pane) => ('width' in piece ? piece.y + piece.height : piece[2]);
+  return [...[...pieces, ...glass].sort((a, b) => base(a) - base(b)), ...food];
+}
+
+/**
+ * What lies past the edges of a place that is drawn a little smaller than the screen: its own edge once more,
+ * as in a mirror, so grass stays grass and a floor stays a floor. Only the strips that show are drawn.
+ */
+export const Beyond = memo(function Beyond({ theme, width, height, top, bottom, side }: Size & { theme: number; top: number; bottom: number; side: number }) {
+  const place = places[theme]!;
+  const lit = useMemo(() => [...place.pieces, ...(place.life ?? [])], [place]);
+  const rest = useRef(true);
+  if (!pack) return null;
+  // One point of overlap hides the seam.
+  const strips = [
+    { key: 'top', on: top, box: { left: 0, top: -top, width, height: top + 1 }, turn: [{ translateY: top + 1 }, { scaleY: -1 }] },
+    { key: 'bottom', on: bottom, box: { left: 0, top: height - 1, width, height: bottom + 1 }, turn: [{ translateY: height }, { scaleY: -1 }] },
+    { key: 'left', on: side, box: { left: -side, top: 0, width: side + 1, height }, turn: [{ translateX: side + 1 }, { scaleX: -1 }] },
+    { key: 'right', on: side, box: { left: width - 1, top: 0, width: side + 1, height }, turn: [{ translateX: width }, { scaleX: -1 }] },
+  ] as const;
+  return strips.map(({ key, on, box, turn }) => on > 0.5 && (
+    <View key={key} pointerEvents="none" style={{ position: 'absolute', overflow: 'hidden', ...box }}>
+      <Turned.Provider value={turn as never}>
+        <Ground place={place} width={width} height={height} />
+        <Props place={place} width={width} height={height} paused rest={rest} />
+        {place.indoor ? <RoomLight width={width} height={height} pieces={lit} /> : <Lighting width={width} height={height} theme={theme} pieces={lit} />}
+      </Turned.Provider>
+    </View>
+  ));
+});
+
+/** A whole place without its people. Small ones, on cards, stand still. */
+export const Scene = memo(function Scene({ theme, width, height, paused = false }: Size & { theme: number; paused?: boolean }) {
   const still = useContext(Still);
   const rest = useRef(paused);
   useEffect(() => { rest.current = paused; }, [paused]);
-  const indoor = indoorScenes[theme];
-  const dressing = useMemo(() => scenery(theme), [theme]);
-  const animated =
-    width > 240 &&
-    pack &&
-    lifeFor(theme).map((piece, i) => (
-      <Ambient key={piece[0] + i} piece={piece} width={width} height={height} paused={paused} />
-    ));
-  const groundColor = indoor?.ground ?? colours[theme]!.ground;
-  if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: groundColor }]} />;
+  const place = places[theme]!;
+  const lit = useMemo(() => [...place.pieces, ...(place.life ?? [])], [place]);
+  const colour = place.indoor ? '#4A3540' : place.ground;
+  if (!pack) return <View style={[StyleSheet.absoluteFill, { backgroundColor: colour }]} />;
+  const size = { width, height };
   return (
-    <View
-      pointerEvents="none"
-      style={[StyleSheet.absoluteFill, { backgroundColor: groundColor, overflow: 'hidden' }]}
-    >
-      {indoor ? <InteriorFloor theme={theme} width={width} height={height} /> :
-        <Paving key={theme} theme={theme} width={width} height={height} />}
-      {!indoor && theme !== 4 &&
-        theme !== 2 &&
-        theme !== 12 &&
-        width > 240 &&
-        Array.from({ length: 58 }, (_, i) => {
-          const x = (i % 2 ? 0.66 : 0.05) + (0.28 * ((i * 17) % 37)) / 37;
-          const y = 0.29 + (0.52 * ((i * 17 + i * i) % 41)) / 41;
-          if (materialAt(theme, x, y)) return null;
-          const key = [1, 2, 11].includes(theme)
-            ? ['pebble', 'granite']
-            : theme === 5
-              ? ['pebble', 'shell']
-              : ['clover', 'grasstuft', 'petals', 'bud'];
-          const src = textureSourceFor('limezu', assetId(key[i % key.length]!));
-          return src ? (
-            <Image
-              key={i}
-              source={src}
-              fadeDuration={0}
-              resizeMode="contain"
-              style={{
-                position: 'absolute',
-                width: 13,
-                height: 12,
-                left: width * x,
-                top: height * y,
-                opacity: 0.68,
-              }}
-            />
-          ) : null;
-        })}
-      {width > 240 ? (
-        <Streets theme={theme} width={width} height={height} paused={still} rest={rest} />
-      ) : (
-        dressing
-          // Small things would only be specks on a card. Furniture is smaller than trees and houses.
-          .filter(([, , , w]) => w >= (indoor ? 3.6 : 7))
-          .map(([key, x, y, w], i) => {
-            const id = assetId(key);
-            const source = textureSourceFor('limezu', id);
-            const a = limezuAssetProvider?.resolveAsset(id);
-            if (!source || !a) return null;
-            const sw = (width * w) / 100;
-            return (
-              <Image
-                key={i}
-                source={source}
-                fadeDuration={0}
-                resizeMode="stretch"
-                style={{
-                  position: 'absolute',
-                  width: sw,
-                  height: key === 'hoops' ? height * 0.28 : (sw * a.dimensions.height) / a.dimensions.width,
-                  left: (width * x) / 100 - sw / 2,
-                  bottom: height * (1 - y / 100),
-                }}
-              />
-            );
-          })
-      )}
-      {animated}
-      {!indoor && width > 240 && <Lighting width={width} height={height} theme={theme} pieces={dressing} />}
-      {indoor && width > 240 && <RoomLight width={width} height={height} pieces={dressing} />}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colour, overflow: 'hidden' }]}>
+      <Ground key={'ground' + theme} place={place} {...size} />
+      <Props key={'props' + theme} place={place} {...size} paused={still} rest={rest} />
+      {!small(width) && place.life?.map((piece, i) => <Ambient key={theme + piece[0] + i} piece={piece} {...size} paused={paused} />)}
+      {!small(width) && place.signs?.map(({ text, x, y }) => (
+        <View key={text + x} style={{ position: 'absolute', left: (width * x * dot.x) / 100 - 45, top: (height * y * dot.y) / 100, width: 90, alignItems: 'center' }}>
+          <Text allowFontScaling={false} style={{ fontFamily: 'Round', fontSize: 14, letterSpacing: 3, color: ink, backgroundColor: '#FFE9A8', borderColor: ink, borderWidth: 2, borderRadius: 7, paddingLeft: 10, paddingRight: 7 }}>{text}</Text>
+        </View>
+      ))}
+      {!small(width) && (place.indoor ? <RoomLight {...size} pieces={lit} /> : <Lighting {...size} theme={theme} pieces={lit} />)}
     </View>
   );
 });

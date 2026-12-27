@@ -28,6 +28,7 @@ export function CreditsModal({ visible, onClose, reduceMotion = false }: Credits
               The licenses require LimeZu credit and prohibit redistributing or reselling the art as standalone files.
             </Text>
             <Text style={styles.copy}>Sakuga VFX · Justin Finkelman · MIT</Text>
+            <Text style={styles.copy}>App and bank logos belong to their owners. Harpoc isn’t connected to any of them.</Text>
             <Text style={styles.copy}>Pixelify Sans and Nunito · SIL Open Font License</Text>
             <Pressable
               accessibilityRole="link"

@@ -112,31 +112,26 @@ class CredentialChoiceActivity : LoginPicker() {
     val caller = begin.callingAppInfo ?: return finish()
     val options = begin.beginGetCredentialOptions.filterIsInstance<BeginGetPasswordOption>()
     if (options.isEmpty() || caller.packageName != pkg || !caller.trusted(this)) return finish()
-    act(Pose.PEEK, getString(R.string.harpoc_hello, label))
-    checking = true
-    root.postDelayed({
-      if (isFinishing || isDestroyed) return@postDelayed
-      VaultAccess.select(this, getString(R.string.harpoc_fill_title, label), ::stranger) { group ->
-        checking = false
-        if (group == null || !caller.trusted(this)) { group?.close(); finish(); return@select }
-        val response = BeginGetCredentialResponse.Builder()
-        CredentialChoice.begin(group)
-        // Android draws this list, so logins already used here come alone when there are any.
-        // It also needs a username for each one.
-        val able = group.logins.filter { SameLogin.hasUsername(it.identity) }
-        val known = able.filter { VaultFill.likely(this, it, place) }
-        for (login in known.ifEmpty { able.sortedBy { it.name.lowercase() } }.take(40)) {
-          val option = options.firstOrNull { it.allowedUserIds.isEmpty() || login.identity in it.allowedUserIds } ?: continue
-          val next = request("deliver", pkg, CredentialChoice.add(login))
-          response.addCredentialEntry(PasswordCredentialEntry.Builder(this, login.identity, next, option)
-            .setAutoSelectAllowed(false).setDisplayName(login.name).build())
-        }
-        val output = Intent()
-        PendingIntentHandler.setBeginGetCredentialResponse(output, response.build())
-        setResult(RESULT_OK, output)
-        finish()
+    hello { group ->
+      if (group == null || !caller.trusted(this)) { group?.close(); finish(); return@hello }
+      val response = BeginGetCredentialResponse.Builder()
+      CredentialChoice.begin(group)
+      // Android draws this list, so logins already used here come alone when there are any.
+      // It also needs a username for each one.
+      val able = group.logins.filter { SameLogin.hasUsername(it.identity) }
+      val known = able.filter { VaultFill.likely(this, it, place) }.distinctBy { SameLogin.plain(it.identity) to it.password }
+      for (login in known.ifEmpty { able.sortedBy { it.name.lowercase() } }.take(40)) {
+        val option = options.firstOrNull { it.allowedUserIds.isEmpty() || login.identity in it.allowedUserIds } ?: continue
+        val next = request("deliver", pkg, CredentialChoice.add(login))
+        // The only login for this app needs no second tap, if the app lets Android skip its list.
+        response.addCredentialEntry(PasswordCredentialEntry.Builder(this, login.identity, next, option)
+          .setAutoSelectAllowed(known.size == 1).setDisplayName(login.name).build())
       }
-    }, if (motion) 700 else 0)
+      val output = Intent()
+      PendingIntentHandler.setBeginGetCredentialResponse(output, response.build())
+      setResult(RESULT_OK, output)
+      finish()
+    }
   }
 
   private fun confirm(pkg: String) {

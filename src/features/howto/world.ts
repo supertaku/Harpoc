@@ -2,17 +2,15 @@ import type { ids } from './pretend';
 
 // What a lesson's little phone is showing.
 export type Place =
-  | 'town' | 'locked' | 'logins' | 'detail' | 'add' | 'memory' | 'populate' | 'create' | 'spaces' | 'rename' | 'move' | 'icon' | 'clothes'
-  | 'bin' | 'settings' | 'fill' | 'checkup' | 'import' | 'google' | 'app' | 'site' | 'phone' | 'chrome' | 'newPhone';
-export type Card =
-  | 'master' | 'practice' | 'finger' | 'out' | 'folder' | 'pick' | 'backups' | 'restore' | 'delete' | 'photos' | 'crop' | 'suggest' | 'match' | 'choose' | 'keep' | 'right' | 'nudge';
+  | 'town' | 'locked' | 'logins' | 'detail' | 'add' | 'settings' | 'fill' | 'import' | 'google' | 'app' | 'phone' | 'chrome' | 'newPhone';
+export type Card = 'master' | 'finger' | 'out' | 'folder' | 'pick' | 'backups' | 'restore' | 'suggest' | 'check' | 'nudge';
 
 export type World = {
   at: Place;
   card?: Card;
   toast?: string;
   who: keyof typeof ids | number;
-  // Someone running to the glowing circle, or moving in.
+  // Someone running to their spot, or moving in.
   coming?: keyof typeof ids | number;
   hug?: boolean;
   room: number;
@@ -20,25 +18,13 @@ export type World = {
   parade?: boolean;
   // The very first screen, on a new phone.
   brandNew?: boolean;
-  // Someone saved twice, for the lesson about twins.
-  twins?: boolean;
-  // Bring passwords in, on the page for notes.
-  pasting?: boolean;
+  // Many at once, on the page for notes.
   typed?: boolean;
   signedIn?: boolean;
   chosen?: boolean;
-  group?: 'safety' | 'look';
-  sounds: boolean;
-  movement: boolean;
-  icons: boolean;
-  quiet: boolean;
-  night?: boolean;
-  list?: boolean;
-  after: string;
-  look: number;
-  photo?: boolean;
+  group?: 'safety';
 };
-export const fresh: World = { at: 'town', who: 'email', room: 0, sounds: true, movement: true, icons: true, quiet: false, after: '5 minutes', look: 0 };
+export const fresh: World = { at: 'town', who: 'email', room: 0 };
 
 export type Step = {
   // Pip's words. They stay up until he says something else.

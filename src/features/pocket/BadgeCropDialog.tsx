@@ -3,7 +3,7 @@ import { Modal, PanResponder, StyleSheet, Text, View, useWindowDimensions } from
 import { FilterMode, Image, ImageFormat, MipmapMode, Skia, loadData, type SkImage } from '@shopify/react-native-skia';
 import { Canvas } from '../../ui/Canvas';
 import { centerCrop, panCrop, zoomCrop, type CropWindow } from './badgeCrop';
-import { Button, mint, ui } from './kit';
+import { Button, Wide, ui } from './kit';
 
 export function BadgeCropDialog({ uri, onCancel, onComplete }: {
   uri: string;
@@ -110,13 +110,9 @@ export function BadgeCropDialog({ uri, onCancel, onComplete }: {
             </Button>
           </View>
           {error && <Text style={ui.sub} accessibilityRole="alert">Couldn’t crop this image. Please try again.</Text>}
-          <View style={[ui.row, { justifyContent: 'space-between' }]}>
-            <Button label="Cancel crop" disabled={saving} onPress={onCancel}>
-              <Text style={[ui.sub, { paddingHorizontal: 12 }]}>Cancel</Text>
-            </Button>
-            <Button label="Use cropped image" icon="done" tint={mint} disabled={!crop || saving} onPress={() => void confirm()}>
-              <Text style={[ui.name, { paddingHorizontal: 12 }]}>Use image</Text>
-            </Button>
+          <View style={ui.row}>
+            <Wide look="quiet" label="Cancel" disabled={saving} onPress={onCancel} />
+            <View style={ui.fill}><Wide look="main" icon="done" label="Use picture" disabled={!crop || saving} onPress={() => void confirm()} /></View>
           </View>
         </View>
       </View>

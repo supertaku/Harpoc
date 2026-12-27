@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { answerFor, firstAnswer, gather, leftBehind, questionsIn } from '../../src/features/import/choices';
-import { company } from '../../src/features/pocket/activities';
+import { spotsPerPage } from '../../src/features/pocket/seating';
 import { DemoSession, keepDeletedMs } from '../../src/features/demo/session';
 import type { SaveResult, VaultBridge } from '../../src/features/demo/autofill';
 
@@ -101,7 +101,7 @@ describe('protected logins', () => {
     const session = open(bridge);
     expect(session.persistent).toBe(true);
     expect(session.rooms).toEqual([{ name: 'Home', theme: 14 }]);
-    expect(session.friends).toHaveLength(company(14));
+    expect(session.friends).toHaveLength(spotsPerPage);
     expect(session.friends.every((person) => person.empty)).toBe(true);
     const others = session.friends.slice(1);
     expect(session.reveal(0)).toEqual({ status: 'unavailable' });
@@ -125,7 +125,7 @@ describe('protected logins', () => {
     session.add(0, { password: 'fixture' }, friend);
     session.addApp(0, app);
     expect(session.deleteResidents([0, 1])).toBe(true);
-    expect(session.friends.map(({ id }) => id)).toEqual(Array.from({ length: company(14) - 2 }, (_, i) => i + 2));
+    expect(session.friends.map(({ id }) => id)).toEqual(Array.from({ length: spotsPerPage - 2 }, (_, i) => i + 2));
     expect(session.deleted.map(({ id }) => id)).toEqual([0]);
     expect(session.edit(0, { name: 'Hidden' })).toBe(false);
     expect(session.addApp(0, app)).toBe(false);
@@ -137,7 +137,7 @@ describe('protected logins', () => {
     const later = open(bridge, state.stored);
     expect(later.deleted).toEqual([]);
     expect(JSON.parse(state.stored).records).toEqual([]);
-    expect(later.nextResidentId).toBe(company(14));
+    expect(later.nextResidentId).toBe(spotsPerPage);
   });
 
   it('keeps extra details, change dates and the last five passwords of a login', () => {
@@ -258,9 +258,13 @@ describe('protected logins', () => {
     const session = open(bridge);
     expect(session.createRoom({ name: 'Office', theme: 13 })).toBe(true);
     expect(session.addEmptyResidents(1, 0)).toBe(false);
-    expect(session.addEmptyResidents(1, 101)).toBe(false);
+    // Every spot in a new place is taken, and four of them come free.
+    expect(session.addEmptyResidents(1, 1)).toBe(false);
+    expect(session.deleteResidents(session.friends.filter(({ space }) => space === 1).slice(0, 4).map(({ id }) => id))).toBe(true);
+    expect(session.addEmptyResidents(1, 5)).toBe(false);
     expect(session.addEmptyResidents(1, 4)).toBe(true);
-    expect(session.friends.filter((person) => person.space === 1)).toHaveLength(company(13) + 4);
+    expect(session.friends.filter((person) => person.space === 1)).toHaveLength(spotsPerPage);
+    expect(new Set(session.friends.filter((person) => person.space === 1).map(({ seat }) => seat)).size).toBe(spotsPerPage);
     session.add(0, { password: 'test password' }, friend);
     const initial = session.friends;
     expect(session.deleteResidents([0, 200])).toBe(false);
@@ -280,7 +284,7 @@ describe('protected logins', () => {
     session.createRoom({ name: 'Library', theme: 8 });
     expect(session.renameRoom(0, 'My Home')).toBe(true);
     expect(session.renameRoom(1, 'my home')).toBe(false);
-    const office = company(14), library = office + company(13);
+    const office = spotsPerPage, library = office + spotsPerPage;
     expect(session.add(office, { password: 'keep me' }, { ...friend, id: office, space: 1, originRoom: 1, originSprite: 99 })).toBe(true);
     expect(session.addApp(office, app)).toBe(true);
     expect(session.replaceFriend({ ...session.friends.find((f) => f.id === library)!, originRoom: 2 })).toBe(true);
@@ -289,12 +293,52 @@ describe('protected logins', () => {
     const reopened = open(bridge, state.stored);
     expect(reopened.rooms).toEqual([{ name: 'My Home', theme: 14 }, { name: 'Library', theme: 8 }]);
     // The free characters of the deleted place left with it.
-    expect(reopened.friends).toHaveLength(company(14) + 1 + company(8));
+    expect(reopened.friends).toHaveLength(spotsPerPage + 1 + spotsPerPage);
     expect(reopened.friends.find((f) => f.id === office)).toMatchObject({ space: 0 });
     expect(reopened.friends.find((f) => f.id === office)?.originRoom).toBeUndefined();
     expect(reopened.friends.find((f) => f.id === library)).toMatchObject({ space: 1, originRoom: 1 });
     expect(reopened.reveal(office)).toEqual({ status: 'visible', value: 'keep me' });
     expect(reopened.fillsIn(office)?.apps).toEqual([app]);
+  });
+});
+
+describe('choosing where a new login is used', () => {
+  const place = (label: string) => ({ ...app, label });
+  it('saves the login and its places together', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    const saves = bridge.saveVault.mock.calls.length;
+    expect(session.add(0, { password: 'fixture', places: { apps: [app], sites: ['example.com'] } }, friend)).toBe(true);
+    expect(bridge.saveVault.mock.calls.length).toBe(saves + 1);
+    expect(session.fillsIn(0)).toEqual({ portrait: '', apps: [app], sites: ['example.com'] });
+    session.clear();
+    expect(open(bridge, state.stored).fillsIn(0)?.sites).toEqual(['example.com']);
+  });
+  it('connects only real websites, and the app that was chosen from the same maker', () => {
+    const { bridge } = phone();
+    const session = open(bridge);
+    const fake = { ...app, signers: 'someone else' };
+    expect(session.add(0, { password: 'fixture', places: { apps: [fake, { ...app, packageName: 'gone' }], sites: ['Not a site'] } }, friend)).toBe(true);
+    expect(session.fillsIn(0)).toBeUndefined();
+    // The name comes from the phone, never from the form.
+    expect(session.add(1, { password: 'fixture', places: { apps: [place('Something else')], sites: [] } }, { ...friend, id: 1 })).toBe(true);
+    expect(session.fillsIn(1)?.apps).toEqual([app]);
+  });
+  it('leaves them out behind a secret question, and on a visit', () => {
+    const places = { apps: [app], sites: ['example.com'] };
+    const session = open(phone().bridge);
+    expect(session.add(0, { password: 'fixture', question: 'Pet?', answer: 'mango', places }, friend)).toBe(true);
+    expect(session.fillsIn(0)).toBeUndefined();
+    const visit = new DemoSession();
+    expect(visit.add(0, { password: 'fixture', places }, friend)).toBe(true);
+    expect(visit.fillsIn(0)).toBeUndefined();
+  });
+  it('gives them to the login that was here already', () => {
+    const session = open(phone().bridge);
+    session.add(0, { password: 'old', places: { apps: [], sites: ['first.com'] } }, friend);
+    expect(session.updateFrom(0, 'new', '', { apps: [app], sites: ['example.com', 'first.com'] })).toBe(true);
+    expect(session.fillsIn(0)).toEqual({ portrait: '', apps: [app], sites: ['first.com', 'example.com'] });
+    expect(session.reveal(0)).toEqual({ status: 'visible', value: 'new' });
   });
 });
 
@@ -315,7 +359,8 @@ describe('bringing logins in from a file', () => {
     expect(people.map(({ name, space, note }) => [name, space, !!note])).toEqual([['Shop', 1, false], ['Mail', 0, false], ['Door code', 0, true]]);
     expect(session.fillsIn(people[0]!.id)).toEqual({ portrait: '', apps: [app], sites: ['shop.com'] });
     expect(session.about(people[0]!.id).memo).toBe(true);
-    expect(session.friends.filter((person) => person.empty && person.space === 1)).toHaveLength(company(8));
+    // Newcomers are easier to spot without free characters around them.
+    expect(session.friends.filter((person) => person.empty && person.space === 1)).toEqual([]);
     expect(new Set(doc().friends.map(({ id }: { id: number }) => id)).size).toBe(doc().friends.length);
     session.clear();
     expect(open(bridge, state.stored).reveal(people[1]!.id)).toMatchObject({ status: 'visible', value: 'made-up' });
@@ -553,5 +598,59 @@ describe('bringing logins in from a file', () => {
     expect(session.add(id, { password: 'same same', question: 'Fruit?', answer: 'Mango' }, { ...friend, id })).toBe(true);
     expect(session.add(id + 1, { password: 'same same' }, { ...friend, id: id + 1, name: 'Other' })).toBe(true);
     expect(session.checkup()).toMatchObject({ reused: [], checked: 1 });
+  });
+});
+
+describe('whose Harpoc it is', () => {
+  it('starts today for a new Harpoc, and remembers a name', () => {
+    const before = Date.now();
+    const { bridge, state, doc } = phone();
+    const session = open(bridge);
+    const { since } = session.owner!;
+    expect(since).toBeGreaterThanOrEqual(before);
+    expect(doc().owner).toEqual({ since });
+    expect(session.setName('  Alex \n Reyes ')).toBe(true);
+    expect(doc().owner).toEqual({ since, name: 'Alex Reyes' });
+    expect(open(bridge, state.stored).owner).toEqual({ since, name: 'Alex Reyes' });
+    // The same name again saves nothing, and an empty one takes it off.
+    const saves = bridge.saveVault.mock.calls.length;
+    expect(session.setName('Alex Reyes')).toBe(true);
+    expect(bridge.saveVault).toHaveBeenCalledTimes(saves);
+    expect(session.setName(' ')).toBe(true);
+    expect(doc().owner).toEqual({ since });
+    expect(session.setName('x'.repeat(41))).toBe(false);
+  });
+
+  it('writes nothing when an older Harpoc is opened, and joins the next save', () => {
+    const { bridge, state, doc } = phone();
+    const first = open(bridge);
+    first.add(0, { password: 'fixture' }, friend);
+    const old = doc();
+    delete old.owner;
+    state.stored = JSON.stringify(old);
+    const saves = bridge.saveVault.mock.calls.length;
+    const session = open(bridge, state.stored);
+    expect(bridge.saveVault).toHaveBeenCalledTimes(saves);
+    const { since } = session.owner!;
+    expect(session.changePassword(0, 'next')).toBe(true);
+    expect(doc().owner).toEqual({ since });
+  });
+
+  it('keeps the name when a backup knows none, takes the one it knows, and forgets it when locked', () => {
+    const { bridge, state } = phone();
+    const session = open(bridge);
+    session.setName('Sam');
+    outside(state, (doc) => { delete doc.owner; });
+    expect(session.refresh()).toBe(true);
+    expect(session.owner?.name).toBe('Sam');
+    outside(state, (doc) => { doc.owner = { since: 5, name: 'Robin' }; });
+    expect(session.refresh()).toBe(true);
+    expect(session.owner).toEqual({ since: 5, name: 'Robin' });
+    bridge.saveVault.mockReturnValueOnce('failed');
+    expect(session.setName('Kim')).toBe(false);
+    expect(session.owner?.name).toBe('Robin');
+    session.clear();
+    expect(session.owner).toBeUndefined();
+    expect(session.setName('Sam')).toBe(false);
   });
 });

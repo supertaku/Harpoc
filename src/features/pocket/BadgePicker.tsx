@@ -17,7 +17,7 @@ import {
   type BadgeCategory,
   type BadgeImageDraft,
 } from './badgeLibrary';
-import { Badge, Button, Field, honey, ink, mint, ui } from './kit';
+import { Badge, Choice, Field, Soft, Wide, honey, ink, ui } from './kit';
 import { markers } from './model';
 import { GamePress as Pressable } from './Sakuga';
 
@@ -217,10 +217,7 @@ export function BadgePicker({
           onChangeText={set}
         />
       </View>
-      <Button label="Use my own picture" icon="photo" disabled={busy} onPress={() => void pick()}>
-        <Text style={[ui.name, { paddingHorizontal: 10, paddingBottom: 4 }]}>Use my own picture</Text>
-      </Button>
-      <Text style={ui.sub}>Photos and moving GIFs work. They stay on this phone.</Text>
+      <Wide label="Use my own picture" icon="photo" disabled={busy} onPress={() => void pick()} />
       {crop && (
         <BadgeCropDialog uri={crop.uri} onComplete={(bytes) => finishImage(crop, bytes)} onCancel={() => {
           discardBadgeImage(crop);
@@ -232,21 +229,15 @@ export function BadgePicker({
       {images.includes(badge) && (
         <>
           <View style={[ui.row, { gap: 6 }]}>
-            <Button label="Move picture" icon="layers" onPress={() => organize(!organizing)}>
-              <Text style={[ui.sub, { paddingHorizontal: 8 }]}>Move picture</Text>
-            </Button>
-            <Button label="Remove picture" icon="close" onPress={removeImage}>
-              <Text style={[ui.sub, { paddingHorizontal: 8 }]}>Remove</Text>
-            </Button>
+            <Soft label="Move picture" icon="layers" onPress={() => organize(!organizing)} />
+            <Soft label="Remove picture" icon="bin" onPress={removeImage} />
           </View>
           {organizing && (
             <View style={[ui.row, { flexWrap: 'wrap' }]}>
               {badgeCategories
                 .filter(({ id }) => id !== category)
                 .map(({ id, label }) => (
-                  <Button key={id} label={'Move picture to ' + label} onPress={() => moveImage(id)}>
-                    <Text style={[ui.sub, { paddingHorizontal: 8 }]}>{label}</Text>
-                  </Button>
+                  <Choice key={id} role="button" on={false} label={label} name={'Move picture to ' + label} onPress={() => moveImage(id)} />
                 ))}
             </View>
           )}
@@ -261,18 +252,13 @@ export function BadgePicker({
         <View style={ui.row}>
           {head && <Badge mark={head} />}
           <View style={ui.fill}>
-            <Text style={ui.name}>Use it as a face</Text>
-            <Text style={ui.sub}>Your picture becomes this character’s face.</Text>
+            <Text style={ui.name}>Use it as a face?</Text>
           </View>
           {head && (
-            <Button label="Back to the drawn face" icon="close" onPress={() => setHead(undefined)}>
-              <Text style={[ui.sub, { paddingHorizontal: 6, fontSize: 12 }]}>Reset face</Text>
-            </Button>
+            <Soft label="Drawn face" icon="reset" onPress={() => setHead(undefined)} />
           )}
           {isBadgeImage(badge) && head !== badge && (
-            <Button label="Use picture as face" icon="done" tint={mint} onPress={() => setHead(badge)}>
-              <Text style={[ui.sub, { paddingHorizontal: 6, fontSize: 12 }]}>Use face</Text>
-            </Button>
+            <Soft label="Use as face" icon="done" onPress={() => setHead(badge)} />
           )}
         </View>
       )}

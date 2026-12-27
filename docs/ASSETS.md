@@ -95,14 +95,17 @@ Reference hashes for the supplied licence files (SHA-256):
 | `Modern_Exteriors_License.pdf` | `64AAE67044CCFC7E1E059A49B4A30DE438E7834BBF7EFDCD59BC9902457B6EC1` |
 | Interiors `LICENSE.txt` | `E33EFFD51253BB90C0D83FB555405F300273E9772D5EB84105327B6FA3EAB4C5` |
 
-Other credits: [bank and wallet icons](../assets/pocket/badges/README.md), [Sakuga effects (MIT)](../assets/pocket/Sakuga-LICENSE), and the [Nunito](../modules/harpoc-feedback/licenses/nunito-OFL.txt) and [Pixelify Sans](../modules/harpoc-feedback/licenses/pixelify-sans-OFL.txt) fonts (OFL).
+Other credits: [app and bank logos](../assets/pocket/badges/README.md), [Sakuga effects (MIT)](../assets/pocket/Sakuga-LICENSE), and the [Nunito](../modules/harpoc-feedback/licenses/nunito-OFL.txt) and [Pixelify Sans](../modules/harpoc-feedback/licenses/pixelify-sans-OFL.txt) fonts (OFL).
 
 ## Look and feel
 
 - Pixel art stays sharp: nearest-neighbour drawing at whole screen pixels.
-- Cream panels, dark brown outlines, honey for the main action and mint for "on". Shared colours and controls are in `src/features/pocket/kit.tsx`.
+- Cream panels and dark brown outlines. **Yellow is the one thing to do next**, once on a page. Green means chosen or done, red can't be taken back easily. Everything else is outlined, with a small coloured icon that keeps its colour all over the app. Only Cancel, Later and Not now are just words. Icons always come with a word, apart from close, back, copy, lock, the eye, the moon, Pip's face on the menu, and the row at the bottom of My logins, which works like other apps' toolbars.
+- A box has its name above it and one example inside. The box being typed in lights up, a finished one gets a tick, and the button that saves stays above the keyboard. Things few people need are folded away behind a line that says what is in it. Shared colours and controls are in `src/features/pocket/kit.tsx`.
 - Buttons are at least 48 dp. Each place uses one matching set of buildings and props.
-- One person speaks at a time, and a called character gets clear space around the circle.
+- A login for a well-known app or bank shows its logo above the character's head and no name. Only plain icons keep a short name below. The logos and the words that find them are in `src/features/pocket/logos.ts`.
+- Short bursts of movement are drawn like anime: a star when something is pressed or picked, a crescent when the menu opens, a splash when a switch flips. The drawings come from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) (MIT), rebuilt in Harpoc's colours in `src/ui/sakuga`. They play once, last under a second, never block a tap, and are gone when Movement is off.
+- One person speaks at a time, and a called character is easy to tell from the others.
 
 ## Pip
 

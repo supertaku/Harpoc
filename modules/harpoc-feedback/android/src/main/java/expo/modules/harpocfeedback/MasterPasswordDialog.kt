@@ -26,14 +26,14 @@ internal class MasterPasswordDialog(
   private val tries: Int = 0,
   private val done: (CharArray?) -> Unit,
 ) : Dialog(activity) {
-  enum class Kind(val fresh: Boolean, val tag: Int, val title: Int, val text: Int, val button: Int) {
-    SETUP(true, R.string.harpoc_master_setup_tag, R.string.harpoc_master_setup, R.string.harpoc_master_setup_text, R.string.harpoc_master_setup_button),
-    OPEN(false, R.string.harpoc_master_open_tag, R.string.harpoc_master_open, R.string.harpoc_master_open_text, R.string.harpoc_master_open_button),
-    CHANGE(true, R.string.harpoc_master_change_tag, R.string.harpoc_master_change, R.string.harpoc_master_setup_text, R.string.harpoc_master_change_button),
-    BACKUP(false, R.string.harpoc_master_backup_tag, R.string.harpoc_master_backup, R.string.harpoc_master_backup_text, R.string.harpoc_master_backup_button),
-    RESTORE(false, R.string.harpoc_master_restore_tag, R.string.harpoc_master_restore, R.string.harpoc_master_restore_text, R.string.harpoc_master_restore_button),
-    TAKE_OUT(false, R.string.harpoc_master_out_tag, R.string.harpoc_master_out, R.string.harpoc_master_out_text, R.string.harpoc_master_out_button),
-    PRACTICE(false, R.string.harpoc_master_practice_tag, R.string.harpoc_master_practice, R.string.harpoc_master_practice_text, R.string.harpoc_master_practice_button),
+  enum class Kind(val fresh: Boolean, val title: Int, val text: Int, val button: Int) {
+    SETUP(true, R.string.harpoc_master_setup, R.string.harpoc_master_setup_text, R.string.harpoc_master_setup_button),
+    OPEN(false, R.string.harpoc_master_open, R.string.harpoc_master_open_text, R.string.harpoc_master_open_button),
+    CHANGE(true, R.string.harpoc_master_change, R.string.harpoc_master_setup_text, R.string.harpoc_master_change_button),
+    BACKUP(false, R.string.harpoc_master_backup, R.string.harpoc_master_backup_text, R.string.harpoc_master_backup_button),
+    RESTORE(false, R.string.harpoc_master_restore, R.string.harpoc_master_restore_text, R.string.harpoc_master_restore_button),
+    TAKE_OUT(false, R.string.harpoc_master_out, R.string.harpoc_master_out_text, R.string.harpoc_master_out_button),
+    PRACTICE(false, R.string.harpoc_master_practice, R.string.harpoc_master_practice_text, R.string.harpoc_master_practice_button),
   }
   private val setup = kind.fresh
   // Pip only shouts at Harpoc's own door. A wrong try with a backup or in practice stays gentle.
@@ -48,11 +48,13 @@ internal class MasterPasswordDialog(
   private val green = Color.rgb(22, 94, 68)
   private val neutral = Color.rgb(242, 230, 209)
   private fun dp(n: Int) = (n * context.resources.displayMetrics.density + .5f).toInt()
-  private fun panel(fill: Int, radius: Int, border: Int = 0) = GradientDrawable().apply {
+  private fun panel(fill: Int, radius: Int, border: Int = 0, line: Int = ink) = GradientDrawable().apply {
     setColor(fill)
     cornerRadius = dp(radius).toFloat()
-    if (border > 0) setStroke(dp(border), ink)
+    if (border > 0) setStroke(dp(border), line)
   }
+  // The box being typed in lights up, like everywhere else in Harpoc.
+  private fun box(here: Boolean) = if (here) panel(0xfffffdf1.toInt(), 16, 2, 0xffde9e1f.toInt()) else panel(Color.WHITE, 16, 2, 0xffd9c3a0.toInt())
 
   private fun label(copy: String, size: Int, bold: Boolean = false) = TextView(context).apply {
     text = copy
@@ -92,7 +94,7 @@ internal class MasterPasswordDialog(
       typeface = round
     }
     private val eye = ImageButton(context).apply {
-      background = panel(cream, 12)
+      background = null
       filterTouchesWhenObscured = true
       setOnClickListener { display(edit.transformationMethod != null) }
     }
@@ -101,12 +103,12 @@ internal class MasterPasswordDialog(
       val row = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, dp(3), dp(5), dp(3))
-        background = panel(Color.WHITE, 16, 1)
+        background = box(false)
         addView(edit, LinearLayout.LayoutParams(0, -2, 1f))
         addView(eye, dp(48), dp(48))
       }
       edit.setOnFocusChangeListener { _, focused ->
-        row.background = panel(Color.WHITE, 16, if (focused) 2 else 1)
+        row.background = box(focused)
       }
       display(false)
       block(row, 10)
@@ -142,15 +144,7 @@ internal class MasterPasswordDialog(
     }
     val heading = LinearLayout(context).apply {
       gravity = Gravity.CENTER_VERTICAL
-      val copy = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        addView(label(words(kind.tag).uppercase(), 12, true).apply {
-          setTextColor(green)
-          letterSpacing = .12f
-        })
-        addView(label(words(kind.title), 22, true))
-      }
-      addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+      addView(label(words(kind.title), 22, true), LinearLayout.LayoutParams(0, -2, 1f))
       pip = PipView(context, moves).apply {
         if (tries > 0) play(if (!shouts) PipAct.OOPS else if (tries == 2) PipAct.FIND else PipAct.ANGRY, if (shouts) PipAct.FIND else PipAct.HUM) else play(PipAct.HUM)
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -190,16 +184,17 @@ internal class MasterPasswordDialog(
       setTextColor(ink)
       textSize = 16f
       typeface = round
-      background = panel(Color.WHITE, 16, 2)
+      background = null
+      stateListAnimator = null
       minHeight = dp(52)
-      setPadding(dp(6), dp(8), dp(6), dp(8))
+      setPadding(dp(6), dp(8), dp(6), dp(10))
       filterTouchesWhenObscured = true
       setOnClickListener { click() }
       actions.addView(this, LinearLayout.LayoutParams(0, -2, weight))
     }
-    action(words(R.string.harpoc_not_now), 1f) { cancel() }
+    action(words(R.string.harpoc_not_now), 1f) { cancel() }.setTextColor(muted)
     actions.addView(Space(context), dp(10), 1)
-    submit = action(words(kind.button), 1.4f) {
+    submit = action(words(kind.button), 1.9f) {
       if (!finished && validate()) {
         val text = first.edit.text
         val value = CharArray(text.length) { text[it] }
@@ -208,6 +203,7 @@ internal class MasterPasswordDialog(
         done(value)
       }
     }
+    submit.background = PanelShape(amber, ink, dp(2).toFloat(), dp(16).toFloat(), dp(3).toFloat())
     block(actions, 16)
     val scroll = ScrollView(context).apply {
       background = panel(cream, 26, 3)
@@ -221,10 +217,11 @@ internal class MasterPasswordDialog(
     first.edit.doAfterTextChanged { validate() }
     repeat?.edit?.doAfterTextChanged { validate() }
     first.edit.setOnEditorActionListener { _, action, _ ->
-      if (action == EditorInfo.IME_ACTION_NEXT) repeat?.edit?.requestFocus() == true else false
+      // Enter on a real keyboard comes without an action.
+      if (action == EditorInfo.IME_ACTION_NEXT || (action == EditorInfo.IME_NULL && repeat != null)) repeat?.edit?.requestFocus() == true else false
     }
     (repeat ?: first).edit.setOnEditorActionListener { _, action, _ ->
-      if (action != EditorInfo.IME_ACTION_DONE) false
+      if (action != EditorInfo.IME_ACTION_DONE && action != EditorInfo.IME_NULL) false
       else {
         if (submit.isEnabled) submit.performClick()
         else scroll.fullScroll(View.FOCUS_DOWN)
@@ -300,8 +297,7 @@ internal class MasterPasswordDialog(
       rules.valid && match
     } else text.isNotEmpty() // Existing vaults must remain accessible with their original password.
     submit.isEnabled = allowed
-    submit.setTextColor(if (allowed) ink else muted)
-    submit.background = panel(if (allowed) amber else neutral, 16, if (allowed) 2 else 0)
+    submit.alpha = if (allowed) 1f else .45f
     return allowed
   }
 

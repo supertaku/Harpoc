@@ -1,107 +1,115 @@
-import { lounge, on, pick, piano, roomPixel, times, type Spot, type Step } from '../steps';
-import { bush, lamp, door, window, type IndoorScene } from './indoorKit';
-import type { Piece } from './kit';
-import { inside, partition, partitionEnd } from './partitions';
+import { divider, glass, goes, home as cosy, inside, lamp, live, patch, sit, tiles, trip, wall, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { busy, call, dance, dreamUp, enjoy, humming, muted, pages, s, scroll, selfie, wave } from './acts';
+import { at, drift, lasts, until, walk } from './direct';
+import { pick, type Step } from '../steps';
+import type { Point } from '../strips';
+
+const stand: Pose = { look: 'stand', face: 'south' };
+const behind: Pose = { look: 'stand', face: 'south', tuck: 5 };
 
 // A solo gets faster until somebody drops a stick.
-const drum = (random: () => number): Step[] => [
-  { ms: 800, look: 'stand', face: 'south', tuck: 9, move: 'stretch' },
-  { ms: 3400 + random() * 1500, look: 'stand', face: 'south', tuck: 9, move: 'munch', feeling: 'music' },
-  { ms: 2600, look: 'stand', face: 'south', tuck: 9, move: 'hops', feeling: '🥁' },
-  { ms: 1800, look: 'stand', face: 'south', tuck: 9, move: 'shiver', feeling: '🔥' },
-  random() < 0.5
-    ? { ms: 1300, look: 'stand', face: 'south', tuck: 9, move: 'startle', feeling: '😳' }
-    : { ms: 1300, look: 'stand', face: 'south', tuck: 9, move: 'hop', feeling: '😎', spark: true },
-  { ms: 2400 + random() * 1200, look: 'stand', face: 'south', tuck: 9, move: 'munch' },
+const drum: Act = (random) => [
+  s(800, { move: 'stretch' }), s(3400 + random() * 1500, { move: 'munch', feeling: 'music' }), s(2600, { move: 'hops', feeling: '🥁' }), s(1800, { move: 'shiver', feeling: '🔥' }),
+  random() < 0.5 ? s(1300, { move: 'startle', feeling: '😳' }) : s(1300, { move: 'hop', feeling: '😎', spark: true }), s(2400 + random() * 1200, { move: 'munch' }),
 ];
-const strum = (random: () => number): Step[] => [
-  { ms: 1000, look: 'stand', face: 'south', feeling: '🎸' },
-  { ms: 3600 + random() * 1500, look: 'stand', face: 'south', move: 'sway', feeling: 'music' },
-  { ms: 1300, look: 'stand', face: 'south', move: 'startle', feeling: '⚡' },
-  { ms: 2600 + random() * 1200, look: 'stand', face: 'west', move: 'wobble', feeling: '🎸' },
-  { ms: 1500, look: 'stand', spin: true, move: 'hops', feeling: '🤘', spark: true },
+const strum: Act = (random) => [
+  s(1000, { feeling: '🎸' }), s(3600 + random() * 1500, { move: 'sway', feeling: 'music' }), s(1300, { move: 'startle', feeling: '⚡' }), s(2600 + random() * 1200, { face: 'east', move: 'wobble', feeling: '🎸' }), s(1500, { spin: true, move: 'hops', feeling: '🤘', spark: true }),
 ];
-const sing = (face: 'east' | 'west' | 'south') => (random: () => number): Step[] => [
-  { ms: 900, look: 'stand', face, move: 'sneeze', feeling: '🎤' },
-  { ms: 3800 + random() * 1500, look: 'stand', face, move: 'sway', feeling: 'music' },
-  { ms: 1700, look: 'stand', face, move: 'stretch', feeling: '🌟' },
-  ...(random() < 0.4 ? [{ ms: 1200, look: 'stand', face: 'south', move: 'shrink', feeling: '🤭' } as Step] : []),
-  { ms: 3000 + random() * 1200, look: 'stand', face, move: 'sway', feeling: 'music' },
-  { ms: 1000, look: 'stand', face: 'south', move: 'hop', feeling: '😊' },
+const sing: Act = (random) => [
+  s(900, { move: 'sneeze', feeling: '🎤' }), s(3800 + random() * 1500, { move: 'sway', feeling: 'music' }), s(1700, { move: 'stretch', feeling: '🌟' }), ...(random() < 0.4 ? [s(1200, { move: 'shrink', feeling: '🤭' })] : []), s(3000 + random() * 1200, { move: 'sway', feeling: 'music' }), s(1000, { move: 'hop', feeling: '😊' }),
 ];
-const cheer = (random: () => number): Step[] => [
-  { ms: 3000 + random() * 1500, look: 'stand', face: 'north', move: 'sway' },
-  { ms: 1500, look: 'stand', face: 'north', move: 'hops', feeling: pick(random, ['👏', '🤩', 'love']) },
-  { ms: 3000 + random() * 1500, look: 'stand', face: 'north', move: 'giggle' },
-  { ms: 1500, look: 'stand', face: 'north', move: 'hops', feeling: pick(random, ['🙌', '🎉', '👏']), spark: true },
+const mix: Act = (random) => [
+  s(3400 + random() * 2000, { move: 'munch', feeling: '🎧' }), s(1200, { move: 'startle', feeling: '🙉' }), s(2800 + random() * 1500, { move: 'dig' }), s(1500, { move: 'hop', feeling: '👌' }),
 ];
-const mix = (random: () => number): Step[] => [
-  { ms: 3400 + random() * 2000, look: 'stand', face: 'north', tuck: 5, move: 'munch', feeling: '🎧' },
-  { ms: 1200, look: 'stand', face: 'north', tuck: 5, move: 'startle', feeling: '🙉' },
-  { ms: 2800 + random() * 1500, look: 'stand', face: 'north', tuck: 5, move: 'dig' },
-  { ms: 1500, look: 'stand', face: 'north', tuck: 5, move: 'hop', feeling: '👌' },
-];
-const dance = (first: number) => (random: () => number): Step[] => times(3, (i): Step[] => [
-  { ms: 1720 + random() * 500, look: 'stand', face: (['west', 'south', 'east'] as const)[(first + i) % 3], move: 'hops', feeling: i ? undefined : 'music' },
-  { ms: 1320, look: 'stand', spin: true, move: 'sway' },
-]).concat(random() < 0.35
-  ? [{ ms: 1500, look: 'stand', face: 'south', move: 'flop', feeling: '😵' }, { ms: 900, look: 'stand', face: 'south', move: 'hop', feeling: '😅', puff: true }]
-  : [{ ms: 1500, look: 'stand', face: 'south', move: 'hop', feeling: pick(random, ['🕺', '💃', '✨']), spark: true }]);
-const pluck = (random: () => number): Step[] => [
-  { ms: 5200 + random() * 3000, look: 'stand', face: 'west', move: 'sway', feeling: 'music' },
-  { ms: 1500, look: 'stand', face: 'west', feeling: '😌' },
-  { ms: 3600 + random() * 2000, look: 'stand', face: 'west', move: 'sway' },
-];
+const front = trip(78, 196, dance(0), selfie), water = trip(112, 300, () => [s(1500, { face: 'west', feeling: '🥤' }), s(1700, { face: 'west', move: 'munch' })], enjoy('🥤'));
+const listen = trip(66, 298, () => [s(2600, { face: 'north', feeling: '👂' }), s(1700, { face: 'north', move: 'nod', feeling: '👌' })], dreamUp('🎵'));
 
-const drums = on(roomPixel, 23, 31.4, 48, 32);
-const spots: Spot[] = [
-  { id: 'drums', seats: [{ ...drums(22, 17), steps: drum }] },
-  { id: 'guitar', seats: [{ x: 33, y: 37.6, steps: strum }] },
-  { id: 'singer', seats: [{ x: 20.4, y: 39.4, steps: sing('east') }] },
-  { id: 'piano', seats: [{ x: 8, y: 35.3, steps: piano }] },
-  { id: 'crowd', shared: true, seats: [{ x: 17, y: 50.2, steps: cheer }, { x: 27, y: 51.4, steps: cheer }] },
-  { id: 'recording', shared: true, seats: [{ x: 78.6, y: 34.4, steps: sing('east') }, { x: 91, y: 33.7, steps: piano }] },
-  { id: 'mixing desk', seats: [{ x: 85, y: 53.7, steps: mix }] },
-  { id: 'listening sofa', shared: true, quiet: true, seats: [{ x: 8.6, y: 73.8, steps: lounge(7) }, { x: 15.4, y: 73.8, steps: lounge(7) }] },
-  { id: 'harp', quiet: true, seats: [{ x: 31.6, y: 74.4, steps: pluck }] },
-  { id: 'dance floor', shared: true, seats: [{ x: 73, y: 74.6, steps: dance(0) }, { x: 82, y: 78.4, steps: dance(1) }, { x: 90, y: 74.2, steps: dance(2) }] },
-];
+// The lights go down, the whole building runs upstairs, and the last note comes with confetti.
+const concert = (): Scene => {
+  const start = 3600, last = 13_400;
+  const plays = (sign: string, turn: number): Step[] => [s(1400, { feeling: '😤' }), s(start - 1400, { move: 'stretch', feeling: sign }), s(3000, { move: 'sway', feeling: 'music' }), s(1100, { spin: turn % 2 === 0, move: 'hops', feeling: '🔥' }), s(3000, { move: 'sway', feeling: 'music' }), s(last - start - 7100, { move: 'hops', feeling: '⚡' }), s(1200, { move: 'hop', feeling: '🤘', spark: true }), s(2600, { move: 'nod', feeling: '🙇' })];
+  const crowd = (way: Point[], late: number): Step[] => [s(700 + late, { feeling: '🎟️' }), ...until(last - 700 - late, [...walk(way, 66), s(1500, { face: 'north', move: 'hops', feeling: '🤩' }), s(2800, { face: 'north', move: 'sway', feeling: 'music' }), s(2580, { face: 'north', move: 'bounce', feeling: '🙌' })], { face: 'north', move: 'hops', feeling: '🙌' }), s(2600 + late, { face: 'north', move: 'hops', feeling: '👏' }), ...walk([...way].reverse(), 46)];
+  return {
+    name: 'concert', dim: [1500, last + 1200, 0.6], glow: [[52, 112, 30], [108, 104, 40], [164, 108, 30], [108, 180, 36]],
+    cast: {
+      0: plays('🎸', 0), 1: plays('🥁', 1), 2: plays('🎹', 1), 3: plays('🎤', 2),
+      4: crowd([[44, 184], [56, 206]], 0), 5: crowd([[174, 188], [160, 208]], 200), 11: crowd([[72, 372], [72, 380], [92, 380], [92, 318], [108, 300], [108, 232]], 100), 8: crowd([[34, 350], [34, 366], [72, 380], [92, 380], [92, 318], [108, 300], [108, 236], [78, 224]], 300), 10: crowd([[184, 350], [184, 366], [150, 372], [140, 330], [92, 330], [92, 318], [108, 300], [108, 236], [138, 226]], 1400),
+      6: [s(1800, { move: 'dig', feeling: '🎚️' }), s(last - 1800, { move: 'munch', feeling: '🎧' }), s(2400, { move: 'hops', feeling: '👌' })], 9: at(start, [s(last - start, { move: 'sway', feeling: 'music' }), s(2000, { face: 'south', move: 'hops', feeling: '👏' })]),
+    },
+    things: [...drift(['🎵', '🎶'], [[52, 96], [164, 96], [108, 150], [60, 96], [156, 96], [100, 150], [52, 96], [164, 96], [116, 150]], start + 300, 900, 60), ...Array.from({ length: 14 }, (_, i): Thing => ({ emoji: i % 2 ? '🎊' : '✨', at: [[last + (i % 5) * 160, 16 + i * 14, 60], [last + 1300 + (i % 5) * 160, 22 + i * 14, 130 + (i % 3) * 18], [last + 2700 + (i % 5) * 160, 12 + i * 14, 214 + (i % 4) * 12]] }))],
+  };
+};
+// Coffee meets mixing desk. In the silence afterwards they finally hear who was singing downstairs all along.
+const spill = (): Scene => {
+  const hush = 5200;
+  const ears = (late: number, face: 'south' | 'north' | 'east' | 'west'): Step[] => [s(1900 + late, { move: 'sway', feeling: 'music' }), s(460, { move: 'startle', feeling: '⚡' }), s(1900 - late, { move: 'shrink', feeling: '🙉' }), s(1700, { face, feeling: 'what' }), s(1500, { face, feeling: '👂' }), s(3400, { face, move: 'sway', feeling: pick(Math.random, ['love', '🥹', '✨']) }), s(3200, { face, move: 'hops', feeling: '👏' })];
+  return {
+    name: 'spill', dim: [2300, 8600, 0.5], glow: [[172, 276, 46]],
+    cast: {
+      6: [s(900, { feeling: '☕' }), s(700, { move: 'wobble', feeling: '😮' }), s(500, { move: 'startle', feeling: '💥', puff: true, spark: true }), s(2400, { move: 'dig', feeling: '😱' }), s(1300, { move: 'shrink', feeling: '😭' }), s(1300, { face: 'east', feeling: '👂' }), s(900, { move: 'startle', feeling: '💡' }), s(3000, { move: 'dig', feeling: '🔴' }), s(2600, { move: 'hops', feeling: '💿', spark: true })],
+      7: [s(hush, { move: 'sway', feeling: '🎧' }), s(3000, { move: 'sway', feeling: 'music' }), s(1000, { spin: true, feeling: 'music' }), s(2200, { move: 'stretch', feeling: '🌟' }), s(900, { move: 'startle', feeling: 'oh' }), s(2300, { move: 'shrink', feeling: '😳' })],
+      0: ears(0, 'south'), 1: ears(120, 'south'), 2: ears(60, 'south'), 3: ears(40, 'south'), 4: ears(200, 'south'), 5: ears(240, 'south'), 8: ears(320, 'north'), 9: ears(360, 'east'), 10: ears(300, 'north'), 11: ears(400, 'north'),
+    },
+    things: [...[[8, 100], [208, 100], [60, 70], [152, 66]].map(([x, y], i): Thing => ({ emoji: '⚡', at: [[2200 + i * 90, x!, y!], [2800 + i * 90, x! + 4, y! - 12], [3800 + i * 90, x!, y! - 22]] })), ...drift(['🎶', '🎵'], [[172, 256], [184, 256], [166, 256], [178, 256], [170, 256]], hush + 200, 900, 110)],
+  };
+};
+// "You there, with the good hair." A fan is pulled up on the catwalk, and it goes much better than planned.
+const fan = (): Scene => {
+  const up: Point[] = [[174, 188], [174, 200], [140, 210], [122, 204], [122, 188]], aside: Point[] = [[108, 184], [96, 180]], on = 3700 + lasts(walk(up, 44));
+  const watch = (late: number): Step[] => at(on + 1500 + late, [s(1500, { feeling: '😬' }), s(3800, { move: 'sway', feeling: 'music' }), s(3000, { move: 'hops', feeling: '🙌' })], { move: 'sway' });
+  return {
+    name: 'fan', dim: [on, on + 9000, 0.46], glow: [[112, 176, 38]],
+    cast: {
+      3: [s(1700, { face: 'east', feeling: '👉' }), s(1700, { face: 'east', move: 'hops', feeling: '🫵' }), ...until(on + 1200 - 3400, walk(aside, 30), { face: 'east', feeling: '🎤' }), s(1900, { face: 'east', feeling: '😬' }), s(3800, { face: 'east', move: 'startle', feeling: '😮' }), s(3200, { face: 'east', move: 'hops', feeling: '👏' }), ...walk([...aside].reverse(), 30)],
+      5: [s(1500, { move: 'hops', feeling: '🤩' }), s(700, { move: 'startle', feeling: '😱' }), s(1500, { move: 'shiver', feeling: '😳' }), ...walk(up, 44), s(1300, { move: 'shiver', feeling: '😰' }), s(1500, { move: 'sneeze', feeling: '🎤' }), s(2600, { move: 'sway', feeling: 'music' }), s(1100, { spin: true, feeling: '✨' }), s(2200, { move: 'stretch', feeling: '🌟', spark: true }), s(2000, { move: 'nod', feeling: '🥹' }), ...walk([...up].reverse(), 40, { carry: '🌹' }), s(2000, { move: 'hops', feeling: '🤩' })],
+      4: watch(200), 0: watch(0), 1: watch(140), 2: watch(300), 11: at(on, [s(1500, { face: 'north', feeling: '👂' }), s(2400, { spin: true, feeling: 'music' }), s(2200, { move: 'hops', feeling: '👏' })]), 6: at(on + 3000, [s(3000, { move: 'dig', feeling: '🔴' }), s(1700, { move: 'hops', feeling: '👌' })], { move: 'munch' }),
+    },
+    things: [...drift(['🎵', '🎶'], [[116, 150], [126, 150], [112, 150], [122, 150]], on + 3000, 900, 60), { emoji: '🌹', at: [[on + 7600, 44, 190], [on + 8200, 80, 140], [on + 8900, 122, 186], [on + 9600, 122, 186]] }],
+  };
+};
 
-// The speakers underneath keep people from walking through the moving ones.
-const amplifiers = [[30.6, 28.6], [38.6, 42.6], [66, 70.8], [69.4, 70.8]] as const;
-
-// A stage with its crowd, a recording booth behind glass, a sofa to listen from and a dance floor.
-export const studio: IndoorScene = {
-  spots, floor: 'studio', wall: 'studio', ground: '#ABA3B8',
-  rooms: [
-    { x: 0, y: 23.5, width: 41, height: 20, floor: 'stage' }, { x: 0, y: 43.5, width: 41, height: 0.9, floor: 'oak' },
-    { x: 60, y: 23.5, width: 40, height: 21.6, floor: 'booth' }, { x: 40, y: 46.6, width: 20, height: 9.5, floor: 'velvet' },
-    { x: 0, y: 66, width: 38, height: 19.8, floor: 'library' }, { x: 62, y: 66, width: 38, height: 19.8, floor: 'velvet' },
-  ],
-  walls: [
-    { x: 0, width: 41, base: 23.5, wall: 'red' }, { x: 60, width: 40, base: 23.5, wall: 'acoustic' },
-    { x: 0, width: 38, base: 66, wall: 'home' }, partitionEnd(38, 74, 'studio'), { x: 62, width: 38, base: 66, wall: 'acoustic' },
-  ],
-  edge: [door, window(6, 'curtain.red'), window(35, 'curtain.red'), bush(3.6, 84.8), bush(96.4, 84.8)],
-  rugs: [inside('rug.red', 12, 79), inside('rug.runner', 50, 30), inside('rug.runner', 50, 40), inside('rug.runner', 50, 60), inside('rug.runner', 50, 70), inside('rug.slate', 80, 36.6)],
+// Tonight's stage has a catwalk right into the crowd. The songs are made behind the glass downstairs, and somebody is
+// always asleep on the sofa.
+export const studio: Place = {
+  indoor: true, ground: '#ABA3B8', callers: ['🎟️', '🌹', '🍕', '📦'],
+  floors: [tiles('velvet', 0, 0, 216, 56), tiles('booth', 0, 88, 216, 142), tiles('oak', 0, 260, 90, 54), tiles('checks', 126, 260, 90, 54), tiles('studio', 0, 310, 216, 158), tiles('studio', 90, 226, 36, 90)],
+  walls: [wall('red', 88), wall('acoustic', 260, 0, 90), wall('studio', 260, 126, 90)],
+  strips: [patch('wood', [16, 88], [200, 88], [200, 130], [130, 134], [130, 192], [122, 200], [94, 200], [86, 192], [86, 134], [16, 130])],
+  rugs: [inside('rug.slate', 172, 308), inside('rug.red', 40, 372), inside('rug.round', 112, 372), inside('rug.green', 184, 372)],
   pieces: [
-    // Stage
-    inside('drums.red', 23, 31.4), inside('piano', 8, 32.6), inside('piano.stool', 8, 34.9), inside('microphone', 23, 40), inside('guitar.electric', 36.4, 37.6), inside('guitar', 38.6, 31),
-    inside('speaker', 14, 28.6), inside('studio.light', 3, 41.8), ...amplifiers.map(([x, y]) => inside('speaker', x, y)),
-    inside('rope', 9, 47), inside('rope', 28, 47), inside('museum.bench', 13, 59.4), inside('museum.bench', 28, 59.4), inside('plant.tall', 3.4, 59),
-    // Recording booth
-    ...partition(60, 20.4, 45.9), ...[63.6, 76.2, 83, 89.8, 96.4].map((x) => inside('glass', x, 46)),
-    inside('microphone', 81.4, 35), inside('keyboard', 91, 31.4), inside('piano.stool', 91, 33.4), inside('guitar', 66, 30.6), inside('guitar.electric', 70, 30.6), inside('studio.light', 74.4, 29.6), lamp(97, 38), inside('armchair.grey', 66, 38),
-    // Mixing desk
-    inside('workstation.mic', 85, 51.4), inside('stool', 85, 53.6), inside('speaker', 77, 52), inside('speaker', 93, 52), inside('plant.big', 96, 59),
-    // Listening room
-    ...partition(38, 62.9, 71), inside('sofa.red', 8.6, 74.5), inside('sofa.red', 15.4, 74.5), inside('sideboard', 12, 80), inside('armchair.tan', 23.4, 79.4), lamp(21.6, 73), inside('harp', 27, 74.6),
-    inside('bookshelf', 5, 70.2), inside('case', 33, 70.2), inside('plant.tall', 35, 84.6), inside('painting.wave', 12, 65.4), inside('painting.abstract', 22, 65.4),
-    // Dance floor
-    inside('plant.big', 65.6, 84.8), inside('studio.light', 95.6, 71), inside('office.picture', 90, 65.4),
+    // The stage
+    inside('curtain.red', 22, 86), inside('curtain.red', 194, 86), cosy('lights', 72, 76), cosy('lights', 108, 72), cosy('lights', 144, 76), inside('drums.red', 108, 120), inside('keyboard', 164, 128), inside('speaker', 8, 130), inside('speaker', 208, 130), inside('microphone', 122, 184), inside('guitar.electric', 34, 104), inside('studio.light', 28, 150), inside('studio.light', 190, 150),
+    // The control room
+    inside('workstation.mic', 44, 296), inside('plant.tall', 8, 278), inside('office.chair', 76, 280), ...divider(90, 228, 286),
+    // The recording booth
+    ...divider(126, 228, 286), inside('microphone', 156, 292), inside('harp', 200, 276), inside('guitar', 140, 276),
+    // Downstairs
+    inside('sofa.wide', 34, 356), inside('piano', 112, 348), inside('armchair.tan', 184, 356), lamp(70, 348), inside('plant.big', 208, 344), inside('stool', 154, 358), inside('case', 208, 328), inside('palm', 76, 414), inside('sofa.red', 160, 420),
   ],
-  moving: [
-    ...amplifiers.map(([x, y]): Piece => ['amplifier', x, y, 3.4]), ['wallpiano', 81, 69, 6.8],
-    ['screens', 85, 49.6, 13.6], ['coffee', 12, 78.4, 3.4], ['cuckoo', 56, 23.6, 3.4],
+  glass: [glass(0, 292, 72, 20), glass(142, 292, 74, 20)],
+  food: [inside('coffee', 26, 284), inside('coffee', 154, 348)],
+  life: [live('amplifier', 60, 110), live('amplifier', 152, 100), live('screens', 46, 262), live('cat', 134, 366)],
+  seats: [
+    sit(52, 122, stand, [[52, 128]], strum, wave, humming),
+    sit(108, 113, { look: 'stand', face: 'south', tuck: 9 }, [[108, 126]], drum, humming),
+    sit(164, 115, behind, [[144, 122]], humming, busy('🎹', 'music')),
+    sit(108, 184, stand, [[108, 188]], sing, wave),
+    goes(sit(44, 184, { look: 'stand', face: 'north' }, [[44, 194]], dance(0), selfie, busy('🍿', '🤩')), water, front),
+    goes(sit(174, 188, { look: 'stand', face: 'north' }, [[174, 200]], dance(2), selfie), water, front),
+    sit(44, 282, behind, [[70, 282], [78, 302]], mix, muted, enjoy('☕')),
+    sit(172, 288, stand, [[172, 302]], sing, humming),
+    goes(sit(34, 350, { look: 'phone', face: 'south', tuck: 7 }, [[34, 366]], scroll, humming, enjoy('🍿')), listen, front),
+    sit(112, 352, { look: 'stand', face: 'north' }, [[112, 364]], humming, dreamUp('🎼')),
+    goes(sit(184, 350, { look: 'read', face: 'south', tuck: 7 }, [[184, 366]], pages, call, scroll), water),
+    goes(sit(72, 372, stand, [[72, 380]], dance(1), dreamUp('💃')), front, listen),
   ],
+  ways: [
+    [[44, 194], [78, 210], [108, 214], [140, 210], [174, 200]], [[78, 196], [78, 210]], [[108, 214], [108, 300], [92, 318], [92, 380], [92, 480]], [[112, 300], [108, 300]], [[78, 302], [92, 318]], [[66, 298], [70, 316], [92, 318]], [[172, 302], [134, 312], [108, 300]], [[34, 366], [72, 380], [92, 380]], [[92, 380], [112, 364]], [[92, 330], [140, 330], [150, 372], [184, 366]],
+  ],
+  rhythm: { stay: [24, 60], pace: 36, up: 3, strangers: [9, 18] },
+  passers: [
+    { way: [[92, 480], [92, 318], [108, 300], [108, 214], [140, 210]], stops: { 4: (random) => [...dance(1)(random), s(1500, { face: 'north', move: 'hops', feeling: '👏' })] }, pace: 38 },
+    { way: [[92, 480], [92, 318], [108, 300], [108, 214], [72, 208]], stops: { 4: (random) => [s(3200 + random() * 3000, { face: 'north', move: 'sway', feeling: 'music' }), s(1500, { look: 'phone', face: 'south', feeling: '🤳' })] }, pace: 34 },
+  ],
+  scenes: [concert, spill, fan],
 };

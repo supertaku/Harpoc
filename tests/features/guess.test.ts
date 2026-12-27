@@ -14,6 +14,13 @@ describe('First guesses for a new login', () => {
     expect(guessPlace('Sunny Café', rooms)).toBeUndefined();
   });
 
+  it('sends films, email and the like home, wherever that is in the list', () => {
+    const rooms = [{ name: 'Office', theme: 13 }, { name: 'Our house', theme: 14 }];
+    for (const name of ['Netflix', 'Gmail', 'Meralco']) expect(guessPlace(name, rooms)).toBe(1);
+    expect(guessPlace('My thing', rooms)).toBeUndefined();
+    expect(guessPlace('Netflix', [{ name: 'Office', theme: 13 }])).toBeUndefined();
+  });
+
   it('offers to build a place only when the town has nothing like it', () => {
     const home = [{ name: 'Home', theme: 14 }];
     expect(placeToBuild('Beachside Bank', home)).toBe(1);

@@ -1,5 +1,6 @@
 import type { AutofillApp } from './autofill';
 import { markers, spaces, templates, type Friend, type Space } from '../pocket/model';
+import { mostSpots } from '../pocket/seating';
 
 export type OldPassword = { value: string; replacedAt: number };
 export type RecordState = {
@@ -9,6 +10,9 @@ export type RecordState = {
 };
 export const keptPasswords = 5;
 export const longestMemo = 10_000;
+// Whose Harpoc this is, for their Harpoc ID. `since` is when it began to look after their logins.
+export type Owner = { since: number; name?: string };
+export const longestName = 40;
 export type LoginLinks = { portrait: string; apps: AutofillApp[]; sites: string[] };
 // Kotlin applies the same rules in VaultFormat.kt. Both run tests/vault-samples/samples.json.
 export type VaultDocument = {
@@ -21,6 +25,8 @@ export type VaultDocument = {
   nextId: number;
   // Logins someone said are different. Only a hint, so a damaged one is left out instead of locking anyone out.
   apart?: number[][];
+  // Only for the card, so a damaged one is left out as well.
+  owner?: Owner;
 };
 
 function emptyVault(): VaultDocument {
@@ -88,6 +94,11 @@ function validExtras({ note, memo, changedAt, oldPasswords }: Record<string, unk
         onlyKeys(old, ['value', 'replacedAt']) && isText(old.value) && isDate(old.replacedAt))));
 }
 
+function isOwner(value: unknown): value is Owner {
+  return isObject(value) && onlyKeys(value, ['since', 'name']) && isDate(value.since) &&
+    (value.name === undefined || (isText(value.name) && value.name.length <= longestName));
+}
+
 export function parseVault(payload: string): VaultDocument {
   const data: unknown = JSON.parse(payload);
   if (isObject(data) && Object.keys(data).length === 0) return emptyVault();
@@ -96,7 +107,7 @@ export function parseVault(payload: string): VaultDocument {
     !Array.isArray(data.friends) || !Array.isArray(data.rooms) || !data.rooms.length ||
     !Array.isArray(data.records) || !Array.isArray(data.version === 1 ? data.bindings : data.links) ||
     (data.version !== 1 && (!isCount(data.revision) ||
-      !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId', 'apart'])))
+      !onlyKeys(data, ['version', 'revision', 'friends', 'rooms', 'records', 'links', 'nextId', 'apart', 'owner'])))
   ) throw new Error('Invalid vault data');
   // Version 3 only added the optional extras of a login, so version 2 needs no other change.
   const latest = data.version !== 1;
@@ -109,7 +120,7 @@ export function parseVault(payload: string): VaultDocument {
   for (const friend of data.friends) {
     if (!isObject(friend) || !isIndex(friend.id) || ids.has(friend.id)) throw new Error('Invalid resident ID');
     if (!onlyKeys(friend, ['id', 'name', 'identity', 'space', 'sprite', 'badge', 'head', 'marker', 'look',
-      'note', 'empty', 'originRoom', 'originSprite', ...(latest ? ['deletedAt'] : [])])) throw new Error('Invalid resident properties');
+      'note', 'empty', 'originRoom', 'originSprite', ...(latest ? ['deletedAt', 'seat'] : [])])) throw new Error('Invalid resident properties');
     if (!isText(friend.name)) throw new Error('Invalid resident name');
     if (friend.empty === true) {
       if (friend.identity !== '' || friend.badge !== '' || !!friend.note || friend.deletedAt !== undefined) throw new Error('Invalid blank resident');
@@ -127,6 +138,8 @@ export function parseVault(payload: string): VaultDocument {
       (friend.marker !== undefined && !isIndex(friend.marker, markers.length))) throw new Error('Invalid resident marker');
     if (friend.originRoom !== undefined && !isIndex(friend.originRoom, rooms.length)) throw new Error('Invalid resident origin');
     if (friend.originSprite !== undefined && !isIndex(friend.originSprite)) friend.originSprite = friend.sprite;
+    // Only where they sit. They get another spot when this one makes no sense.
+    if (friend.seat !== undefined && !isIndex(friend.seat, mostSpots)) delete friend.seat;
     if (friend.deletedAt !== undefined && (!isCount(friend.deletedAt) || !friend.deletedAt)) throw new Error('Invalid resident type');
     if (!validAppearance(friend.look)) throw new Error('Invalid resident outfit');
     ids.add(friend.id);
@@ -184,8 +197,8 @@ export function parseVault(payload: string): VaultDocument {
       !link.sites.every(isSite) || new Set(link.sites).size !== link.sites.length
     ) throw new Error('Invalid vault link');
   }
-  const { apart, ...rest } = data;
+  const { apart, owner, ...rest } = data;
   const told = Array.isArray(apart) && apart.length > 0 && apart.every((group) => Array.isArray(group) && group.length > 1 &&
     new Set(group).size === group.length && group.every((id) => isIndex(id) && records.get(id)?.note === false));
-  return { ...rest, ...(told ? { apart } : {}), version: 3 } as unknown as VaultDocument;
+  return { ...rest, ...(told ? { apart } : {}), ...(isOwner(owner) ? { owner } : {}), version: 3 } as unknown as VaultDocument;
 }

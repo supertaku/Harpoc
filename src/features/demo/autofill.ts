@@ -31,7 +31,7 @@ export type VaultBridge = {
   // The owner part of a typed address, or null when it can't be used.
   readSite(address: string): string | null;
   saveBackup?(token: string): Promise<BackupResult>;
-  // `chosen` opens the file picked last in Bring passwords in, instead of asking for one.
+  // `chosen` opens the file picked last in Many at once, instead of asking for one.
   openBackup?(token: string, chosen: boolean): Promise<FoundBackup>;
   useBackup?(token: string): boolean;
   // `older`: it still opens with the master password from before the last change.
@@ -80,6 +80,8 @@ export type PhoneTools = {
   // A page with empty lines to fill in by hand.
   printSheet?(): Promise<boolean>;
   aboutPhone?(): string;
+  // When Harpoc was first installed on this phone.
+  installedAt?(): number;
   openSetup(step: SetupStep): boolean;
   lastFillCheck(): { reason: FillReason; time: number } | null;
 };

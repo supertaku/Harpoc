@@ -4,9 +4,10 @@ import { Alert } from './Ask';
 import { TownIcon } from '../../ui/TownIcon';
 import { keepDeletedMs, type DemoSession } from '../demo/session';
 import { GamePress } from './Sakuga';
-import { Badge, Button, Field, Wide, honey, mint, rose, ui } from './kit';
-import { search, templates, type Friend, type Space } from './model';
+import { Badge, Button, Choice, Field, Inside, NewTag, Wide, honey, mint, rose, ui } from './kit';
+import { isNew, search, templates, type Friend, type Space } from './model';
 import { PipSays, PipShow } from './PipSays';
+import { Footer } from './Sheet';
 
 export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, add, select, bin, bring, checkup }: {
   all: Friend[];
@@ -41,9 +42,9 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
     return (
       <>
         <PipShow act="letter" then="think" text="It’s quiet in here! Add a login and someone will move in to look after it." />
-        <Wide label="Add my first login" icon="add" tint={honey} onPress={add} />
-        {session.persistent && <Wide label="Bring passwords in" icon="inside" onPress={bring} />}
-        {gone > 0 && <Wide plain icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
+        <Wide label="Add my first login" icon="add" look="main" onPress={add} />
+        {session.persistent && <Wide label="Bring many at once" icon="inside" onPress={bring} />}
+        {gone > 0 && <Wide icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
       </>
     );
   return (
@@ -53,11 +54,8 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
         <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: 7, paddingBottom: 3 }}>
           {[undefined, ...used].map((room) => (
-            <GamePress key={room?.i ?? 'all'} accessibilityRole="button" accessibilityState={{ selected: place === room?.i }}
-              onPress={() => filter(room?.i)}
-              style={[ui.button, { paddingHorizontal: 13, minHeight: 48, backgroundColor: place === room?.i ? honey : '#FFFDF4' }]}>
-              <Text style={ui.sub}>{room ? `${templates[room.theme]!.mark} ${room.name}` : 'Everywhere'}</Text>
-            </GamePress>
+            <Choice key={room?.i ?? 'all'} role="button" on={place === room?.i} onPress={() => filter(room?.i)}
+              label={room ? `${templates[room.theme]!.mark} ${room.name}` : 'Everywhere'} />
           ))}
         </ScrollView>
       )}
@@ -67,28 +65,35 @@ export function MyLogins({ all, rooms, blocked, session, focus, choose, copy, ad
       <View>
         {list.map((friend) => (
           <View key={friend.id} style={[ui.entry, { gap: 6 }]}>
-            <GamePress accessibilityRole="button" accessibilityLabel={[friend.name, friend.identity, where(friend)].filter(Boolean).join(', ')}
+            <GamePress accessibilityRole="button" accessibilityLabel={[friend.name, friend.identity, isNew(friend) && 'new', where(friend)].filter(Boolean).join(', ')}
               disabled={!!blocked[friend.id]} onPress={() => choose(friend)} style={[ui.row, ui.fill, { minHeight: 52 }]}>
               <Badge mark={friend.badge} marker={friend.marker} />
               <View style={ui.fill}>
-                <Text style={ui.name} numberOfLines={1}>{friend.name}</Text>
+                <View style={[ui.row, { gap: 6 }]}>
+                  <Text style={[ui.name, { flexShrink: 1 }]} numberOfLines={1}>{friend.name}</Text>
+                  {isNew(friend) && <NewTag />}
+                </View>
                 <Text style={ui.sub} numberOfLines={1}>{friend.identity}</Text>
                 {!!where(friend) && <Text style={[ui.sub, { fontSize: 13 }]} numberOfLines={1}>{where(friend)}</Text>}
               </View>
             </GamePress>
             {blocked[friend.id] ? <Text style={ui.sub}>Back in {blocked[friend.id]}s</Text>
               : friend.note || session.question(friend.id)
-                ? <View style={[ui.center, { width: 48 }]}><TownIcon name={friend.note ? 'edit' : 'question'} color="#8B7460" size={20} /></View>
-                : <Button icon="copy" label={`Copy password for ${friend.name}`} onPress={() => copy(friend)} />}
+                ? <View style={[ui.center, { width: 46 }]}><TownIcon name={friend.note ? 'edit' : 'question'} color="#8B7460" size={20} /></View>
+                : <Inside icon="copy" label={`Copy password for ${friend.name}`} onPress={() => copy(friend)} />}
           </View>
         ))}
       </View>
-      <View style={[ui.row, { justifyContent: 'center', flexWrap: 'wrap', gap: 2 }]}>
-        <Wide plain icon="eyes" label="Password check-up" onPress={checkup} />
-        {session.persistent && <Wide plain icon="inside" label="Bring passwords in" onPress={bring} />}
-        {!!list.length && <Wide plain icon="done" label="Select several" onPress={() => select(list.map(({ id }) => id))} />}
-        {gone > 0 && <Wide plain icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
-      </View>
+      {/* Always in reach, however long the list is: what to do with it on the left, adding on the right. */}
+      <Footer>
+        <View style={[ui.row, { gap: 10, paddingTop: 8 }]}>
+          <Button icon="select" label="Select several" disabled={!list.length} onPress={() => select(list.map(({ id }) => id))} />
+          <Button icon="shield" label="Password check-up" onPress={checkup} />
+          {gone > 0 && <Button icon="bin" label={`Recently deleted (${gone})`} onPress={bin} />}
+          <View style={ui.fill} />
+          <Button icon="add" label="Add a login" tint={honey} onPress={add} />
+        </View>
+      </Footer>
     </>
   );
 }
@@ -106,9 +111,10 @@ export function RecentlyDeleted({ session, changed, restored, opened }: {
   function bringBack(friend: Friend) {
     const twin = session.twinOf(friend.id);
     if (!twin || twin.friend.deletedAt) return back(friend);
-    Alert.alert('Wait… twins?!', `${twin.friend.name} is already here with this username. Bring this one back too?`, [
+    const same = twin.like === 'sure';
+    Alert.alert('Wait… twins?!', `${twin.friend.name} is already here with this username${same ? ' for the same app or website.' : '. Bring this one back too?'}`, [
       { text: 'Open the one here', onPress: () => opened(twin.friend.id) },
-      { text: 'Bring it back too', onPress: () => back(friend) },
+      ...(same ? [] : [{ text: 'Bring it back too', onPress: () => back(friend) }]),
       { text: 'Leave it', style: 'cancel' },
     ], { pip: 'twins' });
   }
@@ -137,7 +143,7 @@ export function RecentlyDeleted({ session, changed, restored, opened }: {
           </View>
         );
       })}
-      {list.length > 1 && <Wide plain label="Delete all of these forever" onPress={() => forever(list)} />}
+      {list.length > 1 && <Wide look="danger" icon="bin" label="Delete all of these forever" onPress={() => forever(list)} />}
     </>
   );
 }

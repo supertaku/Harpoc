@@ -7,7 +7,7 @@ export type Cast = { probe: Probe | null; hand: Stagehand | null };
 
 // Real buttons that reach outside the lesson: copying, the photo picker, another window, a question over the whole app.
 // A lesson may only point at these.
-export const offLimits = /^(Copy |Dress up$|Use my own picture$|Move picture|Remove picture$|Use picture as face$|Quiet Hours$|Add (app|site)$|Bring in a backup$|Delete .* forever$|Forget earlier|Take my logins out$|Print a reminder)/;
+export const offLimits = /^(Copy |Dress up$|Use my own picture$|Move picture|Remove picture$|Use picture as face$|Quiet Hours$|Add (app|website)$|Bring in a backup$|Delete .* forever$|Forget earlier|Take my logins out$|Print a reminder)/;
 
 export const pause = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
 

@@ -1,4 +1,4 @@
-import type { Piece } from './scenery';
+import type { Piece } from './maps/board';
 
 // Public scene, identical for every locked session, including a cold launch.
 function pair(name: string, x: number, y: number, w: number): Piece[] {

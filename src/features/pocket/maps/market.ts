@@ -1,114 +1,119 @@
-import { bend, lane, oval, slab, trail } from '../strips';
-import { dine, lounge, on, parkPixel, pick, type Spot, type Step } from '../steps';
-import { at, row, type Outdoor, type Piece } from './kit';
-import { live, woods } from './woods';
+import { building, flow, goes, line, live, put, sit, spot, stoneFloor, trip, type Act, type Place, type Pose, type Scene, type Thing } from './board';
+import { busy, call, enjoy, humming, juggle, lookAround, s, scroll, sell, sniff, wave } from './acts';
+import { at, lasts, sees, until, walk } from './direct';
+import { pick, type Step } from '../steps';
+import type { Point } from '../strips';
 
-// Market day: shops along the top, two rows of stalls with an aisle between them, and a food square around the fountain.
+const stand: Pose = { look: 'stand', face: 'south' };
+const across: Pose = { look: 'stand', face: 'north' };
 
-const ground = [
-  trail(4.4, [84, 50], [91, 43], [90, 34]),
-  trail(4.4, [16, 50], [9, 43], [10, 34]),
-  bend('path', 4.4, [16, 51], [9, 57], [9, 65], [22, 70]),
-  bend('path', 4.4, [84, 51], [91, 57], [91, 65], [78, 70]),
-  lane(9, [50, 18], [50, 46]),
-  slab('stone', [2, 31.6], [98, 31.6], [98, 36.2], [2, 36.2]),
-  lane(8, [-2, 50], [102, 50]),
-  slab('path', [18, 45], [82, 45], [82, 54.6], [18, 54.6]),
-  lane(9, [50, 54], [50, 92]),
-  oval('stone', 50, 68.4, 32, 10.8),
-];
-
-const pieces: Piece[] = [
-  // Shops
-  ...row('elm', 27, [41, 57.6]), at('oakwide', 5, 25), at('pear', 78.6, 28), at('oakwide', 24, 24.6),
-  at('building.town.foodshop', 14, 32), at('building.town.bread', 32, 32), at('market', 69, 32), at('building.town.parlor', 87, 32),
-  ...row('planter', 32.9, [23.2, 41.4, 60, 78]), at('menu', 24, 34), at('bin', 44.6, 33.6),
-  ...row('citylight', 37.8, [21.6, 42.6, 57.4, 78.4]),
-  // First row: fruit, flowers and sweets
-  at('vegcart', 24, 45), at('fruit', 32.4, 45), at('blooms', 41.2, 45.8), at('candy', 59, 45), at('sweets', 67.4, 45), at('kiosk', 75, 45),
-  at('seedlings', 18, 45), at('boxes', 81, 45.2), ...row('pot', 45.8, [36.8, 45.6]),
-  // Second row: warm food, facing the square
-  at('fries', 24, 57.6), at('soup', 32.4, 57.6), at('lemonade', 40.4, 57.6), at('sodas', 60, 57.6), at('berrycart', 68.4, 57.6), at('goods', 77, 57.6),
-  at('menu', 28.2, 57.8), at('barrel', 44, 57.8), at('barrel', 72.6, 57.8), at('cart', 18, 57.6),
-  // Food square
-  at('burger', 31, 66.6), ...row('stool', 66.4, [28.5, 33.5]), at('burger', 61, 66.6), ...row('stool', 66.4, [58.5, 63.5]),
-  at('pizzabox', 39, 73.4), ...row('stool', 73.2, [36.5, 41.5]), at('prop.bench.wood', 70, 70), at('rosepot', 75.4, 70),
-  at('wagon', 62, 74.6), at('tacos', 20, 79.4), at('pizza', 80, 79.2), at('menu', 30.4, 79.6), at('bin', 71, 79.4),
-  ...row('citylight', 63.6, [23, 77]), ...row('citylight', 80.4, [41, 59]), ...row('rosepot', 80.4, [36.6, 63.4]),
-  // Garden corner and deliveries
-  at('elm', 8, 73), at('flowercart', 15.4, 61.6), ...row('sunflower', 64, [14.6, 16.8]), at('hedgegreen', 16, 66),
-  at('elm', 93.4, 74), at('boxes', 84.6, 61.4), at('goods', 85.4, 65.4),
-];
-
-const life: Piece[] = [
-  live('bigfountain', 50, 71), live('guitar', 43.6, 64.6), live('balloonred', 60.6, 73.4), live('balloonblue', 63, 73),
-  live('cat', 36, 36.2), live('pigeon', 55, 75), live('pigeon', 66, 48.6), live('butterflyred', 45, 43),
-];
-
-// Tables have a stool on each side.
-const lunch = (x: number, food: string, other: string) => [
-  { x: x - 2.5, y: 66.1, steps: dine('east', food) }, { x: x + 2.5, y: 66.1, steps: dine('west', other) }];
-const look = (ms: number, more: Partial<Step> = {}): Step => ({ ms, look: 'stand', face: 'north', ...more });
-
-const sell = (random: () => number): Step[] => {
-  const shop = { look: 'stand', face: 'south', tuck: 12 } as const;
-  return [
-    { ...shop, ms: 2600, move: 'giggle', feeling: '🍋' },
-    { ...shop, ms: 3000 + random() * 2000 },
-    ...(random() < 0.5
-      ? [{ ...shop, ms: 4200, move: 'nod', feeling: 'sleepy' } as Step, { ...shop, ms: 900, feeling: 'oh' } as Step]
-      : [{ ...shop, ms: 2400, move: 'munch', feeling: '😋' } as Step]),
-    { ...shop, ms: 2200, move: 'giggle', feeling: pick(random, ['👋', '🍹', '🪙']) },
-  ];
-};
-const juggle = (random: () => number): Step[] => [
-  ...['🍎', '🍊', '🍐', '🍎', '🍊', '🍐'].map((feeling): Step => ({ ms: 660, look: 'stand', face: 'south', move: 'hops', feeling })),
-  ...(random() < 0.6
-    ? [{ ms: 460, look: 'stand', face: 'south', move: 'startle', feeling: '🍉' } as Step, { ms: 1700, look: 'stand', face: 'south', move: 'flop', feeling: '😵' } as Step]
-    : [{ ms: 1400, look: 'stand', spin: true, move: 'hops', feeling: '🤩' } as Step]),
-  { ms: 1200, look: 'stand', face: 'south', move: 'giggle', feeling: '😅' },
-];
-const smell = (random: () => number): Step[] => [
-  look(1800, { move: 'munch' }), look(1600, { feeling: pick(random, ['🌸', '🌷', '🌼']), move: 'sway' }), look(1500, { move: 'munch' }),
-  look(1000, { move: 'shiver', feeling: '😣' }), look(620, { move: 'sneeze', feeling: '🤧', spark: true }), look(1300, { face: 'south', move: 'giggle', feeling: '😅' }),
-];
-// Nose to the bakery window, first at the bread, then at the cakes.
-const windows = (random: () => number): Step[] => [
-  look(2600), look(1400, { move: 'hops', feeling: '🤤' }),
-  look(900, { look: 'walk', face: 'east', to: { x: 33, y: 33.6 } }), look(2400), look(1300, { move: 'giggle', feeling: pick(random, ['🥐', '🍰', '🥖']) }),
-  look(1000, { face: 'south', feeling: '🪙' }), look(1300, { face: 'south', move: 'shrink', feeling: '🥺' }),
-];
-const taste = (random: () => number): Step[] => [
-  look(1600), look(2200, { move: 'munch', feeling: '🍲' }), look(460, { move: 'startle', feeling: '🥵', face: 'south' }),
-  { ms: 1500, look: 'stand', spin: true, move: 'hops', feeling: '🔥' }, look(2600 + random() * 1500, { move: 'munch', feeling: '😋' }),
+const taste: Act = (random) => [
+  s(1600), s(2200, { move: 'munch', feeling: '🍲' }), s(460, { move: 'startle', feeling: '🥵' }), s(1500, { spin: true, move: 'hops', feeling: '🔥' }), s(2600 + random() * 1500, { move: 'munch', feeling: '😋' }),
 ];
 // One balloon too many: up it goes, until it pops.
-const float = (random: () => number): Step[] => [
-  { ms: 1500, look: 'stand', face: 'west', feeling: '🪙' }, { ms: 1100, look: 'stand', face: 'south', move: 'hops', feeling: '🎈' },
-  { ms: 2600, look: 'stand', face: 'south', move: 'sway', feeling: '🎈', to: { x: 66.6, y: 71.6 } },
-  { ms: 3000 + random() * 1500, look: 'stand', face: 'south', move: 'sway', feeling: '😮', to: { x: 65.8, y: 70.4 } },
-  { ms: 420, look: 'stand', face: 'south', feeling: '💥', to: { x: 66.2, y: 75.4 }, rush: true },
-  { ms: 1400, look: 'sit', face: 'east', puff: true, feeling: '😵' }, { ms: 900, look: 'stand', face: 'south', move: 'giggle', feeling: '😅' },
+const float = (x: number, y: number): Act => (random) => [
+  s(1100, { move: 'hops', feeling: '🎈' }), s(2400, { move: 'sway', feeling: '🎈', to: spot(x, y - 10) }), s(2600 + random() * 1500, { move: 'sway', feeling: '😮', to: spot(x + 4, y - 14) }),
+  s(420, { feeling: '💥', to: spot(x, y), rush: true }), s(1400, { move: 'flop', puff: true, feeling: '😵' }), s(900, { move: 'giggle', feeling: '😅' }),
 ];
-const wish = (random: () => number): Step[] => [
-  look(1500), look(900, { move: 'hop', feeling: '🪙' }), look(3000 + random() * 1500, { feeling: '🙏' }), look(1100, { face: 'south', move: 'hop', feeling: '✨', spark: true }),
-];
+const haggle: Act = (random) => [s(1700, { feeling: '🤨' }), s(1500, { move: 'munch', feeling: '🪙' }), s(1300, { move: 'shrink', feeling: '🥺' }), s(1700, { move: 'hops', feeling: pick(random, ['🤝', '🎉', '🛍️']), spark: true }), s(2600 + random() * 1500)];
+const buys = (x: number, y: number, goods: string, then?: Act) => trip(x, y, () => [s(1700, { face: 'north', feeling: '👀' }), s(1300, { face: 'north', feeling: '🪙' }), s(1300, { face: 'north', move: 'hops', feeling: goods })], then ?? busy(goods, '😋'));
+const fruit = buys(62, 126, '🍓', enjoy('🍎')), bread = buys(172, 122, '🥖', enjoy('🥪')), soup = buys(100, 210, '🍜'), sweets = buys(158, 210, '🍩', enjoy('🍩')), lemonade = buys(128, 312, '🍋'), song = trip(52, 226, () => [s(2600, { face: 'west', move: 'sway', feeling: 'music' }), s(1300, { face: 'west', move: 'hops', feeling: '🪙' })]);
 
-const bench = on(parkPixel, 70, 70, 32, 32);
-const spots: Spot[] = [
-  { id: 'lunch', shared: true, seats: lunch(31, 'meal', 'pasta') },
-  { id: 'pizza', shared: true, seats: lunch(61, 'pasta', 'salad') },
-  { id: 'supper', shared: true, quiet: true, seats: lunch(39, 'meal', 'salad').map((seat) => ({ ...seat, y: 72.9 })) },
-  { id: 'lemonade', seats: [{ x: 40.4, y: 57.1, steps: sell }] },
-  { id: 'juggling', seats: [{ x: 32.4, y: 47.4, steps: juggle }] },
-  { id: 'flowers', seats: [{ x: 41.2, y: 47, steps: smell }] },
-  { id: 'bakery', seats: [{ x: 28.6, y: 33.6, steps: windows }] },
-  { id: 'soup', seats: [{ x: 33, y: 59, steps: taste }] },
-  { id: 'balloons', seats: [{ x: 66.2, y: 75.4, steps: float }] },
-  { id: 'fountain', quiet: true, seats: [{ x: 50, y: 72.4, steps: wish }] },
-  { id: 'bench', shared: true, quiet: true, seats: [{ ...bench(9, 28), steps: lounge(6) }, { ...bench(23, 28), steps: lounge(6) }] },
-];
+// The way through the market, from the bakery down to the way out
+const lane: Point[] = [[232, 130], [150, 128], [62, 132], [34, 170], [58, 214], [130, 218], [174, 238], [182, 286], [146, 322], [60, 328]];
+// One orange rolls. The others think that's a good idea.
+const oranges = (): Scene => {
+  const down: Point[] = [[56, 112], [60, 130], [36, 168], [58, 214], [130, 218], [174, 238], [180, 288], [164, 330]];
+  const roll = walk(down, 70), start = 1700, there = start + lasts(roll);
+  const tries = (when: number, face: 'north' | 'south' | 'east' | 'west', miss: Step['feeling']) => at(when - 500, [s(500, { look: 'stand', face, feeling: '👀' }), s(420, { look: 'stand', face, move: 'hop' }), s(900, { look: 'stand', face, move: 'flop', feeling: miss }), s(1500, { look: 'stand', face, move: 'giggle', feeling: '😂' })]);
+  return {
+    name: 'oranges',
+    cast: {
+      0: [s(1100, { move: 'giggle', feeling: '🍊' }), s(600, { face: 'east', move: 'startle', feeling: '😱' }), ...walk([[28, 118], [40, 130], ...down.slice(2, 6), [180, 288], [184, 334]], 62), s(1700, { face: 'west', move: 'shrink', feeling: '😮‍💨' }), s(1700, { face: 'west', move: 'hops', feeling: '🤝' }), ...walk([[184, 334], [180, 288], ...down.slice(2, 6).reverse(), [40, 130], [28, 118]], 56, { carry: '🍊' })],
+      1: tries(2300, 'west', '😵'), 4: tries(4600, 'south', '🍊'), 5: tries(5200, 'south', '😵'), 6: tries(6200, 'south', '🤷'), 7: sees(4800, 'north', '🍊', '😂', { look: 'seat', face: 'east' }), 8: sees(5300, 'north', '👀', '🤣', { look: 'seat', face: 'west' }), 9: tries(7300, 'east', '😵'),
+      11: [s(there - 1900, { move: 'giggle' }), s(1300, { look: 'stand', face: 'north', feeling: '👀' }), s(600, { look: 'stand', face: 'north', carry: '🧺' }), s(3200, { look: 'stand', face: 'north', move: 'hops', carry: '🧺', spark: true }), s(1700, { look: 'stand', face: 'east', move: 'hops', feeling: '🏆' })], 10: at(there - 1500, [s(1500, { face: 'east', feeling: '👀' }), s(3600, { face: 'east', move: 'hops', feeling: '👏' })]), 2: sees(2600, 'west', '👀', '😂'), 3: sees(2900, 'west', '😮', '😆'),
+    },
+    things: [0, 1, 2, 3, 4, 5].map((k): Thing => { let ms = start + k * 260; return { emoji: '🍊', at: [[1000, 52 + k * 4, 88], ...down.map(([x, y], i): [number, number, number] => { ms = i ? ms + roll[i - 1]!.ms : ms; return [ms, x + ((k * 5) % 13) - 6, y + ((k * 7) % 11) - 4]; }), [there + k * 260 + 500, 174, 336]] }; }),
+  };
+};
+// "Last one!" Two words, and the whole market can run.
+const lastLoaf = (): Scene => {
+  const call = 1500, open = 9800;
+  const queue = (way: Point[], late: number, sign: string): Step[] => {
+    const there = walk(way, 104, { rush: false });
+    return [...until(open, at(call + 500 + late, [s(500, { look: 'stand', move: 'startle', feeling: '🥖' }), ...there, s(1100, { look: 'stand', face: 'north', move: 'hops', feeling: '✋' })]), { look: 'stand', face: 'north', move: 'shrink', feeling: '😭' }), s(1500, { look: 'stand', face: 'north', move: 'startle', feeling: '😮' }), s(1700, { look: 'stand', move: 'hops', feeling: sign, spark: true }), ...walk([...way].reverse(), 52, { carry: '🥖' }), s(2200, { move: 'munch', feeling: '😋' })];
+  };
+  return {
+    name: 'last loaf',
+    cast: {
+      3: [s(call, { move: 'sway' }), s(2400, { move: 'hops', feeling: '📣' }), s(2600, { face: 'west', move: 'nod', feeling: '🤝' }), s(1900, { feeling: '😬' }), s(open - 8400, { face: 'north', move: 'dig', feeling: '👨‍🍳' }), s(2600, { look: 'stand', move: 'hops', feeling: '🥖', spark: true }), s(2000, { move: 'nod', feeling: '😮‍💨' })],
+      2: [s(call + 900, { feeling: '🤔' }), s(900, { move: 'hop', feeling: '🪙' }), s(2400, { face: 'south', move: 'hops', feeling: '🏆', spark: true }), s(open - 5700, { face: 'south', move: 'munch', feeling: '🥖' }), s(2600, { face: 'south', move: 'giggle', feeling: '😇' })],
+      1: queue([[98, 126], [128, 134]], 0, '🥖'), 5: queue([[128, 202], [128, 214], [58, 210], [36, 170], [62, 134], [104, 136]], 200, '🥖'), 7: queue([[36, 274], [20, 250], [30, 206], [34, 168], [58, 142], [82, 140]], 100, '🥖'),
+      0: at(call + 800, [s(2600, { face: 'east', feeling: '👀' }), s(4200, { face: 'east', move: 'giggle', feeling: '😂' })]), 4: sees(3600, 'west', '👀', '😆'), 6: sees(3000, 'north', '👂', '🤷'), 8: sees(2700, 'west', '👀', '🏃', { look: 'seat', face: 'west' }),
+    },
+    things: [{ emoji: '🥖', at: [[call, 194, 78], [call + 2600, 194, 78], [call + 3300, 160, 96]] }],
+  };
+};
+// A fish leaves the market without paying. Everyone saw it, and everyone saw it go somewhere else.
+const thief = (): Scene => {
+  const run: Point[] = [[104, 196], [104, 216], [58, 212], [34, 172], [58, 134], [122, 130], [60, 134], [34, 172], [30, 214], [16, 236]];
+  const cat = walk(run, 78), start = 1900, home = start + lasts(cat), from = 2900, chase = walk([[70, 198], [66, 210], [58, 212], [34, 172], [58, 134], [122, 132]], 70), back = walk([[122, 132], [58, 134], [34, 172], [34, 214]], 54);
+  const wrong = (late: number, face: 'west' | 'east' | 'north' | 'south') => at(from + late, [s(3200, { look: 'stand', face, move: 'hops', feeling: face === 'west' ? '👈' : face === 'east' ? '👉' : '👆' }), s(1500, { look: 'stand', move: 'giggle', feeling: '🤷' })]);
+  const aww = (late: number, face: 'west' | 'north' | 'south') => at(home + 600 + late, [s(900, { look: 'stand', face, feeling: '😮' }), s(3600, { look: 'stand', face, move: 'sway', feeling: '🥹' })]);
+  return {
+    name: 'thief',
+    cast: {
+      4: [s(1300, { move: 'munch' }), s(900, { feeling: '🐟' }), s(700, { face: 'east', move: 'startle', feeling: '😱' }), ...chase, s(900, { face: 'west', feeling: '😤' }), s(900, { face: 'east', feeling: '❓' }), ...back, s(1300, { look: 'stand', face: 'west', move: 'startle', feeling: '😮' }), s(2600, { look: 'stand', face: 'west', move: 'shrink', feeling: '🥹' }), s(1900, { look: 'stand', face: 'west', move: 'nod', feeling: '🥛' }), ...walk([[34, 214], [58, 212], [66, 210], [70, 198]], 40)],
+      5: wrong(300, 'east'), 1: wrong(1500, 'east'), 0: [...wrong(2100, 'west'), ...aww(-2600, 'south')], 2: wrong(2600, 'west'), 3: wrong(3000, 'north'), 6: wrong(500, 'south'), 7: aww(0, 'north'), 8: aww(300, 'west'), 9: aww(700, 'west'), 10: aww(900, 'north'),
+    },
+    things: [
+      ...['🐈', '🐟'].map((emoji, k): Thing => { let ms = start; return { emoji, at: [[1000, 108 + k * 3, 188 - k * 4], ...run.map(([x, y], i): [number, number, number] => { ms = i ? ms + cat[i - 1]!.ms : ms; return [ms, x + k * 6, y - 5 - k * 3]; }), [home + 7400, 16 + k * 8, 236]] }; }),
+      ...[0, 1, 2].map((k): Thing => ({ emoji: '🐱', at: [[home - 200 + k * 200, 2 + k * 3, 244 + k * 3], [home + 400 + k * 200, 8 + k * 11, 246 + (k % 2) * 4], [home + 7200, 8 + k * 11, 246 + (k % 2) * 4]] })), { emoji: '💗', at: [[home + 1500, 18, 226], [home + 3400, 22, 196]] },
+    ],
+  };
+};
 
-const border = () => woods(['oakwide', 'elm', 'pear', 'elm', 'oakwide'], (_, y) => y > 20 && y < 34);
-
-export const market: Outdoor = { pieces, life, border, ground, spots };
+// The lane through the market winds from the bakery to the way out. Sellers lean on their carts on both sides, and
+// everyone who is hungry ends up at the long table in the bend.
+export const market: Place = {
+  ground: '#EBD3A7', path: '#FFF0CD', callers: ['🥖', '🍎', '🌹', '🧀'],
+  floors: [stoneFloor],
+  strips: [flow('path', 32, ...lane, [-16, 332]), flow('path', 28, [66, 326], [72, 380], [70, 480])],
+  pieces: [
+    building('foodshop', 46, 90), building('bread', 176, 94), put('elm', 116, 68), put('oakwide', 114, 88),
+    // Fruit first
+    put('fruit', 62, 112), put('boxes', 6, 122), put('rosepot', 108, 104), put('menu', 142, 108), put('goods', 214, 112),
+    // In the bend: something warm, something sweet
+    put('soup', 100, 192), put('sweets', 158, 192), put('candy', 214, 176), put('citylight', 62, 176), put('barrel', 78, 172), put('planter', 126, 164), put('pot', 188, 170),
+    // The long table
+    put('table', 60, 288), put('lemonade', 130, 300), put('blooms', 212, 282), put('citylight', 6, 300), put('pear', 4, 288), put('redflowers', 106, 296),
+    // On the way out
+    put('flowercart', 20, 372), put('marigolds', 24, 392), put('berrycart', 141, 380), put('vegcart', 196, 380), put('boxes', 102, 382),
+    ...line('elm', 450, [10, 118, 170, 212]), ...line('oakwide', 474, [30, 140, 196]),
+  ],
+  life: [live('guitar', 20, 222), live('balloonred', 192, 172), live('balloonblue', 198, 168), live('pigeon', 152, 252), live('pigeon', 88, 326), live('cat', 118, 324)],
+  seats: [
+    sit(28, 118, stand, [[42, 130]], sell('🍎'), sell('🍊'), wave),
+    goes(sit(98, 126, { look: 'stand', face: 'west' }, [[98, 132]], haggle, lookAround, enjoy('🍐')), sweets, lemonade),
+    goes(sit(150, 122, across, [[150, 128]], haggle, busy('🥐', '🤤')), fruit, song),
+    sit(192, 118, stand, [[192, 128]], sell('🥖'), sell('🥐'), call),
+    sit(70, 198, stand, [[66, 212]], sell('🍜'), taste, humming),
+    goes(sit(128, 202, across, [[128, 214]], taste, haggle), bread, fruit),
+    sit(188, 200, stand, [[176, 226]], float(188, 200), sell('🎈'), sell('🍩')),
+    goes(sit(36, 274, { look: 'seat', face: 'east' }, [[20, 250], [28, 206]], enjoy('🍔'), busy('😂', '💬')), song, soup),
+    goes(sit(84, 274, { look: 'seat', face: 'west' }, [[94, 256], [96, 222]], enjoy('🍟'), busy('🐱', 'love')), sweets, bread),
+    sit(154, 288, stand, [[172, 292]], sell('🍋'), wave, scroll),
+    goes(sit(112, 366, stand, [[78, 352]], juggle, wave), lemonade, soup),
+    sit(168, 356, stand, [[160, 334], [152, 320]], sell('🥬'), sell('🍓'), sniff),
+  ],
+  ways: [
+    [...lane.map(([x, y]): Point => [x, y]), [-16, 332]], [[66, 327], [72, 380], [70, 480]], [[62, 126], [62, 132]], [[172, 122], [172, 128]], [[52, 226], [58, 214]], [[128, 312], [128, 323]],
+  ],
+  rhythm: { stay: [16, 42], pace: 42, up: 4, strangers: [2.5, 6] },
+  passers: [
+    { way: [...lane, [72, 380], [70, 480]], stops: { 5: () => [s(1700, { face: 'north', feeling: '👀' }), s(1300, { face: 'north', feeling: '😋' })] }, pace: 42 },
+    { way: [[70, 480], [72, 380], ...[...lane].reverse()], stops: { 8: () => [s(1500, { face: 'west', feeling: 'music' })] }, pace: 38 },
+    { way: [[-16, 332], [60, 328], [146, 322], [182, 286], [174, 238], [130, 218], [58, 214], [34, 170], [62, 132], [150, 128], [232, 130]], stops: { 5: () => [s(1700, { face: 'north', feeling: '🍩' })], 9: () => [s(1500, { face: 'north', feeling: '🥖' })] }, pace: 46 },
+  ],
+  scenes: [oranges, lastLoaf, thief],
+};

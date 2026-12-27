@@ -4,7 +4,9 @@ import { Platform, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { words } from '../../copy';
 import { evaluation } from './build';
-import { Button, cream, honey, ink, ui } from './kit';
+import { Drawn, type Reel } from '../../ui/sakuga/Drawn';
+import { focusLines } from '../../ui/sakuga/effects';
+import { Button, Wide, cream, honey, ink, ui } from './kit';
 import { LockTown } from './LockTown';
 import { dizzyAt, tapsInARow } from './moments';
 import { PipActor, type Act } from './PipActor';
@@ -61,6 +63,13 @@ function Sign({ width, height }: { width: number; height: number }) {
       </View>
     </View>
   );
+}
+
+// Comic lines all round Pip while he shouts. They tremble a little, twelve times a second.
+function Shout({ width, height }: { width: number; height: number }) {
+  const [reel] = useState<Reel>(() => ({ width, height, frames: 30, fps: 24, draw: (g, frame) =>
+    focusLines(g, width * 0.46, height * 0.47, frame / 29, { rx: width * 0.4, ry: height * 0.2, far: height * 0.72, n: 52, step: frame >> 1 }) }));
+  return <Drawn reel={reel} style={{ position: 'absolute', left: 0, top: 0 }} />;
 }
 
 export function LockScreen({
@@ -140,22 +149,19 @@ export function LockScreen({
       <LockTown width={width} height={height} />
       {mode === 'create' && (
         <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
-          <Button label="I have a backup" onPress={restore} disabled={busy}>
-            <Text style={[ui.sub, { paddingHorizontal: 12 }]}>I have a backup</Text>
-          </Button>
+          <Wide icon="layers" label="I have a backup" onPress={restore} disabled={busy} />
         </View>
       )}
       {mode === 'open' && (
         <View style={{ position: 'absolute', left: 14, bottom: safe.bottom + 18 }}>
-          <Button label="Use master password" onPress={recover} disabled={busy}>
-            <Text style={[ui.sub, { paddingHorizontal: 12 }]}>Use master password</Text>
-          </Button>
+          <Wide icon="edit" label="Use master password" onPress={recover} disabled={busy} />
         </View>
       )}
       <View style={{ position: 'absolute', right: 14, bottom: safe.bottom + 18 }}>
         <Button icon="guide" label="Replay Pip’s guide" onPress={guide} disabled={busy} />
       </View>
       <Sign width={width} height={height} />
+      {loud && !still && <Shout key={strangers} width={width} height={height} />}
       <View style={{ position: 'absolute', bottom: height * 0.387, width: '100%', alignItems: 'center' }}>
         <Pressable
           accessibilityRole="button"
@@ -190,12 +196,14 @@ export function LockScreen({
         <View style={{ position: 'absolute', left: width * 0.6, bottom: size * 0.26 }}>
           <Button
             label={mode === 'create' ? 'Set up Harpoc' : biometric ? 'Open Harpoc' : 'Enter passcode'}
-            icon={biometric ? 'fingerprint' : 'lock'}
+            icon={biometric && mode !== 'create' ? 'fingerprint' : 'lock'}
             big
             tint={honey}
             disabled={busy}
             onPress={unlock}
-          />
+          >
+            <Text style={[ui.name, { fontSize: 16, paddingBottom: 3 }]} maxFontSizeMultiplier={1.2}>{mode === 'create' ? 'Set up' : 'Open'}</Text>
+          </Button>
         </View>
       </View>
     </View>

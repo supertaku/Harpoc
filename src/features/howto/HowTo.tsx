@@ -1,13 +1,13 @@
 import { useContext, useEffect, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
-import { Field, Still, Wide, honey, ink, ui } from '../pocket/kit';
+import { Field, Pair, Still, Wide, honey, ink, ui } from '../pocket/kit';
 import { PipSays, PipShow } from '../pocket/PipSays';
 import { GamePress } from '../pocket/Sakuga';
 import { DemoPlayer } from './DemoPlayer';
 import { demos } from './demos';
 import { Fold } from './Fold';
-import { groups, mostAsked, questionBy, questions, type GroupId, type Question, type QuestionId, type Show } from './questions';
+import { groups, mostAsked, questionBy, questions, type Question, type QuestionId, type Show } from './questions';
 import { findQuestions } from './search';
 
 /** Every "How do I…?" with short steps and a playable lesson. Goes inside a Sheet. */
@@ -18,7 +18,6 @@ export function HowTo({ start, show }: {
   show: (target: Show) => void;
 }) {
   const [query, search] = useState('');
-  const [group, unfold] = useState<GroupId>();
   // One question at a time, so only one lesson ever plays.
   const [open, choose] = useState<QuestionId | undefined>(start);
   const [demo, watch] = useState(true);
@@ -52,17 +51,21 @@ export function HowTo({ start, show }: {
       <View style={{ gap: 12, minHeight: height * 0.72 }}>
         {asked ? found.length ? list(found) : (
           <>
-            <PipShow act="find" text="Hmm, I don’t know that one. Try another word, like “copy” or “backup”." size={112} />
+            <PipShow act="find" text="Hmm, I don’t know that one. Try another word, like “new phone” or “backup”." size={112} />
             <Text accessibilityRole="header" style={ui.name}>People ask these the most</Text>
             {list(mostAsked.map(questionBy))}
           </>
         ) : (
           <>
             <PipSays text="Ask me anything! Tap a question and I’ll show you how." />
-            {groups.map(({ id, ...rest }) => (
-              <Fold key={id} {...rest} open={group === id} toggle={() => { unfold(group === id ? undefined : id); choose(undefined); }}>
+            {groups.map(({ id, title, icon }) => (
+              <View key={id} style={{ gap: 9 }}>
+                <View style={[ui.row, { gap: 8 }]}>
+                  <TownIcon name={icon} size={21} color={ink} />
+                  <Text accessibilityRole="header" style={[ui.name, { fontSize: 19 }]}>{title}</Text>
+                </View>
                 {list(questions.filter((item) => item.group === id))}
-              </Fold>
+              </View>
             ))}
           </>
         )}
@@ -86,13 +89,11 @@ function Entry({ item, open, toggle, demo, watch, show }: {
           </View>
         ))}
       </View>
-      <GamePress accessibilityRole="button" accessibilityLabel={demo ? 'Hide the video' : 'Watch how'} accessibilityState={{ expanded: demo }} onPress={watch}
-        style={[ui.row, { justifyContent: 'center', minHeight: 48 }]}>
-        <TownIcon name={demo ? 'up' : 'play'} size={18} color={ink} />
-        <Text style={ui.name}>{demo ? 'Hide the video' : 'Watch how'}</Text>
-      </GamePress>
+      <Pair>
+        <Wide icon={demo ? 'up' : 'play'} label={demo ? 'Hide video' : 'Watch how'} onPress={watch} />
+        <Wide icon="next" look="main" label="Show me" onPress={() => show(item.show)} />
+      </Pair>
       {demo && <Lesson id={item.id as QuestionId} />}
-      <Wide icon="wand" label="Show me" tint={honey} onPress={() => show(item.show)} />
     </Fold>
   );
 }

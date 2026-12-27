@@ -5,7 +5,7 @@ import { TownIcon, type TownGlyph } from '../../ui/TownIcon';
 import { phoneTools, type FillReason, type SetupState, type SetupStep } from '../demo/autofill';
 import { Arrive } from './Arrive';
 import { play } from './audio';
-import { Still, Wide, honey, ink, mint, ui } from './kit';
+import { Still, Wide, ink, mint, ui } from './kit';
 import { PipSays, PipShow } from './PipSays';
 
 export function readSetup() {
@@ -76,7 +76,7 @@ function Step({ n, done, title, text, action, onPress, icon }: {
           <Text style={ui.sub}>{done ? 'All set!' : text}</Text>
         </View>
       </View>
-      {!done && action && onPress && <Wide label={action} tint={honey} onPress={onPress} />}
+      {!done && action && onPress && <Wide label={action} look="main" onPress={onPress} />}
     </Arrive>
   );
 }

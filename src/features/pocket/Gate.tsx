@@ -10,7 +10,6 @@ import { ReturnWindow, returnWindowMs } from '../demo/returnWindow';
 import { DemoSession } from '../demo/session';
 import { readLock, type LockSetting, SymbolLock } from '../demo/symbolLock';
 import { Alert, dismissQuestions, Questions } from './Ask';
-import { company } from './activities';
 import { play } from './audio';
 import { evaluation } from './build';
 import { EntryPad } from './EntryPad';
@@ -19,7 +18,7 @@ import { Home } from './Home';
 import { Still, ui } from './kit';
 import { DayClock } from './Lighting';
 import { LockScreen, type VaultMode } from './LockScreen';
-import { spaces } from './model';
+import { spotsPerPage } from './seating';
 import { chosen, choose } from './prefs';
 import { QuietHours } from './QuietHours';
 import { SakugaLayer } from './Sakuga';
@@ -59,6 +58,15 @@ export function Gate() {
     finishGuide();
     showGuide(false);
   }, []);
+  // The name from the welcome. It is kept nowhere until it can be locked in with the logins.
+  const newcomer = useRef<string | undefined>(undefined);
+  function introduce(next: DemoSession) {
+    if (newcomer.current === undefined) return;
+    // A backup may know their name already.
+    if (!next.owner?.name && !next.setName(newcomer.current)) return;
+    choose('asked-name', true);
+    newcomer.current = undefined;
+  }
   const [system, reduce] = useState(true);
   const [calm, calmDown] = useState(() => chosen('calm-motion'));
   const still = system || calm;
@@ -152,7 +160,8 @@ export function Gate() {
     closePad();
     play('enter');
     active.current = new DemoSession();
-    active.current.addEmptyResidents(0, company(spaces[0]!.theme));
+    active.current.addEmptyResidents(0, spotsPerPage);
+    introduce(active.current);
     set(active.current);
     say('');
     if (Platform.OS === 'android') Alert.alert(words.visitTitle, words.visitBody, [{ text: 'Look around', style: 'cancel' }]);
@@ -247,6 +256,7 @@ export function Gate() {
     if (AppState.currentState !== 'active') throw new Error('App inactive');
     const next = DemoSession.fromVault(token, payload);
     active.current = next;
+    introduce(next);
     greet(hello);
     set(next);
     say('');
@@ -312,7 +322,8 @@ export function Gate() {
         <DayClock>
           <SakugaLayer>
             {guide ? (
-              <Guide close={dismissGuide} choose={(step) => { begin(step); dismissGuide(); }} />
+              <Guide close={dismissGuide} choose={(step) => { begin(step); dismissGuide(); }}
+                named={session || mode === 'open' ? undefined : (name) => { newcomer.current = name; }} />
             ) : !session ? (
               <LockScreen
                 mode={mode}

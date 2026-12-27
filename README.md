@@ -1,8 +1,8 @@
-<a href="https://github.com/supertaku/Harpoc/releases/download/v0.11.2/Harpoc-v0.11.2-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
+<a href="https://github.com/supertaku/Harpoc/releases/download/v0.12.0/Harpoc-v0.12.0-arm64.apk"><img src="assets/pocket/pip-legacy.png" alt="Download Harpoc for Android" width="108" align="right"></a>
 
-# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.11.2/Harpoc-v0.11.2-arm64.apk)
+# [⬇ Download Harpoc for Android](https://github.com/supertaku/Harpoc/releases/download/v0.12.0/Harpoc-v0.12.0-arm64.apk)
 
-**v0.11.2 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.11.2)**
+**v0.12.0 · [Release notes and checksum](https://github.com/supertaku/Harpoc/releases/tag/v0.12.0)**
 
 Harpoc is a password manager that feels like a little pixel town. Every login is looked after by its own character, and Pip the owl fills it in when you sign in to apps and websites.
 
@@ -15,26 +15,27 @@ Harpoc is a password manager that feels like a little pixel town. Every login is
 ## What it does
 
 - **Keeps your logins on your phone.** They're locked with your fingerprint, face or phone lock, plus a master password only you know.
-- **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and writes it in with his quill. The first time, he asks which login to use, then remembers.
+- **Fills in passwords for you.** Pip peeks in from the side, checks it's really you, and writes it in with his quill, all without another tap. Tell him which app a login is for when you add it, or he asks the first time, then remembers.
 - **Offers to save new logins** after you sign in, and to update a password when it changes.
 - **Makes strong passwords** and copies them safely. A copied password clears itself after a minute.
-- **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. Each one gets its own character.
+- **Brings your passwords in** from Google, Bitwarden, Firefox, iPhone and others, all at once. They wait together in **New arrivals**, all in yellow, and change into their own clothes the first time you open them.
 - **Tidies up your notes.** Keep passwords in a notes app? Copy them, paste them in, and Pip makes a character for each. He spots the ones you already have.
 - **Checks your passwords** for ones that are easy to guess, used twice or saved twice. Two logins that only look alike? Say so once, and Pip remembers.
-- **Finds anyone.** Open **My logins** for a plain list, or search and watch the right character come running.
+- **Finds anyone.** Open **My logins** for a plain list, or search it and watch the right character come running. In town, the logo above someone's head says who they look after: 53 popular apps and Philippine banks are in.
 - **Makes one locked backup file** that you can keep wherever you like, and brings it back on a new phone from the very first screen.
 - **Guards the door.** Try the wrong master password and a very cross Pip wants to know: WHO ARE YOU!?
-- **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for every feature.
-- **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
+- **Gives you a Harpoc ID.** A card on a strap with your name, your places, passwords and notes, and how many days Pip has kept them safe. Swing it, throw it, turn it over.
+- **Shows you how.** Settings has **How do I…?**, with short steps and a little demo for the things that are hard to find.
+- **Feels alive.** Characters slide, dine, play and joke with each other. 17 places, each on one screen, where everyone keeps a spot of their own. Also clothes, icons, sounds and Quiet Hours. Sounds and movement can both be turned off.
 
 ## Getting started
 
 You need Android 12 or newer and a phone lock (PIN, pattern or password).
 
 1. Open Harpoc and tap the lock. Pick a master password of 12 or more letters. A few words that make a silly picture work well. Write it down somewhere safe, because nobody can reset it for you.
-2. Tap **Add** and type your first login, or tap **Paste my notes** or **From another app**.
-3. Tap Pip, then **Filling in passwords**, and follow the ticks. Android will ask you to choose Harpoc. Chrome has a switch of its own.
-4. Tap Pip, then **Lock and backup**, and make a backup. Removing Harpoc also removes your logins.
+2. Tap Pip's face in the corner, then **Add**, and type your first login, or tap **Many at once** to bring them in from another app or your notes.
+3. Tap Pip at the top, then **Filling in passwords**, and follow the ticks. Android will ask you to choose Harpoc. Chrome has a switch of its own.
+4. Tap Pip at the top, then **Lock and backup**, and make a backup. Removing Harpoc also removes your logins.
 
 Notes should look like this, with an empty line between logins:
 

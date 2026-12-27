@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harpoc ID mockup</title>
+<meta name="claude:search" content="Interactive mockup of the Harpoc ID, a cartoon ID card with Pip the owl hanging from a lanyard strap, alone on a teal page. Drag it, throw it, or tap it to flip. It counts its days from a start date and changes colour with the time of day. Also called a lanyard badge, access card, member card or event pass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:#47332B;--stage:light-dark(#2F7275,#17474B)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);font:700 16px/1.45 Nunito,"Segoe UI",sans-serif;overflow:hidden}
+#stage{position:relative;height:100%;background:var(--stage);overflow:hidden;isolation:isolate}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.w{fill:#FFD369}
+
+/* The card. Everything on it is sized in em, so one font size scales it all. */
+#card,#shade{position:absolute;left:0;top:0;transform-origin:0 0;width:18em;height:27.4em}
+#shade{border-radius:1.4em;background:#0B2A2D;opacity:.28}
+#card{transform-style:preserve-3d;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:0;will-change:transform}
+#card.held{cursor:grabbing}
+.calm #card{cursor:pointer;touch-action:auto}
+#card:focus-visible .face{box-shadow:0 0 0 4px #FFF9E8}
+.face,.edge{position:absolute;inset:0;border-radius:1.4em}
+.face{border:3px solid var(--ink);background:var(--card);color:var(--on);overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(2px);padding:2.5em 1.05em .8em;display:flex;flex-direction:column}
+.back{transform:rotateY(180deg) translateZ(2px);background-color:var(--rear);color:var(--onrear);align-items:center;justify-content:center;text-align:center;padding:2.4em 1.2em 1.4em}
+.edge{inset:2.3em 50% 1em;width:3.4px;margin-left:-1.7px;background:var(--ink);transform:rotateY(90deg)}
+.slot{position:absolute;left:50%;top:.72em;width:4em;height:1.2em;margin-left:-2em;border:3px solid var(--ink);border-radius:1em}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4em}
+.top b{font:600 1.5em/1 "Pixelify Sans",Nunito,sans-serif}
+.seal{width:2em;height:2em;border:2.5px solid var(--ink);border-radius:50%;background:linear-gradient(115deg,#94E7CA,#FFF3B8,#FFB3A0,#CFE6FF,#94E7CA,#FFF3B8) var(--shine,0%) 0/420% 100%;display:grid;place-items:center}
+.seal svg{width:.8em;height:1.05em;fill:var(--ink)}
+.photo{position:relative;flex:1;border:2.5px solid var(--ink);border-radius:.9em;background:var(--sky);overflow:hidden}
+.photo>svg{position:absolute;left:0;bottom:0;width:100%;height:62%}
+.photo .f{fill:var(--hill)}.photo .n{fill:var(--house)}
+.pip{position:absolute;left:50%;bottom:-.35em;width:11.2em;height:11.2em;margin-left:-5.6em}
+.act{position:absolute;bottom:0;overflow:hidden;visibility:hidden}
+.act.on{visibility:visible}
+.act img{position:absolute;left:0;top:0;width:500%;max-width:none;display:block;-webkit-user-drag:none}
+.name{margin:.42em 0 0;font-weight:900;line-height:1.12;overflow-wrap:anywhere;text-wrap:balance}
+.safe{margin:0 0 .5em;font-size:max(13px,.92em);line-height:1.3;font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;border-top:2.5px solid var(--rule);padding-top:.35em}
+.nums b{display:block;font-size:1.6em;line-height:1.1;font-weight:900}
+.nums span{font-size:max(13px,.8em);line-height:1.2;font-weight:700}
+.back img{width:12em;height:12em;margin-bottom:.4em;-webkit-user-drag:none}
+.back p{margin:0;font-size:max(13px,.95em);line-height:1.3}
+.back .found{font:600 1.55em/1.12 "Pixelify Sans",Nunito,sans-serif;margin-bottom:.45em}
+.gleam{position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 44%,#fff 44.2%,#fff 50%,transparent 50.2%,transparent 52%,#fff 52.2%,#fff 53.5%,transparent 53.7%);opacity:.2;pointer-events:none;transform:translateX(var(--gleam,-70%))}
+
+</style>
+</head>
+<body>
+<main id="stage" aria-label="Harpoc ID">
+  <canvas id="strap" aria-hidden="true"></canvas>
+    <div id="shade"></div>
+    <div id="card" role="button" tabindex="0">
+      <div class="edge"></div>
+      <div class="face front">
+        <div class="slot"></div>
+        <div class="top"><b>Harpoc ID</b><div class="seal"><svg viewBox="0 0 16 21"><path d="M8 0a6 6 0 0 1 3.4 11L14 21H2l2.6-10A6 6 0 0 1 8 0z"/></svg></div></div>
+        <div class="photo"><svg aria-hidden="true"></svg><div class="pip"></div></div>
+        <p class="name" id="who"></p>
+        <p class="safe" id="safe"></p>
+        <div class="nums" id="nums"></div>
+        <div class="gleam"></div>
+      </div>
+      <div class="face back">
+        <div class="slot"></div>
+        <img src="pip-logo.webp" alt="" draggable="false">
+        <p class="found">If found,<br>return to Pip</p>
+        <p id="since"></p>
+        <div class="gleam"></div>
+      </div>
+    </div>
+    <canvas id="clip" aria-hidden="true"></canvas>
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const side3d = document.querySelector('.edge');
+const stage = $('stage'), card = $('card'), shade = $('shade'), root = document.documentElement;
+
+/* ---------- What the card says ---------- */
+const cream = { card: '#FFF9E8', on: '#47332B', rule: '#E3D3B0', rear: '#FFD369', onrear: '#47332B', strap: '#FFD369', under: '#D9A53C' };
+const looks = {
+  morning: { ...cream, sky: '#FFEFC2', hill: '#CDE9D6', house: '#9FD3C4' },
+  afternoon: { ...cream, sky: '#AEE4F5', hill: '#8FD3E6', house: '#6FBFD4' },
+  sunset: { card: '#FFC49F', on: '#47332B', rule: '#E8986F', sky: '#FFEBB5', hill: '#FFD08A', house: '#F0A35E', rear: '#A8481F', onrear: '#FFF3DC', strap: '#C65A2B', under: '#8A3816' },
+  evening: { card: '#344373', on: '#FFF8D8', rule: '#5A6AA0', sky: '#1E2A54', hill: '#2B3A6C', house: '#46589A', rear: '#94E7CA', onrear: '#23443B', strap: '#94E7CA', under: '#5FB497' },
+};
+// The same hours as Harpoc's own sky, in src/features/pocket/daylight.ts.
+const periodAt = (hour) => (hour >= 5 && hour < 12 ? 'morning' : hour >= 12 && hour < 17 ? 'afternoon' : hour >= 17 && hour < 19 ? 'sunset' : 'evening');
+// Samples. In Harpoc these come from the person's own town.
+const owner = { name: 'Alex Reyes', since: [2026, 10, 15], nums: [5, 38, 12] };
+const state = { look: 'afternoon', calm: matchMedia('(prefers-reduced-motion: reduce)').matches, back: false };
+
+const plural = (n, one, many) => (n === 1 ? one : many);
+// Whole days on the calendar, so the number goes up at midnight and clock changes can't shift it.
+const daysSince = ([y, m, d], now) => Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m, d)) / 864e5));
+function write() {
+  const now = new Date(), { name, nums, since } = owner, days = daysSince(since, now);
+  state.look = periodAt(now.getHours());
+  const look = looks[state.look];
+  for (const key of ['card', 'on', 'rule', 'sky', 'hill', 'house', 'rear', 'onrear']) card.style.setProperty('--' + key, look[key]);
+  $('who').textContent = name;
+  $('who').style.fontSize = Math.max(1.2, Math.min(1.75, 21 / name.length)).toFixed(2) + 'em';
+  const safe = days ? `Safe with Pip for ${days} ${plural(days, 'day', 'days')}` : 'Safe with Pip since today';
+  $('safe').textContent = safe;
+  const labels = [plural(nums[0], 'Place', 'Places'), plural(nums[1], 'Password', 'Passwords'), plural(nums[2], 'Note', 'Notes')];
+  $('nums').innerHTML = nums.map((n, i) => `<div><b>${n}</b><span>${labels[i]}</span></div>`).join('');
+  $('since').textContent = 'With Harpoc since ' + new Date(...since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  card.setAttribute('aria-label', `Harpoc ID for ${name}. ${safe}. ${nums.map((n, i) => n + ' ' + labels[i].toLowerCase()).join(', ')}. Press to flip.`);
+  root.classList.toggle('calm', state.calm);
+  return state.look + days;
+}
+
+/* ---------- Little pixel houses for Pip's photo ---------- */
+function houses(svg, count, tall) {
+  const far = [], near = [], lit = [];
+  const box = (list, x, y, w, h) => list.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`);
+  const house = (list, x, wide, up) => {
+    box(list, x, 60 - up, wide, up);
+    // A stepped roof with small eaves.
+    for (let s = 0, w = wide + 6; w > 3; s++, w -= 6) box(list, x - 3 + s * 3, 60 - up - 3 - s * 3, w, 3);
+  };
+  for (let i = 0; i < count; i++) {
+    const x = i * 42, up = [13, 19, 11, 16, 21, 12][i % 6], wide = [30, 24, 30, 27, 24][i % 5];
+    house(far, x + 21, 24, [25, 30, 23, 28][i % 4]);
+    house(near, x, wide, up);
+    box(near, x + wide - 9, 60 - up - 13, 4, 10);
+    if (i % 3 !== 1) box(lit, x + 5, 60 - up + 3, 5, 5);
+    if (i % 2 === 0) box(lit, x + wide - 10, 60 - up + 3, 5, 5);
+  }
+  svg.setAttribute('viewBox', `0 ${60 - tall} ${count * 42 - 10} ${tall}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+  svg.setAttribute('shape-rendering', 'crispEdges');
+  svg.innerHTML = `<g class="f">${far.join('')}</g><g class="n">${near.join('')}</g><g class="w">${lit.join('')}</g>`;
+}
+houses(document.querySelector('.photo svg'), 4, 56);
+
+/* ---------- Pip, from the app's own film strips at 12 drawings a second ---------- */
+const acts = { idle: { frames: 28, zoom: 1 }, dizzy: { frames: 32, zoom: 1.096 } };
+const pip = document.querySelector('.pip');
+pip.innerHTML = Object.entries(acts).map(([act, { zoom }]) =>
+  `<div class="act" id="pip-${act}" style="width:${zoom * 100}%;height:${zoom * 100}%;left:${(1 - zoom) * 50}%"><img src="pip-${act}.webp" alt="" draggable="false"></div>`).join('');
+let act = 'idle', frame = 0;
+function pose() {
+  for (const name in acts) $('pip-' + name).classList.toggle('on', name === act);
+  const img = $('pip-' + act).firstChild, rows = Math.ceil(acts[act].frames / 5);
+  img.style.transform = `translate(${-(frame % 5) * 20}%,${(-Math.floor(frame / 5) * 100) / rows}%)`;
+}
+setInterval(() => {
+  if (state.calm || document.hidden) return;
+  if (++frame >= acts[act].frames) { frame = 0; act = 'idle'; }
+  pose();
+}, 1000 / 12);
+const dizzy = () => { if (act !== 'dizzy') { act = 'dizzy'; frame = 0; pose(); } };
+
+/* ---------- The strap and the card: seven strap points, then the card as one heavy stick ---------- */
+const links = 7, h = 1 / 480, gravity = 2600, pull = 5200;
+const mass = { strap: 0.6, clip: 5, card: 14 };
+const heavy = mass.clip + mass.card + links * mass.strap * 0.5;
+// gap: from the clip down to the card. rim: from the card's top edge down to the top of its slot, where the ring pulls.
+let gap = 30, rim = 15, W = 0, H = 0, dpr = 1, em = 16, cw = 0, ch = 0, long = 0, seg = 0, arm = 0, reach = 0;
+let points = [];                    // strap points, the clip is points[links], the card's weight is points[links + 1]
+let yaw = 0, yawV = 0, goal = 0, pitch = 0, held, shake = 0, running = false, last = 0, rested = 0, spare = 0;
+const anchor = { x: 0, y: -46 };
+const make = (x, y, m) => ({ x, y, px: x, py: y, w: m ? 1 / m : 0 });
+
+function hang(drop) {
+  points = [];
+  for (let i = 0; i <= links; i++) points.push(make(anchor.x, anchor.y + (long * i) / links - drop, i === 0 ? 0 : i === links ? mass.clip : mass.strap));
+  points[0].y = points[0].py = anchor.y;
+  points.push(make(anchor.x + (drop ? arm * 0.22 : 0), points[links].y + arm * (drop ? 0.975 : 1), mass.card));
+}
+function measure(drop = 0) {
+  W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(3, devicePixelRatio || 1);
+  const foot = 30;
+  em = Math.max(9.5, Math.min(20, (W * 0.74) / 18, (H - foot - (H < 520 ? 44 : 78)) / 29.5));
+  card.style.fontSize = shade.style.fontSize = em + 'px';
+  cw = card.offsetWidth; ch = card.offsetHeight;
+  rim = 0.72 * em + 6; gap = 2.75 * em - rim;
+  // The slot is a real hole, so the back of the ring shows through it.
+  // It reaches one pixel under the rim, so no card colour shows between them.
+  const l = cw / 2 - 2 * em + 2, r = cw - l, high = rim - 1, low = 1.92 * em + 1, c = (low - high) / 2;
+  const hole = `path(evenodd,"M0 0H${cw}V${ch}H0ZM${l + c} ${high}H${r - c}A${c} ${c} 0 0 1 ${r - c} ${low}H${l + c}A${c} ${c} 0 0 1 ${l + c} ${high}Z")`;
+  for (const face of document.querySelectorAll('.face')) face.style.clipPath = hole;
+  anchor.x = W / 2;
+  const top = Math.max(H < 520 ? 40 : 66, (H - foot - gap - ch) * 0.56);
+  long = top - anchor.y; arm = gap + ch * 0.56;
+  seg = (long - (heavy * gravity) / pull) / links;
+  reach = long;
+  for (const c of [$('strap'), $('clip')]) { c.width = W * dpr; c.height = H * dpr; }
+  hang(drop);
+  held = undefined;
+}
+
+function solve(a, b, rest, soft, slack) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1e-6;
+  if (slack && d < rest) return;
+  const push = (d - rest) / (a.w + b.w + soft) / d;
+  a.x += dx * push * a.w; a.y += dy * push * a.w;
+  b.x -= dx * push * b.w; b.y -= dy * push * b.w;
+}
+function step() {
+  const clip = points[links], end = points[links + 1];
+  const fast = 1500 * h;
+  points.forEach((p, i) => {
+    if (!p.w) return;
+    const drag = 1 - (i < links ? 3 : 0.75) * h;
+    let vx = (p.x - p.px) * drag, vy = (p.y - p.py) * drag;
+    const v = Math.hypot(vx, vy);
+    if (i >= links && v > fast) { vx *= fast / v; vy *= fast / v; }
+    p.px = p.x; p.py = p.y;
+    p.x += vx; p.y += vy + gravity * h * h;
+  });
+  if (held) {
+    const ux = (end.x - clip.x) / arm, uy = (end.y - clip.y) / arm;
+    let tx = held.x, ty = held.y;
+    const ox = ux * held.along + uy * held.side, oy = uy * held.along - ux * held.side;
+    // The strap gives a little more the harder it is pulled, but never lets the card leave the screen.
+    const wx = tx - ox - anchor.x, wy = ty - oy - anchor.y, far = Math.hypot(wx, wy);
+    if (far > reach) { const stretch = 150 * (1 - Math.exp((reach - far) / 190)), k = (reach + stretch) / far; tx = anchor.x + wx * k + ox; ty = anchor.y + wy * k + oy; }
+    const t = Math.max(0, Math.min(1.25, held.along / arm)), share = 0.3 / ((1 - t) ** 2 + t * t);
+    const dx = (tx - clip.x - ox) * share, dy = (ty - clip.y - oy) * share;
+    clip.x += dx * (1 - t); clip.y += dy * (1 - t); end.x += dx * t; end.y += dy * t;
+  }
+  const soft = 1 / (pull * links) / (h * h);
+  for (let i = 0; i < links; i++) solve(points[i], points[i + 1], seg, soft, true);
+  solve(clip, end, arm, 0);
+  // The ring rubs a little, so the card stops wobbling before the strap stops swinging.
+  const ux = (end.x - clip.x) / arm, uy = (end.y - clip.y) / arm;
+  const spin = (end.x - end.px - clip.x + clip.px) * uy - (end.y - end.py - clip.y + clip.py) * ux;
+  const rub = spin * 1.7 * h;
+  end.px += rub * uy; end.py -= rub * ux;
+  // A recoiling strap loses some of its spring.
+  const rx = clip.x - anchor.x, ry = clip.y - anchor.y, r = Math.hypot(rx, ry) || 1;
+  if (!held && r > seg * links) {
+    const out = (((clip.x - clip.px) * rx + (clip.y - clip.py) * ry) / r) * 9 * h;
+    for (const p of [clip, end]) { p.px += (out * rx) / r; p.py += (out * ry) / r; }
+  }
+  const vx = (end.x - end.px) / h, vy = (end.y - end.py) / h;
+  const aim = goal + Math.max(-0.6, Math.min(0.6, vx * 0.0006));
+  yawV += (-62 * (yaw - aim) - 5.6 * yawV) * h;
+  yawV = Math.max(-21, Math.min(21, yawV));
+  yaw += yawV * h;
+  pitch += (Math.max(-0.35, Math.min(0.35, -vy * 0.00025)) - pitch) * 9 * h;
+  shake = Math.max(0, shake + (Math.abs(vx) + Math.abs(vy)) * h * 0.0014 - 0.6 * h);
+  if (shake > 1.4) { shake = 0; dizzy(); }
+}
+
+/* ---------- Drawing ---------- */
+const metal = '#DDE3E6', ink = '#47332B';
+function curve() {
+  const all = points.slice(0, links + 1), out = [];
+  for (let i = 0; i < links; i++) {
+    const a = all[Math.max(0, i - 1)], b = all[i], c = all[i + 1], d = all[Math.min(links, i + 2)];
+    for (let j = 0; j < 7; j++) {
+      const t = j / 7, t2 = t * t, t3 = t2 * t;
+      const mix = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3);
+      out.push({ x: mix('x'), y: mix('y') });
+    }
+  }
+  out.push({ x: all[links].x, y: all[links].y });
+  return out;
+}
+function draw() {
+  const clip = points[links], end = points[links + 1];
+  const ux = (end.x - clip.x) / arm, uy = (end.y - clip.y) / arm, lean = Math.atan2(-ux, uy), turn = Math.cos(yaw);
+  const look = looks[state.look], line = curve(), half = em * 0.86;
+  let g = $('strap').getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineJoin = 'round';
+  const left = [], right = [], wide = [];
+  line.forEach((p, i) => {
+    const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const nx = (b.y - a.y) / d, ny = (a.x - b.x) / d, c = Math.cos(yaw * (i / (line.length - 1))), w = Math.max(1, Math.abs(c) * half);
+    wide.push(c); p.turn = Math.atan2(-(b.x - a.x), b.y - a.y);
+    left.push([p.x - nx * w, p.y - ny * w]); right.push([p.x + nx * w, p.y + ny * w]);
+  });
+  const trace = (list) => list.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.strokeStyle = ink; g.lineWidth = 6;
+  for (const side of [left, right]) { g.beginPath(); trace(side); g.stroke(); }
+  for (let i = 1; i < line.length; i++) {
+    g.fillStyle = g.strokeStyle = wide[i] >= 0 ? look.strap : look.under; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(...left[i - 1]); g.lineTo(...right[i - 1]); g.lineTo(...right[i]); g.lineTo(...left[i]); g.closePath(); g.fill(); g.stroke();
+  }
+  // Small keyholes run down the strap and turn with it.
+  let gone = 0, next = em * 1.2;
+  for (let i = 1; i < line.length; i++) {
+    gone += Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y);
+    if (gone < next) continue;
+    next += em * 2.3;
+    if (Math.abs(wide[i]) < 0.3) continue;
+    g.save(); g.translate(line[i].x, line[i].y); g.rotate(line[i].turn); g.scale(Math.abs(wide[i]), 1); g.globalAlpha = 0.75; g.fillStyle = ink;
+    const s = em * 0.24;
+    g.beginPath(); g.arc(0, 0, s, 0, 7); g.moveTo(-s * 0.4, s * 0.4); g.lineTo(-s * 0.85, s * 2.4); g.lineTo(s * 0.85, s * 2.4); g.lineTo(s * 0.4, s * 0.4); g.fill(); g.restore();
+  }
+
+  // The clip: a crimp on the strap, a small eye under it, and a ring that goes through the eye and through the slot.
+  // Seen a little from the side, so one half passes in front of the card and the other half behind it.
+  const thin = Math.max(0.2, Math.abs(turn));
+  const kink = Math.max(-0.5, Math.min(0.5, (line[line.length - 2].turn - lean) / 2)), tilt = lean + kink;
+  const eye = { x: clip.x - Math.sin(tilt) * em * 0.86, y: clip.y + Math.cos(tilt) * em * 0.86 };
+  const from = { x: clip.x - Math.sin(tilt) * em, y: clip.y + Math.cos(tilt) * em }, deep = gap + rim + em * 0.15;
+  const to = { x: clip.x + ux * deep, y: clip.y + uy * deep };
+  const tall = Math.hypot(to.x - from.x, to.y - from.y) / 2, hangs = Math.atan2(from.x - to.x, to.y - from.y);
+  const side = 0.86, wideRing = tall * 0.98 * Math.cos(side - yaw), near = turn >= 0 ? 1 : -1;
+  const ring = (g, front) => {
+    const way = front ? near : -near, over = front ? 0 : 0.2;
+    g.save(); g.translate((from.x + to.x) / 2, (from.y + to.y) / 2); g.rotate(hangs); g.lineCap = front ? 'round' : 'butt';
+    const arc = () => { g.beginPath(); for (let i = 0; i <= 26; i++) { const t = -Math.PI / 2 - over + ((Math.PI + over * 2) * i) / 26; g.lineTo(Math.cos(t) * way * wideRing, Math.sin(t) * tall); } };
+    arc(); g.lineWidth = em * 0.5; g.strokeStyle = ink; g.stroke();
+    arc(); g.lineWidth = em * 0.5 - 4.4; g.strokeStyle = front ? metal : '#93A2A9'; g.stroke();
+    g.restore();
+  };
+  ring(g, false);
+  g = $('clip').getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  g.save(); g.translate(eye.x, eye.y); g.rotate(tilt); g.scale(Math.max(0.45, thin), 1);
+  for (const [w, c] of [[em * 0.42, ink], [em * 0.42 - 4, metal]]) { g.lineWidth = Math.max(1.4, w); g.strokeStyle = c; g.beginPath(); g.arc(0, 0, em * 0.4, 0, 7); g.stroke(); }
+  g.restore();
+  ring(g, true);
+  g.save(); g.translate(clip.x, clip.y); g.rotate(tilt); g.scale(thin, 1);
+  const bw = half * 2 + 9, bh = em * 1.45, up = -bh * 0.66;
+  g.beginPath(); g.roundRect(-bw / 2, up, bw, bh, 5); g.fillStyle = metal; g.fill();
+  g.fillStyle = '#AAB6BC'; g.fillRect(-bw / 2, up + bh * 0.72, bw, bh * 0.28); g.fillStyle = '#fff'; g.fillRect(-bw / 2 + 4, up + 5, bw - 8, 3);
+  g.beginPath(); g.roundRect(-bw / 2, up, bw, bh, 5); g.strokeStyle = ink; g.lineWidth = 3; g.stroke();
+  // One rivet holds the strap.
+  g.beginPath(); g.arc(0, up + bh * 0.48, em * 0.17, 0, 7); g.fillStyle = '#7F8D94'; g.fill(); g.lineWidth = 1.8; g.stroke();
+  g.restore();
+
+  // The card turns around the edge of its slot, so the ring never slides off it.
+  const hook = `translate(${clip.x.toFixed(2)}px,${clip.y.toFixed(2)}px) rotate(${lean.toFixed(4)}rad)`;
+  card.style.transform = `${hook} translate(0,${(gap + rim).toFixed(2)}px) perspective(1000px) rotateX(${pitch.toFixed(4)}rad) rotateY(${yaw.toFixed(4)}rad) translate(-50%,${(-rim).toFixed(2)}px)`;
+  shade.style.transform = `translate(${em * 0.9}px,${em * 1.1}px) ${hook} translate(0,${gap.toFixed(2)}px) scaleX(${Math.max(0.02, Math.abs(turn)).toFixed(3)}) translate(-50%,0)`;
+  side3d.style.visibility = Math.abs(turn) < 0.3 ? 'visible' : 'hidden';
+  const light = Math.sin(yaw) * 60 + lean * 70;
+  card.style.setProperty('--gleam', (light - 32).toFixed(1) + '%');
+  card.style.setProperty('--shine', (50 + light * 0.8).toFixed(1) + '%');
+}
+
+/* ---------- Running only while something moves ---------- */
+function settled() {
+  if (held || Math.abs(yaw - goal) > 0.004 || Math.abs(yawV) > 0.02) return false;
+  return points.every((p) => Math.hypot(p.x - p.px, p.y - p.py) / h < 1.6);
+}
+function tick(now) {
+  if (!running) return;
+  spare = Math.min(spare + Math.max(0, now - last) / 1000, 1 / 24); last = now;
+  while (spare >= h) { step(); spare -= h; }
+  while (yaw > Math.PI * 1.5 && goal > Math.PI) { yaw -= Math.PI * 2; goal -= Math.PI * 2; }
+  while (yaw < -Math.PI * 1.5 && goal < -Math.PI) { yaw += Math.PI * 2; goal += Math.PI * 2; }
+  draw();
+  // Still for half a second, so it never sleeps at the top of a swing.
+  if (!settled()) rested = now;
+  if (now - rested > 500) { running = false; return; }
+  requestAnimationFrame(tick);
+}
+function wake() {
+  if (state.calm) { yaw = goal = state.back ? Math.PI : 0; yawV = pitch = 0; draw(); return; }
+  rested = performance.now();
+  if (running) return;
+  running = true; last = rested = performance.now(); spare = 0; requestAnimationFrame(tick);
+}
+function flip(way = 1) {
+  state.back = !state.back;
+  window.claude?.hot?.snapshot(() => ({ back: state.back }));
+  goal += Math.PI * way;
+  // A light push, so the strap joins in.
+  if (!state.calm) points[links + 1].px -= 0.5 * way;
+  wake();
+}
+
+/* ---------- Fingers, mouse and keys ---------- */
+const spot = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: e.timeStamp }; };
+let trail = [], down;
+card.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  down = spot(e); trail = [down];
+  if (state.calm) return;
+  card.setPointerCapture(e.pointerId); card.classList.add('held');
+  const clip = points[links], end = points[links + 1], ux = (end.x - clip.x) / arm, uy = (end.y - clip.y) / arm, dx = down.x - clip.x, dy = down.y - clip.y;
+  held = { x: down.x, y: down.y, along: dx * ux + dy * uy, side: dx * uy - dy * ux };
+  wake();
+});
+card.addEventListener('pointermove', (e) => {
+  if (!held) return;
+  const at = spot(e);
+  held.x = at.x; held.y = at.y;
+  trail.push(at); while (trail.length > 2 && at.t - trail[0].t > 90) trail.shift();
+});
+const drop = (e) => {
+  if (!down) return;
+  const at = spot(e), tap = e.type === 'pointerup' && Math.hypot(at.x - down.x, at.y - down.y) < 9 && at.t - down.t < 450;
+  const first = trail[0], ms = Math.max(16, at.t - first.t), speed = ((at.x - first.x) / ms) * 1000;
+  const wasHeld = held;
+  held = down = undefined; card.classList.remove('held');
+  if (tap) flip(at.x < points[links].x ? -1 : 1);
+  else if (wasHeld && Math.abs(speed) > 800) { goal += Math.sign(speed) * Math.PI * 2; shake += 0.7; }   // A throw to the side spins it right round.
+  if (!tap) wake();
+};
+card.addEventListener('pointerup', drop);
+card.addEventListener('pointercancel', drop);
+card.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); return; }
+  const push = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1.4] }[e.key];
+  if (push && !state.calm) { e.preventDefault(); points[links + 1].px -= push[0] * 1.4; points[links + 1].py -= push[1]; wake(); }
+});
+
+/* ---------- The clock, and phones that ask for less movement ---------- */
+let shown;
+function follow() { const now = write(); if (now !== shown) { shown = now; if (points.length) draw(); } }
+setInterval(follow, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) follow(); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', ({ matches }) => {
+  state.calm = matches; running = false; act = 'idle'; frame = 0; pose(); write(); measure(); goal = yaw = state.back ? Math.PI : 0; draw();
+});
+
+function start(saved) {
+  state.back = !!saved?.back;
+  follow(); pose();
+  yaw = goal = state.back ? Math.PI : 0;
+  measure(state.calm || state.back ? 0 : 300);
+  draw(); wake();
+  const sized = new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) { measure(); draw(); wake(); } });
+  sized.observe(stage);
+  document.fonts?.ready.then(draw);
+}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

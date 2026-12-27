@@ -2,7 +2,54 @@
 
 What is built, what was checked, and what is still open. The owner's Master Implementation Plan sets the scope. Longer notes for each older release were removed in the December 2026 clean-up and remain in Git history at `556fe00`.
 
-**Today:** version 0.11.2 is an Android app with a working encrypted vault. What hasn't been checked is in [Known limitations](KNOWN_LIMITATIONS.md).
+**Today:** version 0.12.0 is out. Harpoc is an Android app with a working encrypted vault. What hasn't been checked is in [Known limitations](KNOWN_LIMITATIONS.md).
+
+## Version 0.12.0 — 2026-12-27
+
+Six of the owner's seven changes, and the ones they added later.
+
+- **One menu button in the corner,** with Pip's face on it, instead of the bar at the bottom. Tap it and Town, My logins and Add swing out in a half circle. Or hold it, slide to one and let go; a small tip says so until it was done once. Town shows all your places. It is there only while the whole map is on screen. "Find a login" is gone, because My logins has the same search. My logins has a row of icons at its bottom that never scrolls away: select several, password check-up, recently deleted when there is something in it, and add.
+- **Lessons and the welcome show today's app.** They play Harpoc's own screens, so they always have its buttons. They now start from Pip's face in the corner, and their made-up people have logos and short names too.
+- **Anime effects** from [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) (MIT), redrawn in Harpoc's colours: the menu opening, picking from it, button presses, footsteps, arrivals, every switch, and lines around Pip when he shouts. Off with Movement.
+- **App and Site** are two buttons side by side that stay put. What is added goes below them and wraps to a new line. A website is typed right under them.
+- **53 logos.** Popular apps and Philippine banks are recognised by name, short names such as "fb", "ig" and "yt" too. In town they show only the logo, no name. Logins that still had the icon Harpoc once guessed get theirs once, and a chosen icon is never replaced. WorkSched has a plain calendar for now, because no official logo was found.
+
+- **Every place fits one screen.** All 17 were redrawn with their own floor plan, twelve spots, walking paths and shared scenes. A login stays at its spot with its icon above, and a short name when the icon isn't a logo people know. Doors at the edges lead to other places. On a phone longer than the picture, the floor and grass go on past its top and bottom.
+- **Filling in asks nothing.** Pip says hello at the top of the screen, so Android's fingerprint check at the bottom doesn't cover him. Right after it, he fills in the login for that app or website. A list comes only when there are several accounts, none yet, or the suggestion is tapped again in the same boxes within two minutes. That second tap did nothing in 0.11.2, because Android allowed a suggestion only one use. See [Filling in passwords](AUTOFILL.md#when-harpoc-offers).
+- **One account, one login.** The same username in the same app or website can't be saved twice any more. Harpoc offers to update or open the one that is there.
+- **Calmer buttons and boxes** all over the app. The rules are in [Look and feel](ASSETS.md#look-and-feel). They follow what [Material Design](https://developer.android.com/develop/ui/compose/components/button), [Apple](https://developer.apple.com/design/human-interface-guidelines/buttons), [Baymard](https://baymard.com/blog/mobile-forms-avoid-inline-labels) and Nielsen Norman Group ([icons](https://www.nngroup.com/articles/icon-usability/), [boxes](https://www.nngroup.com/articles/form-design-placeholders/), [hiding rare choices](https://www.nngroup.com/articles/progressive-disclosure/)) recommend.
+- **New login is guided.** The first box is ready to type in, Next leads to the following one, connecting an app leads on to the username, and Save login lights up when enough is there. "Where do you use it?" comes once there is a name. Add has three parts: Login, Note and Many at once. More characters and new places are under Places.
+- **New places start with the useful ones:** Office for work, Downtown for banks, Café for social media, Cozy home for everything else. Move to… can build a place as well. Films, email and bills now go home by themselves, and Pip offers a missing place wherever you add a login, not only at Home.
+- **A suggestion older than three minutes says so.** Android keeps it on the keyboard, but Harpoc stops using it after that. Before, the tap did nothing.
+- **Coming back to Harpoc draws every picture again.** Once on the emulator, icons were empty and the town was dark after a quick trip to the home screen. It couldn't be repeated, so this is a safety net.
+- **Settings has real switches,** and the outfit editor ends in "Looks good!" instead of a bare tick.
+- **Where do you use it?** New login has this right under the name. When an installed app sounds like the name, one tap connects it. Other apps and websites can be chosen too. It can stay empty, and nothing is connected without a tap.
+- **How do I…? went from 53 questions to 13.** Only what is hard to find or do is left, on one page without folded groups. The "?" button stays on My logins, New login and Many at once.
+- **Pip says hello** once in town and points to How do I…?.
+- **New arrivals.** Everyone brought in from another app or from notes waits in this one place, in the same yellow suit and red cap with a NEW tag. Each one changes into their own clothes the first time they are opened. Before, they were spread over up to seven places in random clothes. Twelve fit on one page, in even rows.
+- **Harpoc ID.** A card on a strap, to swing, throw and turn over. It shows your name, how many places, passwords and notes you have, and how many days Pip has kept them safe. The number goes up at midnight. The card is only for looking. Pip asks for the name once, in the welcome or in town, and it can stay empty. It is in Settings, where the name can be changed too. With Movement off it hangs still and a tap turns it over.
+
+**The saved format got one new part,** `owner`: the start date and the name. Older logins and backups open as before. Harpoc 0.11.2 and older can't open what 0.12.0 has saved, so a backup made now needs 0.12.0.
+
+**Checks:** TypeScript passed. 927 app tests passed and 1 was skipped, in 53 suites. Both artwork checks passed. Kotlin rules on Android 14: 115 saved format, 57 website, 47 sign-in form, 22 master password, 15 backup, 11 same login.
+
+On the Android 14 emulator, with made-up logins:
+
+- **Older data stayed.** The new version was installed over the previous one several times. The logins were still there and everyone had a spot.
+- **A first login from nothing.** Welcome, master password, fingerprint, then New login opened by itself. Typing "Sunny" offered the installed Sunny Café, and one tap connected it.
+- **Filling in.** Pip's hello was above Android's fingerprint window. One finger later both boxes were filled, without a question. With two accounts he asked which one. A second tap on the suggestion opened "Not that one?". A suggestion older than three minutes got its explanation.
+- **Connecting leads on.** Tapping the suggested app, picking one from the list and typing a website each brought the username box into view with the keyboard open.
+- **Saving from another app,** and Android 14's own sign-in window with two accounts, both worked.
+- **17 logins added by hand** went to Home, Office, Downtown and Café. Four pasted from notes went to New arrivals in the yellow suit with a NEW tag.
+- **The menu.** Tapping Pip's face and holding and sliding both worked. He was gone on every page and back on the map. With the keyboard open, App, Site and the website box stayed in view.
+- **Harpoc ID.** Pip asked for the name in the welcome and, with older logins, once in town. The name box stayed clear of the keyboard. The card swung, turned over and could be dragged and thrown. Android's back went to Settings, and the name was still there after an update.
+- **Two mistakes only a phone showed,** both fixed. The first test build crashed when the card opened: movement and drawing run in a JavaScript world of their own, which doesn't get a name used only as a default in a function's first line. `tests/features/drawing-thread.test.ts` now looks for this in every file, and found a second place in Pip's menu. And the lesson about adding a login opened the phone's own keyboard over itself.
+- **Every page was looked at** with movement off, and the four main places, a lesson and filling in with movement on as well.
+- **The release itself was installed over the published 0.10.0.** Both logins opened, and the card counted from the day Harpoc was first installed. 0.11.2 saves in the same format as 0.10.0.
+
+The release is for ARM phones, and this emulator translates it. There it crashed within seconds, every time, because the translation gets one ARM instruction wrong (`ucvtf` with 64 places), and Hermes uses that one for `Math.random`. A small program with only that instruction gives 9.2 × 10¹⁸ there instead of 0.5. A copy of the release with those 8 bytes written another way ran without a crash. The card in motion and the lesson were checked with that copy. The published app has the original engine.
+
+Not tried on a real phone. Websites in Chrome were not tried again.
 
 ## Version 0.11.2 — 2026-12-25
 
@@ -203,6 +250,7 @@ All are ARM64, share one signing certificate and use the package `com.harpoc.app
 
 | Version | Date | Code | Size in bytes | SHA-256 |
 | --- | --- | --- | ---: | --- |
+| 0.12.0 | 2026-12-27 | 16 | 47,953,939 | `c968a5e4235aa64384c134d457b2a5043b96e8c7ce97d35d8cdeb6db0450e127` |
 | 0.11.2 | 2026-12-25 | 15 | 46,585,175 | `1a9a325eebbd313ea443a4ac94b11a10e2df637378efbae5255fee240f865385` |
 | 0.11.1 | 2026-12-25 | 14 | 46,585,359 | `ebf41bc5429e411a696e55cd64f5437c98c64eb0d96737a28b37a4ed637d85e7` |
 | 0.11.0 | 2026-12-25 | 13 | 46,585,355 | `555cfb69c3ff39e52d0fdf69b8234af1c333062c04771e6b89719481c1beb098` |

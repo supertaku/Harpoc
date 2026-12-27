@@ -1,16 +1,16 @@
-import { marks } from './badgeLibrary';
-import { templates, type Space } from './model';
+import { logoFor } from './logos';
+import { arrivals, templates, type Space } from './model';
 
 // Friendly first guesses from what a login is called. The person can always change them.
 const kinds: [RegExp, string, number[]][] = [
-  [/facebook|messenger|instagram|tiktok|twitter|discord|telegram|viber|whatsapp|reddit|pinterest|snapchat/, '💬', [9]],
+  [/facebook|\bfb\b|messenger|instagram|\binsta\b|\big\b|tik ?tok|twitter|^x$|\bx\.com\b|discord|telegram|viber|whats ?app|reddit|pinterest|snap ?chat|^snap$/, '💬', [9]],
   [/\b(sss|philhealth|pag-?ibig|bir|gov|psa|dfa|lto)\b/, '🏛️', [16]],
-  [/bank|pay|cash|wallet|maya|bdo|bpi|unionbank|tonik|cimb|gotyme|loan|insur/, '🏦', [1]],
+  [/bank|pay|cash|wallet|maya|bdo|bpi|tonik|cimb|go ?tyme|\bpnb\b|rcbc|\bcbc\b|\baub\b|hsbc|pbcom|east ?west|union ?digital|\buno digital|\bkomo\b|palawan express|asia united|\bcoins\b|loan|insur/, '🏦', [1]],
   [/game|playstation|nintendo|epicgames|steam|xbox|roblox|minecraft/, '🎮', [4, 15]],
   [/spotify|music|radio/, '🎵', [15]],
-  [/netflix|movie|cinema|video|youtube|stream|tv\b/, '🎬', []],
+  [/netflix|movie|cinema|video|you ?tube|\byt\b|stream|tv\b/, '🎬', []],
   [/shop|store|lazada|shopee|amazon|market|\bmall|zalora|ebay|shein|temu/, '🛍️', [6]],
-  [/\bwork|office|linkedin|jobstreet|zoom|slack|teams|job/, '💼', [13]],
+  [/\bwork|office|linked ?in\b|work ?sched|pen ?brothers|darwin ?box|jobstreet|zoom|slack|teams|job|notion|trello|asana/, '💼', [13]],
   [/school|study|college|univ|class|learn|duolingo|coursera|udemy|canvas|quizlet/, '🎓', [8]],
   [/mail|outlook/, '✉️', []],
   [/caf[eé]|coffee|tea\b|food|pizza|burger|restaurant|kitchen|grab/, '☕', [9]],
@@ -34,9 +34,11 @@ const kindOf = (name: string) => kinds.find(([words]) => words.test(name.toLower
 
 export const plainKey = '🔑';
 
-export function guessBadge(name: string) {
-  const known = marks.find((mark) => /\w/.test(mark) && name.toLowerCase().includes(mark.toLowerCase()));
-  return known ?? kindOf(name)?.[1] ?? plainKey;
+export const guessBadge = (name: string) => logoFor(name) ?? kindOf(name)?.[1] ?? plainKey;
+
+/** The real logo for a login that still has the plain icon Harpoc once guessed for it. Never replaces somebody's own choice. */
+export function newLogo({ name, badge }: { name: string; badge: string }) {
+  return badge === plainKey || badge === kindOf(name)?.[1] ? logoFor(name) : undefined;
 }
 
 // A place worth building for this login: one that suits it, and that the town has neither
@@ -48,8 +50,13 @@ export function placeToBuild(name: string, rooms: Space[]) {
   return rooms.some((room) => room.name.toLowerCase() === title) ? undefined : theme;
 }
 
+const cozyHome = templates.findIndex(({ name }) => name === 'Cozy home');
+
 export function guessPlace(name: string, rooms: Space[]) {
-  const themes = kindOf(name)?.[2] ?? [];
-  const found = rooms.findIndex(({ theme }) => themes.includes(theme));
+  const kind = kindOf(name);
+  // Films, email, bills and the like have no place of their own. They live at home.
+  const themes = kind ? (kind[2].length ? kind[2] : [cozyHome]) : [];
+  // Newcomers only stop by there. It is nobody's own place.
+  const found = rooms.findIndex(({ name, theme }) => themes.includes(theme) && name !== arrivals.name);
   return found < 0 ? undefined : found;
 }

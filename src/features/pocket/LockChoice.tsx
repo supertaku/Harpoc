@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { TownIcon } from '../../ui/TownIcon';
 import type { LockSetting } from '../demo/symbolLock';
-import { Button, ink, mint, ui } from './kit';
+import { Wide, ink, mint, ui } from './kit';
 import { GamePress as Pressable } from './Sakuga';
 
 const choices = [
@@ -37,9 +37,7 @@ export function LockChoice({ method, pick }: { method: LockSetting; pick: (metho
       </View>
       <Text style={ui.sub}>{hints[method]}</Text>
       {method !== 'device' && (
-        <Button onPress={() => pick('device')} label="Use passcode only">
-          <Text style={ui.sub}>Use passcode only</Text>
-        </Button>
+        <Wide icon="lock" onPress={() => pick('device')} label="Use passcode only" />
       )}
     </>
   );

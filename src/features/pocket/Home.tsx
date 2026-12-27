@@ -6,33 +6,37 @@ import { Alert } from './Ask';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { words } from '../../copy';
-import { type Direction, type Vector2 } from '../../contracts/world';
+import { type Direction } from '../../contracts/world';
 import { type Appearance } from '../../contracts/appearance';
 import { AppearanceEditor } from '../customization/AppearanceEditor';
 import type { LockSetting } from '../demo/symbolLock';
 import { phoneTools } from '../demo/autofill';
-import { maxNewResidents, type DemoSession } from '../demo/session';
+import type { DemoSession } from '../demo/session';
 import { CreditsModal } from '../credits/CreditsModal';
 import { PipSays } from './PipSays';
 import type { Act } from './PipActor';
 import { copiedNotice, Toast, type Notice } from './Toast';
-import { AddTabs, BottomBar, isAddKind, ManyAtOnce, Pager, TopBar } from './HomeBars';
+import { AddTabs, isAddKind, Pager, TopBar, type AddKind } from './HomeBars';
 import { LockChoice } from './LockChoice';
 import { PocketWorld } from './PocketWorld';
 import { BadgePicker } from './BadgePicker';
 import { MakeSpace, SpaceGrid } from './Places';
 import { AddLogin, Details, WriteNote } from './Login';
+import { hub } from './fan';
+import { Menu } from './Menu';
+import { HarpocId } from './HarpocId';
+import { YourName } from './YourName';
 import { MyLogins, RecentlyDeleted } from './MyLogins';
 import { Backup, needsBackup } from './Backup';
 import { Settings } from './Settings';
 import { readSetup, readyToFill } from './FillSetup';
-import { Sheet } from './Sheet';
+import { Footer, Sheet } from './Sheet';
 import { residentPortrait } from './Sprite';
 import { appearance, pack } from './wardrobe';
-import { Still, Field, Tile, Wide, ui, honey, mint } from './kit';
-import { guessBadge, placeToBuild, plainKey } from './guess';
-import { type Friend, locate, members, neighbor, pagesOf, templates, wardrobe } from './model';
-import { arrival } from './geography';
+import { Still, Field, Labelled, Pair, Tile, Wide, ui } from './kit';
+import { guessBadge, newLogo, placeToBuild, plainKey } from './guess';
+import { type Friend, type Space, isNew, members, neighbor, newLook, templates, wardrobe } from './model';
+import { locate, openSpots, pagesOf, spotsPerPage } from './seating';
 import { clearRemovedImages } from './badgeLibrary';
 import { DepartureLine, ExitPicker, ExitWarning } from './Exits';
 import { backupOverdue, isLate, oneNight } from './moments';
@@ -56,8 +60,10 @@ const titles = {
   create: 'New place',
   move: 'Move to…',
   help: 'Settings',
+  id: 'Harpoc ID',
+  me: 'Your name',
   howto: 'How do I…?',
-  bring: 'Bring passwords in',
+  bring: 'Many at once',
   checkup: 'Password check-up',
   detail: 'Login',
   badge: 'Pick an icon',
@@ -103,11 +109,11 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const [departing, depart] = useState<Friend[]>();
   // The logins that were being looked at when someone chose Select several.
   const [listed, listThem] = useState<number[]>([]);
-  const [pasting, pasteFirst] = useState(firstStep === 'paste');
+  const [pasting, pasteFirst] = useState(false);
   const [summon, beam] = useState<number>();
-  const [follow, track] = useState<number>();
-  const [positions, place] = useState<Record<string, Record<number, Vector2>>>({});
-  const [panel, open] = useState<Panel | undefined>(() => firstStep === 'add' ? 'add' : (firstStep === 'import' || firstStep === 'paste') && session.persistent ? 'bring' :
+  // Somebody is in the air, so the menu makes room for where they can go.
+  const [carrying, carry] = useState(false);
+  const [panel, open] = useState<Panel | undefined>(() => firstStep === 'add' ? 'add' : firstStep === 'import' && session.persistent ? 'bring' :
     chosen('list-first') && session.friends.some((friend) => !friend.empty) ? 'logins' : undefined);
   const [selected, select] = useState(0);
   const [draft, dress] = useState<Appearance>();
@@ -135,10 +141,11 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     return () => listener?.remove();
   }, []);
   const [searching, seek] = useState(false);
-  const [settingsAt, openSettingsAt] = useState<'fill' | 'safety' | 'look'>();
+  const [settingsAt, openSettingsAt] = useState<'fill' | 'safety'>();
   const [asked, ask] = useState<QuestionId>();
   // How do I…? goes back to the panel it was opened from.
   const [helpFrom, helpedFrom] = useState<Panel>('help');
+  const [moving, buildFor] = useState(false);
   // Later only puts off the tip it was said to.
   const [later, putAside] = useState<string[]>([]);
   const pressedBack = useRef(0);
@@ -163,7 +170,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     setBadges(!showBadges);
     remember('hide-resident-badges', showBadges);
   }
-  const zoom = useRef(0.82);
+  const zoom = useRef(1);
   const enter = useRef<Direction | undefined>(undefined);
   const [focus, refocus] = useState(0);
   const list = members(all, room);
@@ -173,7 +180,8 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   const f = all.find((item) => item.id === selected)!;
   const space = rooms[room]!;
   const theme = templates[space.theme]!;
-  const canAdd = /^\d+$/.test(quantity) && Number(quantity) >= 1 && Number(quantity) <= maxNewResidents;
+  const free = openSpots(list);
+  const canAdd = /^\d+$/.test(quantity) && Number(quantity) >= 1 && Number(quantity) <= free;
   const running = Object.keys(blocked).length > 0;
   useEffect(() => {
     if (!running) return;
@@ -197,12 +205,29 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     const timer = setTimeout(() => setToast(undefined), toast.button ? 8000 : toast.act === 'yawn' ? 4600 : 3100);
     return () => clearTimeout(timer);
   }, [toast]);
+  // Newcomers change into their own clothes in front of whoever opens them for the first time.
+  const opened = panel === 'detail' && f && isNew(f) ? f.id : undefined;
+  useEffect(() => {
+    if (opened === undefined) return;
+    const timer = setTimeout(() => {
+      const friend = session.friends.find(({ id }) => id === opened);
+      if (!friend || !isNew(friend) || !session.replaceFriend({ ...friend, sprite: newLook() })) return;
+      update(session.friends);
+      void redraw([opened]);
+    }, still ? 0 : 550);
+    return () => clearTimeout(timer);
+  }, [opened, session, still]);
   // Little portraits, so logins are easy to recognise on sign-in screens.
   const redraw = useCallback(async (ids?: number[]) => {
     if (!session.fillAvailable) return;
     // Logins saved from another app arrive with a plain key. Give them a fitting icon.
     const plain = session.friends.filter(({ id, badge, name, empty, note }) => !empty && !note && badge === plainKey &&
       !session.fillsIn(id)?.portrait && guessBadge(name) !== plainKey);
+    // Once, for everyone who moved in before their app had a logo here.
+    const logos = chosen('real-logos') ? [] : session.friends.filter((friend) => !friend.empty && !friend.note && !plain.includes(friend) && newLogo(friend));
+    remember('real-logos', true);
+    for (const friend of logos) session.replaceFriend({ ...friend, badge: newLogo(friend)! });
+    if (logos.length) update(session.friends);
     if (plain.length) {
       for (const friend of plain) session.replaceFriend({ ...friend, badge: guessBadge(friend.name) });
       update(session.friends);
@@ -250,14 +275,9 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }, [session, redraw]);
   useEffect(() => {
     if (panel || summon === undefined || hidden) return;
-    const release = setTimeout(() => {
-      // Step off the circle, each to their own side, so nobody lands on top of someone else.
-      const turn = (summon * 2.4) % (Math.PI * 2);
-      place((old) => ({ ...old, [room]: { ...old[room], [summon]: { x: 0.5 + Math.cos(turn) * 0.085, y: 0.52 + Math.sin(turn) * 0.05 } } }));
-      beam(undefined);
-    }, 3200);
+    const release = setTimeout(() => beam(undefined), 3200);
     return () => clearTimeout(release);
-  }, [summon, room, panel, hidden]);
+  }, [summon, panel, hidden]);
   function sync() {
     update(session.friends);
     change(session.rooms);
@@ -287,19 +307,20 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     visit(index);
     flip(p);
     beam(undefined);
-    track(undefined);
     refocus((n) => n + 1);
   }
-  // Show someone who was just added, changed or brought back, standing on the circle.
-  function present(friend: Friend) {
+  // Show someone who was just added, changed or brought back, waving from their spot.
+  function present({ id }: Pick<Friend, 'id'>) {
     const next = session.friends;
     update(next);
-    go(friend.space, locate(next, friend).page);
-    beam(friend.id);
+    const friend = next.find((item) => item.id === id);
+    if (!friend) return;
+    go(friend.space, locate(friend).page);
+    beam(id);
   }
   function choose(friend: Friend) {
     if (session.remaining(friend.id)) return;
-    const target = locate(all, friend);
+    const target = locate(friend);
     go(target.room, target.page);
     play('arrive');
     beam(friend.id);
@@ -318,21 +339,23 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     play('save');
     if (!still && !quiet) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     // A bank with no Downtown yet? Pip offers to build it, so the town grows with its people.
-    const theme = friend.note || friend.space ? undefined : placeToBuild(friend.name, rooms);
+    // Not when they picked another place by hand.
+    const theme = friend.note || friend.space !== room ? undefined : placeToBuild(friend.name, rooms);
     if (theme !== undefined)
-      say(words.offerPlace(friend.name, templates[theme]!.name), 'letter', { label: 'Yes, build it!', go: () => build(friend, theme) });
+      say(words.offerPlace(friend.name, templates[theme]!.name), 'letter', { label: 'Yes, build it!', go: () => build(friend, { name: templates[theme]!.name, theme }) });
     else say(words.saved(friend.name), 'letter');
     void redraw([friend.id]);
   }
-  function build(friend: Friend, theme: number) {
-    const { name } = templates[theme]!;
+  // A new place for someone who moves in straight away.
+  function build(friend: Friend, place: Space) {
+    const { name } = place;
     const dest = session.rooms.length;
-    if (!session.createRoom({ name, theme })) return refused(session, lock);
+    if (!session.createRoom(place)) return refused(session, lock);
     sync();
     // They may have been changed or deleted while the question was up.
     const mover = session.friends.find(({ id }) => id === friend.id);
     if (mover && !session.replaceFriend({ ...mover, space: dest })) return refused(session, lock);
-    if (mover) present({ ...mover, space: dest });
+    if (mover) present(mover);
     else go(dest);
     play('save');
     say(mover ? words.builtPlace(mover.name, name) : `${name} is ready!`, 'cheer');
@@ -366,17 +389,14 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   function wave(ids: number[], kept: Friend[]) {
     const next = session.friends;
     update(next);
-    track(undefined);
     go(room, Math.min(page, pagesOf(members(next, room)).length - 1));
     if (kept.length) say(words.deleted(kept.length), undefined, { label: 'Undo', go: () => bringBack(kept) });
     else say(words.left(ids.length));
-    place((old) => Object.fromEntries(Object.entries(old).map(([where, spots]) =>
-      [where, Object.fromEntries(Object.entries(spots).filter(([id]) => !ids.includes(Number(id))))])));
     block((old) => Object.fromEntries(Object.entries(old).filter(([id]) => !ids.includes(Number(id)))));
   }
   function bringBack(kept: Friend[]) {
     if (!session.restore(kept.map(({ id }) => id))) return refused(session, lock);
-    // Someone on their own runs right back to the circle.
+    // Someone on their own waves from their old spot.
     if (kept.length === 1) present(kept[0]!);
     else update(session.friends);
     play('arrive');
@@ -414,7 +434,7 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   function populate() {
     if (!canAdd || !session.addEmptyResidents(room, Number(quantity))) return refused(session, lock);
     update(session.friends);
-    go(room, locate(session.friends, session.friends.at(-1)!).page);
+    go(room, locate(session.friends.at(-1)!).page);
     play('arrive');
     say(Number(quantity) === 1 ? 'Someone new moved in!' : `${quantity} new characters moved in!`, 'hello');
   }
@@ -431,33 +451,26 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
       [{ text: 'Keep it', style: 'cancel' }, { text: 'Delete place', style: 'destructive', onPress: () => {
         if (!session.deleteRoom(room)) return refused(session, lock, 'Not deleted');
         sync();
-        place({});
-        zoom.current = 0.82;
+        zoom.current = 1;
         enter.current = undefined;
         go(0);
         say(`All tidied up! Your logins and notes are in ${rooms[0]!.name}.`);
       }}]);
   }
-  function transfer(friend: Friend, dest: number, p?: Vector2) {
-    if (session.remaining(friend.id)) return;
-    const moved = { ...friend, space: dest };
-    if (!replace(moved)) return;
-    const next = all.map((item) => (item.id === friend.id ? moved : item));
-    go(dest, locate(next, moved).page);
-    place((old) => ({ ...old, [dest]: { ...old[dest], [friend.id]: p ?? { x: 0.5, y: 0.51 } } }));
-    if (!p) beam(friend.id);
-    else track(friend.id);
+  function transfer(friend: Friend, dest: number) {
+    if (session.remaining(friend.id) || dest === friend.space) return;
+    const { seat: _, ...rest } = friend;
+    // Their new spot is the first one without a login.
+    if (!replace({ ...rest, space: dest })) return;
+    present(friend);
     say(`${friend.name} moved to ${rooms[dest]!.name}.`);
   }
-  function move(friend: Friend, p: Vector2, d?: Direction) {
+  // Dropped on another spot of the same page. Whoever is there takes theirs.
+  function sit(friend: Friend, spot: number) {
     play('drop');
-    if (session.remaining(friend.id)) return;
-    if (d) {
-      transfer(friend, neighbor(room, d, rooms.length), arrival(d));
-      return;
-    }
     if (summon === friend.id) beam(undefined);
-    place((old) => ({ ...old, [room]: { ...old[room], [friend.id]: p } }));
+    if (!session.moveTo(friend.id, page * spotsPerPage + spot)) return refused(session, lock);
+    update(session.friends);
   }
   function run() {
     play('back');
@@ -483,10 +496,19 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     seek(find);
     open('logins');
   }
+  // Pip says hello once, on the first visit to town.
+  function met() {
+    remember('met-pip', true);
+    putAside([...later, 'hello']);
+  }
+  // Asked once, whatever they answer. It can always be changed in Settings.
+  function askedName() {
+    remember('asked-name', true);
+    putAside([...later, 'name']);
+  }
   // Everyone from a backup is home. The town starts fresh in its first place.
   function cameBack() {
     sync();
-    place({});
     visit(0);
     flip(0);
     void redraw();
@@ -498,13 +520,12 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
   }
   // "Show me" in How do I…? leads to the real thing.
   function showMe(target: Show) {
-    if (target === 'town') return close();
     if (target === 'search') return openLogins(true);
     if (target === 'import' || target === 'paste') {
       pasteFirst(target === 'paste');
       return open(session.persistent ? 'bring' : 'add');
     }
-    if (target === 'fill' || target === 'safety' || target === 'look') {
+    if (target === 'fill' || target === 'safety') {
       openSettingsAt(target);
       return open('help');
     }
@@ -516,20 +537,29 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
     assign(friend);
     open('add');
   }
-  const next = (d: Direction) => {
-    const dest = neighbor(room, d, rooms.length);
-    return dest === room ? '' : rooms[dest]!.name;
-  };
+  // Left and right lead through the pages of a place first, and then on to the next one.
+  const turnTo = (d: Direction) => (d === 'east' && page < pages - 1 ? page + 1 : d === 'west' && page > 0 ? page - 1 : undefined);
+  const opens = (d: Direction) => turnTo(d) === undefined && neighbor(room, d, rooms.length) !== room;
+  const doors = Object.fromEntries((['north', 'south', 'west', 'east'] as const).flatMap((d) => {
+    const turn = turnTo(d), dest = rooms[neighbor(room, d, rooms.length)]!;
+    return turn !== undefined ? [[d, { name: `Page ${turn + 1}`, mark: '📄' }]] : dest === space ? [] : [[d, { name: dest.name, mark: templates[dest.theme]!.mark }]];
+  }));
   const logins = all.filter((friend) => !friend.empty).length;
   // One gentle next step at a time, never a wall of setup.
   const step = !session.persistent || panel || summon !== undefined || quiet || toast?.act === 'yawn' ? undefined
+    : !later.includes('hello') && !chosen('met-pip') ? toast ? undefined : { kind: 'hello', act: 'hello' as const, text: words.hello, action: 'Show me', later: 'Got it',
+      go: () => { met(); ask(undefined); helpedFrom('help'); open('howto'); } }
     : !logins ? later.includes('add') ? undefined : { kind: 'add', text: 'Let’s move your first login in. It takes a minute!', action: 'Add a login', go: () => openAdd() }
       : !later.includes('fill') && !chosen('first-steps-done') && !readyToFill(readSetup()) ? { kind: 'fill', text: 'Want me to type your passwords for you in apps and websites?', action: 'Show me how',
         go: () => { openSettingsAt('fill'); open('help'); } }
         : !later.includes('backup') && !putOffFor('backup-later', 7 * 86_400_000) && needsBackup(session, logins) ? { kind: 'backup', ...(backupOverdue(session.backedUp) ? { text: words.packed, act: 'packed' as const } : { text: 'You’re collecting quite a crowd! Shall we make a backup?' }), action: 'Back up',
-          go: openBackup } : undefined;
-  const parent = panel === 'howto' ? helpFrom : panel && backTo[panel];
+          go: openBackup }
+          // Last, because everything before it keeps logins safe.
+          : !later.includes('name') && !session.owner?.name && !chosen('asked-name') ? { kind: 'name', text: words.askName, action: 'Tell Pip', later: 'Not now',
+            go: () => { askedName(); open('me'); } } : undefined;
+  const parent = panel === 'howto' ? helpFrom : panel === 'create' && moving ? 'move' : panel && backTo[panel];
   const previous = parent === 'detail' && f?.empty ? 'visitor' : parent;
+  const addTabs = (on: AddKind) => <AddTabs on={on} only={!!visitor || !session.persistent} go={(next) => careful(() => { pasteFirst(false); open(next); })} />;
   const goBack = previous && (() => careful(() => open(previous)));
   if (panel === 'outfit' && draft && pack)
     return (
@@ -566,41 +596,44 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           friends={visible}
           width={width}
           height={height}
-          positions={positions[room] ?? {}}
-          onMove={move}
+          onMove={(friend, d) => { play('drop'); transfer(friend, neighbor(room, d, rooms.length)); }}
+          onSeat={sit}
           onTap={choose}
           onExit={(friend) => askExit([friend.id])}
           blocked={blocked}
           paused={!!panel || hidden || !!exitRequest || !!departing}
-          canTravel={rooms.length > 1}
           summon={summon}
-          follow={follow}
-          onSearch={() => openLogins(true)}
+          onCarrying={carry}
           onGo={(d) => {
-            const dest = neighbor(room, d, rooms.length);
-            if (dest !== room) go(dest);
+            const turn = turnTo(d), dest = neighbor(room, d, rooms.length);
+            if (turn !== undefined) go(room, turn);
+            else if (dest !== room) go(dest);
           }}
-          labels={{ north: next('north'), south: next('south'), west: next('west'), east: next('east') }}
+          doors={doors}
+          open={opens}
+          bars={{ top: safe.top + 64, bottom: safe.bottom + 15 + hub }}
         />
         <TopBar place={space.name} tint={theme.tint} shush={shush && quiet && !panel} settings={() => open('help')} places={() => open('spaces')} lock={lock} />
         <View
-          pointerEvents="box-none"
+          pointerEvents={carrying ? 'none' : 'box-none'}
           style={{
             position: 'absolute',
             alignItems: 'center',
             bottom: safe.bottom + 15,
             left: 8,
             right: 8,
-            gap: 12,
+            gap: 10,
+            opacity: carrying ? 0 : 1,
           }}
         >
-          <Pager page={page} pages={pages} go={(p) => go(room, p)} />
           {step && (
             <View style={{ width: '100%', maxWidth: 430 }}>
               <PipSays float size={66} text={step.text} act={'act' in step ? step.act : undefined}>
                 <View style={[ui.row, { gap: 7 }]}>
-                  <View style={ui.fill}><Wide label={step.action} tint={honey} onPress={step.go} /></View>
-                  <Wide plain label="Later" onPress={() => {
+                  <View style={ui.fill}><Wide label={step.action} look="main" onPress={step.go} /></View>
+                  <Wide look="quiet" label={('later' in step && step.later) || 'Later'} onPress={() => {
+                    if (step.kind === 'hello') return met();
+                    if (step.kind === 'name') return askedName();
                     if (step.kind === 'fill') remember('first-steps-done', true);
                     if (step.kind === 'backup') putOff('backup-later');
                     putAside([...later, step.kind]);
@@ -609,11 +642,25 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               </PipSays>
             </View>
           )}
-          <BottomBar find={() => openLogins(true)} town={() => refocus((n) => n + 1)} logins={() => openLogins()} add={() => openAdd()} />
+          {/* Beside the menu button in the corner. */}
+          <View pointerEvents="box-none" style={[ui.center, { alignSelf: 'stretch', height: hub, marginRight: hub + 14 }]}>
+            <Pager page={page} pages={pages} go={(p) => go(room, p)} />
+          </View>
         </View>
       </View>
-      {panel && (
-        <Sheet page={panel} title={panel === 'detail' ? f.name : panel === 'bring' && pasting ? 'Paste my notes' : titles[panel]} close={leave} back={goBack} help={helpOn[panel] && (() => careful(() => {
+      {/* Before the pages, so whatever opens covers it. */}
+      <Menu asking={!!step} away={!!panel || carrying || !!exitRequest || !!departing} go={(to) => {
+        if (to === 'add') openAdd();
+        else if (to === 'logins') openLogins();
+        // The menu is only there on the map, so Town leads on to every other place.
+        else open('spaces');
+      }} />
+      {panel === 'id' && session.owner && (
+        <HarpocId close={close} paused={hidden} facts={{ ...session.owner, places: rooms.length, logins: all.filter(({ empty, note }) => !empty && !note).length,
+          notes: all.filter(({ note }) => note).length }} />
+      )}
+      {panel && panel !== 'id' && (
+        <Sheet page={panel} title={panel === 'detail' ? f.name : panel === 'bring' && pasting ? 'My notes' : titles[panel]} close={leave} back={goBack} help={helpOn[panel] && (() => careful(() => {
           ask(panel === 'bring' && pasting ? 'notes-in' : helpOn[panel]);
           helpedFrom(panel);
           open('howto');
@@ -626,7 +673,16 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           )}
           {panel === 'bring' && (
             <BringIn session={session} rooms={rooms} lock={lock} touched={touched} backup={openBackup} close={close}
-              key={pasting ? 'notes' : 'any'} notes={pasting} moved={() => { sync(); place({}); void redraw(); }}
+              tabs={addTabs('bring')} key={pasting ? 'notes' : 'any'} notes={pasting} moved={(to) => {
+                sync();
+                // The town behind this page goes to them already, so they are there however it is closed.
+                if (to !== undefined) {
+                  visit(to);
+                  flip(0);
+                  beam(undefined);
+                }
+                void redraw();
+              }}
               restored={() => { cameBack(); close(); say(words.welcomeHome, 'cheer'); }} />
           )}
           {panel === 'checkup' && <CheckUp session={session} lock={lock} choose={(friend) => { select(friend.id); choose(friend); }}
@@ -673,17 +729,12 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
                 head={head}
                 setHead={setHead}
               />
-              <Wide label="Use this icon" icon="done" tint={mint} disabled={!badge.trim()} onPress={() => {
+              <Footer><Wide label="Use this icon" icon="done" look="main" disabled={!badge.trim()} onPress={() => {
                 if (replace({ ...f, badge, marker, head })) { play('save'); close(); }
-              }} />
+              }} /></Footer>
             </>
           )}
-          {isAddKind(panel) && (
-            <AddTabs on={panel} go={(next) => careful(() => open(next))} only={!!visitor} />
-          )}
-          {panel === 'add' && !visitor && session.persistent && (
-            <ManyAtOnce app={() => careful(() => { pasteFirst(false); open('bring'); })} notes={() => careful(() => { pasteFirst(true); open('bring'); })} />
-          )}
+          {isAddKind(panel) && addTabs(panel)}
           {panel === 'memory' && (
             <WriteNote
               touched={touched}
@@ -699,14 +750,14 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           {panel === 'visitor' && (
             <>
               <PipSays text="This one’s free! What should they look after for you?" />
-              <Wide label="A login" icon="lock" tint={honey} onPress={() => open('add')} />
+              <Wide label="A login" icon="lock" look="main" onPress={() => open('add')} />
               <Wide label="A private note" icon="edit" onPress={() => open('memory')} />
               <View style={[ui.row, { gap: 8 }]}>
                 <Tile icon="outfit" label="Clothes" onPress={() => {
                   if (pack) { dress(f.look ?? appearance(f.sprite)); open('outfit'); }
                 }} />
                 <Tile icon="map" label="Move" onPress={() => open('move')} />
-                <Tile icon="bin" label="Delete" tint="#FFE3DD" onPress={() => askExit([f.id])} />
+                <Tile icon="bin" label="Delete" danger onPress={() => askExit([f.id])} />
               </View>
             </>
           )}
@@ -715,7 +766,6 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
               session={session}
               rooms={rooms}
               initial={room}
-              all={all}
               sprite={wardrobe + 1200 + session.nextResidentId}
               touched={touched}
               initialFriend={visitor}
@@ -727,41 +777,55 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
           {panel === 'spaces' && (
             <>
               <SpaceGrid list={rooms} people={all} selected={room} choose={(i) => go(i)} />
-              <Wide icon="add" label="Build a new place" tint={mint} onPress={() => open('create')} />
-              <View style={[ui.row, { gap: 8 }]}>
-                <View style={ui.fill}><Wide icon="edit" label="Rename" onPress={() => { setRoomName(space.name); open('rename'); }} /></View>
-                {room !== 0 && <View style={ui.fill}><Wide icon="bin" label="Delete" tint="#FFE3DD" onPress={deleteSpace} /></View>}
-              </View>
+              <Wide icon="map" label="Build a new place" look="main" onPress={() => { buildFor(false); open('create'); }} />
+              <Wide icon="skin" label="More characters" onPress={() => open('populate')} />
+              <Pair>
+                <Wide icon="edit" label="Rename" onPress={() => { setRoomName(space.name); open('rename'); }} />
+                {room !== 0 && <Wide icon="bin" label="Delete" look="danger" onPress={deleteSpace} />}
+              </Pair>
             </>
           )}
           {panel === 'rename' && (
             <>
-              <Field placeholder="Name of this place" maxLength={24} value={roomName} onChangeText={setRoomName} />
-              <Wide label="Save name" icon="done" tint={mint} disabled={!roomName.trim()} onPress={rename} />
+              <Labelled label="Name"><Field accessibilityLabel="Name of this place" maxLength={24} value={roomName} onChangeText={setRoomName} /></Labelled>
+              <Wide label="Save name" icon="done" look="main" disabled={!roomName.trim()} onPress={rename} />
             </>
           )}
           {panel === 'populate' && (
             <>
-              <PipSays text={`How many should move into ${space.name}? They’ll wait until you give them something to look after.`} />
-              <Field placeholder={`1 to ${maxNewResidents}`} accessibilityLabel="How many characters" keyboardType="number-pad" maxLength={3} value={quantity} onChangeText={setQuantity} />
-              <Wide label="Move them in" icon="done" tint={mint} disabled={!canAdd} onPress={populate} />
+              <PipSays text={free ? `How many should move into ${space.name}? They’ll wait until you give them something to look after.` : `Every spot in ${space.name} is taken. Give someone who’s free a login, or build a new place!`} />
+              {free > 0 && (
+                <>
+                  <Field placeholder={String(Math.min(3, free))} accessibilityLabel="How many characters" keyboardType="number-pad" maxLength={3} value={quantity} onChangeText={setQuantity} />
+                  <Wide label="Move them in" icon="done" look="main" disabled={!canAdd} onPress={populate} />
+                </>
+              )}
             </>
           )}
           {panel === 'exit' && <ExitPicker friends={all.filter(({ id }) => listed.includes(id))} confirm={(ids) => askExit(ids, ids.length > 1 && ids.length === listed.length)} />}
-          {panel === 'move' && <SpaceGrid list={rooms} people={all} selected={f.space} choose={(i) => transfer(f, i)} />}
+          {panel === 'move' && (
+            <>
+              <SpaceGrid list={rooms} people={all} selected={f.space} choose={(i) => transfer(f, i)} />
+              <Wide icon="map" label="Build a new place" onPress={() => { buildFor(true); open('create'); }} />
+            </>
+          )}
           {panel === 'create' && (
             <MakeSpace
               rooms={rooms}
               save={(r) => {
+                if (moving && f) return build(f, r);
                 if (!session.createRoom(r)) return refused(session, lock);
                 sync();
                 go(rooms.length);
               }}
             />
           )}
+          {/* The card drops in with the new name on it. */}
+          {panel === 'me' && <YourName session={session} lock={lock} touched={touched} done={() => open('id')} />}
           {panel === 'help' && (
             <>
               <Settings start={settingsAt} calm={calm} setCalm={setCalm} badges={showBadges} toggleBadges={toggleBadges} close={close}
+                card={() => open('id')} rename={() => open('me')} named={!!session.owner?.name}
                 credits={() => credit(true)} tour={tour} howto={() => { ask(undefined); helpedFrom('help'); open('howto'); }} safety={
                   <>
                     <Backup session={session} restored={cameBack} />
@@ -785,10 +849,10 @@ export function Home({ method, switchMethod, session, lock, hidden, calm, setCal
 
 // Which question the little "?" on a panel answers.
 const helpOn: Partial<Record<Panel, QuestionId>> = {
-  logins: 'find', detail: 'copy', move: 'move', rename: 'place-name', add: 'add', memory: 'note', populate: 'extra', create: 'build', spaces: 'visit', bin: 'restore', badge: 'icon', bring: 'import', checkup: 'checkup',
+  logins: 'find', add: 'add', bring: 'import',
 };
 
 // Where the back arrow leads. Everything else simply closes.
 const backTo: Partial<Record<Panel, Panel>> = {
-  bin: 'logins', exit: 'logins', checkup: 'logins', bring: 'add', badge: 'detail', move: 'detail', rename: 'spaces', create: 'spaces',
+  id: 'help', me: 'help', bin: 'logins', exit: 'logins', checkup: 'logins', bring: 'add', badge: 'detail', move: 'detail', rename: 'spaces', create: 'spaces', populate: 'spaces',
 };

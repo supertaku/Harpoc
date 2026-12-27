@@ -6,11 +6,10 @@ import {
   search,
   spaces,
   members,
-  locate,
 } from '../../src/features/pocket/model';
 import { sample, sampleSpaces } from '../helpers/sample';
-import { isIndoor } from '../../src/features/pocket/indoor';
-import { arrival, banks, exitAt, footprints, ground, shoreline } from '../../src/features/pocket/geography';
+import { places } from '../../src/features/pocket/maps';
+import { locate } from '../../src/features/pocket/seating';
 
 const who = (id: number) => ({ id, name: 'Someone', identity: '', space: 0, sprite: id, badge: '⭐' });
 
@@ -43,34 +42,9 @@ describe('Pip’s fictional session', () => {
 });
 
 describe('Pocket scenes', () => {
-  it('keeps landings on land and all four approaches clear in each scene', () => {
-    const paths = footprints.map((_, theme) => shoreline(theme, 400, 850));
-    expect(new Set(paths).size).toBe(templates.length);
-    footprints.forEach((_, theme) => {
-      for (let i = 0; i <= 100; i++) {
-        const { left, right } = banks(theme, i / 100);
-        expect(left < 0.5 && right > 0.5).toBe(true);
-        for (const x of [0, 1]) {
-          const p = ground(theme, { x, y: i / 100 });
-          const bounds = banks(theme, p.y);
-          expect(p.x > bounds.left && p.x < bounds.right).toBe(true);
-          expect(exitAt(p)).toBeUndefined();
-        }
-      }
-      expect(banks(theme, 0.5)).toEqual({ left: 0, right: 1 });
-    });
-  });
-  it('has one fresh Home and a distinct footprint for each available template', () => {
-    expect(footprints).toHaveLength(templates.length);
+  it('starts with one fresh Home', () => {
+    expect(places).toHaveLength(templates.length);
     expect(spaces).toEqual([{ name: 'Home', theme: 14 }]);
-    expect(new Set(footprints.map((f) => f.join(','))).size).toBe(templates.length);
-    footprints.forEach(([w, h], i) => {
-      expect([w, h]).toEqual(isIndoor(i) ? [2, 2] : [3, 3]);
-      for (const dir of ['north', 'east', 'south', 'west'] as const) {
-        expect(ground(i, arrival(dir))).toEqual(arrival(dir));
-        expect(exitAt(arrival(dir))).toBeUndefined();
-      }
-    });
   });
   it('keeps every exit reciprocal and distinct even when adding custom rooms', () => {
     const inverse = { north: 'south', south: 'north', east: 'west', west: 'east' } as const;
@@ -91,7 +65,8 @@ describe('Pocket scenes', () => {
     expect(search(sample, sampleSpaces, 'bank')).toHaveLength(3);
     expect(search(sample, sampleSpaces, ' STUDIO@ gmail ')).toEqual([sample[5]]);
     expect(search(sample, sampleSpaces, 'piko@').length).toBeGreaterThan(3);
-    expect(locate(sample, sample[14]!)).toEqual({ room: 11, page: 0 });
+    expect(locate(sample[14]!)).toEqual({ room: 11, page: 0 });
+    expect(locate({ ...sample[14]!, seat: 25 })).toEqual({ room: 11, page: 2 });
     expect(members(sample, 0)).toHaveLength(0);
   });
 });

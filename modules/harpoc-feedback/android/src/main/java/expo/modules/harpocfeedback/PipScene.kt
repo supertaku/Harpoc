@@ -33,7 +33,8 @@ internal enum class Pose(val act: PipAct, val then: PipAct? = null) {
 private const val WRITING_MS = 870L
 
 // The stage for filling and saving: the other app stays visible behind, Pip leans in from the
-// side and talks, and a card holds the choices. A normal protected screen, never an overlay
+// side and talks, and a card holds the choices. He talks from the top of the screen while Android's
+// own lock check covers the bottom, and comes down once there is something to choose. A normal protected screen, never an overlay
 // drawn on top of other apps. With animations removed on the phone, everything appears at once.
 abstract class PipScene : Activity() {
   protected val ink = Color.rgb(58, 39, 47)
@@ -44,6 +45,7 @@ abstract class PipScene : Activity() {
   protected lateinit var root: FrameLayout
   private lateinit var shade: View
   private lateinit var sheet: LinearLayout
+  private lateinit var stage: FrameLayout
   private lateinit var card: LinearLayout
   private lateinit var bubble: TextView
   private lateinit var pip: PipView
@@ -51,6 +53,7 @@ abstract class PipScene : Activity() {
   private var quip = 0
   private var typing: Animator? = null
   private var ending = false
+  private var high = true
   // True while Android's own lock check is in front, so leaving the screen then isn't "going away".
   protected var checking = false
   // Off when the phone removes animations, or when "Movement" is off in Harpoc's settings.
@@ -80,7 +83,7 @@ abstract class PipScene : Activity() {
     shade = View(this).apply { setBackgroundColor(backdrop); setOnClickListener { } }
     root.addView(shade, -1, -1)
     sheet = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-    val stage = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
+    stage = FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
     bubble = text("", 17f).apply {
       background = SpeechShape(cream, ink, px(2).toFloat(), px(16).toFloat(), px(12).toFloat())
       setPadding(px(16), px(12), px(28), px(12))
@@ -102,7 +105,7 @@ abstract class PipScene : Activity() {
       visibility = View.GONE
     }
     sheet.addView(card, LinearLayout.LayoutParams(-1, -2).apply { setMargins(px(10), 0, px(10), px(10)) })
-    root.addView(sheet, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, px(560)), -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+    root.addView(sheet, FrameLayout.LayoutParams(minOf(resources.displayMetrics.widthPixels, px(560)), -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     root.setOnApplyWindowInsetsListener { _, insets ->
       val area = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
       sheet.setPadding(0, area.top + px(8), 0, area.bottom)
@@ -122,6 +125,24 @@ abstract class PipScene : Activity() {
       pip.animate().translationX(home).rotation(0f).setStartDelay(60).setDuration(460).setInterpolator(OvershootInterpolator(1.3f)).start()
     }
     root.postDelayed({ Sounds.play(this, "hoot") }, 260)
+  }
+
+  // Up while the lock check is open, down next to a card with choices.
+  protected fun move(up: Boolean) {
+    if (up == high) return
+    high = up
+    val from = sheet.top + stage.top
+    sheet.layoutParams = (sheet.layoutParams as FrameLayout.LayoutParams).apply {
+      gravity = (if (up) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL }
+    if (!motion) return
+    root.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+      override fun onPreDraw(): Boolean {
+        root.viewTreeObserver.removeOnPreDrawListener(this)
+        stage.translationY = (from - sheet.top - stage.top).toFloat()
+        stage.animate().translationY(0f).setDuration(420).setInterpolator(DecelerateInterpolator(2f)).start()
+        return true
+      }
+    })
   }
 
   // Peeking keeps half his coat past the edge of the screen. Otherwise he steps right in.
@@ -208,6 +229,7 @@ abstract class PipScene : Activity() {
       card.removeAllViews()
       card.content()
       card.visibility = View.VISIBLE
+      move(up = false)
       if (!motion) return
       card.animate().cancel()
       card.alpha = if (fresh) 1f else 0f
@@ -267,6 +289,10 @@ abstract class PipScene : Activity() {
     }
   }, action)
 
+  // Only words, for Not now. Everything else looks like a button, and yellow is the one thing to do.
+  protected fun quiet(label: String, action: () -> Unit) = pressable(text(label, 16f, soft).apply {
+    gravity = Gravity.CENTER; minHeight = px(48) }, action)
+
   protected fun LinearLayout.gap(view: View, top: Int = 10) =
     addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (childCount == 0) 0 else px(top) })
 
@@ -318,6 +344,8 @@ abstract class PipScene : Activity() {
     act(Pose.WRITE, getString(R.string.harpoc_writing))
     shade.animate().alpha(0.35f).setDuration(240).start()
     val origin = IntArray(2).also(root::getLocationOnScreen)
+    // Out of the way of the boxes he writes in.
+    if (high && boxes.any { it.top - origin[1] < sheet.top + stage.bottom && it.bottom - origin[1] < root.height / 2 }) move(up = false)
     boxes.forEachIndexed { i, box ->
       root.postDelayed({ if (alive) sparkle((box.centerX() - origin[0]).toFloat(), (box.centerY() - origin[1]).toFloat(), box) }, WRITING_MS * (i + 1) / boxes.size)
     }
@@ -378,7 +406,7 @@ abstract class PipScene : Activity() {
   }
 }
 
-private class PanelShape(private val fill: Int, private val line: Int, private val stroke: Float, private val radius: Float,
+internal class PanelShape(private val fill: Int, private val line: Int, private val stroke: Float, private val radius: Float,
   private val lift: Float) : Drawable() {
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
   override fun draw(canvas: Canvas) {
